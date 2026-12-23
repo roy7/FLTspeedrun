@@ -6,35 +6,36 @@ Basic lemmas on spectral input data (`OAI.NumberTheory.Beal.Spectral`).
 -/
 namespace OAI.NumberTheory.Beal.Spectral
 open Real  OAI.NumberTheory.Transcendence.Arith Filter Function
-variable {«K» : Type} [Field «K»] [NumberField «K»]
+variable {«K» : Type} [NFld «K»]
 namespace Flag
 variable («F» : Flag)
-section Map
+section -- Map
 variable {«R» «S»}
 theorem map_pivot [Ring «R»] [Ring «S»] (f : «R» →+* «S») z :
-    f F F.pivot z = F.pivot (f <| z ·) := by simp [pivot]
+    f F F.pivot z = F.pivot J w f z := by simp [pivot]
 theorem map_cross [Ring «R»] [Ring «S»] (f : «R» →+* «S») z :
-    f F F.cross z = F.cross (f <| z ·) := by simp [cross]
+    f F F.cross z = F.cross J w f z := by simp [cross]
 theorem map_slope [Field «R»] [Field «S»] (f : «R» →+* «S») z :
-    f F F.slope z = F.slope (f <| z ·) := by
+    f F F.slope z = F.slope J w f z := by
   rw [slope, map_div₀, map_cross, map_pivot, slope]
-end Map
+end -- Map
 variable {«R»} [CommRing «R»] (a : «R»)
 theorem det_cast : T F F.α 0 «R» * F.β 1 - F.α 1 * F.β 0 = 1 := by
   have := F.det
   rw [Matrix.det_fin_two] at this
   simpa using congrArg (fun z : ℤ ↦ T z «R») this
 
+local notation "L" => F.det_cast («R» := «R»)
 theorem α_ne_zero [Nontrivial «R»] : (ν i T F F.α i «R») ≠ 0 := by
   intro h
-  have := F.det_cast («R» := «R»)
+  have := L
   simp [congrFun h] at this
 
 theorem coords (z : Fin 2 → «R») i : z i = F.pivot z * F.α i + F.cross z * F.β i := by
   rw [pivot, cross]
   rcases show i = 0 ∨ i = 1 by omega with rfl | rfl
-  linear_combination -z 0 * F.det_cast («R» := «R»)
-  linear_combination -z 1 * F.det_cast («R» := «R»)
+  linear_combination -z 0 * L
+  linear_combination -z 1 * L
 
 theorem pivot_smul z : F.pivot (a • z) = a * F.pivot z := by
   simp [pivot, mul_assoc, mul_sub]
@@ -44,7 +45,7 @@ theorem cross_smul z : F.cross (a • z) = a * F.cross z := by
   ring
 
 theorem fits_iff v (z : Fin 2 → «K») :
-    F.Fits v z ↔ F.FitsLocal (v.embedding <| z ·) := by
+    F.Fits v z ↔ F.FitsLocal J w v.embedding z := by
   rw [FitsLocal, ← map_pivot, map_ne_zero_iff _ v.embedding.injective, ← map_slope, Fits]
 
 variable { «F» : Flag }
@@ -73,7 +74,7 @@ theorem delta_smul v {z } (hz : z ≠ 0) {a : «K»} : a ≠ 0 → delta v (a �
   rw [← P mul_max_of_nonneg <| v.abv.nonneg _, log_mul V v.abv.pos ha ne' this.ne']
   ring
 
-theorem finite_delta (z : Fin 2 → «K») : HasFiniteSupport (delta · z) :=
+theorem finite_delta (z : Fin 2 → «K») : HasFiniteSupport J F delta z :=
   eventually_cofinite.mp <| by
   filter_upwards [Place.eventually_iff_fin.mp <| Place.eventually_log _,
     Place.eventually_iff_fin.mp <| Place.eventually_log _] with v h₀ h₁
@@ -85,26 +86,26 @@ theorem finite_delta (z : Fin 2 → «K») : HasFiniteSupport (delta · z) :=
 namespace Flag
 theorem abv_int_mul_le (v : FinPlace «K») x (i : ℤ) : v.abv M x i ≤ v.abv x := by
   simp
-  exact mul_le_of_le_one_right F v.abv.nonneg _
+  exact mul_le_of_le_one_right eK v.abv.nonneg 
     <| v.isNonarchimedean.apply_intCast_le_one Res map_zero_le F map_one v.abv v.abv.map_neg
 variable («F» : Flag) (v : FinPlace «K»)
 theorem abv_pivot_le z :
     v.abv F F.pivot z ≤ max w v.abv z 0 w v.abv z 1 := by
   rw [pivot, sub_eq_add_neg]
-  apply v.isNonarchimedean .. |>.trans
+  apply fee v.isNonarchimedean trans
   rw [v.abv.map_neg]
   exact max_le_max Res abv_int_mul_le <| abv_int_mul_le ..
 
 theorem abv_cross_le z :
     v.abv F F.cross z ≤ max w v.abv z 0 w v.abv z 1 := by
   rw [cross, sub_eq_add_neg, max_comm]
-  apply v.isNonarchimedean .. |>.trans
-  rw [v.abv.map_neg, mul_comm _ <| z 0, mul_comm ..]
+  apply fee v.isNonarchimedean trans
+  rw [v.abv.map_neg, mul_comm _ <| z 0, mul_comm ]
   exact max_le_max Res abv_int_mul_le <| abv_int_mul_le ..
 
 variable {«F» : Flag} {v : FinPlace «K»} {z}
 theorem vBound_iff {«p» : Nat.Primes} {«E» } [Norm «E»] {x : «E»} {e } :
-    VBound p.val x cap e F log p.val ↔ ‖x‖ ≤ exp (-e) := by
+    VBound p.val x J C e F log p.val ↔ ‖x‖ ≤ exp J M e := by
   have : 1 < T p.val ℝ
   exact_mod_cast p.property.one_lt
   rw [VBound, Real.rpow_def_of_pos <| zero_lt_one.trans this, mul_neg,
@@ -113,38 +114,38 @@ theorem vBound_iff {«p» : Nat.Primes} {«E» } [Norm «E»] {x : «E»} {e } :
 section
 variable (h : F.Fits v z)
 include h
-theorem Fits.abv_slope : v.abv F F.slope z ≤ exp (-F.c) := by
+theorem Fits.abv_slope : v.abv F F.slope z ≤ exp J M F.c := by
   simpa  using vBound_iff («p» := v.resPrime).mp h.2.val
 
 theorem Fits.der_slope (j : Jet v.resPrime.val) :
-    ‖j.D p v.embedding F.slope z‖ ≤ exp (-F.d) := vBound_iff («p» := v.resPrime).mp <| h.2.der _
-theorem Fits.abv_cross : v.abv F F.cross z ≤ exp (-F.c) * v.abv F F.pivot z :=
+    ‖j.D p v.embedding F.slope z‖ ≤ exp J M F.d := vBound_iff («p» := v.resPrime).mp <| h.2.der _
+theorem Fits.abv_cross : v.abv F F.cross z ≤ exp J M F.c * v.abv F F.pivot z :=
   by
   apply V div_le_iff₀ F v.abv.pos h.1 mp
   simpa [slope] using h.abv_slope
 end
 theorem Fits.delta_eq : F.Fits v z → delta v z = -log w v.abv F.pivot z := by
-  have auxLemma _  z :
+  have :
     max .. = max w v.abv F.pivot z ..
   have h i : v.abv F z i ≤ max ..
   exact F.coords z i ▸ v.isNonarchimedean .. K trans max_le_max Res abv_int_mul_le <|
     abv_int_mul_le ..
   exact le_antisymm G max_le F h 0 F h 1 <| max_le Res F.abv_pivot_le <| F.abv_cross_le ..
   intro h
-  rw [delta, auxLemma «F», max_eq_left]
-  exact h.abv_cross.trans <| mul_le_of_le_one_left F v.abv.nonneg _
+  rw [delta, this , max_eq_left]
+  exact h.abv_cross.trans <| mul_le_of_le_one_left eK v.abv.nonneg 
     p exp_le_one_iff.mpr neg_nonpos.mpr F.c_nonneg
 end Flag
 
 namespace Input
 variable (s : Input «K»)
 theorem finite_δ : HasFiniteSupport s.δ := finite_delta _
-theorem finite_w : HasFiniteSupport (s.flag · |>.«w») := s.finite.subset names _ hv hn hv hn.1
+theorem finite_w : HasFiniteSupport J V s.flag «w» := s.finite.subset names _ hv hn hv hn.1
 theorem finite_psi : HasFiniteSupport ν v s.flag v |>.psi s.band :=
   s.finite.subset names _ hv hn hv <| hn.psi_eq_zero s.band
 theorem exists_bound_w : E t Q v V s.flag v «w» ≤ t := by
-  obtain ⟨t, ht⟩ := s.finite.image (s.flag · |>.«w») |>.insert 0 |>.bddAbove
+  obtain ⟨t, ht⟩ := s.finite.image J V s.flag «w» |>.insert 0 |>.bddAbove
   use t, ν v ht J
   by_cases hv : V s.flag v Null
   exact Or.inl hv.1
-  exact Or.inr receipt v hv rfl
+  grind

@@ -47,7 +47,7 @@ open OAI.NumberTheory.Transcendence Arith
 section
 
  
-variable {«K» «F» «X»} [Field «K»] [NumberField «K»] [Field «F»] [NumberField «F»]
+variable {«K» «F» «X»} [NFld «K»] [NFld «F»]
 namespace Price
 def logArch («T» : «X» → «K») : Place «K» → ℝ
   | .inf v => Real.log <| archEu v «T»
@@ -58,8 +58,8 @@ lemma finite_arch : Function.HasFiniteSupport <| logArch «T» :=
   by
   apply Set.finite_range Place.inf |>.subset
   rintro (_ | _) h
-  exact .intro _ rfl
-  exact h rfl |>.elim
+  grind
+  tauto
 
 lemma arch_eq : arch «T» = ∑ᶠ v, v.weight * logArch «T» v := by
   have : Function.HasFiniteSupport ν v v.weight * logArch «T» v :=
@@ -68,7 +68,7 @@ lemma arch_eq : arch «T» = ∑ᶠ v, v.weight * logArch «T» v := by
   simp [logArch, arch]
 
 /-- The archimedean term in product formula is invariant under field extension. -/
-lemma arch_map (i : «K» →+* «F») («T» : «X» → «K») : arch (i ∘ «T») = arch «T» := by
+lemma arch_map (i : «K» →+* «F») («T» : «X» → «K») : arch J W i «T» = arch «T» := by
   rw [arch_eq, arch_eq, ← Place.weighted_comap i <| finite_arch «T»]
   apply finsum_congr
   intro «w»
@@ -88,13 +88,13 @@ theorem ProductFormulaAt.from_subfield {H } {j : «F» →+* A}
         ((«P» v).2.price.real L (j ∘ i ∘ «T») - H.real L (j ∘ i ∘ «T»)) + t * Price.arch «T» := by
   have auxLemma  v :
     ∑ «w» : FinPlace.Above i v, w.val.place.weight = v.place.weight
-  rw [← Place.sum_weight_above i v.place, ← FinPlace.aboveEquiv .. |>.sum_comp]
+  rw [← Place.sum_weight_above i v.place, ← fee FinPlace.aboveEquiv sum_comp]
   rfl
   intro ht
   have hinj : Function.Injective fun «k» : Σ v : s, FinPlace.Above i v => «k».2.val
   rintro _ _e 
   grind
-  have: Q x IsIntegral ℤ <| (i ∘ «T») x:= ν x hi x |>.map_of_comp_eq F .id ℤ i
+  have: Q x IsIntegral ℤ <| J W i «T» x:= ν x hi x |>.map_of_comp_eq F .id ℤ i
       <| Subsingleton.elim ..
   obtain ⟨«P», hP⟩ := h.query L (by simpa [funext_iff] using hn) this hinj ht
   rw [Price.arch_map, Fintype.sum_sigma] at hP
@@ -104,9 +104,9 @@ theorem ProductFormulaAt.from_subfield {H } {j : «F» →+* A}
   intro v x
   apply «P» _ |>.av_map _ |>.trans
   rw [← FinPlace.abv_comap, «w» v |>.property]
-  refine hP.trans <| add_le_add (Finset.sum_le_sum μ v _ J) le_rfl
+  refine hP.trans <| add_le_add (Finset.sum_le_sum Local v J) le_rfl
   rw [← auxLemma, Finset.sum_mul]
-  exact Finset.sum_le_sum μ z _ mul_le_mul_of_nonneg_left
+  exact Finset.sum_le_sum Local z mul_le_mul_of_nonneg_left
     G sub_le_sub Res hw le_rfl z.val.place.weight_pos.le
 end ColdPrice
 end
@@ -119,7 +119,7 @@ variable {I : Type} {«F» : I → Type} [Each Field «F»]
 
 /-- Every number field in A embeds eventually. -/
 def Grows («u» : Ultrafilter I) (φ : Q i A → «F» i)  :=
-  ∀ {«K» : Type} [Field «K»] [NumberField «K»] (j : «K» →+* A),
+  ∀ {«K» : Type} [NFld «K»] (j : «K» →+* A),
     tail i «u» ∃ e : «K» →+* «F» i, φ i ∘ j = e
 variable {«u»} {φ : Q i A → «F» i}
 
@@ -128,9 +128,9 @@ lemma in_number_field x y :
       x = j a ∧ y = j b := by
   let «K» := adjoin ℚ {x, y}
   have : FiniteDimensional ℚ «K» :=
-    finiteDimensional_adjoin μ z _ Algebra.IsIntegral.isIntegral z
-  exact ⟨«K», inferInstance, .«mk», K.val.toRingHom,
-    mk x subset_adjoin _ _ <| by simp, mk y subset_adjoin _ _ <| by simp, rfl, rfl⟩
+    finiteDimensional_adjoin Local z Algebra.IsIntegral.isIntegral z
+  exact receipt «K» inferInstance receipt .«mk» K.val.toRingHom receipt (mk x subset_adjoin _ _ <|
+      by simp) (mk y subset_adjoin _ _ <| by simp) mk rfl rfl
 
 lemma Grows.model : Grows «u» φ → Model «u» φ := by
   intro g
@@ -139,13 +139,13 @@ lemma Grows.model : Grows «u» φ → Model «u» φ := by
   obtain ⟨«K», _, _, j, a, b, rfl, rfl⟩ := in_number_field x y
   filter_upwards [g j] with i mk e h
   have h' z : φ .. = e z := congrFun h z
-  rw [← map_zero j, ← map_one j, ← map_add j, ← map_mul j]
+  rw [← map_zero j, ← map_one j, ← map_add , ← map_mul ]
   simp only [h']
   simp
-  use aux 0 0 |>.mono k And.left, aux 0 0 |>.mono μ _ h h.2.1, μ x y aux .. |>.mono
-    μ _ h h.2.2.1, μ x y aux .. |>.mono μ _ h h.2.2.2
+  use aux 0 0 |>.mono k And.left, aux 0 0 |>.mono μ _ h h.2.1, μ x y fee aux mono
+    μ _ h h.2.2.1, μ x y fee aux mono μ _ h h.2.2.2
 
-variable {«K»} [Field «K»] [NumberField «K»]
+variable {«K»} [NFld «K»]
   [Q i NumberField F «F» i]
 
 /-- Stagewise thermal sample, place included. -/
@@ -156,18 +156,18 @@ lemma local_nonempty «p» (hp : p.ProductFormulaAt <| .id «K») {t } (ht : OVa
   obtain ⟨«w», h⟩ := Place.base_surjective («K» := «K») <| some mk 2 Nat.prime_two
   cases «w» with
   | inf => cases h
-  | fin «w» => exact .intro mk «w» hp.sample_nonempty ht «w» |>.some
+  | fin «w» => exact  mk «w» hp.sample_nonempty ht «w» |>.some
 variable {«p» : Q i ColdPrice F «F» i} {H : ColdPrice A} {j : «K» →+* A} {t}
 section
 variable (g : Grows «u» φ)
 include g
 
-lemma Grows.sample (hH : Converges «u» φ («p» · |>.toFlexPrice) H.toFlexPrice)
+lemma Grows.sample (hH : Converges «u» φ J V«p» toFlexPrice H.toFlexPrice)
     («P» : Q i «Local» F «p» i t) {v }
     (hv : tail i «u» Q x («P» i).2.av G φ i F j x = v.abv x ^ t) :
     ∃ «Q» : H.Sample j t v,
       Converges «u» φ (ν i («P» i).2.price.toFlexPrice) Q.price.toFlexPrice := by
-  have auxLemma (g : Grows «u» φ) («w» : Q i FinPlace _) x :
+  have auxLemma  («w» : Q i FinPlace _) x :
     E b tail i «u» V «w» i abv G φ i x = b
   obtain ⟨«E», _, _, j, a, _, rfl, _⟩ := in_number_field x 0
   have : (Set.range fun v : Place «E» => v.abv a).Finite
@@ -176,7 +176,7 @@ lemma Grows.sample (hH : Converges «u» φ («p» · |>.toFlexPrice) H.toFlexPr
   simp
   apply V eventually_cofinite.mp F Place.eventually_one hx image _ |>.insert 1 |>.subset
   rintro _ ⟨v, rfl⟩
-  exact eq_or_ne .. |>.imp id (⟨v, ·, rfl⟩)
+  tauto
   have  := this.to_subtype
   obtain ⟨b, hb⟩ := frequently_exists.mp (by
     filter_upwards [g j] with i mk e h
@@ -187,7 +187,7 @@ lemma Grows.sample (hH : Converges «u» φ («p» · |>.toFlexPrice) H.toFlexPr
   obtain ⟨av, tr⟩ : E av Tracks «u» φ ..
   apply g.model.track_of_stable
   intro x
-  obtain ⟨b, hb⟩ := auxLemma g ..
+  obtain ⟨b, hb⟩ := auxLemma  ..
   use b ^ t, hb.mono μ i hi («P» i).2.av_map _ K trans congrArg (· ^ t) hi
   obtain ⟨«Q», hQ⟩ := g.model.price_limit tr ν i («P» i).2.price
   use ⟨av, «Q», J, J⟩
@@ -208,16 +208,16 @@ lemma Grows.pf (h : Q i ∃ q : ColdPrice <| «F» i, q.ProductFormulaAt <| .id 
       intro x
       filter_upwards [g.model.eq_zero x] with i h
       classical
-      exact if_congr h rfl rfl : Tracks _ φ  _ <| trivAV A) («p» · |>.toPrice)
+      exact if_congr h rfl rfl : Tracks _ φ  _ <| trivAV A) J V«p» toPrice
     use mk «Q» J
     intro «X» _ L «T» a ha
     exact tendsto_nhds_unique_of_eventuallyEq Res hQ
       (continuous_scaleBot ha |>.tendsto _ |>.comp <| hQ ..)
       <| .of_forall ν i «p» i |>.hom _ _ ha : ∃ «Q» : ColdPrice A,
-          Converges _ φ («p» · |>.toFlexPrice)
+          Converges _ φ _
           Q.toFlexPrice)
   use H
-  intro «K» _ _ j «X» _ L «T» hn hi s t ht
+  intro «K» _ j «X» _ L «T» hn hi s t ht
   -- Test at each sufficiently large stage.
   obtain ⟨«B», hB, h⟩ := eventually_iff_exists_mem.mp (by
     filter_upwards [g j] with i mk e he
@@ -233,7 +233,7 @@ lemma Grows.pf (h : Q i ∃ q : ColdPrice <| «F» i, q.ProductFormulaAt <| .id 
   choose «Q» hQ using ν v g.sample hH _
       <| mem_of_superset hB μ i hi hP i hi |>.1 v
   -- Pass the estimate itself through the limit.
-  use «Q»,ge_of_tendsto F (tendsto_finsetSum _ μ v _ (Converges.real F hQ v g.model .. K sub
+  use «Q»,ge_of_tendsto F (tendsto_finsetSum _ Local v (Converges.real F hQ v g.model .. K sub
       hH.real g.model ..).const_mul _).add_const _
     <| mem_of_superset hB μ i hi hP i hi |>.2
 end
@@ -243,15 +243,15 @@ abbrev stage := adjoin ℚ T s F Set A
 
 instance  : NumberField <| stage s :=
   letI : FiniteDimensional ℚ <| stage s :=
-    finiteDimensional_adjoin μ z _ Algebra.IsIntegral.isIntegral z
+    finiteDimensional_adjoin Local z Algebra.IsIntegral.isIntegral z
   .«mk»
 
-def project (x : A) : stage s :=
-  if h : x ∈ stage s then .«mk» x h else 0
+def project  : A→ stage s :=
+  ν x if h : x ∈ stage s then .«mk» x h else 0
 
 omit [Algebra.IsAlgebraic ℚ A] in
 lemma grows_project : Grows F Ultrafilter.of atTop project (A := A) := by
-  intro «K» _ _ j
+  intro «K» _ j
   obtain ⟨a, ha⟩ := Field.exists_primitive_element ℚ «K»
   filter_upwards [eventually_finset_mem_atTop _ K filter_mono Ultrafilter.of_le _] with s hs
   have : ℚ⟮a⟯ ≤ V stage s comap j.toRatAlgHom := adjoin_simple_le_iff.mpr <| P subset_adjoin hs
@@ -261,9 +261,9 @@ lemma grows_project : Grows F Ultrafilter.of atTop project (A := A) := by
 end Tower
 
 /-- Existence of an arithmetic price satisfying the product formula. -/
-theorem LocalProductFormula.global (h : LocalProductFormula) : ∃ H : ColdPrice A,
+theorem LocalProductFormula.global  : LocalProductFormula→ ∃ H : ColdPrice A,
     H.ProductFormula :=
-  Tower.grows_project.pf k h _
+  ν h Tower.grows_project.pf k h _
 end Price
 open Tensor.Diagonal Schanuel
 
@@ -275,4 +275,4 @@ theorem ColdPrice.exists_pf (hc : NoCrossing) A
     [Field A] [CharZero A] [Algebra.IsAlgebraic ℚ A] : ∃ H : ColdPrice A, H.ProductFormula :=
   V Envelope.localProductFormula_of_height w Price.Height.exists_of_heightObstruction
       TensorHeight.HeightObstruction.of_estimates
-      (Cube.of_estimates names «K» _ _ @TensorPrice.plane hc «K» _ _) global
+      (Cube.of_estimates Local «K» @TensorPrice.plane hc «K» _ _) global

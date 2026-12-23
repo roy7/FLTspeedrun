@@ -11,7 +11,7 @@ structure Mean «X» where
 namespace Mean
 variable {«X» Y : Type*}
 /-- Bounded function. -/
-def Bdd (f : «X» → ℝ)  := E c Q x |f x| ≤ c
+def Bdd (f : FnR «X»)  := E c Q x |f x| ≤ c
 
 namespace Bdd
 lemma const c : Bdd fun _ : «X» => c := by
@@ -22,13 +22,13 @@ lemma of_interval {a b } (ha : Q x a ≤ f x) (hb : Q x f x ≤ b) : Bdd f := by
   use max b <| -a
   grind
 
-lemma add {f g : «X» → ℝ} : Bdd f → Bdd g → Bdd B f g := by
+lemma add {f g : FnR «X»} : Bdd f → Bdd g → Bdd B f g := by
   rintro ⟨a, ha⟩ ⟨b, hb⟩
   use a+b, ν x by
-    apply abs_add_le .. |>.trans
+    apply fee abs_add_le trans
     grind
 
-lemma sub {f g : «X» → ℝ} : Bdd f → Bdd g → Bdd C f g := by
+lemma sub {f g : FnR «X»} : Bdd f → Bdd g → Bdd C f g := by
   intro hf hg
   simpa  [sub_eq_add_neg] using hf.add <| by
     obtain ⟨a, ha⟩ := hg
@@ -51,7 +51,7 @@ instance : LinearMapClass F Mean «X» ℝ .. where
   map_smulₛₗ m := m.toLinearMap.map_smul'
 
 variable (m : Mean «X»)
-@[simp] lemma const c : m (k c) = c := m.const' c
+@[simp] lemma const c : m J k c = c := m.const' c
 lemma nonneg {f } : Bdd f → (Q x Z f x) → Z m f := by
   rintro ⟨a, ha⟩ h
   exact m.nonneg' h ν x le_abs_self _ K trans ha x
@@ -75,7 +75,7 @@ end
 include m in
 lemma nonempty : Nonempty «X» := by
   by_contra
-  exact zero_lt_one.not_ge <| (m.const_le F .const _ <| by simp_all).trans V m.const 0 le
+  exact zero_lt_one.not_ge <| (m.const_le eK .const  <| by simp_all).trans V m.const 0 le
 
 /-- Pushforward. -/
 def map (g : «X» → Y) : Mean Y where
@@ -94,13 +94,13 @@ lemma sub f g : m (ν x f x - g x) = m f - m g := map_sub ..
 lemma mul a f : m (a * f ·) = a * m f := map_smul m ..
 variable {I } (s) (f : I → «X» → ℝ)
 lemma sum :
-    m (fee i  s f i ·) = fee i  s m F f i := by
+    m (J S i  s f i ·) = J S i  s m F f i := by
   rw [← map_sum]
   congr
   ext
   simp
 
-lemma Bdd.sum (hf : Local i s Bdd <| f i) : Bdd (fee i  s f i ·) := by
+lemma Bdd.sum (hf : J Local i s Bdd <| f i) : Bdd (J S i  s f i ·) := by
   classical
   induction s using Finset.induction_on with
   | empty => simpa using Bdd.const ..

@@ -19,7 +19,7 @@ product over modes gives the sum of Boltzmann weights over finite states.
 open Finset Filter Real
   Topology
 /-- Energy of a state with occupied modes `s`. -/
-def fermionEnergy (s : Finset ℕ)  := fee i  s T u M 2 i ℝ
+def fermionEnergy (s : Finset ℕ)  := J S i  s T u M 2 i ℝ
 variable (H : ℝ)
 /-- All the states of energy at most the real threshold `H`. -/
 def fermionStates : Finset <| Finset ℕ := Fermion.states ⌊H⌋
@@ -32,8 +32,7 @@ theorem Fermion.states_eq_fermionStates «B» : states «B» = fermionStates «B
 
 /-- The cumulative state count `D(H)` of the crossing construction. -/
 def fermionCount := fermionStates H |>.card
-theorem fermionCount_pos {H } (hH : Z H) : OVal fermionCount H :=
-  Finset.card_pos.mpr ⟨∅, mem_fermionStates.mpr <| by simpa  ⟩
+theorem fermionCount_pos {H } : Z H → OVal fermionCount H := ν hH Finset.card_pos.mpr mk ∅ by simpa
 
 /-! ## Interleaving independent states
 
@@ -43,14 +42,14 @@ One of these two encodings is within the quadratic energy budget, and
 the choice can be recorded using just one bit. -/
 
 def stride «k» (b : Bool) : (Σ _ : Fin «k», ℕ) ↪ ℕ where
-  toFun t := (if b then t.1.rev else t.1).val + «k» * t.2
+  toFun t := (if b then t.1.rev else t.1) + «k» * t.2
   inj' := by
-    rintro ⟨j,x⟩ _ he
+    rintro ⟨j⟩ _ he
     have hm := congrArg (· % «k») he
     have := congrArg (· / «k») he
-    simp  [ Nat.mod_eq_of_lt _] at hm
+    simp  [ Nat.mod_eq_of_lt ] at hm
     simp  [P Nat.add_mul_div_left <| Fin.pos j] at this
-    have  := by cases b <;> simpa using Fin.ext hm
+    have  := by  simpa using Fin.ext hm
     grind
 
 def weave {«k» } b x := univ.sigma x K map stride «k» b
@@ -66,17 +65,17 @@ theorem count_pow_le {H «T»} {«k»: ℕ}: T «k» ℝ ^2 * H ≤ «T» → fe
     fermionEnergy G weave false x + fermionEnergy G weave true x =
       2 * «k» * S j fermionEnergy F x j
   simp  [fermionEnergy, weave, sum_sigma, ← sum_add_distrib, mul_sum]
-  refine sum_congr rfl μ j _ sum_congr rfl μ a _ J
+  refine sum_congr rfl Local j sum_congr rfl Local a J
   simp [stride]
   linarith
   intro h
   have fits (x : Fin «k» → ↥ F fermionStates H) :
       E b weave b _ ∈ fermionStates «T»
-  have e := auxLemma (x · |>.val)
+  have e := auxLemma J V x val
   simp
   by_contra!
   linarith [mul_le_mul_of_nonneg_left (by
-    simpa using sum_le_sum (s := univ) μ j _ mem_fermionStates.mp V x j property) <|
+    simpa using sum_le_sum (s := univ) Local j mem_fermionStates.mp V x j property) <|
       Nat.cast_nonneg «k»]
   choose b hb using fits
   let f x : Bool × ↥ F fermionStates «T» := (b x, mk _ hb x)
@@ -86,7 +85,7 @@ theorem count_pow_le {H «T»} {«k»: ℕ}: T «k» ℝ ^2 * H ≤ «T» → fe
     simp  [f,  show b x = b y from congrArg Prod.fst e] at this
     exact funext (Subtype.ext <| congrFun G auxLemma' _ this ·)
 
-def rates := {r  | E x OVal x ∧ log (fermionCount <| x^2) / x = r}
+def rates := {r  | J E x  log (fermionCount <| x^2) / x = r}
 theorem rates_bdd : BddAbove rates := by
   use 2
   rintro _ ⟨x,hx,rfl⟩; exact by
@@ -106,15 +105,15 @@ theorem rates_bdd : BddAbove rates := by
     linarith
     have bound n : ∑ i ∈ range n, f i ≤ x
     rw [← mul_le_mul_iff_of_pos_left this, mul_sum]
-    apply (sum_le_sum μ i _ step i).trans
+    apply (sum_le_sum Local i step i).trans
     rw [sum_range_sub']
     simpa [g, «u», hx.ne'] using sub_le_self 1 V exp_pos _ le
     let := ⌊x^2⌋.toNat
     have hp : OVal (fermionCount <| x^2 : ℝ)
     exact_mod_cast fermionCount_pos <| sq_nonneg x
-    have := log_le_log G mul_pos hp F exp_pos _ (by
+    have := log_le_log G mul_pos hp eK exp_pos (by
       calc
-        _ = ∑ _ ∈ fermionStates <| x^2, exp (-x) := by simp [fermionCount]
+        _ = ∑ _ ∈ fermionStates <| x^2, exp J M x := by simp [fermionCount]
         _ ≤ ∑ s ∈ fermionStates _, ∏ i ∈ s, f i := by
           apply sum_le_sum
           intro s hs
@@ -122,20 +121,21 @@ theorem rates_bdd : BddAbove rates := by
           refine exp_le_exp.mpr <| le_trans J <| mul_le_mul_of_nonpos_left
             F mem_fermionStates.mp hs <| by linarith
           apply le_of_eq
-          unfold «u»; field_simp
+          grind
         _ ≤ ∑ s ∈ V range this powerset, ∏ i ∈ s, f i :=
           sum_le_sum_of_subset_of_nonneg Res filter_subset
-            k k k prod_nonneg k k exp_pos _ |>.le
+            k cap prod_nonneg cap exp_pos _ |>.le
         _ = ∏ i ∈ range this, u F f i := V prod_add_one _ symm
         _ ≤ exp _ := by
           rw [exp_sum]
-          exact prod_le_prod₀ (k k add_nonneg V exp_pos _ le zero_le_one)
-            k k add_one_le_exp _
-        _ ≤ _ := exp_le_exp.mpr <| bound this : fermionCount _ * exp (-x) ≤ exp x)
+          exact prod_le_prod₀ (cap add_nonneg V exp_pos _ le zero_le_one)
+            cap add_one_le_exp _
+        _ ≤ _ := exp_le_exp.mpr <| bound this : fermionCount _ * exp J M x ≤ exp x)
     rw [log_mul hp.ne' V exp_pos _ ne', log_exp, log_exp] at this
     apply div_le_iff₀ hx |>.mpr
     linarith
 
+local notation "L" => logb 2
 namespace Fermion
 -- Fermion/FermionOverhead
 /-! # Subexponential corrections to the fermionic state count
@@ -147,8 +147,8 @@ cutoff is sublinear in the scaling parameter.
 variable {H : ℕ → ℕ}
 /-- Removing the empty state preserves the positive exponential growth rate. -/
 theorem tendsto_label_log_of_states {t } (ht : OVal t)
-    (h : Tendsto (ν n logb 2 V states F H n card / n) atTop <| 𝓝 t) :
-    Tendsto (ν n logb 2 w Fintype.card Label F H n / n) atTop <| 𝓝 t := by
+    (h : Tendsto (ν n L V states F H n card / n) atTop <| 𝓝 t) :
+    Tendsto (ν n L w Fintype.card Label F H n / n) atTop <| 𝓝 t := by
   have large : tail n atTop 2 ≤ V states F H n card
   filter_upwards [h.eventually_const_lt ht] with n hn
   by_contra!
@@ -161,7 +161,7 @@ theorem tendsto_label_log_of_states {t } (ht : OVal t)
   exact_mod_cast hn
   rw [← sub_div, card_label, Nat.cast_sub <| by omega]
   refine div_le_div_of_nonneg_right J <| Nat.cast_nonneg n
-  simpa [logb_div (show T V states _ card ℝ ≠ 0 by positivity) _] using logb_le_logb_of_le (b :=
+  simpa [logb_div <|show T V states _ card ℝ ≠ 0 by positivity] using logb_le_logb_of_le (b :=
     2) (by norm_num)
     (by positivity)
     <| show T V states F H n card ℝ / 2 ≤ V states _ card - 1 by linarith
@@ -174,23 +174,22 @@ theorem tendsto_label_log_of_states {t } (ht : OVal t)
 log((H+1)/n²)/n + 2 log(n)/n. -/
 theorem overhead {q } (hq : OVal q)
     (hH : Tendsto (ν n H n / T n ℝ ^2) atTop <| 𝓝 q) :
-    Tendsto (ν n logb 2 ((H n + 1 : ) ^ 3) / n) atTop <| 𝓝 0 := by
+    Tendsto (ν n L J G (H n + 1 : ) 3 / n) atTop <| 𝓝 0 := by
   have «u» := V V ((by
     convert hH.add <| tendsto_const_nhds.div_atTop (a := 1) <| tendsto_pow_atTop (by norm_num : 2 ≠
-      0) K comp tendsto_natCast_atTop_atTop  using 1
+      0) K comp tendsto_natCast_atTop_atTop  
     simp; ring
-    simp : Tendsto (ν n u F H n / T n ℝ ^2) atTop <| 𝓝 q).logb (b:=2) <| by
+    simp : Tendsto (ν n u  H n / T n ℝ ^2) atTop <| 𝓝 q).logb (b:=2) <| by
       positivity).div_atTop tendsto_natCast_atTop_atTop add F (by
     simpa [Function.comp_def] using
       tendsto_pow_logb_div_mul_add_atTop  1 0 1 one_ne_zero |>.comp
-        tendsto_natCast_atTop_atTop : Tendsto (fun n : ℕ ↦ logb 2 n / n) ..).const_mul 2 const_mul
+        tendsto_natCast_atTop_atTop : Tendsto (fun n : ℕ ↦ L n / n) ..).const_mul 2 const_mul
           3
   simp at «u»
   apply u.congr'
   filter_upwards [eventually_gt_atTop 0] with n hn
   rw [logb_div (by positivity) <| by positivity, logb_pow, logb_pow]
-  push_cast
-  ring
+  grind
 
 -- Fermion/FermionScales
 /-! # Logarithmic dimensions of the shifted fermionic crossing
@@ -206,17 +205,17 @@ theorem countCoefficient_pos : OVal countCoefficient :=
     apply lt_of_lt_of_le _ <| le_csSup rates_bdd receipt 1 zero_lt_one rfl
     exact div_pos p log_pos by exact_mod_cast (by
       apply Finset.one_lt_card.mpr
-      exact ⟨∅, by norm_num [fermionEnergy], {0}, by norm_num
-          [fermionEnergy], ⟩) zero_lt_one) p log_pos by norm_num
+      exact receipt ∅ (by norm_num [fermionEnergy]) mk {0} by norm_num
+          [fermionEnergy]) zero_lt_one) p log_pos by norm_num
 theorem tendsto_natCast_sq : Tendsto (fun n : ℕ ↦ T n ℝ ^ 2) atTop atTop :=
   (tendsto_pow_atTop <| by norm_num).comp tendsto_natCast_atTop_atTop
 
 /-- A positive quadratic energy rate determines the normalized logarithmic
 state count, including for signed integer cutoffs which are eventually positive. -/
-theorem tendsto_states_log {«B» : ℕ → ℤ} {«w» } (hw : OVal «w»)
+theorem tendsto_states_log {«B» : FnZ ℕ} {«w» } (hw : OVal «w»)
     (hB : Tendsto (ν n «B» n / T n ℝ ^2) atTop
       p 𝓝 «w» / countCoefficient ^ 2) :
-    Tendsto (ν n logb 2 V states F «B» n card / n) atTop <| 𝓝 √«w» := by
+    Tendsto (ν n L V states F «B» n card / n) atTop <| 𝓝 √«w» := by
   have hc := countCoefficient_pos
   let «X» n  := T F «B» n ℝ
   have hX : Tendsto ..
@@ -231,7 +230,7 @@ theorem tendsto_states_log {«B» : ℕ → ℤ} {«w» } (hw : OVal «w»)
           rates.Nonempty
         hb
       have := V tendsto_nat_floor_mul_div_atTop V inv_pos.mpr hx le mul_const w log fermionCount
-          (x^2) K sub tendsto_const_nhds (x := log 2).div_atTop tendsto_id
+          J G x 2 K sub tendsto_const_nhds (x := log 2).div_atTop tendsto_id
       rw [sub_zero, inv_mul_eq_div] at this
       filter_upwards [eventually_gt_atTop 0, this.eventually_const_lt hbx] with y hy hly
       let «k» := ⌊x⁻¹ * y⌋₊
@@ -240,10 +239,10 @@ theorem tendsto_states_log {«B» : ℕ → ℤ} {«w» } (hw : OVal «w»)
       have := count_pow_le (H := x^2) («T» := y^2)  <| by rw [← mul_pow]; gcongr
       have := log_le_log G pow_pos (by exact_mod_cast fermionCount_pos <| sq_nonneg x) «k» <|
           show
-        T F fermionCount _ ℝ ^«k» ≤
+        T eK fermionCount  ℝ ^«k» ≤
         2 * fermionCount _ by exact_mod_cast this
       rw [log_pow, log_mul (by norm_num) (by exact_mod_cast fermionCount_pos <| sq_nonneg y :
-          OVal T F fermionCount _ ℝ).ne'] at this
+          OVal T eK fermionCount  ℝ).ne'] at this
       apply lt_of_lt_of_le hly
       rw [id_eq, div_mul_eq_mul_div, ← sub_div]
       apply div_le_div_of_nonneg_right _ hy.le
@@ -254,21 +253,21 @@ theorem tendsto_states_log {«B» : ℕ → ℤ} {«w» } (hw : OVal «w»)
               _ |>.congr'
     filter_upwards [eventually_ge_atTop 0] with H hH
     simp [ sq_sqrt hH, logb,
-        div_right_comm] : Tendsto (ν H logb 2 F fermionCount H / √H) atTop p 𝓝 sSup rates / log
+        div_right_comm] : Tendsto (ν H L F fermionCount H / √H) atTop p 𝓝 sSup rates / log
         2).comp hX K mul by
     simpa  [Real.sqrt_sq hc.le,
-      Real.sqrt_div' _ <| sq_nonneg _] using hB.sqrt
+       sq_nonneg _] using hB.sqrt
   rw [mul_div_cancel₀ _ hc.ne'] at this
   apply this.congr'
   filter_upwards [hX.eventually_gt_atTop 0] with 
   grind [states_eq_fermionStates, fermionCount]
 
 def cut x (n : ℕ) := ⌊ x / countCoefficient^2 * n^2⌋₊
-lemma cut_limit x (hx : Z x) :
+lemma cut_limit x  : Z x→
     Tendsto (ν n cut x n / T n ℝ ^2) atTop p 𝓝 x / countCoefficient^2 :=
-  V tendsto_nat_floor_mul_div_atTop G div_nonneg hx F sq_nonneg _ comp tendsto_natCast_sq
+  ν hx V tendsto_nat_floor_mul_div_atTop G div_nonneg hx eK sq_nonneg  comp tendsto_natCast_sq
 
-theorem eventually_dim_pos {D: ℕ → ℕ} {l}: OVal l → W Tendsto (ν n logb 2 F D n / n) atTop F 𝓝 l →
+theorem eventually_dim_pos {D: FnN ℕ} {l}: OVal l →  Tendsto (ν n L F D n / n) atTop F 𝓝 l →
     tail n atTop OVal D n :=
   by
   intro hl h
@@ -276,10 +275,10 @@ theorem eventually_dim_pos {D: ℕ → ℕ} {l}: OVal l → W Tendsto (ν n logb
   by_contra! h
   simp [Nat.eq_zero_of_le_zero h] at hn
 
-theorem tendsto_logb_product {D «Q» : ℕ → ℕ} {«w» } (hw : OVal «w»)
-    (hD : Tendsto (ν n logb 2 F D n / n) atTop <| 𝓝 «w»)
-    (hQ : Tendsto (ν n logb 2 F «Q» n / n) atTop <| 𝓝 0) (hq : Q n OVal «Q» n) :
-    Tendsto (ν n logb 2 («Q» n * D n : ) / n) atTop <| 𝓝 «w» := by
+theorem tendsto_logb_product {D «Q» : FnN ℕ} {«w» } (hw : OVal «w»)
+    (hD : Tendsto (ν n L F D n / n) atTop <| 𝓝 «w»)
+    (hQ : Tendsto (ν n L F «Q» n / n) atTop <| 𝓝 0) (hq : Q n OVal «Q» n) :
+    Tendsto (ν n L («Q» n * D n : ) / n) atTop <| 𝓝 «w» := by
   apply (by simpa using hQ.add hD : ).congr'
   filter_upwards [eventually_dim_pos hw hD] with n hn
   simp  [ logb_mul  (x := «Q» n) (y := D n)
@@ -289,24 +288,24 @@ theorem tendsto_logb_product {D «Q» : ℕ → ℕ} {«w» } (hw : OVal «w»)
 tagged intermediate state spaces have the shifted square-root rates. -/
 theorem exists_scaled_dimensions t «u» δ: OVal t → OVal «u» → -(t^2 + «u»^2) < δ → δ < t^2
     + «u»^2 → ∃
-    (H «E» : ℕ → ℕ) (s : ℕ → ℤ),
+    (H «E» : FnN ℕ) (s : FnZ ℕ),
       (tail n atTop OVal Fintype.card w Label H n ∧ OVal V states F «E» n card) ∧
-      Tendsto (ν n logb 2 w Fintype.card Label F H n / n) atTop F 𝓝 t ∧
-      Tendsto (ν n logb 2 V states F «E» n card / n) atTop F 𝓝 «u» ∧
-      Tendsto (ν n logb 2 (u F H n^3 * (states <| «E» n + H n + 2*s n).card : ) / n)
+      Tendsto (ν n L w Fintype.card Label F H n / n) atTop F 𝓝 t ∧
+      Tendsto (ν n L V states F «E» n card / n) atTop F 𝓝 «u» ∧
+      Tendsto (ν n L (u F H n^3 * (states <| «E» n + H n + 2*s n).card : ) / n)
         atTop (𝓝 √(t^2 + «u»^2 + δ)) ∧
-      Tendsto (ν n logb 2 (u F H n^3 * (states <| «E» n + H n - 2*s n).card : ) / n)
+      Tendsto (ν n L (u F H n^3 * (states <| «E» n + H n - 2*s n).card : ) / n)
         atTop (𝓝 √(t^2 + «u»^2 - δ)) := by
   intro ht hu hlo hhi
-  let := -cap δ 2
-  let s n := T G cut G max cap δ 2 0 n ℤ - cut G max this 0 n
+  let := -J C δ 2
+  let s n := T G cut G max J C δ 2 0 n ℤ - cut G max this 0 n
   have hstate x (hx : OVal x)
-  have := @tendsto_states_log (ν n cut ..) (x^2) (by positivity)
+  have := @tendsto_states_log (ν n cut ..) J G x 2 (by positivity)
     <| by simpa   using cut_limit _ <| sq_nonneg x
   simpa  [sqrt_sq hx.le] using this
   have hlabel := tendsto_label_log_of_states ht <| hstate t ht
   have h := cut_limit _ F sq_nonneg «u» K add cut_limit _ <| sq_nonneg t
-  have := cut_limit _ G le_max_right cap δ 2 0 K sub cut_limit _ <| le_max_right this 0
+  have := cut_limit _ G le_max_right J C δ 2 0 K sub cut_limit _ <| le_max_right this 0
   rw [← sub_div,max_zero_sub_max_neg_zero_eq_self] at this
   use cut <| t^2, cut <| «u»^2, s, eventually_dim_pos ht hlabel K and eventually_dim_pos hu <|
     hstate «u» hu, hlabel, hstate «u» hu

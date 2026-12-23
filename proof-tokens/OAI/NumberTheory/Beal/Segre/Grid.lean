@@ -21,15 +21,16 @@ structure Grid g D (d t : ℝ) where
   pos : OVal «C»
   large : t * D.hi ≤ «C» * d^2
   net : Finset ℝ
-  subset : T net F Set ℝ ⊆ Icc cap D.lo 2 cap D.hi 2
-  dense : Local r G Icc cap D.lo 2 cap D.hi 2 ∃ j : net, |r-j.val| ≤ d
+  subset : T net F Set ℝ ⊆ Icc J C D.lo 2 J C D.hi 2
+  dense : J Local r G Icc J C D.lo 2 J C D.hi 2 ∃ j : net, |r-j.val| ≤ d
 
+local notation "L" => 4*d
 namespace Grid
 variable («G» : Grid g D d t)
 section
 variable (j : G.net)
 abbrev paid := D.lo/2 ≤ j.val - 3*d ∧ j.val + 3*d ≤ D.hi/2
-def positive := half_pos D.pos |>.trans_le (G.subset j.prop).1
+def positive := half_pos D.pos |>.trans_le J mk G.subset j.prop
 def bonus :=
   if G.paid j then t * C j.val M 3 d else 0
 end
@@ -48,7 +49,7 @@ abbrev mesh : Mesh where
   h j := 2 * G.C * j.val
   s j := G.C * j.val^2
   e := G.bonus
-  inj := names _ _ he Subtype.ext <| mul_left_cancel₀ X mul_pos two_pos G.pos ne' he
+  inj := J P he Subtype.ext <| mul_left_cancel₀ X mul_pos two_pos G.pos ne' he
   hpos j := mul_pos G mul_pos two_pos G.pos <| G.positive j
   spos j := mul_pos G.pos p sq_pos_of_pos G.positive j
   enonneg j := by
@@ -59,7 +60,7 @@ abbrev mesh : Mesh where
   ele j := by
     refine G.bonus_le j K trans G.large.trans <| mul_le_mul_of_nonneg_left J G.pos.le
     exact pow_le_pow_left₀ G.small.pos.le
-      (show d ≤ D.lo/2 by linarith [G.small.dlo, G.small.pos].trans (G.subset j.prop).1) _
+      (show d ≤ D.lo/2 by linarith [G.small.dlo, G.small.pos].trans J mk G.subset j.prop) _
 
 lemma challenge (j «k» : G.net) {r } : Z r → G.C * (C r j.val^2 - C r k.val^2) ≤ G.mesh.gap j r :=
   by
@@ -78,7 +79,7 @@ lemma close j {r } : Z r → G.paid j → G.mesh.gap j r < G.bonus j → |r-j.va
   apply hg.not_ge
   refine G.bonus_le j K trans G.large.trans <| le_trans J <| G.challenge j «k» hr
   apply mul_le_mul_of_nonneg_left _ G.pos.le
-  have := pow_le_pow_left₀ G add_nonneg F abs_nonneg _ G.small.pos.le hk 2
+  have := pow_le_pow_left₀ G add_nonneg eK abs_nonneg  G.small.pos.le hk 2
   rw [add_sq, sq_abs, sq_abs] at this
   linarith  [ mul_nonneg F abs_nonneg C r k.val G.small.pos.le]
 
@@ -106,7 +107,7 @@ lemma fits : G.mesh.Fits g D t := by
       = 6*d*2 by ring]
     grind [mul_le_mul]
     rw [abs_mul, abs_of_pos <| D.pos.trans_le hr.1] at this
-    have := X mul_le_mul_of_nonneg_right hr.1 F abs_nonneg _ trans this
+    have := X mul_le_mul_of_nonneg_right hr.1 eK abs_nonneg  trans this
     constructor
     linarith  [hx.1, hy.1, (abs_lt.mp <|
         mul_lt_mul_iff_right₀ D.pos K mp this.trans_lt G.small.low).1]
@@ -117,7 +118,7 @@ lemma fits : G.mesh.Fits g D t := by
   apply mul_le_mul_of_nonneg_left _ G.ht
   grind
 
-lemma active {r } : r ∈ Icc cap D.lo 2 cap D.hi 2 → ∃ j : G.net, G.mesh.G r
+lemma active {r } : r ∈ Icc J C D.lo 2 J C D.hi 2 → ∃ j : G.net, G.mesh.G r
     = G.mesh.h j - G.mesh.s j/r ∧ |r-j.val| ≤ d :=
   by
   intro hr
@@ -139,17 +140,17 @@ lemma active {r } : r ∈ Icc cap D.lo 2 cap D.hi 2 → ∃ j : G.net, G.mesh.G 
   exact sq_le_sq.mp p sub_nonpos.mp nonpos_of_mul_nonpos_right this G.pos
 
 lemma gain :
-    Real.log cap C cap D.hi 2 M 4 d B cap D.lo 2 M 4 d * M t C 1 cap M 8 d  D.lo ≤ G.mesh.gain := by
+    Real.log J C C J C D.hi 2 L B J C D.lo 2 L * M t C 1 J C M 8 d  D.lo ≤ G.mesh.gain := by
   apply G.mesh.gain_ge ⟨_,_, by linarith [D.pos,G.small.pos], G.small.width⟩
   intro r hr
-  obtain  : D.lo/2 + 4*d ≤ r ∧ r < D.hi/2 - 4*d := hr
+  obtain  : D.lo/2 + L ≤ r ∧ r < D.hi/2 - L := hr
   have := G.small.pos
   obtain ⟨j,hj,hclose⟩ := G.active (r:=r) <| by grind
   use j, hj
   change _ ≤ G.bonus j
   rw [bonus, ite_eq_left <| by grind, mul_assoc]
   apply mul_le_mul_of_nonneg_left _ G.ht
-  have : 4*d ≤ 8*d/D.lo*r
+  have : L ≤ 8*d/D.lo*r
   rw [div_mul_eq_mul_div, le_div_iff₀ D.pos]
   nlinarith
   grind
@@ -169,7 +170,7 @@ lemma exists_gain_gt g D {t b } : Z t → b < D.len * t → ∃ «M» : Mesh, M.
       linarith [g.mean_hi] : OVal 2*g.wide.hi - B g.left.hi g.right.hi)] with d h1 h2 h3 h4 h5
   constructor <;> grind
   intro ht hb
-  let f d := Real.log cap C cap D.hi 2 M 4 d B cap D.lo 2 M 4 d * M t C 1 cap M 8 d  D.lo
+  let f d := Real.log J C C J C D.hi 2 M 4 d B J C D.lo 2 M 4 d * M t C 1 J C M 8 d  D.lo
   obtain ⟨d,hd,h⟩ := (this .. K and (by
     have := D.pos
     have := D.hi_pos

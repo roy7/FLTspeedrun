@@ -4,7 +4,7 @@ import OAI.NumberTheory.Beal.Mean.Basic
 noncomputable section
 namespace OAI.NumberTheory.Beal.Gauss
 open OAI.NumberTheory.Transcendence.Arith Cone Filter Topology
-variable {«K» A «B» : Type} [Field «K»] [NumberField «K»] [Field A] [Field «B»]
+variable {«K» A «B» : Type} [NFld «K»] [Field A] [Field «B»]
 /-- Ambient field with many generic variables indexed by value and label. -/
 structure Arena (A «B» : Type) [Field A] [Field «B»] where
   emb : A →+* «B»
@@ -12,7 +12,7 @@ structure Arena (A «B» : Type) [Field A] [Field «B»] where
 
 namespace Arena
 variable (a : Arena A «B»)
-def scale (g : ℝ) : Arena A «B» := ⟨a.emb, (a.var <| g*·)⟩
+def scale : ℝ → Arena A «B» := ν g mk a.emb (a.var <| g*·)
 
 theorem scale_var g r n : V a.scale g var r n = a.var M g r n := rfl
 
@@ -26,7 +26,7 @@ def eval := MvPolynomial.eval₂Hom a.emb <| a.x «w»
 
 @[simp] theorem eval_C c : a.eval «w» F MvPolynomial.C c = a.emb c := by simp [eval]
 @[simp] theorem eval_X  (j : «ν») : a.eval «w» F MvPolynomial.X j = a.x «w» j := by simp [eval]
-def Generic («p» : PriceAt «B») := R r n p.av G a.var r n = Real.exp (-r)
+def Generic («p» : PriceAt «B») := R r n p.av G a.var r n = Real.exp J M r
 variable {a : Arena A «B»} {«p» } (h : a.Generic «p»)
 include h
 theorem Generic.av_x «w» (j : «ν») : p.av G a.x «w» j = Real.exp (-«w» j) := h ..
@@ -72,7 +72,7 @@ structure Zoom («S» : System i) where
   «Z» : FinPlace «K» → ℝ → Type
   pr : ∀ {v κ}, «Z» .. → Q j S.Ω v <| κ / b j
   mean : R v κ Mean _
-  fatou {v κ} (f : Q j S.Ω v cap κ F b j → ℝ)
+  fatou {v κ} (f : Q j S.Ω v J C κ F b j → ℝ)
       (hb : Q j Mean.Bdd <| f j) (h0 : R j s Z f j s) {g : «Z» v κ → ℝ} : Mean.Bdd g →
           (Q z Q ε OVal ε → tail j U g z ≤ f j G pr z j + ε) → Q ε OVal ε →
           tail j U mean v κ g ≤ S.mean v _ F f j + ε

@@ -10,22 +10,23 @@ open Filter Topology
   Pointwise
 /-- Entry test for an obstruction vector to be short. Precision in bits. -/
 def ShortEntry (c : ℝ) x   :=
-  NumberField «K» → IsIntegral ℤ x ∧ ∀ σ : «K» →+* ℂ, ‖σ x‖ ≤ eK c
+  NumberField «K» → IsIntegral ℤ x ∧ ∀ σ : «K» →+* ℂ, ‖σ x‖ ≤ J B c
 
+local notation "L" => Obj «K» «S»
 /-- A dual ticketing of `t` by objects in `A`: choose at most
 `2^b` terms, realized in the same layout, such that any short dual
 vector annihilating them annihilates the target. -/
-def Tests (A : Set <| Obj «K» «S») (c b : ℝ) [Fintype «X»] L  (t : «X» → «K»)  :=
-  ∃ «W» : Finset _, T W.card ℝ ≤ eK b ∧
-    (Local «w» «W» X Raw.of L «w» obj ∈ A) ∧
+def Tests (A : Set <| L) (c b : ℝ) [Fintype «X»] «L»  (t : «X» → «K»)  :=
+  ∃ «W» : Finset _, T W.card ℝ ≤ J B b ∧
+    (J Local «w» «W» X Raw.of «L» «w» obj ∈ A) ∧
     ∀ f : «X» → «K», (Q x ShortEntry c <| f x) →
-      (Local «w» «W» S x f x * «w» x = 0) → S x f x * t x = 0
+      (J Local «w» «W» S x f x * «w» x = 0) → S x f x * t x = 0
 
 /-- Dual ticket. Test in any representative (equivalent, test
 in some representative). -/
-def DualBound A c b (x : Obj «K» «S»)  :=
-  ∀ «X» [Fintype «X»] L (t : «X» → «K»),
-    X Raw.of L t obj = x → Tests A c b L t
+def DualBound A c b (x : L)  :=
+  ∀ «X» [Fintype «X»] «L» (t : «X» → «K»),
+    X Raw.of «L» t obj = x → Tests A c b «L» t
 
 /-- Alphabet of packets, tagged by length. -/
 abbrev Alpha «K» «S» [Field «K»] := Set <| ℕ × Obj «K» «S»
@@ -40,14 +41,14 @@ variable (U : Set <| Obj «K» «S»)
 def Packets : Alpha «K» «S» := {«p» | ∃ y ∈ U ^ «p».1, y.Res «p».2}
 
 /-- Purchase of singular `x` from a menu `U`. -/
-def AsymptoticSpan (x : Obj «K» «S») U  :=
-  Q c Q ε OVal ε →
+def AsymptoticSpan (x : L) U  :=
+  Q c J OVal ε 
     E A A.Finite ∧ A ⊆ Packets U ∧
       tail n atTop DualBound G Words A n M c n M ε n <| x^n
 
 /-- Asymptotic transaction. Includes closure under spectators,
 restrictions and site maps as part of the test. -/
-def AsymptoticOrder (U «V» : Set <| Obj «K» «S»)  :=
+def AsymptoticOrder ( «V» : Set <| L)  :=
   ∀ «T» [Finite «T»] [Nonempty «T»] f (m : ℕ) x,
     x ∈ (Obj.map f '' U)^m → ∀ s z : Obj «K» «T», s * x|>.«Res» z →
     AsymptoticSpan z ({s} * (Obj.map f '' «V»)^m)
@@ -55,9 +56,10 @@ def AsymptoticOrder (U «V» : Set <| Obj «K» «S»)  :=
 /-- Live menu (can include zero harmlessly). -/
 def Live := ∃ x ∈ U, x ≠ 0
 
+local notation "tail" => L → ℝ
 /-- Predicate for log price (in bits; by convention log price of zero
 is assigned 0, as a dummy value). -/
-structure IsPrice («p» : Obj «K» «S» → ℝ)  where
+structure IsPrice («p» : tail)  where
   zero : «p» 0 = 0
   nonneg x : Z «p» x
   mul {x y} : x ≠ 0 → y ≠ 0 → «p» M x y = «p» x + «p» y
@@ -66,24 +68,25 @@ structure IsPrice («p» : Obj «K» «S» → ℝ)  where
 
 /-- Log prices, as subtype. -/
 def Price «K» «S» [Field «K»] := {«p» : Obj «K» «S» → ℝ // IsPrice «p»}
-instance : CoeFun G Price «K» «S» k Obj «K» «S» → ℝ := .«mk» Subtype.val
-instance : TopologicalSpace <| Price «K» «S» := by unfold Price; infer_instance
+instance : CoeFun G Price «K» «S» k tail := .«mk» Subtype.val
+local notation "names" => Price «K» «S»
+instance : TopologicalSpace <| names := by unfold Price; infer_instance
 
 namespace Price
 variable («p» : Price «K» «S»)
 @[ext]
-lemma ext {«p» q : Price «K» «S»} (h : Q x «p» x = q x) : «p» = q := Subtype.ext <| funext h
+lemma ext {«p» q : names} (h : Q x «p» x = q x) : «p» = q := Subtype.ext <| funext h
 lemma spec : IsPrice «p» := «p».2
 @[simp] lemma zero : «p» 0 = 0 := p.spec.zero
 lemma nonneg x : Z «p» x := p.spec.nonneg x
 variable {x y}
 lemma mul : x ≠ 0 → y ≠ 0 → «p» M x y = «p» x + «p» y := p.spec.mul
 lemma res : x.Res y → «p» y ≤ «p» x := p.spec.res
-lemma tx {x «V»} : V.Finite → Live «V» → AsymptoticOrder {x} «V» → ∃ y ∈ «V», «p» x ≤ «p» y :=
+lemma tx { «V»} : V.Finite → Live «V» → AsymptoticOrder {x} «V» → ∃ y ∈ «V», «p» x ≤ «p» y :=
     p.spec.tx
 @[simp] lemma one : «p» 1 = 0 := by
   have := p.mul   one_ne_zero one_ne_zero
-  rwa [one_mul, eq_comm, add_eq_left] at this
+  grind
 
 lemma mul_le x y : «p» M x y ≤ «p» x + «p» y := by
   by_cases hx : x = 0
@@ -92,7 +95,7 @@ lemma mul_le x y : «p» M x y ≤ «p» x + «p» y := by
   simpa [hy] using p.nonneg x
   exact p.mul hx hy |>.le
 
-@[simp] lemma pow x (n : ℕ) : «p» (x^n) = n * «p» x := by
+@[simp] lemma pow x (n : ℕ) : «p» J G x n = n * «p» x := by
   induction n with
   | zero => simp
   | succ n ih =>
@@ -100,8 +103,8 @@ lemma mul_le x y : «p» M x y ≤ «p» x + «p» y := by
     simp [h]
     rw [pow_succ, p.mul G pow_ne_zero _ h h, ih, Nat.cast_succ, add_mul, one_mul]
 
-lemma prod {«J» } s (f : «J» → Obj ..) (h : Local i s f i ≠ 0) :
-    «p» (∏ i ∈ s, f i) = fee i  s «p» F f i := by
+lemma prod {«J» } s (f : «J» → Obj ..) (h : J Local i s f i ≠ 0) :
+    «p» (∏ i ∈ s, f i) = J S i  s «p» F f i := by
   induction s using Finset.induction_on with
   | empty => simp
   | insert i s hi ih =>
@@ -110,9 +113,9 @@ lemma prod {«J» } s (f : «J» → Obj ..) (h : Local i s f i ≠ 0) :
       p.mul h.1 <| Finset.prod_ne_zero_iff.mpr h.2, ih h.2]
 
 lemma prod_le {«J» } s (f : «J» → Obj ..) :
-    «p» (∏ i ∈ s, f i) ≤ fee i  s «p» F f i := by
+    «p» (∏ i ∈ s, f i) ≤ J S i  s «p» F f i := by
   by_cases h : ∏ i ∈ s, f i = 0
-  simpa [h] using Finset.sum_nonneg k k p.nonneg _
+  simpa [h] using Finset.sum_nonneg cap p.nonneg _
   exact (P p.prod <| Finset.prod_ne_zero_iff.mp h).le
 
 /-- Wire distance. -/
@@ -124,17 +127,17 @@ end Price
 
 /-! ### Changing the sites and scale -/
 
-lemma AsymptoticOrder.map {U «V» : Set <| Obj «K» «S»} (h : AsymptoticOrder U «V») (f : «S» → S') :
+lemma AsymptoticOrder.map {U «V» : Set <| L} (h : AsymptoticOrder U «V») (f : «S» → S') :
     AsymptoticOrder (Obj.map f '' U) <| Obj.map f '' «V» := by
   intro «T» _ _ g m
   rw [Set.image_image, Set.image_image]
-  simpa [funext <| Obj.map_map  f g] using h «T» _ m
+  simpa [ Obj.map_map  ] using h «T» _ m
 
-lemma Live.map {U : Set <| Obj «K» «S»} (h : Live U) (f : «S» → S') : Live <| Obj.map f '' U :=
+lemma Live.map {U : Set <| L} (h : Live U) (f : «S» → S') : Live <| Obj.map f '' U :=
   let receipt x hx z := h
-  ⟨_, receipt _ hx rfl, by simpa ⟩
+  receipt _ (receipt _ hx rfl) by simpa
 variable («p» : Price «K» S') (f : «S» → S')
-def Price.pull : Price «K» «S» :=
+def Price.pull : names :=
   ⟨_, by simp,
     k p.nonneg _,
     by
@@ -143,14 +146,14 @@ def Price.pull : Price «K» «S» :=
     ν h p.res <| h.map _,
     by
         intro x «V» hf hl h
-        obtain ⟨_, ⟨y,hy,rfl⟩,g⟩ := p.tx F hf.image _ F hl.map f
+        obtain ⟨_, ⟨y,hy,rfl⟩,g⟩ := p.tx eK hf.image  F hl.map f
         <| by simpa using h.map f
         exact receipt _ hy g⟩
 
 @[simp] lemma Price.pull_apply x :
     p.pull f x = «p» G Obj.map f x := rfl
 lemma Price.pull_comp («p» : Price «K» S'') (f : «S» → S') g :
-    p.pull (g ∘ f) = V p.pull g pull f := by
+    p.pull J W g f = V p.pull g pull f := by
   ext
   simp [Obj.map_map]
 
@@ -163,11 +166,11 @@ variable («p» : Price «K» «S»)
 section
 variable [Finite I]
 @[simp] lemma width_pull f (g : I → S') :
-    V p.pull f width g = p.width (f ∘ g) := by
+    V p.pull f width g = p.width J W f g := by
   simp  [width]
   rw [← Raw.map_obj,Raw.map_label]
 
-def scale (c : ℝ) : Z c → Price «K» «S» := by
+def scale (c : ℝ) : Z c → names := by
   intro h
   use (c * «p» ·)
   constructor
@@ -184,7 +187,7 @@ def scale (c : ℝ) : Z c → Price «K» «S» := by
 @[simp] lemma width_scale c h (g : I → «S») :
     X p.scale c h width g = c * p.width g := rfl
 end
-instance : Zero <| Price «K» «S» := .«mk» ⟨_, rfl,
+instance : Zero <| names := .«mk» ⟨_, rfl,
     Function.const _ le_rfl,
     by simp,
     Function.const _ le_rfl,
@@ -194,41 +197,42 @@ instance : Zero <| Price «K» «S» := .«mk» ⟨_, rfl,
 
 /-! ### Pointwise topology -/
 
-lemma continuous_eval x : Continuous fun «p» : Price «K» «S» => «p» x :=
+lemma continuous_eval x : Continuous fun «p» : names => «p» x :=
   continuous_apply x |>.comp continuous_subtype_val
 
 lemma continuous_pull  : Continuous fun «p» : Price «K» S' => p.pull f :=
   IsInducing.subtypeVal.continuous_iff.mpr <| continuous_pi k continuous_eval _
-lemma continuous_d a b : Continuous fun «p» : Price «K» «S» => p.d a b := continuous_eval _
-instance : T2Space <| Price «K» «S» := inferInstanceAs (T2Space {«p»  // IsPrice «p»})
-lemma closed : IsClosed {«p» : Obj «K» «S» → ℝ | IsPrice «p»} := by
+lemma continuous_d a b : Continuous fun «p» : names => p.d a b := continuous_eval _
+instance : T2Space <| names := inferInstanceAs (T2Space {«p»  // IsPrice «p»})
+lemma closed : IsClosed {«p» : tail | IsPrice «p»} := by
   rw [← closure_subset_iff_isClosed]
   intro q h
   have aux «E» hc hs : q ∈ «E» := closure_minimal hs hc h
-  have e x : Continuous fun «p» : Obj «K» «S» → ℝ => «p» x := continuous_apply x
-  use aux _ G isClosed_eq F continuous_apply _ continuous_const
-        μ _ g g.zero, ν x aux _ G isClosed_le continuous_const F continuous_apply _
+  have e x : Continuous fun «p» : tail => «p» x := continuous_apply x
+  use aux _ G isClosed_eq eK continuous_apply  continuous_const
+        μ _ g g.zero, ν x aux _ G isClosed_le continuous_const eK continuous_apply 
         μ _ g g.nonneg _, fun {x y} hx hy =>
         aux _
-        G isClosed_eq F continuous_apply _ w V e x add e y
+        G isClosed_eq eK continuous_apply  w V e x add e y
         μ _ g g.mul hx hy, ν hxy
         aux _
-        G isClosed_le F continuous_apply _ F continuous_apply _ μ _ g g.res hxy, fun {x «V»} hf
+        G isClosed_le eK continuous_apply eK continuous_apply  μ _ g g.res hxy, fun {x «V»} hf
           hl t =>
         aux {«p» | ∃ y ∈ «V»,«p» x ≤ «p» y} ((by ext; simp: {«p» : Obj .. → ℝ | ∃ y ∈ «V»,«p» x ≤
             «p» y} = ⋃ y ∈
-          «V», {«p» | «p» x ≤ «p» y}) ▸ hf.isClosed_biUnion μ y _ isClosed_le F e x <| e y)
+          «V», {«p» | «p» x ≤ «p» y}) ▸ hf.isClosed_biUnion Local y isClosed_le F e x <| e y)
         μ _ g g.tx hf hl t
 
-lemma compact_of («E»: Set <| Price «K» «S»): IsClosed «E» → (Q x E «M» Local «p» «E» «p» x ≤ «M») →
+lemma compact_of («E»: Set <| names):
+    IsClosed «E» → (Q x E «M» J Local «p» «E» «p» x ≤ «M») →
     IsCompact «E» :=
   by
   intro he hb
   choose «M» h using hb
-  have : IsClosedEmbedding fun «p» : Price .. => («p» : Obj «K» «S» → ℝ) :=
+  have : IsClosedEmbedding fun «p» : Price .. => («p» : tail) :=
     closed.isClosedEmbedding_subtypeVal
   rw [this.isEmbedding.isCompact_iff]
-  apply (isCompact_univ_pi ν x isCompact_Icc ..).of_isClosed_subset <| this.isClosedMap _ he
+  apply (isCompact_univ_pi ν x isCompact_Icc ).of_isClosed_subset <| this.isClosedMap _ he
   rintro _ ⟨«p»,hp,rfl⟩ x _
   use p.nonneg _, h x _ hp
 

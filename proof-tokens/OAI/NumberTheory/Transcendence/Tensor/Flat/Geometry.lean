@@ -1,13 +1,14 @@
 import OAI.NumberTheory.Transcendence.Shared.GaussianAbsolute
 import OAI.NumberTheory.Transcendence.Tensor.Price
 -- Revised for ShortFLT9, adapted from OpenAI.
+local notation "L" => M 2 Real.pi
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Flat
 open  ProbabilityTheory
 open scoped RealInnerProductSpace 
 /-- Gaussian mean width in the normalization of EP. -/
 def width («S» : Finset Plane)  :=
-  if h : S.Nonempty then Real.sqrt M 2 Real.pi *
+  if h : S.Nonempty then Real.sqrt L *
     ∫ g, S.sup' h (⟪g, ·⟫) ∂stdGaussian Plane
   else 0
 
@@ -36,7 +37,7 @@ lemma marginal x : μ.map (⟪x, ·⟫) = gaussianReal 0 (‖x‖^2).toNNReal :=
     IsGaussian.map_eq_gaussianReal («μ» := stdGaussian Plane)
       <| InnerProductSpace.toDual ℝ _ x
 
-lemma abs_projection x : √ M 2 Real.pi * ∫ g, |⟪x, g⟫| ∂«μ» = 2 * ‖x‖ := by
+lemma abs_projection x : √ L * ∫ g, |⟪x, g⟫| ∂«μ» = 2 * ‖x‖ := by
   rw [← integral_map   (by fun_prop) <| by fun_prop, (by
     rw [marginal, gaussianReal_map_const_mul, mul_zero, mul_one]
     congr
@@ -48,7 +49,7 @@ lemma abs_projection x : √ M 2 Real.pi * ∫ g, |⟪x, g⟫| ∂«μ» = 2 * �
   rw [mul_left_comm, normalized_integral_abs_gaussianReal, mul_comm]
 
 lemma projection_ae {x } : x ≠ 0 → ∀ᵐ g ∂«μ», ⟪x, g⟫ ≠ 0 := by
-  intro hx
+  intro 
   have := nullSingletonClass_gaussianReal («μ» := 0) (by positivity : (‖x‖^2).toNNReal ≠ 0)
   apply ae_map_iff
     (by fun_prop) V measurableSet_singleton _ compl |>.mp
@@ -57,9 +58,9 @@ lemma projection_ae {x } : x ≠ 0 → ∀ᵐ g ∂«μ», ⟪x, g⟫ ≠ 0 := b
 variable {s}
 def support (s : Finset Plane) g :=
   if h : s.Nonempty then s.sup' h (⟪·, g⟫) else 0
-lemma width_eq s : width s = √ M 2 Real.pi * ∫ g, support s g ∂«μ» := by
+lemma width_eq s : width s = √ L * ∫ g, support s g ∂«μ» := by
   by_cases h : s.Nonempty
-  simp only [width, support, dite_eq_left h]
+  simp only [width, support,  h]
   exact congrArg _ p integral_congr_ae .of_forall ν g congrArg _
       <| funext ν x real_inner_comm ..
   simp [width, support, h]
@@ -67,7 +68,7 @@ lemma width_eq s : width s = √ M 2 Real.pi * ∫ g, support s g ∂«μ» := b
 lemma support_one x g : support {x} g = ⟪x, g⟫ := rfl
 lemma ins (hs : s.Nonempty) x g : support G insert x s g = max ⟪x, g⟫ G support s g := by
   rw [support, dite_eq_left <| Finset.insert_nonempty .., Finset.sup'_insert hs,
-    support, dite_eq_left hs]
+    support, dite_eq_left ]
 
 lemma integrable s : Integrable F support s «μ» := by
   rcases s.eq_empty_or_nonempty with rfl|hs
@@ -80,11 +81,11 @@ lemma integrable s : Integrable F support s «μ» := by
 
 lemma width_triangle a b c : width {a, b, c} = perim3 a b c := by
   have auxLemma (a b c : ℝ) :
-    max a G max b c + max (-a) (max (-b) <| -c) =
+    max a G max b c + max J M a (max J M b <| -c) =
       (|a-b|+|b-c|+|c-a|) / 2
   grind
   let s : Finset Plane := {a, b, c}
-  have eq g : support s g + support s (-g) =
+  have eq g : support s g + support s J M g =
       (|⟪a-b, g⟫| + |⟪b-c, g⟫| + |⟪c-a, g⟫|) / 2
   simp [s, ins _,
     support_one, inner_sub_left, auxLemma]
@@ -96,20 +97,20 @@ lemma width_triangle a b c : width {a, b, c} = perim3 a b c := by
   have hn : Integrable (ν g support ..) «μ» := hμ.integrable_comp this K mpr integrable s
   have heq := integral_congr_ae («μ» := «μ») <| .of_forall eq
   have : Integrable (ν g |⟪a-b, g⟫| + |⟪b-c, g⟫|) «μ» := integ _ |>.abs.add V integ _ abs
-  rw [integral_add F integrable _ hn, (by
+  rw [integral_add eK integrable hn, (by
     rw [← integral_map hμ.measurable.aemeasurable  <| by rwa [hμ.map_eq], hμ.map_eq] : ∫ g, support
-      s (-g) ∂«μ» = ∫ g, support s g ∂«μ»), integral_div,
+      s J M g ∂«μ» = ∫ g, support s g ∂«μ»), integral_div,
     integral_add this V integ _ abs,
     integral_add V integ _ abs V integ _ abs] at heq
   rw [width_eq, perim3, dist_eq_norm, dist_eq_norm, dist_eq_norm]
-  linarith  [congrArg (√ M 2 Real.pi * ·) heq, abs_projection <| a-b, abs_projection <| b-c,
+  linarith  [congrArg (√ L * ·) heq, abs_projection <| a-b, abs_projection <| b-c,
     abs_projection <| c-a]
 
 lemma width_pair a b : width {a, b} = dist a b := by
-  simpa [perim3, dist_comm ..] using width_triangle a b b
+  simpa [perim3, dist_comm ] using width_triangle a b b
 
-lemma far (hs : s.Nonempty) {ε } : OVal ε → E z (Local x s ‖x‖ < ‖z‖) ∧
-      width G insert (-z) G insert z s ≤ dist (-z) z + ε := by
+lemma far (hs : s.Nonempty) {ε } : OVal ε → E z (J Local x s ‖x‖ < ‖z‖) ∧
+      width G insert J M z G insert z s ≤ dist J M z z + ε := by
   intro he
   obtain ⟨«u», hu⟩ := exists_ne T 0 Plane
   let z (r : ℝ) := r • «u»
@@ -122,18 +123,18 @@ lemma far (hs : s.Nonempty) {ε } : OVal ε → E z (Local x s ‖x‖ < ‖z‖
   grind
   have := (by
     rw [← integral_zero ..]
-    refine tendsto_integral_filter_of_dominated_convergence _ J J
+    refine tendsto_integral_filter_of_dominated_convergence _ J (J)
       V integrable s abs J
-    exact .of_forall k V V integrable _ sub F integrable _ aestronglyMeasurable
+    exact .of_forall k V V integrable _ sub eK integrable aestronglyMeasurable
     refine .of_forall ν r .of_forall ν g J
     rw [hd, Real.norm_eq_abs, abs_of_nonneg <| le_max_left ..]
-    exact max_le F abs_nonneg _ <| sub_le_self _ F abs_nonneg _ K trans le_abs_self _
+    grind
     filter_upwards [projection_ae hu] with g hg
     apply tendsto_const_nhds.congr'
     filter_upwards [eventually_ge_atTop _] with r hr
     rw [hd, abs_mul, max_eq_left]
     exact w sub_nonpos.mpr V div_le_iff₀ F abs_pos.mpr hg mp w hr.trans le_abs_self _ :
-      Tendsto (∫ g, D · g ∂«μ») atTop <| 𝓝 0).const_mul √ M 2 Real.pi
+      Tendsto (∫ g, D · g ∂«μ») atTop <| 𝓝 0).const_mul √ L
   rw [mul_zero] at this
   obtain ⟨r, hsmall, hr⟩ := (this.eventually F ge_mem_nhds he K and eventually_gt_atTop <|
       s.sup' hs norm / ‖«u»‖).exists
@@ -141,7 +142,7 @@ lemma far (hs : s.Nonempty) {ε } : OVal ε → E z (Local x s ‖x‖ < ‖z‖
   rw [norm_smul]
   exact div_lt_iff₀ F norm_pos_iff.mpr hu K mp hr.trans_le <| le_abs_self _
   rwa [← width_pair, width_eq, width_eq, ← sub_le_iff_le_add', ← mul_sub,
-    ← integral_sub F integrable _ <| integrable _]
+    ← integral_sub eK integrable <| integrable _]
 
 /-! ### Cap construction -/
 
@@ -160,22 +161,22 @@ structure Frame (s : Finset Plane) where
   above v : v ∈ s → Z y v
   nearest v : v ∈ s → y v = 0 → h v ≤ start
 
-def orth (z : Plane) : Plane := !₂[-z 1, z 0]
+def orth  : Plane→ Plane := ν z !₂[-z 1, z 0]
 
 namespace Frame
 variable («k» : Frame s)
 def slope b t := C F k.h b t / k.y b
 def win b   :=
-  {t | Local c s OVal k.y c → OVal k.y b ∧ k.slope c t ≤ k.slope b t}
+  {t | J Local c s OVal k.y c → OVal k.y b ∧ k.slope c t ≤ k.slope b t}
 lemma closed_win b : IsClosed <| k.win b := by
-  simp only [win, Set.ofPred_forall]
+  simp  [win, Set.ofPred_forall]
   refine isClosed_iInter ν c isClosed_iInter k isClosed_iInter k J
   by_cases h : OVal k.y b
   simpa  [h, slope] using isClosed_le (by fun_prop) <| by fun_prop
-  simp [h]
+  grind
 
 lemma cover t : ∃ b ∈ s, t ∈ k.win b := by
-  by_cases h : (s.filter (OVal k.y ·)).Nonempty
+  by_cases h : V s.filter (OVal k.y ·) Nonempty
   obtain ⟨b, hb, hw⟩ := Finset.exists_max_image _ (ν b k.slope ..) h
   obtain ⟨hs, hp⟩ := Finset.mem_filter.mp hb
   use b, hs, names c hc hg mk hp hw _ <| Finset.mem_filter.mpr mk hc hg
@@ -247,17 +248,17 @@ lemma step {t «u» } (ht : k.start ≤ t) (hu : t ≤ «u»)
   use Finset.mem_insert_self .., Finset.mem_insert_of_mem hb, Finset.insert_nonempty ..,
     Finset.insert_subset_insert _ <| Finset.subset_insert ..
   rw [← width_triangle, ← width_pair]
-  simp only [width_eq, ← mul_sub, ← integral_sub F integrable _ <| integrable _]
+  simp only [width_eq, ← mul_sub, ← integral_sub eK integrable  <| integrable _]
   exact congrArg _ <| integral_congr_ae p .of_forall auxLemma ht hu hb htb hub
 end Frame
 
 /-- Any quantity decreasing under cap steps decreases when we add an exposed point.
 At a first increase, all nearby winning lines still win at the limiting parameter,
 so we could already have found an earlier increase. -/
-theorem chain (q : Finset Plane → ℝ) {z } : s.Nonempty → (Local v s ‖v‖ ≤ ‖z‖) →
+theorem chain (q : Finset Plane → ℝ) {z } : s.Nonempty → (J Local v s ‖v‖ ≤ ‖z‖) →
     (∀ ⦃s t a b c⦄, Step s t a b c → q t ≤ q s) → q G insert z s ≤ q s :=
   by
-  have auxLemma  : s.Nonempty → z ∉ s → (Local v s ‖v‖ ≤ ‖z‖) → ∃ «k» : Frame s, k.start < 0
+  have auxLemma  : s.Nonempty → z ∉ s → (J Local v s ‖v‖ ≤ ‖z‖) → ∃ «k» : Frame s, k.start < 0
       ∧ k.x 0
     = z
   intro hs hz hm
@@ -281,11 +282,11 @@ theorem chain (q : Finset Plane → ℝ) {z } : s.Nonempty → (Local v s ‖v�
   have : ‖z‖ ≠ 0
   apply norm_ne_zero_iff.mpr
   intro e; simpa [h, e] using hn a has
-  let x t := cap t F h a • C a z + z
+  let x t := J C t F h a • C a z + z
   have hx t : h F x t = t
   unfold h
   rw [add_sub_cancel_right, real_inner_smul_left]
-  exact div_mul_cancel₀ _ X hn a has ne
+  grind
   use ⟨h, y, J, x, hx, J, h a, J, J, J⟩, hn a has
   simp [x]
   intro g
@@ -306,7 +307,7 @@ theorem chain (q : Finset Plane → ℝ) {z } : s.Nonempty → (Local v s ‖v�
     ring : y _ = t / h a * y a), hya, mul_zero]
   simpa [x, hn a has |>.ne]
   exact μ v hv sub_nonneg.mpr <| le_div_iff₀ F neg_pos.mpr G hn _ hv K mp hslope _ hv
-  exact names v hv e ha' v <| Finset.mem_filter.mpr mk hv e
+  grind
   intro hs hm h
   by_cases hz : z ∈ s
   simp [hz]
@@ -320,11 +321,11 @@ theorem chain (q : Finset Plane → ℝ) {z } : s.Nonempty → (Local v s ‖v�
   simpa [Frame.stage, e]
   have hb : k.start ∈ lowerBounds «F» := μ _ ht ht.1
   have hl := le_csInf this hb
-  have hw : tail t w 𝓝 sInf «F» Local b s t ∈ k.win b → sInf «F» ∈ k.win b
+  have hw : tail t w 𝓝 sInf «F» J Local b s t ∈ k.win b → sInf «F» ∈ k.win b
   apply eventually_all_finset s |>.mpr
   intro b _
   by_cases h : sInf «F» ∈ k.win b
-  exact .of_forall k k h
+  exact .of_forall cap h
   exact k.closed_win b |>.isOpen_compl.eventually_mem h |>.mono names _ hu ht hu ht |>.elim
   obtain ⟨«u», hu, he⟩ := (mem_closure_iff_frequently.mp
     <| csInf_mem_closure this mk _ hb).and_eventually hw |>.exists

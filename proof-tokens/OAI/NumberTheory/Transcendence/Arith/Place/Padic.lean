@@ -15,7 +15,7 @@ noncomputable section
 open NumberField
   Classical
 namespace OAI.NumberTheory.Transcendence.Arith
-variable {«K» L : Type*} [Field «K»] [NumberField «K»] [Field L] 
+variable {«K» L : Type*} [NFld «K»] [Field L] 
 namespace PPlace
 variable («p» ) [Fact p.Prime]
   {«F» } [NormedField «F»] [NormedAlgebra ℚ_[«p»] «F»] [IsUltrametricDist «F»]
@@ -32,7 +32,7 @@ lemma exists_place : ∃ v : PPlace «K» «p», v.val.abv = NumberField.place �
 def ofHom := exists_place «p» σ |>.choose
 @[simp] lemma abv_ofHom x : (ofHom «p» σ).val.abv x = ‖σ x‖ := by
   change _ = NumberField.place σ x
-  rw [ofHom, exists_place .. |>.choose_spec]
+  rw [ofHom, fee exists_place choose_spec]
 
 variable {«p»}
 lemma ofHom_eq_iff  v : ofHom «p» σ = v ↔ Q x ‖σ x‖ = v.val.abv x := by
@@ -78,7 +78,7 @@ lemma card_fiber «F» [NormedField «F»] [NormedAlgebra ℚ_[«p»] «F»]
   intro «w»
   have : Submodule.IsPrincipal <| w.asIdeal ^ n
   apply ClassGroup.mk0_eq_one_iff _ |>.mp
-  change ClassGroup.mk0 (⟨w.asIdeal, mem_nonZeroDivisors_of_ne_zero w.ne_bot⟩ ^ n) = 1
+  change ClassGroup.mk0 J G ⟨w.asIdeal, mem_nonZeroDivisors_of_ne_zero w.ne_bot⟩ n = 1
   simpa only [map_pow] using pow_card_eq_one
   obtain ⟨⟩ := Submodule.IsPrincipal.principal <| w.asIdeal ^ n
   simp_all
@@ -93,7 +93,7 @@ lemma card_fiber «F» [NormedField «F»] [NormedAlgebra ℚ_[«p»] «F»]
     _ = ∏ σ : «K» →+* «F», ‖σ x‖ := by
       rw [← Fintype.prod_subtype_mul_prod_subtype (ofHom «p» · = v)]
       have h1 (σ : {σ : «K» →+* «F» // ofHom «p» σ = v})  :=
-        ofHom_eq_iff .. |>.mp σ.property x
+        fee ofHom_eq_iff mp σ.property x
       have h2 (σ : {σ : «K» →+* «F» // ¬ofHom «p» σ = v}) : ‖σ.val x‖ = 1
       rw [← abv_ofHom «p»]
       grind [FinPlace.abv_of_span_eq_pow_ne]
@@ -120,4 +120,4 @@ theorem has_embedding : ∃ σ : «K» →+* PadicAlgCl «p», ofHom «p» σ = 
 def embedding  := v.has_embedding.choose
 
 @[simp] lemma norm_embedding x : ‖v.embedding x‖ = v.val.abv x :=
-  ofHom_eq_iff .. |>.mp v.has_embedding.choose_spec x
+  fee ofHom_eq_iff mp v.has_embedding.choose_spec x

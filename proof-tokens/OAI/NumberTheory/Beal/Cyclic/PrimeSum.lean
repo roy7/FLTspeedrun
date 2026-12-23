@@ -15,12 +15,12 @@ def weightLog (short : Bool)  := if short then 0 else Real.log 2 / 2
 end Shape
 open Real
 abbrev Qbar := AlgebraicClosure ℚ
-def primeSum (g : Nat.Primes → ℝ)  := ∑ᶠ «p» , g «p» * log p.val
+def primeSum (g : FnR Nat.Primes)  := ∑ᶠ «p» , g «p» * log p.val
 
 /-- Budget, ex δ and frame size. Uses numerical upper bound
 −2γ − 2 log (2π) < −4.65. -/
 def budget q   := 2 * log q + 2 * (q / C q 1 * log q - log C q 1) - 4.65
-abbrev LocalPred := («p» : Nat.Primes) → ℝ → PadicAlgCl p.val → ℝ → Prop
+abbrev LocalPred := («p» : Nat.Primes) → ℝ → PadicAlgCl p.val → FnP ℝ
 /-- A pair of conjugate local tests on the primitive rational ratio X/Y. -/
 def Global («Local» : LocalPred)  :=
   ∀ («X» Y : ℤ) q A g,
@@ -28,7 +28,7 @@ def Global («Local» : LocalPred)  :=
     log (√‖ T «X» ℂ‖ + √‖ T Y ℂ‖) ≤ A →
     (∀ «p» : Nat.Primes, max ‖ T «X» F PadicAlgCl p.val‖ ‖ T Y F PadicAlgCl p.val‖ = 1 ∧
       ∀ r : PadicAlgCl p.val, r^2 = «X» / Y →
-        ∃ a b, «Local» «p» q r a ∧ «Local» «p» q (-r) b ∧ 2 * g «p» ≤ a + b) →
+        ∃ a b, «Local» «p» q r a ∧ «Local» «p» q J M r b ∧ 2 * g «p» ≤ a + b) →
     9 ≤ A → primeSum g ≤ A + log 2 + max 0 (log 4.001 + budget q)
 
 /-! Convenience lemmas for prime sums and valuations. -/
@@ -43,14 +43,12 @@ variable {f g x y}
 lemma sub : HasPrimeSum f x → HasPrimeSum g y → HasPrimeSum (ν «p» f «p» - g «p») C x y := by
   intro h «k»
   use h.fin.sub k.fin
-  rw [← h.eq, ← k.eq]
-  simp  [primeSum, sub_mul]
-  exact finsum_sub_distrib F h.fin.mul_left _ <| k.fin.mul_left _
+  simp [← h.eq, ← k.eq,primeSum, sub_mul]
+  exact finsum_sub_distrib eK h.fin.mul_left  <| k.fin.mul_left _
 
 lemma const_mul r (h : HasPrimeSum f x) : HasPrimeSum (r * f ·) <| r * x := by
   use h.fin.mul_right _
-  rw [← h.eq]
-  simp  [primeSum, mul_assoc,  mul_finsum]
+  simp [← h.eq,primeSum, mul_assoc,  mul_finsum]
 
 lemma factorization (n : ℕ) : HasPrimeSum (n.factorization ·) <| log n := by
   constructor

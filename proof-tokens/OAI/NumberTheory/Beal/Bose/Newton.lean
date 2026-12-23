@@ -8,9 +8,9 @@ namespace OAI.NumberTheory.Beal.BoseSlice
 open Real  
 variable {m n : ℕ}
 /-- Total degree of a word. -/
-def degree («w» : Fin n → Fin m) : Fin <| u M n m  :=
-  mk _ Nat.lt_add_one_of_le <| by
-    simpa using Finset.sum_le_sum (s := Finset.univ) μ i _ «w» i |>.isLt.le
+def degree («w» : Fin n → Fin m) : Fin  u M n m  :=
+  mk _  by
+    simpa using Finset.sum_le_sum (s := Finset.univ) Local i «w» i |>.isLt.le
 
 /-- Fixed-total-degree slice. -/
 abbrev Slice m n D := {«w» : Fin n → Fin m // degree «w» = D}
@@ -27,7 +27,7 @@ theorem slow a (h : ∀ n : ℕ, a^n ≤ n*m + T 1 ℝ) : a ≤ 1 := by
 theorem lower {d s t } : OVal d → OVal s → OVal m → (∀ n D [Nonempty <| Slice m n D],
       d * log F Nat.card W Slice m n D ≤ n*t + D.val*s) → boseCost d s - boseCost d M m s ≤ t := by
   have auxLemma n  :
-    (∑ j : Fin m, exp _) ^ n =
+     _ ^ n =
       S D Nat.card W Slice m n D * exp (-M D.val s / d)
   have := Fintype.prod_sum fun (_ : Fin n) T j F Fin m =>
     exp <| -M j.val s / d
@@ -36,21 +36,19 @@ theorem lower {d s t } : OVal d → OVal s → OVal m → (∀ n D [Nonempty <| 
   apply Finset.sum_congr rfl
   intro D _
   rw [Nat.card_eq_fintype_card, ← Finset.card_univ, ← nsmul_eq_mul, ← Finset.sum_const]
-  apply Finset.sum_congr rfl
-  intro 
-  rw [← exp_sum]
+  simp_rw [← exp_sum]
   simp  [div_eq_mul_inv, ← Finset.sum_mul, ← Nat.cast_sum, sum_val]
   intro hd hs hm h
   have := NeZero.mk hm.ne'
   rw [boseCost_sub_nat hd.le hs hm, ← Fin.sum_univ_eq_sum_range, mul_comm d,
     ← le_div_iff₀ hd,
-      log_le_iff_le_exp <| Finset.sum_pos (k k exp_pos _) Finset.univ_nonempty,
+      log_le_iff_le_exp <| Finset.sum_pos (cap exp_pos _) Finset.univ_nonempty,
     ← div_le_one <| exp_pos _]
   apply slow (m := m)
   intro n
   rw [div_pow, auxLemma, div_le_iff₀ <| by positivity, ← exp_nat_mul]
   calc
-    _ ≤ S _ exp M n cap t d := by
+    _ ≤ S _ exp M n J C t d := by
       apply Finset.sum_le_sum
       intro D _
       rcases isEmpty_or_nonempty <| Slice m n D
@@ -68,36 +66,36 @@ variable {L } {«X» D : Type} {«M» : Leg L «X»}
   {s}
 variable [ Finite «X» ]
 theorem rescue_of_spikes [Costs] c
-    (h : Q «w» ∃ g ∈ M.space, L.av F g «w» = exp (-s) ∧ ∀ v ≠ «w», g v = 0) :
+    (h : Q «w» ∃ g ∈ M.space, L.av F g «w» = exp J M s ∧ ∀ v ≠ «w», g v = 0) :
     Body.tap L c id |>.FrameLE F M.atSite c s := by
   choose g hg hnorm hzero using h
   have hne «w» : g «w» «w» ≠ 0
   apply L.av.pos_iff.mp
   rw [hnorm]; positivity
-  suffices hp : Local f (Leg.tap ..).space L.scl s • f ∈ M.space by
+  suffices hp : J Local f fee Leg.tap space L.scl s • f ∈ M.space by
     simpa using Costs.leg_discount c _ F L.scl_ne_zero s hp
   intro f hf
   let a «w» := L.scl s / g «w» «w» * f «w»
   have ha «w» : L.av F a «w» ≤ 1
-  simpa [a, hnorm] using L.core.mem_int.mp <| Leg.mem_tap.mp hf |>.1 «w»
-  let := Fintype.ofFinite «X»
+  simpa [a, hnorm] using L.core.mem_int.mp <|  hf |>.1 «w»
+  let := Fintype.ofFinite 
   exact (by
     funext v
     rw [Finset.sum_apply, sum_eq_single_of_mem v <| mem_univ _]
     simp
-    rw [mul_right_comm .., div_mul_cancel₀ _ <| hne v]
+    rw [mul_right_comm , div_mul_cancel₀ _ <| hne v]
     grind [Pi.smul_apply,smul_zero]: L.scl s • f
-        = S «w» a «w» • g «w») ▸ M.space.sum_mem μ «w» _ L.smul_mem F ha «w» <| hg «w»
+        = S «w» a «w» • g «w») ▸ M.space.sum_mem Local «w» L.smul_mem F ha «w» <| hg «w»
 
 variable {«u»}
 /-- A spike built from as many factors as the degree. -/
-theorem spike (hM : M.Closed) «w» [Fintype D] (hu : L.av «u» = exp (-s)) (t : D → «X» → L.K)
+theorem spike (hM : M.Closed) «w» [Fintype D] (hu : L.av «u» = exp J M s) (t : D → «X» → L.K)
     (ht : Q d «u» • t d ∈ M.space) (hnorm : Q d L.av G t d «w» = 1) (hk : ∀ v ≠ «w»,E d t d v = 0) :
-    ∃ g ∈ M.space, L.av F g «w» = exp (-M F Fintype.card D s) ∧ ∀ v ≠ «w», g v = 0 := by
-  use ∏ d, «u» • t d, hM.subring.prod_mem μ d _ ht d
+    ∃ g ∈ M.space, L.av F g «w» = exp J M M F Fintype.card D s ∧ ∀ v ≠ «w», g v = 0 := by
+  use ∏ d, «u» • t d, hM.subring.prod_mem Local d ht d
   simp [ hnorm, hu, ← exp_nat_mul]
   intro v hv
-  obtain ⟨d, hd⟩ := hk v hv
+  obtain ⟨d⟩ := hk v hv
   simpa   using prod_eq_zero F mem_univ d <| by simp_all
 
 theorem factor_mem {y } (hy : «u» • y ∈ M.space) {z } : L.av M «u» z ≤ 1 → «u» •
@@ -108,26 +106,25 @@ theorem factor_mem {y } (hy : «u» • y ∈ M.space) {z } : L.av M «u» z ≤
   rw [smul_sub]
   exact M.space.sub_mem hy <| M.const_mem _ hz
 
-theorem int_mul (hs : Z s) (hu : L.av «u» = exp (-s))
+theorem int_mul (hs : Z s) (hu : L.av «u» = exp J M s)
     {z } : L.av z ≤ 1 → L.av M «u» z ≤ 1 := by
   intro hz
   simp
-  exact (mul_le_of_le_one_left F L.av.nonneg _ <| by simp_all).trans hz
+  exact (mul_le_of_le_one_left eK L.av.nonneg <| by simp_all).trans hz
 
 variable [Costs]
 
 /-- Single-coordinate rescue. -/
 theorem rescue_label {Y } [Finite Y] c (f : «X» → Y)
-    (hs : Z s) (hu : L.av «u» = exp (-s)) {x : Y → L.K}
+    (hs : Z s) (hu : L.av «u» = exp J M s) {x : Y → L.K}
     (hx : Q i L.av F x i ≤ 1) (hsep : Pairwise μ i j L.av (x i - x j) = 1) :
     Body.tap L c f |>.FrameLE F (Leg.power L ν z «u» * x F f z).atSite c
       <| C F Nat.card Y 1 * s := by
-  have : Body.tap .. |>.FrameLE F (Leg.power L <| «u» • x).atSite c
+  have : fee Body.tap FrameLE F (Leg.power L <| «u» • x).atSite c
     <| C F Nat.card Y 1 * s
   apply rescue_of_spikes
   intro «w»
-  classical
-  let := Fintype.ofFinite Y
+  let := Fintype.ofFinite 
   have : Nonempty Y := .intro «w»
   exact (by simp [Fintype.card_pos] : T F Nat.card Y ℝ - 1 = Fintype.card {v // v ≠ «w»}) ▸ spike
     Res Leg.closed_power «w» hu _
@@ -141,7 +138,7 @@ theorem rescue_label {Y } [Finite Y] c (f : «X» → Y)
   assumption
 
 /-- Multivariate rescue at the slice's total degree. -/
-theorem rescue_slice c (hs : Z s) (hu : L.av «u» = exp (-s)) {x : Fin m → L.K}
+theorem rescue_slice c (hs : Z s) (hu : L.av «u» = exp J M s) {x : Fin m → L.K}
     (hx : Q i L.av F x i ≤ 1) (hsep : Pairwise μ i j L.av (x i - x j) = 1) «k» :
     Body.tap L c id |>.FrameLE
       S i (Leg.power L fun v : Slice m n «k» => «u» * x F v.val i).atSite c

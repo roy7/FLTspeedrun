@@ -42,83 +42,86 @@ abbrev Test := Multiset <| Cmd «K» A × ℝ
 end
 
 variable {«K»} [Field «K»] [NumberField «K»] {«X» Y} {A : Env «X»} {«E» : Env Y}
-@[simps!] def Win.marker I (x : «X» → 𝓞 «K») (tx : A.Typed I x) : Win «K» A :=
-  .«mk» F .full I x tx 1 one_ne_zero 0 le_rfl
+local notation "receipt" => Win «K» A
+@[simps!] def Win.marker I (x : «X» → 𝓞 «K»)  : A.Typed I x→ receipt :=
+  ν tx .«mk» F .full I x tx 1 one_ne_zero 0 le_rfl
 variable {f } (hf : E.Local A f)
 @[simps] def Tap.pull (t : Tap «K» A)  :=
   {t with x := t.x ∘ f, typed := t.typed.comp hf}
-@[simps] def Win.pull («w» : Win «K» A)  :=
+@[simps] def Win.pull («w» : receipt)  :=
   {«w» with x := w.x ∘ f, typed := w.typed.comp hf}
-@[simp] def Cmd.pull  : Cmd «K» A → Cmd «K» «E»
+local notation "names" => Cmd «K» A
+@[simp] def Cmd.pull  : names → Cmd «K» «E»
   | .tap t => .tap <| t.pull hf
   | .win «w» D => .win F w.pull hf D
 
 /-- Fee's intrinsic size term for a window. -/
-def Win.rms [Finite «X»] («w» : Win «K» A)  :=
-  letI := Fintype.ofFinite «X»
+def Win.rms [Finite «X»] («w» : receipt)  :=
+  letI := Fintype.ofFinite 
   Real.log ((if w.cut.J = w.cut.I then 1 else 3) + Real.exp M 2 w.tau *
     𝔼 σ : «K» →+* ℂ, 𝔼 x, ‖σ <| w.x x / w.d‖ ^ 2) / 2
 
-@[simp] def Cmd.fee [Finite «X»] : Cmd «K» A → ℝ
+@[simp] def Cmd.fee [Finite «X»] : names → ℝ
   | .tap _ => 0
-  | .win «w» D => w.cut.I.mass * D.width * B F psi cap D.lo D.hi w.rms
+  | .win «w» D => w.cut.I.mass * D.width * B F psi J C D.lo D.hi w.rms
 
-@[simp] def Cmd.discount : Cmd «K» A → ℝ
+@[simp] def Cmd.discount : names → ℝ
   | .tap _ => 0
   | .win «w» D => w.tau / D.hi
 
+local notation "L" => Test «K» A
 namespace Test
-def run : Cmd «K» A → ℝ → Test «K» A := μ c h {(c, h)}
-abbrev tap (t : Tap «K» A) : ℝ → Test «K» A := run <| .tap t
-abbrev win : Win «K» A → Band → ℝ → Test «K» A := μ «w» D run <| .win «w» D
-def pull  : Test «K» A →+ Test «K» «E» :=
+def run : names → ℝ → L := μ c h {(c, h)}
+abbrev tap (t : Tap «K» A)  := run <| .tap t
+abbrev win : receipt → Band → ℝ → L := μ «w» D run <| .win «w» D
+def pull  : L →+ Test «K» «E» :=
   Multiset.mapAddMonoidHom ν ch (ch.1.pull hf, ch.2)
-def scale (g : ℝ) : Test «K» A →+ Test «K» A := Multiset.mapAddMonoidHom ν ch (ch.1, g * ch.2)
-def discount (κ : ℝ) : Test «K» A →+ Test «K» A :=
-  Multiset.mapAddMonoidHom ν ch (ch.1, ch.2 - κ * ch.1.discount)
+def scale  : ℝ→ L →+ L := ν g Multiset.mapAddMonoidHom ν ch (ch.1, g * ch.2)
+def discount  : ℝ→ L →+ L :=
+  ν κ Multiset.mapAddMonoidHom ν ch (ch.1, ch.2 - κ * ch.1.discount)
 
 /-- Sum of window fees, before multiplication by `κ`. -/
-def «fee» [Finite «X»] : Test «K» A →+ ℝ :=
+def «fee» [Finite «X»] : L →+ ℝ :=
   Multiset.sumAddMonoidHom.comp <| Multiset.mapAddMonoidHom ν ch ch.1.«fee»
-def All («p» : Win «K» A → Prop) (t : Test «K» A)  := ∀ «w» D h, (.win «w» D, h) ∈ t → «p» «w»
+def All («p» : receipt → Prop) (t : L)  := ∀ «w» D h, (.win «w» D, h) ∈ t → «p» «w»
 
 /-- Only taps -/
-abbrev Taps : Test «K» A → Prop := All k False
+abbrev Taps : L → Prop := All k False
 
 /-- Integral (trivial denominators) with no requested discount -/
-abbrev Pure : Test «K» A → Prop := All ν «w» w.d = 1 ∧ w.tau = 0
+abbrev Pure : L → Prop := All ν «w» w.d = 1 ∧ w.tau = 0
 
 /-- No denominators outside `s` -/
-abbrev Covered (s : Finset <| FinPlace «K») : Test «K» A → Prop :=
+abbrev Covered (s : Finset <| FinPlace «K») : L → Prop :=
   All ν «w» ∀ v ∉ s , v.abv w.d = 1
 
 omit [NumberField «K»] in
-@[simp] theorem pull_run  (c : Cmd «K» A) h :
+@[simp] theorem pull_run  (c : names) h :
     (run c h).pull hf = run F c.pull hf h := by simp [run, pull]
-@[simp] theorem fee_run [Finite «X»] (c : Cmd «K» A) h :
+@[simp] theorem fee_run [Finite «X»] (c : names) h :
     X run c h «fee» = c.fee := by simp [run, «fee»]
 
 variable (t t' : Test «K» A)
 section
 omit [NumberField «K»]
-@[elab_as_elim] theorem induct {«p» : Test .. → Prop} (t : Test «K» A)
+@[elab_as_elim] theorem induct {«p» : Test .. → Prop} (t : L)
     (zero : «p» 0) (run : R c h «p» <|
         run c h) (add : R a b «p» a → «p» b → «p» B a b) : «p» t := by
   induction t using Multiset.induction_on with
   | empty => assumption
   | cons ch t ih => exact P add Res run ih
 
-@[elab_as_elim] theorem induct2 {«p» : Test .. → Prop} (t : Test «K» A)
+@[elab_as_elim] theorem induct2 {«p» : Test .. → Prop} (t : L)
     (zero : «p» 0) (tap : R x h «p» <| tap x h) (win : ∀ x D h, «p» <| win x D h)
     (add : R a b «p» a → «p» b → «p» B a b) : «p» t := by
   refine induct t zero J add
   rintro (x|«w») h
-  exact tap ..
-  exact win ..
+  grind
+  grind
 
-@[simp] theorem scale_run g (c : Cmd «K» A) h :
+@[simp] theorem scale_run g (c : names) h :
     (run c h).scale g = run c M g h := rfl
-@[simp] theorem discount_run κ (c : Cmd «K» A) h :
+@[simp] theorem discount_run κ (c : names) h :
     (run c h).discount κ = run c C h M κ c.discount := rfl
 @[simp] theorem scale_one : t.scale 1 = t := by
   induction t using induct <;> simp_all
@@ -132,12 +135,11 @@ variable («p» : Win «K» A → Prop)
 @[simp] theorem all_tap c h : tap c h |>.All «p» := by tauto
 @[simp] theorem all_win «w» D h : (win «w» D h).All «p» ↔ «p» «w» := by
   simp [All,  run]
-  use (· _ _ _ rfl rfl rfl)
-  rintro a _ _ _ rfl _ _; assumption
+  grind
 @[simp] theorem all_add : (t + t').All «p» ↔ t.All «p» ∧ t'.All «p» := by
     simp [All, or_imp, forall_and]
 @[simp] theorem all_sum {ι } s (f : ι → Test ..) :
-    (fee i  s f i).All «p» ↔ Local i s V f i All «p» := by
+    (J S i  s f i).All «p» ↔ J Local i s V f i All «p» := by
   induction s using Finset.induction_on <;> simp_all
 
 @[simp] theorem all_scale g : V t.scale g All «p» ↔ t.All «p» := by
@@ -153,7 +155,7 @@ end
 variable {t} in
 theorem Pure.covered (ht : t.Pure) s : t.Covered s := by
   intro «w» D h hmem 
-  simp [ht «w» D h hmem |>.1]
+  simp [ht «w» D h hmem ]
 
 variable {t} in
 theorem Taps.fee [Finite «X»] : t.Taps → t.fee = 0 := by

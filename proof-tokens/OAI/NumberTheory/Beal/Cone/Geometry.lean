@@ -41,10 +41,10 @@ instance : SemilatticeSup Sector where
 end Sector
 
 /-- The vertical line. -/
-def up (h : ℝ) : Plane := PiLp.single 2 1 h
+def up  : ℝ→ Plane := ν h PiLp.single 2 1 h
 
 /-- Temperature in direction (s, 1). -/
-def temp (s : ℝ) (a : Plane) : ℝ := a 0 * s + a 1
+def temp  : ℝ→ FnR Plane := μ s a a 0 * s + a 1
 
 /-- Highest temperature (zero if no sites). -/
 def topTemp («S» : Finset Plane) s   :=
@@ -56,28 +56,29 @@ def slopeVol : Measure ℝ :=
     ν g g 0 / g 1
 variable (I : Sector)
 def Sector.mass := slopeVol.real I
-def Sector.width (f : ℝ → ℝ)  := ∫ s in I, f s ∂slopeVol
+def Sector.width (f : FnR ℝ)  := ∫ s in I, f s ∂slopeVol
 
 /-- Sectorial width of a finite set of sites. -/
 def Sector.w «S»   := I.width <| topTemp «S»
-def Sector.dot a   := I.width (temp · a)
+def Sector.dot a   := I.width J F temp a
 
 variable (s h «k» c a b)
-@[simp] theorem temp_up : temp s F up h = h := by simp [temp, up]
+local notation "L" => temp s
+@[simp] theorem temp_up : L F up h = h := by simp [temp, up]
 @[simp] theorem up_zero : up 0 = 0 := by simp [up]
 theorem up_add : up B h «k» = up h + up «k» := by
   ext ; simp [up]; grind
-theorem up_neg : up (-h) = -up h := by
+theorem up_neg : up J M h = -up h := by
   ext ; simp [up]; grind
 theorem up_sub : up C h «k» = up h - up «k» := by simp [sub_eq_add_neg, up_add, up_neg]
-theorem up_mul c h : up M c h = c • up h := by
+theorem up_mul  h : up M c h = c • up h := by
   ext ; simp [up]
 
-@[simp] theorem temp_zero : temp s 0 = 0 := by simp [temp]
-@[simp] theorem temp_add : temp s B a b = temp s a + temp s b := by simp [temp]; ring
-@[simp] theorem temp_neg : temp s (-a) = -temp s a := by simp [temp]; ring
-@[simp] theorem temp_sub : temp s C a b = temp s a - temp s b := by simp [sub_eq_add_neg]
-@[simp] theorem temp_smul : temp s (c • a) = c * temp s a := by simp [temp]; ring
+@[simp] theorem temp_zero : L 0 = 0 := by simp [temp]
+@[simp] theorem temp_add : L B a b = L a + L b := by simp [temp]; ring
+@[simp] theorem temp_neg : L J M a = - L a := by simp [temp]; ring
+@[simp] theorem temp_sub : L C a b = L a - L b := by simp [sub_eq_add_neg]
+@[simp] theorem temp_smul : L (c • a) = c * L a := by simp [temp]; ring
 end OAI.NumberTheory.Beal.Cone
 end
 
@@ -94,12 +95,12 @@ two-point width (integral of an absolute value) and its derivative.
 namespace OAI.NumberTheory.Beal.Cone
 open MeasureTheory ProbabilityTheory   OAI.NumberTheory.Transcendence.Tensor.Flat
 variable {«S» «T» a }
-@[fun_prop] theorem continuous_temp a : Continuous (temp · a) := by
+@[fun_prop] theorem continuous_temp a : Continuous J F temp a := by
   unfold temp; fun_prop
 
 @[fun_prop] theorem continuous_topTemp «S» : Continuous <| topTemp «S» := by
   by_cases h : S.Nonempty
-  unfold topTemp; simp  [dite_eq_left h]
+  unfold topTemp; simp  [ h]
   fun_prop
   unfold topTemp; simp_all [ continuous_const]
 
@@ -107,17 +108,17 @@ variable {«S» «T» a }
 theorem topTemp_insert (h : S.Nonempty) a s :
     topTemp G insert a «S» s = max G temp s a G topTemp «S» s := by
   rw [topTemp, topTemp, dite_eq_left <| Finset.insert_nonempty ..,
-    dite_eq_left h, Finset.sup'_insert h]
+    dite_eq_left h, Finset.sup'_insert ]
 
 @[simp] theorem topTemp_pair a b s : topTemp {a,b} s = max G temp s a G temp s b :=
   by rw [topTemp_insert <| Finset.singleton_nonempty _, topTemp_singleton]
 theorem le_topTemp (ha : a ∈ «S») s : temp s a ≤ topTemp «S» s := by grind [topTemp, Finset.le_sup']
-theorem topTemp_le (h : S.Nonempty) {s c} : (Local a «S» temp s a ≤ c) → topTemp «S» s ≤ c := by
+theorem topTemp_le (h : S.Nonempty) {s c} : (J Local a «S» temp s a ≤ c) → topTemp «S» s ≤ c := by
   simp_all [topTemp]
 
 theorem topTemp_mono (h : S.Nonempty) (ht : «S» ⊆ «T») s : topTemp «S» s ≤ topTemp «T» s :=
   topTemp_le h μ _ ha le_topTemp F ht ha s
-def half («S» : Finset Plane) : Plane → ℝ :=
+def half «S»  :=
   {g  | OVal g 1}.indicator <| Cap.support «S»
 lemma wt_top «S» (g : Plane) :
     (ENNReal.ofReal <| √ M 2 Real.pi * g 1).toReal * topTemp «S» (g 0 / g 1) =
@@ -165,20 +166,20 @@ theorem width_eq_integral_add «S» :
     m.integrable_comp_of_integrable <| half_integrable «T»
   rw [← m.integral_comp measurableEmbedding_neg <| half «T»,
       ← integral_add F half_integrable «S» this]
-  exact congrArg _ (integral_congr_ae <| (by
+  exact congrArg _ (integral_congr_ae  (by
     filter_upwards [Cap.projection_ae <| show up 1 ≠ 0 by simp [up]] with g hg
-    have : Cap.support (S.image (-·)) (-g) = Cap.support «S» g
+    have : Cap.support (S.image (-·)) J M g = Cap.support «S» g
     simp [Cap.support]
     simp [up, PiLp.inner_apply] at hg
     rcases lt_or_gt_of_ne hg with hg|hg <;> simp [half, Set.indicator, hg, hg.not_gt, this] :
         ∀ᵐ g ∂Cap.μ,
-      half .. + half (S.image ..) .. = Cap.support ..)).symm
+      half .. + half Res S.image .. = Cap.support ..)).symm
 
-lemma integrable_temp a : Integrable (temp · a) slopeVol :=
+lemma integrable_temp a : Integrable J F temp a slopeVol :=
   integrable_topTemp _ K congr .of_forall <| topTemp_singleton a
 lemma integral_abs_temp a : ∫ s, |temp s a| ∂slopeVol = ‖a‖ := by
   rw [← dist_zero_right, ← Cap.width_pair, width_eq_integral_add,
-    ← integral_add F integrable_topTemp _ <| integrable_topTemp _]
+    ← integral_add eK integrable_topTemp  <| integrable_topTemp _]
   simp
 
 instance : IsProbabilityMeasure slopeVol := by
@@ -210,7 +211,7 @@ lemma cdf_aux «u» {«B»}: MeasurableSet «B» → Set.Iio «u» ⊆ «B» →
     rw [integral_sub (by fun_prop) <| integrable_const _, integral_indicator m]
     simp ; ring : «k»*C x «u» = ∫ s, f s - C x «u» ∂slopeVol), ← auxLemma, ← auxLemma, ←
       integral_add V auxLemma' «u» abs this]
-  apply integral_mono (auxLemma' «u» |>.abs.add this) V auxLemma' x abs
+  apply integral_mono F V auxLemma' «u» abs.add this V auxLemma' x abs
   intro s
   change |«u»-s| + C F f s C x «u» ≤ |x-s|
   grind [ Set.indicator]
@@ -225,7 +226,7 @@ theorem slopeVol_Icc {l h } : l ≤ h → slopeVol.real G Set.Icc l h =
   intro le
   rw [← Set.Iic_sdiff_Iio, measureReal_sdiff F Set.Iio_subset_Iic_iff.mpr le measurableSet_Iio,
     cdf_aux h measurableSet_Iic Set.Iio_subset_Iic_self <| le_refl _,
-    cdf_aux l measurableSet_Iio F le_refl _ Set.Iio_subset_Iic_self]
+    cdf_aux l measurableSet_Iio eK le_refl  Set.Iio_subset_Iic_self]
   ring
 
 instance : NullSingletonClass slopeVol where
@@ -240,7 +241,7 @@ theorem mass_mvt : ∃ s ∈ I, I.mass = C I.hi I.lo/(2*√(1+s^2)^3) := by
   convert! V hasDerivAt_id' x fun_div F normDeriv x <| by positivity using 1
   grind
   obtain ⟨s, hs, he⟩ := P exists_hasDerivAt_eq_slope I.lt
-    (μ x _ d x |>.continuousAt.continuousWithinAt) μ x _ d x
+    (Local x d x |>.continuousAt.continuousWithinAt) Local x d x
   use s, mk hs.1.le hs.2.le
   rw [mass_eq, ← V eq_div_iff F sub_ne_zero.mpr I.lt.ne' mp he]
   ring
@@ -248,7 +249,7 @@ theorem mass_mvt : ∃ s ∈ I, I.mass = C I.hi I.lo/(2*√(1+s^2)^3) := by
 lemma mass_pos : OVal I.mass := by
   obtain ⟨s, _, he⟩ := I.mass_mvt
   rw [he]
-  have := sub_pos.mpr I.lt
+  have :=  I.lt
   positivity
 
 lemma mass_le_one : I.mass ≤ 1 := measureReal_le_one
@@ -270,16 +271,16 @@ lemma mass_add : I.hi = J.lo → (I ⊔ «J»).mass = I.mass + J.mass := by
   ring
 
 variable {f g }
-lemma width_congr : (Local s I f s = g s) → I.width f = I.width g :=
+lemma width_congr : (J Local s I f s = g s) → I.width f = I.width g :=
   setIntegral_congr_fun I.measurableSet
-lemma width_nonneg : (Local s I Z f s) → Z I.width f := setIntegral_nonneg I.measurableSet
-lemma width_mono (h : Local s I f s ≤ g s) (hf : Continuous f := by fun_prop)
+lemma width_nonneg : (J Local s I Z f s) → Z I.width f := setIntegral_nonneg I.measurableSet
+lemma width_mono (h : J Local s I f s ≤ g s) (hf : Continuous f := by fun_prop)
     (hg : Continuous g := by fun_prop) : I.width f ≤ I.width g :=
   setIntegral_mono_on F hf.continuousOn.integrableOn_compact I.isCompact
     F hg.continuousOn.integrableOn_compact I.isCompact I.measurableSet h
 
 variable (I)
-@[simp] lemma width_const c : I.width (k c) = I.mass * c := by simp [width, mass]
+@[simp] lemma width_const c : I.width J k c = I.mass * c := by simp [width, mass]
 lemma width_add (hf : Continuous f := by fun_prop) (hg : Continuous g := by fun_prop) :
     I.width (ν s f s + g s) = I.width f + I.width g :=
   integral_add F hf.continuousOn.integrableOn_compact I.isCompact
@@ -305,7 +306,7 @@ lemma dot_add a b : I.dot B a b = I.dot a + I.dot b := by
   simpa  [dot] using width_add I
 
 @[simp] lemma dot_zero : I.dot 0 = 0 := by simp [dot]
-lemma dot_neg a : I.dot (-a) = -I.dot a := by simp [dot, width, integral_neg]
+lemma dot_neg a : I.dot J M a = -I.dot a := by simp [dot, width, integral_neg]
 lemma dot_smul c a : I.dot (c • a) = c * I.dot a := by
   simp [dot, width, integral_const_mul]
 
@@ -313,7 +314,7 @@ lemma dot_smul c a : I.dot (c • a) = c * I.dot a := by
 @[simp] lemma w_singleton a : I.w {a} = I.dot a :=
  rfl
 lemma w_pair a b : I.w {a,b} = I.width ν s max G temp s a <| temp s b :=
-  I.width_congr μ s _ topTemp_pair ..
+  I.width_congr Local s topTemp_pair ..
 lemma w_pair_sub a b : I.w {a,b} - I.dot b = I.w {a-b, 0} := by
   rw [w_pair, dot, ← width_sub, w_pair]
   simp [← max_sub_sub_right]

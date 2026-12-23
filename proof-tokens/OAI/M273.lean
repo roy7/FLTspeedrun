@@ -1,4 +1,4 @@
-import OAI.M139
+import OAI.M147
 import OAI.NumberTheory.Beal.Calibration.PrimedEval
 import OAI.NumberTheory.Beal.Packet.Bounds
 import OAI.NumberTheory.Beal.ProbeCalculus.Residue
@@ -14,24 +14,26 @@ namespace OAI.NumberTheory.Beal.Calibration.Taper
 section
 variable {q}
 
+local notation "names" => Fin q
 /-- Depth to try to reach for a leaf. -/
-def ramp (H : ℝ) (i : Fin q)  := H - H / q * i.val
+def ramp (H : ℝ) (i : names)  := H - H / q * i.val
 variable (a : Angle) (H ) (i : Fin q)
 
+local notation "L" => ramp H
 /-- Depth received in output first jet. -/
-def top₁ := C 1 a.η / 2 * B H G ramp H i
+def top₁ := C 1 a.η / 2 * B H F L i
 
 /-- Depth received in output second jet. -/
-def top₂ := C 1 a.η / 2 * ramp H i
+def top₂ := C 1 a.η / 2 * L i
 variable (a : Angle) (D : Band)
 
 /-- Two-leaf charge at batch index i. -/
-def charge e H «M»  (i : Fin q)  :=
+def charge e H «M»  (i : names)  :=
   e * 2 * V a.leaf D len * max C G ramp H i «M» 0
 
 /-- Two-jet rebate at index i (conservatively: subtract both layer capacities
 through depth d, even if reporting a negative rebate). -/
-def rebate e H d  (i : Fin q)  :=
+def rebate e H d  (i : names)  :=
   e * D.len * (top₁ a H i + top₂ a H i - 2 * d)
 
 /-- Error bound for taper account. -/
@@ -39,17 +41,17 @@ def waste e H «M»  (q : ℕ)  :=
   e * B M D.len (H / q / 2 + «M»^2 / H + 2 * a.η * H) M M 6 a.η H
 variable {H}
 
-theorem ramp_nonneg (h : OVal H) (i : Fin q) : Z ramp H i := by
+theorem ramp_nonneg (h : OVal H) (i : names) : Z L i := by
   rw [ramp, sub_nonneg]
   exact mul_le_mul_of_nonneg_left F Nat.cast_le.mpr i.isLt.le
-    X div_pos h (Nat.cast_pos.mpr <| Fin.pos i) le K trans_eq
+    X div_pos h w Nat.cast_pos.mpr Fin.pos i le K trans_eq
         div_mul_cancel₀ H (Nat.cast_pos.mpr <| Fin.pos i).ne'
 
-theorem ramp_le (h : OVal H) (i : Fin q) : ramp H i ≤ H := by
+theorem ramp_le (h : OVal H) (i : names) : L i ≤ H := by
   apply sub_le_self
   positivity
 
-theorem tops a (h : OVal H) (i : Fin q) :
+theorem tops  (h : OVal H) (i : names) :
     Z top₂ a H i ∧ top₂ a H i ≤ top₁ a H i ∧ top₁ a H i ≤ H := by
   have := ramp_nonneg h i
   have : Z 1 - a.η
@@ -63,18 +65,18 @@ theorem tops a (h : OVal H) (i : Fin q) :
   linear_combination ramp_le h i / 2 + B H Res ramp * a.pos.le / 2
 variable {i j «k» : Fin q}
 
-theorem tops_feed a : OVal H → i.val + j.val = k.val → top₁ a H «k» ≤ C 1 a.η / 2 * (ramp H i
-    + ramp H j) ∧
-    top₂ a H «k» ≤ C 1 a.η / 2 * min G ramp H i G ramp H j := by
+theorem tops_feed a : OVal H → i.val + j.val = k.val → top₁ a H «k» ≤ C 1 a.η / 2 * (L i
+    + L j) ∧
+    top₂ a H «k» ≤ C 1 a.η / 2 * min F L i F L j := by
   intro h hk
-  have : ramp H i + ramp H j = H + ramp H «k»
+  have : L i + L j = H + L «k»
   rw [ramp, ramp, ramp, ← hk, Nat.cast_add]; ring
   rw [this]
   use le_rfl, mul_le_mul_of_nonneg_left
     (le_min (by linarith [ramp_le h j]) <| by linarith [ramp_le h i]) <| by linarith [a.small]
 
 theorem tops_wrap a : i.val + j.val = k.val + q → top₂ a H «k» ≤ C 1 a.η / 2 * (ramp H i
-    + ramp H j) :=
+    + L j) :=
   by
   intro hk
   have : OVal T q ℝ := Nat.cast_pos.mpr <| Fin.pos i
@@ -93,17 +95,17 @@ theorem quad_step «M» z {«u» } : OVal «u» → z - H / 2 + 2 * max C «M» 
   rw [max_eq_right hx]
   linear_combination sq_nonneg <| max C «M» C z «u» 0
   rw [max_eq_left hx, max_eq_left <| by linarith]
-  linear_combination sq_nonneg «u»
+  nlinarith
 
 /-- Accounting for one packet index, all slots and all batch coordinates. -/
 theorem ramp_account a D (h : OVal H) (hq : OVal q) {«M» e }
     (hM : Z «M») (he : Z e) d :
-    ∑ i : Fin q, (charge a D e H «M» i - rebate a D e H d i) ≤
+    ∑ i : names, (charge a D e H «M» i - rebate a D e H d i) ≤
       q * (waste a D e H «M» q - 2 * e * D.len * C «M» d) := by
   have := a.pos
   have := D.len_pos
   calc
-    _ ≤ S i B M M e D.len B C Res ramp cap H 2 M 2 G max C «M» Res ramp 0 C M e B M M M D.len 2
+    _ ≤ S i B M M e D.len B C Res ramp J C H 2 M 2 G max C «M» Res ramp 0 C M e B M M M D.len 2
         a.η H M M 6 a.η H M M M 2 e D.len C «M» d:= by
       apply Finset.sum_le_sum
       intro i _
@@ -125,7 +127,7 @@ theorem ramp_account a D (h : OVal H) (hq : OVal q) {«M» e }
         simp [f, quad, show «u» * q = H from div_mul_cancel₀ _ <| by positivity, max_eq_left hM]
         let := «u»/2
         calc
-          _ ≤ ∑ i : Fin q, B this cap (f u i.val - f i.val) «u» := by
+          _ ≤ ∑ i : names, B this J C (f u i.val - f i.val) «u» := by
             apply Finset.sum_le_sum
             intro 
             simpa [f, ramp, mul_add, sub_sub] using quad_step «M» Res ramp <| by positivity
@@ -134,7 +136,7 @@ theorem ramp_account a D (h : OVal H) (hq : OVal q) {«M» e }
               nsmul_eq_mul, ← Finset.sum_div, Fin.sum_univ_eq_sum_range ν «k» f u «k» - f «k»,
               Finset.sum_range_sub]
           _ ≤ q * this + «M»^2 / «u» := by gcongr
-          _ = _ := by rw [div_div_eq_mul_div]; ring : ∑ i : Fin q, (ramp .. - H / 2 + 2 * max
+          _ = _ := by rw [div_div_eq_mul_div]; ring : ∑ i , (ramp .. - H / 2 + 2 * max
               C «M» G ramp H i 0) ≤
           q * (H / q / 2 + «M»^2 / H))
 end
@@ -145,23 +147,24 @@ variable {ι «u» L}
   {«X» : ι → Type} [Each Finite «X»] [Each Nonempty «X»] {A : Each Env «X»}
   {«J»} {«R» : «J» → Read L A} {e : «J» → ℝ} {«T»}
 
-theorem collect' {s : Finset «J»} (h : Local j s V «R» j UB «T» <| Asymptotic.const «u» <| e j) :
-    s.sup «R» |>.UB «T» <| Asymptotic.const «u» <| s.sum e := by
-  simpa  using Read.ub_finset_sup h |>.mono le_rfl <| Finset.sup_le k k le_rfl
+local notation "L" => Asymptotic.const «u»
+theorem collect' {s : Finset «J»} (h : J Local j s V «R» j UB «T» <| L <| e j) :
+    s.sup «R» |>.UB «T» <| L <| s.sum e := by
+  simpa  using Read.ub_finset_sup h |>.mono le_rfl <| Finset.sup_le cap le_rfl
 variable [Fintype «J»]
 
-theorem collect (h : Q j «R» j |>.UB «T» <| Asymptotic.const «u» <| e j) :
-    Finset.univ.sup «R» |>.UB «T» <| Asymptotic.const «u»  S j e j := collect' μ j _ h j
+theorem collect (h : Q j «R» j |>.UB «T» <| L <| e j) :
+    Finset.univ.sup «R» |>.UB «T» <| L  S j e j := collect' Local j h j
 
-theorem collect_const {c } (h : Q j «R» j |>.UB «T» <| Asymptotic.const «u» c) :
-    Finset.univ.sup «R» |>.UB «T» <| Asymptotic.const «u» <| Fintype.card «J» * c := by
+theorem collect_const {c } (h : Q j «R» j |>.UB «T» <| L c) :
+    Finset.univ.sup «R» |>.UB «T» <| L <| Fintype.card «J» * c := by
   simpa  using collect h
 
 /-- Buy all requests, putting one of them last to claim a rebate. -/
-theorem last_rebate {b } j (h : Q i «R» i |>.UB «T» <| Asymptotic.const «u» <| e i)
+theorem last_rebate {b } j (h : Q i «R» i |>.UB «T» <| L <| e i)
     (h' : Q «S» «T» ≤ «S» → (∀ i ≠ j , «R» i ≤ «S») →
-      V «R» j UB «S» G Asymptotic.const «u» C F e j b) :
-    Finset.univ.sup «R» |>.UB «T» <| Asymptotic.const «u» <| S i e i - b := by
+      V «R» j UB «S» F L C F e j b) :
+    Finset.univ.sup «R» |>.UB «T» <| L <| S i e i - b := by
   classical
   let := Finset.univ.erase j
   rw [show Finset.univ = insert j this by simp [this],
@@ -169,10 +172,10 @@ theorem last_rebate {b } j (h : Q i «R» i |>.UB «T» <| Asymptotic.const «u�
   apply ((h' _ le_sup_left μ i hi le_sup_of_le_right p Finset.le_sup by simp
       [this,hi]).sup_right _ |>.mono le_rfl <| sup_le
         le_rfl le_sup_right).trans
-  simpa  using (collect'  μ i _ h i).sup_left «T»
+  simpa  using (collect'  Local i h i).sup_left «T»
 end
 open NumberField Filter OAI.NumberTheory.Transcendence.Arith Spectral
-variable {«K» : Type} [Field «K»] [NumberField «K»]
+variable {«K» : Type} [NFld «K»]
 
 theorem radical_of_unramified {«p» : ℕ} :
     p.Prime → ¬ T «p» ℤ ∣ discr «K» → IsRadical T «p» F 𝓞 «K» := by
@@ -206,8 +209,9 @@ theorem Aux.radical {s } {v : FinPlace «K»} {y } : Aux s v y → IsRadical T v
   apply radical_of_unramified v.resPrime.property
   rw [← v.intCast_mem, ← v.abv_eq_one_iff]
   simpa using h.unram
+local notation "L" => Module.finrank ℚ «K»
 section
-variable {v : FinPlace «K»} {κ} {L : ScaledModel v κ} {«W» : World L.series}
+variable {v : FinPlace «K»} {κ} {«L» : ScaledModel v κ} {«W» : World L.series}
   {q a D H N} [NeZero N] («J» : L.TaperPack a D H N)
 variable (i : Fin q)
 
@@ -224,16 +228,16 @@ theorem piece_le (h : OVal H) (i : Fin q) τ : piece «J» i τ ≤ Probe.tap F 
 variable {d}
 
 theorem rebate_le [IsGalois ℚ «K»] (h : OVal H) (i : Fin q) : Z d → Asymptotic.const L.U (a.ω
-    * rebate a D G Module.finrank ℚ «K» H d i) ≤
+    * rebate a D L H d i) ≤
       (crop «J» i d).«cap» F up d := by
   intro hd
   change _ ≤ X Finset.univ.sup' Finset.univ_nonempty G piece «J» i defect _
   unfold piece
-  rw [P J.joint _ (k k tops a h i) hd, Asymptotic.const_le, Finset.sum_const,
+  rw [P J.joint _ (cap tops a h i) hd, Asymptotic.const_le, Finset.sum_const,
     Finset.card_univ, ← Nat.card_eq_fintype_card,
     IsGalois.card_aut_eq_finrank, nsmul_eq_mul, rebate,
     show top₁ .. + top₂ .. - 2 * d = top₁ .. - d + C Res top₂ d by ring,
-    mul_comm _ D.len, mul_assoc D.len,  mul_assoc a.ω]
+    mul_comm _ D.len, mul_assoc ,  mul_assoc ]
   have := a.omega_pos
   have := D.len_pos
   gcongr <;> exact le_max_left ..
@@ -248,7 +252,7 @@ theorem has_piece_of_unit (h : OVal H) (i : Fin q) τ (c : 𝓞 «K») : v.abv (
   obtain ⟨h₁,h₂,h₃⟩ := tops a h i
   unfold piece World.HasResidue
   rw [← J.unit τ c hc h₁ h₂ h₃, ← P Probe.pull_focus _ a.mid_le, World.has_pull]
-  use World.has_tap.mpr mk F hx.typed.map _ hx.floor.map _
+  use World.has_tap.mpr mk eK hx.typed.map  hx.floor.map _
   assumption
 
 theorem has_crop (i : Fin q) : W.HasTapMod a.cut d 0 x → (Q τ W.HasResidue
@@ -259,14 +263,14 @@ theorem has_crop (i : Fin q) : W.HasTapMod a.cut d 0 x → (Q τ W.HasResidue
     Finset.apply_sup'_eq_sup'_comp _ (Probe.focus · ..)
       μ «P» «Q» Probe.focus_sup «P» «Q» 0 a.mid_le,
     World.has_sup, World.has_sup']
-  use μ τ _ hx' τ, hx.hasResidue_exact le_rfl
+  use Local τ hx' τ, hx.hasResidue_exact le_rfl
 end
 open WindowPrice BigOperators
 
 variable {s : Input «K»} {q A } [Fintype A]
   («S» : State s q A)
 section
-variable {v : FinPlace «K»} {κ} (L : ScaledModel v κ)
+variable {v : FinPlace «K»} {κ} («L» : ScaledModel v κ)
 open  Matrix
 
 /-- Packet carrying slot τ at index x. -/
@@ -285,17 +289,17 @@ def tintWin :=
 
 /-- Read all transformed leaves through the ramp. -/
 def tint H   :=
-  Finset.univ.sup ν j Finset.univ.sup ν τ Finset.univ.sup ν b tintWin «S» j τ b |>.read L F
+  Finset.univ.sup ν j Finset.univ.sup ν τ Finset.univ.sup ν b tintWin «S» j τ b |>.read «L» F
       S.P.angle.leaf S.band G ramp H j.2 0
 
-variable {L «W» z}
-  (L) [L.WindowLaws]
+variable {«L» «W» z}
+  («L») [L.WindowLaws]
 
 /-- Leaf charge to upgrade from today's markers. -/
 theorem tint_ub [IsGalois ℚ «K»] H :
-    tint «S» L H |>.UB F S.newMarks.read L
+    tint «S» «L» H |>.UB F S.newMarks.read «L»
       <| Asymptotic.const L.U <| ∑ j : A × Fin q,
-        S.P.angle.ω * charge S.P.angle S.band G Module.finrank ℚ «K» H S.top j.2 := by
+        S.P.angle.ω * charge S.P.angle S.band L H S.top j.2 := by
   apply collect
   intro j
   rw [show S.P.angle.ω * charge .. =
@@ -305,7 +309,7 @@ theorem tint_ub [IsGalois ℚ «K»] H :
     grind]
   refine collect_const ν τ collect_const ν b J
   rw [S.P.angle.mass_side b |>.symm]
-  refine tintWin .. |>.read_ub_top L Res le_max_right J |>.mono le_rfl <| by
+  refine fee tintWin read_ub_top «L» Res le_max_right J |>.mono le_rfl <| by
     intro «W» z hz
     rw [Win.sees_read, Band.lid_zero]
     use hz.assigns
@@ -313,7 +317,7 @@ theorem tint_ub [IsGalois ℚ «K»] H :
       Packet.sees_marker, Finset.mem_univ, forall_true_left] at hz
     let x «k» i «w» := τ⁻¹ • S.P.sig W packet s j.1 τ b «k» <| z i «w»
     have hx «k»  := hz.2 j.1 |>.2 τ |>.2 b «k»
-    refine (.sum μ «k» _ hx «k» |>.smul (S.P.angle.leaf S.band |>.window_up ..).toRadial _ :
+    refine (.sum Local «k» hx «k» |>.smul (S.P.angle.leaf S.band |>.window_up ..).toRadial _ :
       L.RealizesProfile «W» _ _ <| S «k» (τ⁻¹ • S.P.stage.M j.2 «k») • x «k»).congr
           <| .of_forall ν i funext ν «w» J
     change _ = τ⁻¹ • signal ..
@@ -323,16 +327,16 @@ theorem tint_ub [IsGalois ℚ «K»] H :
   grind
 end
 section
-variable {v : FinPlace «K»} {κ } {L : ScaledModel v κ}
+variable {v : FinPlace «K»} {κ } {«L» : ScaledModel v κ}
   {H N } [NeZero N] («J» : L.TaperPack S.P.angle S.band H N)
 
 variable {«W» : World L.series} {z}
   (h : OVal H) (hδ : T v.resPrime.val F 𝓞 «K» ∣ S.P.stage.δ)
-  (ht : W.Sees W tint «S» L H z)
+  (ht : W.Sees W tint «S» «L» H z)
 include h hδ ht
 
 /-- The reserve row to fill in last. -/
-def endpoint (s : Input «K») (y : Fin 2) : Letter s.m := .inl <| .inr y
+def endpoint (s : Input «K»)  : Fin 2→ Letter s.m := ν y .inl <| .inr y
 variable {U t}
 
 /-- The endpoint response gets all taper jets. -/
@@ -368,21 +372,21 @@ theorem harvest j {y } (hv : Aux s v y) {d }
   have : W.HasResidue _ <| x _ :=
     (by
       obtain ⟨ha,hb,hc⟩ := tops S.P.angle h j.2
-      have hp : piece .. |>.ScalarStable := (J.stable τ · ha hb hc)
-      exact World.hasResidue_pointwise_sum μ x _ (by
+      have : fee piece ScalarStable := (J.stable τ · ha hb hc)
+      exact World.hasResidue_pointwise_sum Local x (by
           have leaf i b := by
             simp only [tint, World.sees_finset_sup, Win.sees_read, Band.lid_zero, Finset.mem_univ,
               forall_true_left] at ht
             exact ht.2 (x,i) |>.2 τ |>.2 b |>.2
           unfold Packet.out Stage.gate
-          refine World.hasResidue_pointwise_sum μ i _ World.hasResidue_pointwise_sum μ j _ J
+          refine World.hasResidue_pointwise_sum Local i World.hasResidue_pointwise_sum Local j J
           have send c := J.supply τ c
             G leaf i false G leaf j true ha hb hc G ramp_nonneg h i <| ramp_nonneg h j
           split_ifs with he he'
           simpa   using! send 1 p .inl tops_feed S.P.angle h he
           exact send S.P.stage.δ <| .inr mk hδ tops_wrap S.P.angle he'
           exact World.hasResidue_zero : W.HasResidue _
-            μ n «w» S.P.out W packet s x τ j.2 <| z n «w»).smul F hp.focus S.P.angle.mid_le _ :
+            μ n «w» S.P.out W packet s x τ j.2 <| z n «w»).smul F this.focus S.P.angle.mid_le _ :
                 W.HasResidue _
         μ n «w» S.X j G z n «w» p .inl localVal)
   simpa   using this.sub hx
@@ -391,25 +395,25 @@ variable {v H}
 
 /-- Total normalized rebate minus charge, conservatively. -/
 def gain H t   :=
-  2 * Module.finrank ℚ «K» * s.band.len * (S.top - 𝔼 x, S.d x - t) -
-    waste S.P.angle s.band G Module.finrank ℚ «K» H S.top q
+  2 * L * s.band.len * (S.top - 𝔼 x, S.d x - t) -
+    waste S.P.angle s.band L H S.top q
 
 variable [Nonempty A]
   [IsGalois ℚ «K»] [JetAPI «K»] {y U t}
 
-theorem thermal (L : ScaledModel v <| H * S.κ) [L.WindowLaws]
+theorem thermal («L» : ScaledModel v <| H * S.κ) [L.WindowLaws]
     (h : OVal H) (hq : OVal q) (hm : Z S.top) (hv : Aux s v y)
     (hδ : T v.resPrime.val F 𝓞 «K» ∣ S.P.stage.δ) {N } [NeZero N] : v.resPrime.val ^ 2 ∣ N →
         (R x i S.d x + (Act.pure s U t).h i ∈ Set.Icc 0 H) → let a := Act.pure s U t
     L.testPrice.cost (S.oldMarks + S.taps a + S.reserve a N H) ≤
       L.testPrice.cost B S.marks F S.taps a + S.denom * (S.resCost a N H - gain «S» H t) := by
-  have auxLemma (h : OVal H) (hq : OVal q) (hm : Z S.top) t :
+  have  :
     ∑ j : A × Fin q, S.P.angle.ω *
-      charge S.P.angle S.band G Module.finrank ℚ «K» H S.top j.2 -
+      charge S.P.angle S.band L H S.top j.2 -
     ∑ j : A × Fin q, S.P.angle.ω *
-      rebate S.P.angle S.band G Module.finrank ℚ «K» H B F S.d j.1 t j.2
+      rebate S.P.angle S.band L H B F S.d j.1 t j.2
     ≤ S.denom * - gain «S» H t
-  let  := Module.finrank ℚ «K»
+  let  := L
   rw [(by
     rw [gain, Finset.expect_sub_distrib, ← Finset.mul_expect, Finset.expect_sub_distrib,
       Finset.expect_add_distrib]
@@ -421,13 +425,13 @@ theorem thermal (L : ScaledModel v <| H * S.κ) [L.WindowLaws]
   simp only [← mul_sub, ← Finset.mul_sum]
   rw [mul_assoc]
   exact mul_le_mul_of_nonneg_left
-    (ramp_account S.P.angle S.band h hq hm F Nat.cast_nonneg _ _)
+    (ramp_account S.P.angle S.band h hq hm eK Nat.cast_nonneg _)
     S.P.angle.omega_pos.le
   intro hN hd
   apply L.testPrice_le_of_ub
   obtain ⟨«J»⟩ := by
     have := mul_pos h S.κ_pos
-    apply JetAPI.taper L this hv.unram S.P.angle S.band _ H h _ N hN
+    apply JetAPI.taper «L» this hv.unram S.P.angle S.band _ H h _ N hN
     rw [State.band, Band.lo_scale, mul_left_comm _]
     exact mul_le_mul_of_nonneg_left hv.simple S.κ_pos.le
     simpa [State.band,  mul_assoc] using mul_le_mul_of_nonneg_left hv.large this.le
@@ -443,7 +447,7 @@ theorem thermal (L : ScaledModel v <| H * S.κ) [L.WindowLaws]
     have cm : S.P.angle.ω = this.J.mass := S.P.angle.mass_mid.symm
     have ft i : S.P.env.Typed this.I <| f i := S.P.typed _
     let d i := S.d j.1 + a.h i
-    have free i : Read.tapMod this F d i N F f i ≤ V S.taps a read L ⊔ tint «S» L H
+    have free i : Read.tapMod this F d i N F f i ≤ V S.taps a read «L» ⊔ tint «S» «L» H
     refine le_sup_of_le_left <| Read.le_iff.mpr names «W» z hz J
     exact World.sees_tapMod_of F ft i hz.assigns <| State.sees_taps.mp hz |>.2 .. |>.dvd
         <| dvd_zero _
@@ -456,9 +460,9 @@ theorem thermal (L : ScaledModel v <| H * S.κ) [L.WindowLaws]
     intro «R» hR hothers
     rw [State.ask, Test.read_tap, map_sub]
     refine ((Read.tapMod_upgrade_probe  F ft this F dh this F NeZero.ne N dvd_rfl
-      le_sup_right p (ν hd sup_le (Finset.sup'_le_iff .. |>.mpr μ τ _ piece_le «J» h _ τ)
+      le_sup_right p (ν hd sup_le (fee Finset.sup'_le_iff mpr Local τ piece_le «J» h _ τ)
                           p Probe.tap_mono by simp_all) dh this).mono le_rfl
-        <| sup_le (free this |>.trans hR) <| by
+        <| sup_le F V free this trans hR <| by
       intro «W» z hz
       rw [World.sees_read <| by exact .of_forall k V ft this post _]
       use hz.assigns
@@ -467,11 +471,11 @@ theorem thermal (L : ScaledModel v <| H * S.κ) [L.WindowLaws]
         μ i hi (State.sees_ask.mp p hz.mono hothers i hi).2).weaken <| sub_le_sub J J
     rw [cm, mul_assoc]
     exact rebate_le «J» h _ (hd j.1 this).1 : let := Act.pure s U t
-      S.reserve this N H |>.read L |>.UB (V S.taps this read L ⊔ tint «S» L H)
+      S.reserve this N H |>.read «L» |>.UB (V S.taps this read «L» ⊔ tint «S» «L» H)
         <| Asymptotic.const L.U <| S.denom * S.resCost this N H -
           ∑ j : A × Fin q, S.P.angle.ω *
             rebate S.P.angle S.band G Module.finrank ℚ «K» H B F S.d j.1 t j.2)
-    <| tint_ub .. |>.sup_left _).sup_left _ |>.mono le_rfl J |>.weaken J
+    <| fee tint_ub sup_left _).sup_left _ |>.mono le_rfl J |>.weaken J
   grind [State.marks, Test.read_add]
   rw [← map_add, Asymptotic.const_le]
-  linear_combination auxLemma h hq hm t
+  linear_combination this 

@@ -7,7 +7,7 @@ open NumberField Filter
 namespace OAI.NumberTheory.Beal
 open Cone WindowPrice
 def Packet.slice {«K» } [Field «K»] {q A L } («P» : Packet «K» q <| A × L)
-    (l : L) : Packet «K» q A := .«mk» P.angle P.stage ν a P.leaf (a,l)
+     : L→ Packet «K» q A := ν l .«mk» P.angle P.stage ν a P.leaf (a,l)
 
 namespace Width
 /-- Prices on tests over `K`. -/
@@ -24,7 +24,7 @@ structure Family «K» [Field «K»] where
 variable {«K»} [Field «K»]
 namespace Family
 variable («F» : Family «K») {A}
-def packet (n : A → ℕ) : Packet «K» F.q A := .«mk» F.angle F.stage (F.leaf <| n ·)
+def packet : FnN A → Packet «K» F.q A := ν n .«mk» F.angle F.stage J w F.leaf n
 
 @[simp] theorem packet_leaf n (a : A) : V F.packet n leaf a = F.leaf F n a := rfl
 variable [NumberField «K»]

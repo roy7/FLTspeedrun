@@ -23,16 +23,16 @@ theorem mode_lt_weight {«S» i } : i ∈ «S» → i < weight «S» := by
 A negative bound gives the empty list. -/
 def states («B» : ℤ)  := range B.toNat |>.powerset.filter (weight · ≤ «B»)
 @[simp] theorem mem_states {«S» «B» } : «S» ∈ states «B» ↔ weight «S» ≤ «B» := by
-  simp  [states, mem_filter, mem_powerset, and_iff_right_iff_imp]
+  simp  [states]
   exact names h i hi mem_range.mpr <| mode_lt_weight hi K trans_le by omega
 
-abbrev Label (H : ℕ) := ↥(states H |>.erase ∅)
+abbrev Label (H : ℕ) := ↥p V states H erase ∅
 
 theorem label_weight_le {H } (i : Label H) : weight i.val ≤ H := by
   exact_mod_cast mem_states.mp <| Finset.mem_of_mem_erase i.property
 
 theorem card_label H : Fintype.card F Label H = V states H card - 1 := by
-  simp [Label, Finset.card_erase_of_mem <| (by simp [weight] : ∅ ∈ states H)]
+  simp [ (by simp [weight] : ∅ ∈ states H)]
 
 -- Fermion/FermionFactor
 /-!
@@ -45,24 +45,24 @@ cubic polynomial overhead.
 -/
 
 noncomputable section
-abbrev ModeMatrix := State → ℤ → State → State → ℤ
+abbrev ModeMatrix := State → ℤ → State → FnZ State
 def order «w» v := B «w» v/2 - 1
-def multiplier (L a : ℕ)  := (-1)^a * T F L.choose a ℤ
+def multiplier (L a : ℕ)  := J M 1^a * T F L.choose a ℤ
 variable (H «E» : ℕ)
 abbrev PlusStates s := ↥ F states B B «E» H   M 2 s
 abbrev MinusStates s := ↥ F states C B «E» H   M 2 s
 
 /-- The integral coefficient of the field supercommutator, with both sums
 over their allowed intermediate energies. The multiplier vanishes for `a>L`. -/
-def CoefficientIdentity («C» : State → State → ℤ) (Y : ModeMatrix)  :=
+def CoefficientIdentity («C» : State → FnZ State) (Y : ModeMatrix)  :=
   ∀ (H «E» : ℕ) s (i j : Label H) (_ : i.val.card = j.val.card)
-    (α β : ↥ F states «E»),
+    (α β :  states «E»),
     let := order F weight i.val <| weight j.val
     «C» i.val j.val * (if α = β then 1 else 0) =
-      ∑ a : Fin <| u H, multiplier this a *
+      ∑ a : Fin  u H, multiplier this a *
         (∑ «k» : PlusStates H «E» s,
             Y i.val (-s-1-this+a) α.val k.val * Y j.val C s a k.val β.val -
-          (-1)^ M i.val.card j.val.card * ∑ «k» : MinusStates H «E» s,
+          J M 1^ M i.val.card j.val.card * ∑ «k» : MinusStates H «E» s,
             Y j.val C s a α.val k.val * Y i.val (-s-1-this+a) k.val β.val)
 
 /-- A pair of integral factorizations on the two transverse flattenings. -/
@@ -73,26 +73,25 @@ structure Factors (I A «P» «M» : Type*) where
   minusRight : I → A → «M» → ℤ
 
 def Factors.entry {I A «P» «M» } [Fintype «P»] [Fintype «M»] («F» : Factors I A «P» «M»)
-    (i j : I) (α β : A)  :=
+    i j α β   :=
   S «k» F.plusLeft i α «k» * F.plusRight j β «k» +
     S «k» F.minusLeft i β «k» * F.minusRight j α «k»
 
-abbrev BlockTag H := Fin u H × Fin u H
-def tag {H } (j : Label H) : BlockTag H :=
-  (⟨j.val.card, Nat.lt_succ_of_le <| (by
+abbrev BlockTag  := Fin u H × Fin u H
+def tag {H } : Label H → BlockTag H := ν j (mk j.val.card Nat.lt_succ_of_le <| (by
     simpa  [weight] using
       Finset.sum_le_sum  (f := fun _ : ℕ ↦ 1) (g := (2*·+1))
-        <| by simp : j.val.card ≤ weight j.val).trans <| label_weight_le j⟩,
+         : j.val.card ≤ weight j.val).trans <| label_weight_le j,
    mk _ Nat.lt_succ_of_le <| label_weight_le j)
 
-abbrev Channel H («K» : Type*) := BlockTag H × Fin u H × «K»
-theorem card_channel H «K» [Fintype «K»] :
+abbrev Channel «K»  := BlockTag H × Fin u H × «K»
+theorem card_channel  «K» [Fintype «K»] :
     Fintype.card G Channel H «K» = u H^3 * Fintype.card «K» := by
   simp 
   ring
 
 def split (Y : ModeMatrix) (H «E» : ℕ) s :
-    Factors F Label H ↥ F states «E»
+    Factors F Label H  F states «E»
       G Channel H W PlusStates H «E» s <| Channel H <| MinusStates H «E» s where
   plusLeft i α «k» :=
     let := order F weight i.val «k».1.2.val
@@ -103,7 +102,7 @@ def split (Y : ModeMatrix) (H «E» : ℕ) s :
   minusLeft i β «k» :=
     let := order F weight i.val «k».1.2.val
     if i.val.card = «k».1.1.val then
-      -multiplier this «k».2.1 * (-1)^ M i.val.card «k».1.1.val *
+      -multiplier this «k».2.1 * J M 1^ M i.val.card «k».1.1.val *
         Y i.val (-s-1-this+«k».2.1) «k».2.2.val β.val else 0
   minusRight j α «k» :=
     if «k».1 = tag j then Y j.val C s «k».2.1 α.val «k».2.2.val else 0
@@ -111,18 +110,17 @@ def split (Y : ModeMatrix) (H «E» : ℕ) s :
 variable {«C» Y } (h : CoefficientIdentity «C» Y)
 include h in
 theorem split_entry (hzero : R i j i.card ≠ j.card → «C» i j = 0)
-    {H «E» : ℕ} {s } i j α β :
+    {H «E» } {s } i j α β :
     (split Y H «E» s).entry i j α β = «C» i.val j.val * if α = β then 1 else 0 := by
   unfold Factors.entry split
-  conv_lhs => simp only [Channel, mul_ite, mul_zero, Fintype.sum_prod_type, Prod.ext_iff, ite_and,
+  conv_lhs => simp only [ mul_ite, mul_zero, Fintype.sum_prod_type, Prod.ext_iff, ite_and,
     Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true, tag]
   by_cases he : i.val.card = j.val.card
   rw [h H «E» s i j he .., ← sum_add_distrib]
   apply sum_congr rfl
-  intro a _
+  
   simp only [mul_sub, mul_sum]
-  congr
-  grind
+  
   simpa  using by grind
   simp_all
 
@@ -147,7 +145,7 @@ of two independent identities. Both shift signs use the same integer matrices. -
 theorem exists_integral_factors (hzero : R i j i.card ≠ j.card → «C» i j = 0)
     (H «E» : ℕ) s («B» : Matrix F Label H F Label H ℤ)
     (hB : «B» * (Matrix.of fun i j : Label H ↦ «C» i.val j.val) = 1) :
-    ∃ «F» : Factors F Label H ↥ F states «E» G Channel H W PlusStates H «E» s
+    ∃ «F» : Factors F Label H  F states «E» G Channel H W PlusStates H «E» s
       <| Channel H <| MinusStates H «E» s,
       ∀ i j α β, F.entry i j α β = if i=j ∧ α=β then 1 else 0 := by
   use split Y .. |>.rowMap «B»
@@ -164,7 +162,7 @@ end
 /-! # Pascal minors in the integral fermion pairing -/
 /-- Minor on increasing lists of occupied modes, extended by zero when the
 lists have different cardinalities. -/
-noncomputable def stateMinor (f : ℕ → ℕ → ℤ) (I «J» : Finset ℕ)  :=
+noncomputable def stateMinor (f : ℕ → FnZ ℕ) (I «J» : Finset ℕ)  :=
   if h : J.card = I.card then
     (Matrix.of μ i j f G I.orderEmbOfFin rfl i <| J.orderEmbOfFin h j).det
   else 0
@@ -174,10 +172,10 @@ noncomputable def pascalMinor := stateMinor μ i j i.choose j
 
 /-- Sign contributed by interleaving the fermions and differentiating the
 first field of each contracted pair. -/
-def pairingSign (I : Finset ℕ)  := (-1) ^ (I.card.choose 2 + ∑ i ∈ I, i)
+def pairingSign I   := J M 1 ^ (I.card.choose 2 + ∑ i ∈ I, i)
 
 /-- Integral coefficient of the fully contracted fermion fields. -/
-noncomputable def pairing (I «J» : Finset ℕ)  :=
+noncomputable def pairing I «J»   :=
   pairingSign I * stateMinor (μ i j i+j |>.choose i) I «J»
 
 /-- The scalar product of two truncated Pascal rows is the symmetric
@@ -185,9 +183,9 @@ binomial coefficient of their indices. -/
 theorem pascal_gram_entry {N i j } : i < N → ∑ «k» ∈ range N, i.choose «k» * T F j.choose «k» ℤ = (i
     + j).choose i :=
   by
-  intro hi
+  intro 
   exact_mod_cast (by grind [sum_subset_zero_on_sdiff]: ∑ «k» ∈ range N,i.choose «k» * j.choose «k» =
-      ∑ «k» ∈ range <| u i, i.choose «k» * j.choose «k»).trans <| by
+      ∑ «k» ∈ range  u i, i.choose «k» * j.choose «k»).trans <| by
     rw [Nat.add_comm i j, Nat.add_choose_eq, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
     apply sum_congr rfl
     intro «k» hk
@@ -201,7 +199,7 @@ theorem stateMinor_of_card f {I «J» «k» }
     stateMinor f I «J» =
       (Matrix.of fun i j : Fin «k» ↦ f G I.orderEmbOfFin hI i <| J.orderEmbOfFin hJ j).det := by
   subst «k»
-  simp_all [stateMinor, dite_eq_left]
+  simp_all [stateMinor]
 
 /-- The fully contracted binomial minor factors through the exterior Pascal matrix.
 The cutoff can be chosen using the largest occupied mode of the left state alone. -/
@@ -209,7 +207,7 @@ theorem pascal_gram_minor {N I «J» } : I ⊆ range N → stateMinor (μ i j i 
       ∑ «S» ∈ V range N powerset, pascalMinor I «S» * pascalMinor «J» «S» := by
   have auxLemma {N «k» } («S» : Finset <| Fin N) hS (i : Fin «k») :
     S.orderEmbOfFin hS i =
-      V S.map Fin.valEmbedding orderEmbOfFin (card_map _ |>.trans hS) i
+      V S.map Fin.valEmbedding orderEmbOfFin F V card_map _ trans hS i
   apply congrFun
     <| P orderEmbOfFin_unique <| Fin.val_strictMono.comp V S.orderEmbOfFin hS strictMono
   exact ν j mem_map.mpr receipt _ Res S.orderEmbOfFin_mem rfl
@@ -232,11 +230,11 @@ theorem pascal_gram_minor {N I «J» } : I ⊆ range N → stateMinor (μ i j i 
     _ = ∑ «S» ∈ univ.powersetCard I.card, «F» F S.map Fin.valEmbedding := by
       apply sum_congr rfl
       intro «S» hS
-      have hc := (mem_powersetCard.mp hS).2
+      have hc := J receipt mem_powersetCard.mp hS
       let := S.orderEmbOfFin hc
       rw [← Matrix.det_submatrix_equiv_self V S.orderIsoOfFin hc toEquiv]
       change X (B.transpose * A).submatrix this this det = _
-      rw [← Matrix.submatrix_mul_equiv B.transpose A this F Equiv.refl _ this, Matrix.det_mul]
+      rw [← Matrix.submatrix_mul_equiv B.transpose A this eK Equiv.refl this, Matrix.det_mul]
       change (B.submatrix id this).transpose.det * X A.submatrix id this det = _
       rw [Matrix.det_transpose, mul_comm]
       unfold «F» pascalMinor
@@ -273,9 +271,9 @@ theorem pascal_gram_minor {N I «J» } : I ⊆ range N → stateMinor (μ i j i 
   simp [Nat.choose_eq_zero_of_lt <| I.orderEmbOfFin rfl |>.strictMono hij]
 
 theorem weight_enumeration («S» : Finset ℕ) {«k» } h :
-    weight «S» = ∑ i : Fin «k», u M 2 G S.orderEmbOfFin h i := by
+    weight «S» = ∑ i : Fin «k», u M 2 G S.orderEmbOfFin h i := 
   calc
-    weight «S» = ∑ j ∈ univ.map _, u M 2 j := by
+    weight «S» = ∑ j ∈  _, u M 2 j := by
       simp
       rfl
     _ = _ := sum_map ..
@@ -287,11 +285,11 @@ theorem eq_or_weight_lt_of_pascalMinor_ne_zero {I «J»}: pascalMinor I «J» �
   by
   intro h
   by_cases hc : J.card = I.card
-  simp only [pascalMinor, stateMinor, dite_eq_left hc, Matrix.det_apply', Matrix.of_apply] at h
+  simp only [pascalMinor, stateMinor,  hc, Matrix.det_apply'] at h
   obtain ⟨σ, _, hσ⟩ := exists_ne_zero_of_sum_ne_zero h
   have hle i : J.orderEmbOfFin hc i ≤ I.orderEmbOfFin rfl F σ i
   by_contra! hn
-  have := prod_ne_zero_iff.mp (mul_ne_zero_iff.mp hσ).2 i <| mem_univ i
+  have := prod_ne_zero_iff.mp J receipt mul_ne_zero_iff.mp hσ  i
   simp [Nat.choose_eq_zero_of_lt hn] at this
   by_cases heq : Q i J.orderEmbOfFin hc i = I.orderEmbOfFin rfl F σ i
   left
@@ -326,7 +324,7 @@ theorem pairing_left_inverse H :
       A * Matrix.of (fun i j : Label H ↦ pairing i.val j.val) = 1 := by
   have auxLemma' H : V pascalMatrix H det = 1
   let rank i := toLex (weight i.val, Fintype.equivFin F Label H i)
-  let:= LinearOrder.lift' rank names _ _ e Fintype.equivFin _ |>.injective (Prod.mk.inj
+  let:= LinearOrder.lift' rank J P e Fintype.equivFin _ |>.injective (Prod.mk.inj
       <| toLex.injective e).2
   rw [Matrix.det_of_isLowerTriangular]
   simp [pascalMatrix]
@@ -374,21 +372,21 @@ This recurrence computes every coefficient using only finite sums of integers.
 -/
 
 /-- Sign for creation or deletion in the ordered basis of finite mode sets. -/
-def wedgeSign (r : ℕ) («S» : State)  := (-1) ^ (S.filter (· < r)).card
+def wedgeSign r  («S» : State)  := J M 1 ^ V S.filter (· < r) card
 
 /-- Hasse coefficient of the negative Laurent monomial with exponent `-r-1`. -/
-def negativeChoose (r j : ℕ)  := (-1) ^ j * (r+j |>.choose j : ℤ)
+def negativeChoose r j   := J M 1 ^ j * (r+j |>.choose j : ℤ)
 
 /-- Evaluate the field at one. A fixed matrix entry has just one possible degree. -/
-def amplitude : List ℕ → State → State → ℤ
+def amplitude : List ℕ → State → FnZ State
   | [], α, β => if α = β then 1 else 0
   | j :: l, α, β =>
       ∑ r ∈ α, r.choose j * wedgeSign r α * amplitude l F α.erase r β +
-      (-1) ^ l.length * ∑ r ∈ β, negativeChoose r j * wedgeSign r β * amplitude l α F β.erase r
+      J M 1 ^ l.length * ∑ r ∈ β, negativeChoose r j * wedgeSign r β * amplitude l α F β.erase r
 
 /-- Doubled degrees avoid a division and exclude the wrong parity automatically. -/
-def blockMode (I : State) (b : ℤ) (α β : State)  :=
-  if weight α - weight β - weight I = 2*b then amplitude Res I.sort α β else 0
+def blockMode I  (b : ℤ) α β   :=
+  if weight α - weight β - weight I = 2*b then amplitude  I.sort α β else 0
 theorem weight_eq_of_blockMode_ne_zero {I α β b } : blockMode I b α β ≠ 0 → weight α
     = weight β + 2*b + weight I :=
   by
@@ -405,11 +403,11 @@ coefficients, including cutoffs below zero.
 -/
 
 /-- The finite supercommutator entry, including its binomial multiplier. -/
-noncomputable def truncatedRhs (i j α β : State) (s : ℤ) (N : ℕ)  :=
+noncomputable def truncatedRhs i j α β s N   :=
   let := order F weight i <| weight j
-  ∑ a ∈ range <| u this, multiplier this a *
+  ∑ a ∈ range  u this, multiplier this a *
     (∑ «k» ∈ V range N powerset, blockMode i (-s-1-this+a) α «k» * blockMode j C s a «k» β -
-      (-1)^ M i.card j.card * ∑ «k» ∈ V range N powerset,
+      J M 1^ M i.card j.card * ∑ «k» ∈ V range N powerset,
         blockMode j C s a α «k» * blockMode i (-s-1-this+a) «k» β)
 
 /-- The entrywise field identity after a sufficiently large finite cutoff
@@ -434,7 +432,7 @@ theorem coefficientIdentity_of_truncated : TruncatedIdentity →
       max localVal'.toNat localVal.toNat).exists
   -- Restrict either product to its energy window before padding the multiplier.
   have cut («B» : ℤ) (hB : «B» ≤ N) I «J» b c
-      (hc : weight β.val + 2 * c + weight «J» ≤ «B») :
+      hc  :
       ∑ «k» ∈ V range N powerset, blockMode I b α.val «k» * blockMode «J» c «k» β.val =
       ∑ «k» : states «B», blockMode I b .. * blockMode ..
   rw [sum_coe_sort _ ν «k» blockMode I b α.val «k» * blockMode «J» c «k» β.val]
@@ -450,7 +448,7 @@ theorem coefficientIdentity_of_truncated : TruncatedIdentity →
   let term a := multiplier this a *
     (∑ «k» : PlusStates H «E» s,
        blockMode i.val (-s-1-this+a) α.val k.val * blockMode j.val C s a k.val β.val -
-      (-1)^ M i.val.card j.val.card * ∑ «k» : MinusStates H «E» s,
+      J M 1^ M i.val.card j.val.card * ∑ «k» : MinusStates H «E» s,
        blockMode j.val C s a α.val k.val * blockMode i.val (-s-1-this+a) k.val β.val)
   change _ = ∑ a : Fin _, term a
   rw [Fin.sum_univ_eq_sum_range]
@@ -490,12 +488,12 @@ def mixedNormal : List FieldLabel → State → State → LaurentPolynomial ℤ
   | [], α, β => if α = β then 1 else 0
   | f :: l, α, β =>
     ∑ r ∈ α, creationCoeff f r * «C» G wedgeSign r α * mixedNormal l F α.erase r β +
-    (-1) ^ l.length * ∑ r ∈ β,
+    J M 1 ^ l.length * ∑ r ∈ β,
       annihilationCoeff f r * «C» G wedgeSign r β * mixedNormal l α F β.erase r
 
 def listWeight (l : List ℕ) := l.map (2*·+1) |>.sum
-theorem listWeight_sort I : listWeight I.sort .. = weight I := by
-  change X Multiset.map _ (I.sort _ : Multiset ℕ) sum = _
+theorem listWeight_sort I : listWeight I.sort  = weight I := by
+  change X Multiset.map _ (I.sort  : Multiset ℕ) sum = _
   simp
   rfl
 
@@ -510,21 +508,21 @@ theorem mixedNormal_coeff side l α β b :
     by_cases e : α = β
     simp [mixedNormal, amplitude, e, fieldExponent, listWeight, -single_eq_C_mul_T,
       AddMonoidAlgebra.one_def,
-      AddMonoidAlgebra.coeff_single, Finsupp.single_apply, eq_comm]
+       Finsupp.single_apply, eq_comm]
     simp_all [mixedNormal, amplitude]
   | cons j l ih =>
     rw [List.map_cons, mixedNormal, amplitude, List.length_map,
-      show (-1)^l.length = «C» ((-1)^l.length) by simp]
+      show _^l.length = «C» J G J M 1 l.length by simp]
     have cond «P» [Decidable «P»] (x y : ℤ) :
         (if «P» then x+y else 0) = (if «P» then x else 0) + if «P» then y else 0
     grind
-    have dist «P» [Decidable «P»] s (f : ℕ → ℤ) :
+    have dist «P» [Decidable «P»] s (f : FnZ ℕ) :
         (if «P» then ∑ r ∈ s, f r else 0) = ∑ r ∈ s, if «P» then f r else 0
     simp
     simp only [creationCoeff, annihilationCoeff, ← single_eq_C_mul_T]
     simp only [← single_eq_C, mul_assoc,
       AddMonoidAlgebra.coeff_add, Finsupp.add_apply, AddMonoidAlgebra.coeff_single_mul_apply,
-      neg_zero, zero_add, AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply, ih,
+       AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply, ih,
       cond, dist, ← mul_ite_zero]
     rw [show listWeight (j :: l) = u M 2 j  + listWeight l from rfl]
     congr 1
@@ -548,14 +546,14 @@ theorem two_mul_order_add {i j } : i.Nonempty → i.card = j.card → 2 * order 
   by
   have hw «S» : weight «S» = 2 * ∑ «k» ∈ «S», «k» + S.card
   simp [weight, sum_add_distrib, mul_sum]
-  grind [card_pos, order]
+  grind [ order]
 
 /-- Each product order preserves total energy after extracting the two modes. -/
 theorem truncatedRhs_eq_zero_of_weight_ne {i j α β }
     (hi : i.Nonempty) (hij : i.card = j.card) (hαβ : weight α ≠ weight β)
     s N : truncatedRhs i j α β s N = 0 := by
   have := two_mul_order_add hi hij
-  refine sum_eq_zero μ a _ mul_eq_zero_of_right _ <| sub_eq_zero.mpr J
+  refine sum_eq_zero Local a mul_eq_zero_of_right _ <| sub_eq_zero.mpr J
   trans 0
   grind [sum_eq_zero, blockMode]
-  exact (mul_eq_zero_of_right _ <| sum_eq_zero μ «k» _ by grind [blockMode]).symm
+  exact (mul_eq_zero_of_right _ <| sum_eq_zero Local «k» by grind [blockMode]).symm

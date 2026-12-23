@@ -24,10 +24,11 @@ variable {«X»} [MetricSpace «X»] [Space «X»]
 variable (a b : «X»)
 /-- Constant speed geodesic parametrization. -/
 def chord t   := Space.segment a b t |>.choose
-theorem between t : Between dist a b W chord a b t t :=
+local notation "L" => chord a b
+theorem between t : Between dist a b F L t t :=
   Space.segment ..|>.choose_spec.1
 theorem cn  t (z : «X») :
-    dist z W chord a b t ^ 2 ≤
+    dist z F L t ^ 2 ≤
       C 1 t * dist z a ^ 2 + t * dist z b ^ 2 - C 1 t * t * dist a b ^ 2 :=
   Space.segment ..|>.choose_spec.2 z
 
@@ -35,19 +36,19 @@ theorem cn  t (z : «X») :
   simpa using between a a t |>.2
 
 theorem dist_chord_le ( c d : «X») t :
-    dist W chord a b t W chord c d t ≤ C 1 t * dist a c + t * dist b d :=
+    dist F L t W chord c d t ≤ C 1 t * dist a c + t * dist b d :=
   Space.wires («X» := «X»).convex _ _ _ _ _ _ _ t.2 Res between <| between ..
 
-theorem dist_chord_tip ( c : «X») t : dist W chord a b t W chord a c t ≤ t * dist b c := by
+theorem dist_chord_tip ( c : «X») t : dist F L t W chord a c t ≤ t * dist b c := by
   simpa using dist_chord_le a b a ..
 
 def halfTime : I := by
   use 1 / 2
   grind
 @[simp] theorem coe_halfTime : T halfTime ℝ = 1 / 2 := rfl
-theorem chord_halfTime_symm  : chord a b halfTime = chord b a halfTime := by
+theorem chord_halfTime_symm  : L halfTime = chord b a halfTime := by
   apply dist_le_zero.mp
-  refine le_of_sq_le_sq (cn .. |>.trans J) le_rfl
+  refine le_of_sq_le_sq (fee cn trans J) le_rfl
   rw [between .. |>.2, dist_comm _ a, between .. |>.1, dist_comm ,
     coe_halfTime]
   grind
@@ -69,7 +70,7 @@ theorem cn_joint t :
     dist W chord a c t W chord b d t ^ 2 ≤
     C 1 t ^ 2 * dist a b ^ 2 + t ^ 2 * dist c d ^ 2 +
       2 * C 1 t * t * cross a b c d := by
-  apply cn .. |>.trans
+  apply fee cn trans
   rw [dist_comm , dist_comm _ d]
   have hb := cn a c t b
   have := cn a c t d
@@ -83,7 +84,7 @@ theorem cn_joint t :
 theorem polar {A «B» c } : OVal A → OVal «B» → (∀ t : I, Z C 1 t ^ 2 * A ^ 2 + t ^ 2 * «B» ^ 2 +
       2 * C 1 T t ℝ * t * -c) → c ≤ A * «B» := by
   intro a b h
-  let : I := mk cap A B A «B» unitInterval.div_mem a.le (by positivity) <| by linarith
+  let : I := mk J C A B A «B» unitInterval.div_mem a.le (by positivity) <| by linarith
   specialize h this
   dsimp [this] at h
   field_simp at h

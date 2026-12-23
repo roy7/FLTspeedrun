@@ -11,34 +11,33 @@ noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 open Classical
 variable {«K» «X» : Type}
-def pulse («k» : Socket «K»)  := postAt «k» 1 + postAt k.swap (-1)
+def pulse («k» : Socket «K»)  := postAt «k» 1 + postAt k.swap J M 1
 variable (sock : «X» → Port → Socket «K»)
 /-- Charges contributed by a row of sockets. -/
 def socketCharge x   := S «p» pulse G sock x «p»
 
 theorem socketCharge_le_iff m :
     (Q «k» V m.map F socketCharge sock sum «k» ≤ 0) ↔ Bal sock m := by
-  have auxLemma  (s : Multiset _) («k» : Socket «K») :
+  have   (s : Multiset _) («k» : Socket «K») :
     V s.map pulse sum «k» = s.count «k» - s.count k.swap
   induction s using Multiset.induction_on with
   | empty => simp
-  | cons j  =>
-    rw [ Multiset.count_cons,
-      Multiset.count_cons]
-    simp  [pulse,  postAt_apply]
+  | cons   =>
+    simp [ Multiset.count_cons,
+      Multiset.count_cons,pulse,  postAt_apply]
     grind
   simp_rw [(by
     simp  [sockets, Multiset.map_bind, Multiset.sum_tab]
-    rfl : V m.map F socketCharge sock sum = (sockets .. |>.map pulse).sum)]
+    rfl : V m.map F socketCharge sock sum = V fee sockets map pulse sum)]
   grind [Bal, inBal_count]
 
 variable {c : Codec «K»} {«w»} {«S» : Signals «X»} {«k»}
 theorem emits_socketCharge {sock }
-    (hs : Q «p» c.prod c |>.Easy «w» «S» «k» (sock · «p»)) (hk : 1 ≤ «k») :
+    (hs : Q «p» c.prod c |>.Easy «w» «S» «k» J F sock «p») (hk : 1 ≤ «k») :
     c.prod c |>.Emits «w» «S» M 4 B «k» «k»
         <| socketCharge sock:= Codec.Emits.sum ν «p» Codec.Emits.add
     (.single F hs «p» F .const 1 (by grind) hk)
-    <| .single (hs «p» |>.snd.prod V hs «p» fst) F .const _
+    <| .single F V hs «p» snd.prod V hs «p» fst eK .const
       (by grind) hk
 
 /-! ## Sparsity across groups -/
@@ -57,12 +56,12 @@ theorem socketCharge_sparse [Fintype Y] {sock : «X» → Port → Socket «K»}
     {f } (key : «X» → Y) (h : G.Match <| onPorts sock f) :
     S y load (Multiset.tab f |>.filter (key · = y)|>.map
       <| socketCharge sock).sum ≤
-      Nat.card {d  // key F f d.1 ≠ key F f (G.flip d).1} * 2 := by
+      Nat.card {d  // key F f d.1 ≠ key F f J mk G.flip d} * 2 := by
   have auxLemma' «k»  : pulse k.swap = - pulse «k»
   ext ; simp  [pulse,  postAt_apply]
   grind
   have auxLemma {D A } [Fintype D]
-    (f : D → A → ℤ) {g } (hg : Function.Involutive g) (h : Q d f F g d = - f d) :
+    (f : D → FnZ A) {g } (hg : Function.Involutive g) (h : Q d f F g d = - f d) :
     S d f d = 0
   have : - S d f d = S d f d
   simpa [h] using Equiv.sum_comp G Function.Involutive.toPerm g hg f
@@ -90,7 +89,7 @@ theorem socketCharge_sparse [Fintype Y] {sock : «X» → Port → Socket «K»}
       by_cases a : q F G.flip d = y <;> simp [«tail», e, a, hm]
       simp [«tail», e, Ne.symm e]
   simp_rw [cyc]
-  apply (Finset.sum_le_sum k k load_finset_sum_le ..).trans
+  apply (Finset.sum_le_sum cap load_finset_sum_le ..).trans
   rw [Finset.sum_comm]
   calc
     _ ≤ S d if q d ≠ q F G.flip d then 2 else 0 := by

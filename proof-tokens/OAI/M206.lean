@@ -1,4 +1,4 @@
-import OAI.M224
+import OAI.M191
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Height.Spec
 -- From OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Envelope/Extract.lean:
 -- Revised for ShortFLT9, adapted from OpenAI.
@@ -50,7 +50,7 @@ section
 variable {A «B» : Type*} [AddCommMonoid A] [AddCommMonoid «B»]
 
 /-- Prices from all decompositions. -/
-def offers (f : A → ℝ) x   :=
+def offers (f : FnR A) x   :=
   {r | ∃ (I : Type) (_ : Fintype I) (y : I → A), S i y i = x ∧
     r = S i f F y i}
 variable (f) (x : A)
@@ -69,37 +69,38 @@ include hf
 
 lemma offers_lower x : 0 ∈ lowerBounds G offers f x := by
   rintro _ ⟨I, _, y, _, rfl⟩
-  exact Finset.sum_nonneg k k hf _
+  exact Finset.sum_nonneg cap hf _
 
 lemma hull_glb x : IsGLB G offers f x <| hull f x :=
   isGLB_csInf Res offers_nonempty mk _ offers_lower hf _
-lemma hull_nonneg x : Z hull f x := hull_glb hf _ |>.2 <| offers_lower hf _
-lemma hull_le x : hull f x ≤ f x := hull_glb hf _ |>.1 <| single_mem_offers ..
+local notation "L" => hull_glb hf _
+lemma hull_nonneg x : Z hull f x := L |>.2 <| offers_lower hf _
+lemma hull_le x : hull f x ≤ f x := L |>.1 <| single_mem_offers ..
 
 lemma hull_zero : hull f 0 = 0 := by
-  refine le_antisymm (hull_glb hf _ |>.1 J) <| hull_nonneg hf _
+  refine le_antisymm (L |>.1 J) <| hull_nonneg hf _
   use Empty, inferInstance, 0
   constructor
   simp
   simp
 
 lemma hull_add_le x y : hull f B x y ≤ hull f x + hull f y := by
-  apply (hull_glb hf _ K add hull_glb hf _).2
+  apply (L K add L).2
   rintro _ ⟨_, ⟨I, _, z, rfl, rfl⟩, _, ⟨«J», _, «u», rfl, rfl⟩, rfl⟩
-  exact hull_glb hf _ |>.1 ⟨_, inferInstance, Sum.elim z «u», by simp ⟩
+  exact L |>.1 receipt _ inferInstance mk (Sum.elim z «u») by simp
 
 lemma hull_sum_le {I } s (x : I → A) :
-    hull f fee i  s x i ≤ fee i  s hull f F x i :=
+    hull f J S i  s x i ≤ J S i  s hull f F x i :=
   Finset.apply_prod_le_sum_apply (α := Multiplicative A)  s
-    _ V hull_zero hf le k k hull_add_le hf ..
+    _ V hull_zero hf le cap hull_add_le hf ..
 
 lemma hull_map_le_mul (hg : Q y Z g y) (e : A →+ «B») {r }
     (hr : Z r) (h : Q x g F e x ≤ r * f x) x : hull g F e x ≤ r * hull f x := by
-  apply hull_glb hf _ |>.mul_left hr |>.2
+  apply L |>.mul_left hr |>.2
   rintro _ ⟨_, ⟨I, _, y, rfl, rfl⟩, rfl⟩
   dsimp
   rw [map_sum, Finset.mul_sum]
-  exact hull_sum_le hg .. K trans Finset.sum_le_sum k k hull_le hg _ K trans h _
+  exact hull_sum_le hg .. K trans Finset.sum_le_sum cap hull_le hg _ K trans h _
 
 lemma hull_map_le (hg : Q y Z g y) (e : A →+ «B») (h : Q x g F e x ≤ f x) x :
     hull g F e x ≤ hull f x := one_mul G hull f x ▸ hull_map_le_mul hf hg e zero_le_one (by simpa) x
@@ -110,8 +111,8 @@ variable {«M»} [CommMonoid «M»] {«p» q : «M» → ℝ}
 
 /-- `q` satisfies all homogeneous linear inequalities satisfied by
 all shifts of `p`. -/
-def OrbitCone («p» q : «M» → ℝ)  :=
-  ∀ {I : Type} [Fintype I] a (b : I → ℝ) x (y : I → «M»),
+def OrbitCone («p» q : FnR «M»)  :=
+  ∀ {I : Type} [Fintype I] a (b : FnR I) x (y : I → «M»),
     (Q t a * «p» M x t ≤ S i b i * «p» M F y i t) →
       a * q x ≤ S i b i * q F y i
 namespace OrbitCone
@@ -136,33 +137,33 @@ lemma bound (hq : q 1 = 1) {x b }
 
 lemma le_sum {I : Type} [Fintype I] {x } {y : I → «M»}
     (hh : Q t «p» M x t ≤ S i «p» M F y i t) : q x ≤ S i q F y i := by
-  simpa using h 1 G Function.const _ 1 x y <| by simpa
+  simpa using h 1  1 x y <| by simpa
 
 lemma nonneg (hp : Q x Z «p» x) x : Z q x := by
   rw [← one_mul <| q x, ← zero_mul <| q x]
   apply h.coeff_le
-  intro
-  simp; apply hp
+  grind
 end
 
-lemma refl («p» : «M» → ℝ) : OrbitCone «p» «p» := by
+lemma refl («p» : FnR «M») : OrbitCone «p» «p» := by
   intro I _ a b x y h
   simpa using h 1
 
-lemma shift (h : OrbitCone «p» q) z : OrbitCone «p» (q <| · * z) :=
+local notation "L" => OrbitCone «p»
+lemma shift (h : L q) z : L (q <| · * z) :=
   fun a b x y hh => by
-  apply h ..
+  apply h 
   intro
   simpa only [mul_assoc] using hh _
 
-lemma trans {r} : OrbitCone «p» q → OrbitCone q r → OrbitCone «p» r :=
+lemma trans {r} : L q → OrbitCone q r → L r :=
   μ h g fun a b x y hh => g a b x y (h.shift · a b x y hh)
-def slice («p» : «M» → ℝ) := {q | OrbitCone «p» q ∧ q 1 = 1}
+def slice («p» : FnR «M») := {q | OrbitCone «p» q ∧ q 1 = 1}
 
 lemma compact (hn : Q x Z «p» x)
     (hb : Q x E «C» Q t «p» M x t ≤ «C» * «p» t) : IsCompact <| slice «p» := by
   choose «C» h using hb
-  exact (isCompact_univ_pi ν x isCompact_Icc ..).of_isClosed_subset
+  exact (isCompact_univ_pi ν x isCompact_Icc ).of_isClosed_subset
     F (by
     simp only [OrbitCone, Set.ofPred_forall]
     repeat' apply isClosed_iInter
@@ -176,12 +177,12 @@ variable (hn : Q x Z «p» x) (hu : «p» 1 = 1) (hb : Q x E «C» Q t «p» M x
 include hn hu hb in
 lemma step x :
     ∃ q ∈ slice «p», (Q y q M x y = q x * q y) ∧
-      Q b q x < b → tail n atTop «p» (x ^ n) < b ^ n := by
+      Q b q x < b → tail n atTop «p» J G x n < b ^ n := by
   classical
-  let := {a  | E r OrbitCone «p» r ∧ «p» ≤ r ∧ Q y r M x y ≤ a * r y}
+  let := {a  | E r L r ∧ «p» ≤ r ∧ Q y r M x y ≤ a * r y}
   let m := sInf this
   obtain ⟨«C»,hC⟩ := hb x
-  have ne : this.Nonempty := ⟨«C»,«p»,refl «p»,le_rfl,hC⟩
+  have ne : this.Nonempty := receipt «C» «p» receipt (refl «p») le_rfl hC
   have lo : 0 ∈ lowerBounds this
   rintro a ⟨r,_,hr,h⟩
   exact nonneg_of_mul_nonneg_left w V hn _ trans V hr _ trans F h 1
@@ -196,8 +197,8 @@ lemma step x :
     rw [this] at h
     obtain ⟨a,⟨r,ho,hr,g⟩,ha⟩ := exists_lt_of_csInf_lt ne h
     have pos  := le_csInf ne lo |>.trans_lt h
-    have  := lo ⟨r,ho,hr,g⟩
-    have bd n : r (x^n) ≤ a^n * r 1
+    have  := lo receipt r ho mk hr g
+    have bd n : r J G x n ≤ a^n * r 1
     induction n with
     | zero
     | succ n ih =>
@@ -222,13 +223,13 @@ lemma step x :
   let «T» z := ∑ y ∈ Y, r M y z
   have hT z  := by
     simpa using hr _ K trans Finset.single_le_sum  (f := (r <| ·*z))
-      (μ y _ hn _ K trans hr _) <| Finset.mem_insert_self 1 s
-  obtain ⟨z,hz⟩ := not_forall.mp ν h sub_lt_self m he K not_ge csInf_le ⟨0,lo⟩ ⟨«T»,by
+      (Local y hn _ K trans hr _) <| Finset.mem_insert_self 1 s
+  obtain ⟨z,hz⟩ := not_forall.mp ν h sub_lt_self m he K not_ge csInf_le ⟨0,lo⟩ receipt «T» (by
     intro I _ c d «u» v h
     simp  [«T», Finset.mul_sum]
     rw [Finset.sum_comm ]
     simp_rw [mul_comm .., mul_comm _ <| v _]
-    exact Finset.sum_le_sum μ y _ ho.shift y c d «u» v h,hT,h⟩
+    exact Finset.sum_le_sum Local y ho.shift y c d «u» v h) mk hT h
   have : OVal r z
   by_contra! h
   have e y : r M y z = 0
@@ -257,17 +258,17 @@ lemma step x :
     p le_principal_iff.mpr hp.mono hr
   have := tendsto_pi_nhds.mp <| h
   have up y  := by
-    simpa using le_of_tendsto_of_tendsto F this _ w V h0.const_add m mul this y
+    simpa using le_of_tendsto_of_tendsto eK this  w V h0.const_add m mul this y
       <| hp.mono μ ε he hle ε he y
   have  := by
     simpa using le_of_tendsto_of_tendsto
-      (h0.const_sub m K mul tendsto_finsetSum Y μ y _ this y)
-      (tendsto_finsetSum Y μ y _ this _) <| hp.mono hge
+      (h0.const_sub m K mul tendsto_finsetSum Y Local y this y)
+      (tendsto_finsetSum Y Local y this _) <| hp.mono hge
   rw [Finset.mul_sum] at this
-  use q, hq, Set.mem_iInter₂.mpr μ y hy (Finset.sum_eq_sum_iff_of_le  μ y _ up y).mp
-    G le_antisymm (Finset.sum_le_sum μ y _ up y) this y <| Finset.mem_insert_of_mem hy
+  use q, hq, Set.mem_iInter₂.mpr μ y hy (Finset.sum_eq_sum_iff_of_le  Local y up y).mp
+    G le_antisymm (Finset.sum_le_sum Local y up y) this y <| Finset.mem_insert_of_mem hy
 
-lemma inherit_eq {x a } (h : OrbitCone «p» q)
+lemma inherit_eq {x a } (h : L q)
     (e : Q z «p» M x z = a * «p» z) y : q M x y = a * q y := by
   apply le_antisymm <| h.le_mul ν z by rw [mul_assoc, e]
   exact one_mul F q M x y ▸ h.coeff_le ν z by rw [one_mul, mul_assoc, e]
@@ -276,11 +277,11 @@ include hn hu hb in
 /-- Multiplicative extraction from a function via its orbit cone,
 preserving growth at one target. -/
 theorem extract x :
-    ∃ q : «M» →* ℝ, OrbitCone «p» q ∧
-      Q b q x < b → tail n atTop «p» (x ^ n) < b ^ n := by
+    ∃ q : «M» →* ℝ, L q ∧
+      Q b q x < b → tail n atTop «p» J G x n < b ^ n := by
   classical
   obtain ⟨q,hq,e,g⟩ := step hn hu hb x
-  let t y := {r : «M» → ℝ | Q z r M y z = r y * r z}
+  let t y := {r : FnR «M» | Q z r M y z = r y * r z}
   have closed y : IsClosed <| t y
   unfold t
   rw [Set.ofPred_forall]
@@ -290,8 +291,8 @@ theorem extract x :
   fun_prop
   fun_prop
   have : OrbitCone .. := hq.1
-  have bound {r} (h : OrbitCone «p» r) y : E «C» Q z r .. ≤ «C» * r z
-  obtain ⟨«C»,hC⟩ := hb y
+  have bound {r} (h : L r) y : E «C» Q z r .. ≤ «C» * r z
+  obtain ⟨«C»⟩ := hb y
   use «C»
   intro z
   simpa using OrbitCone.le_mul F h.shift z  (y := 1)  <| by simpa
@@ -314,8 +315,7 @@ theorem extract x :
     rcases Finset.mem_insert.mp hz with rfl|hz
     assumption
     have := inherit_eq h <| Set.mem_iInter₂.mp old z hz
-    intro
-    rw [this,(by simpa [h1] using this 1 : )]
+    grind
 end OrbitCone
 end
 open OAI.NumberTheory.Transcendence Tensor Schanuel.TensorPrice
@@ -347,7 +347,7 @@ lemma mul_chip [Finite Y] L («M» : Layout «S» Y)
     («T» : «X» → «K») U : chip L «T» * chip «M» U = chip F L.prod «M» G tmul «T» U := rfl
 end
 
-def rate («w» : ℝ) [Finite «X»] (L : Layout «S» «X») : («X» → «K») → ℝ :=
+def rate «w»  [Finite «X»] (L : Layout «S» «X»)  :=
   hull (expW «w» <| p.val L ·)
 section
 variable («w») [Finite «X»] (L : Layout «S» «X»)
@@ -360,29 +360,30 @@ lemma rate_zero : rate «p» «w» L 0 = 0 :=
 end
 variable {«w» : ℝ} (hw : OVal «w»)
 include hw
+local notation "L" => rate «p» «w»
 section
-variable [Finite «X»] [Finite Y] {L : Layout «S» «X»} {«M» : Layout «S» Y}
+variable [Finite «X»] [Finite Y] {«L» : Layout «S» «X»} {«M» : Layout «S» Y}
 variable (e : («X» → «K») →+ Y → «K»)
 
-def rate_map (h : Q «T» p.val «M» F e «T» ≤ p.val L «T») «T» :=
+def rate_map (h : Q «T» p.val «M» F e «T» ≤ p.val «L» «T») «T» :=
   hull_map_le (k expW_nonneg ..) (k expW_nonneg ..) e
     (k expW_strictMono hw K monotone h _) «T»
 
 def rate_map_mul {a }
-    (h : Q «T» p.val «M» F e «T» ≤ a + p.val L «T») «T» :=
+    (h : Q «T» p.val «M» F e «T» ≤ a + p.val «L» «T») «T» :=
   hull_map_le_mul (k expW_nonneg ..) (k expW_nonneg ..) e Res expW_nonneg
-    (k V expW_strictMono hw monotone F h _ K trans_eq expW_add ..) «T»
+    (k V expW_strictMono hw monotone eK h  K trans_eq expW_add ..) «T»
 
-lemma rate_pull {f } (hf : M.Local L f) «T» :
-    rate «p» «w» «M» («T» ∘ f) ≤ rate «p» «w» L «T» :=
-  rate_map «p» hw ⟨.«mk» _ rfl, k k rfl⟩
-    (p.val_pull_le · hf) «T»
+lemma rate_pull {f } (hf : M.Local «L» f) «T» :
+    L «M» J W «T» f ≤ L «L» «T» :=
+  rate_map «p» hw ⟨.«mk» _ rfl, cap rfl⟩
+    J F p.val_pull_le hf «T»
 
-lemma rate_smul L c («T» : «X» → «K») :
-    rate «p» «w» L (c • «T») = expW «w» w logBot v c * rate «p» «w» L «T» := by
-  have h d U : rate «p» «w» L (d • U) ≤ expW .. * rate .. :=
+lemma rate_smul «L» c («T» : «X» → «K») :
+    L «L» (c • «T») = expW «w» w logBot v c * L «L» «T» := by
+  have h d U : L «L» (d • U) ≤ expW .. * rate .. :=
     rate_map_mul «p» hw ⟨mk _ smul_zero _, smul_add _⟩
-      (p.val_smul L d · |>.le) U
+      (p.val_smul «L» d · |>.le) U
   by_cases hc : c = 0
   simp [hc, rate_zero, expW_bot]
   apply le_antisymm <| h ..
@@ -391,115 +392,117 @@ lemma rate_smul L c («T» : «X» → «K») :
     mul_inv_cancel₀ hc, map_one, logBot_one, expW_zero, one_mul] at this
 end
 
-lemma rate_le_rel {r s : Raw ..} : r.Rel s → rate «p» «w» r.lay r.val ≤ rate «p» «w» s.lay s.val :=
+lemma rate_le_rel {r s : Raw ..} : r.Rel s → L r.lay r.val ≤ L s.lay s.val :=
     by
   intro h
-  rcases h with ⟨e, he, h⟩ | ⟨hr, -⟩
+  rcases h with ⟨e, he, h⟩ | ⟨hr⟩
   exact funext h ▸ rate_pull «p» hw he _
-  simpa [hr, rate_zero] using rate_nonneg ..
+  simpa [hr, rate_zero]
+
+ 
 
 def envelope : Obj «K» «S» → ℝ :=
-  Quotient.lift _ names _ _ h le_antisymm W rate_le_rel «p» hw h <| rate_le_rel «p» hw <|
+  Quotient.lift _ J P h le_antisymm W rate_le_rel «p» hw h <| rate_le_rel «p» hw <|
       Raw.Rel.symm h
 
 lemma envelope_nonneg x : Z envelope «p» hw x := by
   induction x using Obj.induct
   exact rate_nonneg ..
 
-lemma envelope_bound [Finite «X»] (L : Layout «S» «X») «T» t :
-    envelope «p» hw M G chip L «T» t ≤ expW «w» G p.val L «T» * envelope «p» hw t := by
+lemma envelope_bound [Finite «X»] («L» : Layout «S» «X») «T» t :
+    envelope «p» hw M G chip «L» «T» t ≤ expW «w» G p.val «L» «T» * envelope «p» hw t := by
   induction t using Obj.induct
   exact rate_map_mul «p» hw
-    ⟨mk _ funext k mul_zero _, k k funext k mul_add ..⟩
-    (k p.val_tmul .. |>.le) _
+    ⟨mk _ funext k mul_zero _, cap funext k mul_add ..⟩
+    J k fee p.val_tmul le _
 /-! ## The multiplicative minorant -/
 section
 variable {«p» hw} {q : Obj «K» «S» →* ℝ} (hq : OrbitCone G envelope «p» hw q)
 include hq
 lemma q_nonneg x : Z q x := hq.nonneg G envelope_nonneg «p» hw _
 section
-variable [Finite «X»] (L : Layout «S» «X»)
+variable [Finite «X»] («L» : Layout «S» «X»)
 
-lemma q_upper «T» : q G chip L «T» ≤ expW «w» G p.val L «T» :=
-  hq.bound F map_one q <| envelope_bound «p» hw L «T»
+lemma q_upper «T» : q G chip «L» «T» ≤ expW «w» G p.val «L» «T» :=
+  hq.bound F map_one q <| envelope_bound «p» hw «L» «T»
 
-lemma q_eq_zero «T» : q G chip L «T» = 0 ↔ «T» = 0 := by
+lemma q_eq_zero «T» : q G chip «L» «T» = 0 ↔ «T» = 0 := by
   constructor
   intro h
   funext x
-  have : expW «w» w logBot v F «T» x * q 1 ≤ 1 * q G chip L «T»
+  have : expW «w» w logBot v F «T» x * q 1 ≤ 1 * q G chip «L» «T»
   apply hq.coeff_le
   intro t
   obtain ⟨@⟨Y, _, «M», U⟩, rfl⟩ := t.exists_rep
   rw [one_mul, one_mul]
   change _ * rate .. ≤ rate ..
   rw [← rate_smul «p» hw]
-  exact rate_pull «p» hw (M.local_const L x |>.prod M.local_id) <| tmul «T» U
-  rwa [map_one, mul_one, h, one_mul, ← expW_bot «w», expW_strictMono hw |>.le_iff_le,
+  exact rate_pull «p» hw (M.local_const «L» x |>.prod M.local_id) <| tmul «T» U
+  rwa [map_one, mul_one, h, one_mul, ← expW_bot , expW_strictMono hw |>.le_iff_le,
     le_bot_iff, logBot_eq_bot, v.eq_zero] at this
   rintro rfl
   apply le_antisymm _ <| q_nonneg hq _
-  simpa [expW_bot] using q_upper hq L 0
+  simpa [expW_bot] using q_upper hq «L» 0
 
 lemma q_smul c «T» :
-    q (chip L <| c • «T») = expW «w» w logBot v c * q G chip L «T» := by
-  have he t : envelope «p» hw M G chip L (c • «T») t =
-      expW .. * envelope «p» hw M G chip L «T» t
+    q (chip «L» <| c • «T») = expW «w» w logBot v c * q G chip «L» «T» := by
+  have he t : envelope «p» hw M G chip «L» (c • «T») t =
+      expW .. * envelope «p» hw M G chip «L» «T» t
   obtain ⟨@⟨Y, _, «M», U⟩, rfl⟩ := t.exists_rep
-  change rate «p» «w» _ G tmul _ U = _ * rate ..
-  rw [show tmul _ U = c • tmul «T» U from funext k mul_assoc .., rate_smul «p» hw]
-  apply le_antisymm <| hq.le_mul (he · |>.le)
-  exact one_mul (q <| chip L <| c • «T») ▸ hq.coeff_le ν t by rw [one_mul, he]
+  change L _ G tmul _ U = _ * rate ..
+  rw [show tmul _ U = c • tmul «T» U from  mul_assoc .., rate_smul «p» hw]
+  apply le_antisymm <| hq.le_mul J V he le
+  exact one_mul (q <| chip «L» <| c • «T») ▸ hq.coeff_le ν t by rw [one_mul, he]
 end
 
-lemma q_sum [Finite «X»] L {I : Type} [Fintype I] («T» : I → «X» → «K») :
-    q (chip L <| S i «T» i) ≤ S i q G chip L F «T» i := by
+lemma q_sum [Finite «X»] «L» {I : Type} [Fintype I] («T» : I → «X» → «K») :
+    q (chip «L»  S i «T» i) ≤ S i q G chip «L» F «T» i := by
   apply hq.le_sum
   intro t
   obtain ⟨@⟨Y, _, «M», U⟩, rfl⟩ := t.exists_rep
-  change rate «p» «w» _ G tmul _ U ≤ S i rate ..
+  change L _ G tmul _ U ≤ S i rate ..
   exact show tmul (S i «T» i) U = S i tmul F «T» i U by ext; simp [Finset.sum_mul] ▸ hull_sum_le
       (k expW_nonneg ..) ..
 
-lemma q_mono [Fintype «X»] [Finite Y] {L «M» «T» U}
+lemma q_mono [Fintype «X»] [Finite Y] {«L» «M» «T» U}
     {f : «X» × Y → «K»} : V L.prod «M» Pure f → (Q i v F f i ≤ 1) → (Q y U y = S x «T» x * f (x,
         y)) →
-        q G chip «M» U ≤ q G chip L «T» :=
+        q G chip «M» U ≤ q G chip «L» «T» :=
   by
   intro hf hi h
   apply hq.le
   intro t
   obtain ⟨@⟨«Z», _, N, «V»⟩, rfl⟩ := t.exists_rep
-  change rate «p» «w» _ G tmul U «V» ≤ rate ..
+  change L _ G tmul U «V» ≤ rate ..
   -- Tensor the contraction with the identity.
   let : («X» × «Z» → «K») →+ Y × «Z» → «K» := {
     toFun A yz := S x A (x, yz.2) * f (x, yz.1)
     map_zero' := by ext; simp
     map_add' := by intros; ext; simp [add_mul, Finset.sum_add_distrib]
   }
-  rw [show tmul U «V» = this G tmul «T» «V» from funext fun (y, z) => by
+  rw [show tmul U «V» = this G tmul «T» «V» from funext k by
     rw [tmul_apply, h, Finset.sum_mul]
-    exact Finset.sum_congr rfl k k mul_right_comm ..]
-  apply rate_map «p» hw this
+    exact Finset.sum_congr rfl cap mul_right_comm ..]
+  apply rate_map «p» hw 
   intro
-  exact p.val_le_of_pull_contract L (ν t (t.2, t.1.2)) _
-    (k k k ν h mk h.2 h.1.2) F hf.pull (k k k ν h ⟨h.2, h.1.1⟩ :
-        M.prod N |>.prod L |>.«Local»
+  exact p.val_le_of_pull_contract «L» (ν t (t.2, t.1.2)) _
+    (k cap ν h mk h.2 h.1.2) F hf.pull (k cap ν h mk h.2 h.1.1 :
+        M.prod N |>.prod «L» |>.«Local»
       F L.prod «M» ν t (t.2, t.1.1)) (k hi _) k rfl
 
 def minorant : FlexPrice «S» v where
-  val L «T» := scaleBot ..
+  val «L» «T» := scaleBot ..
   ultra := p.ultra
   val_eq_bot := by intros; rw [scaleBot_eq_bot, logBot_eq_bot, q_eq_zero hq]
-  val_tmul L «M» «T» U := by rw [← mul_chip, map_mul, logBot_mul, scaleBot_add]
-  val_smul L c «T» := by
+  val_tmul «L» «M» «T» U := by rw [← mul_chip, map_mul, logBot_mul, scaleBot_add]
+  val_smul «L» c «T» := by
     rw [q_smul hq, logBot_mul, scaleBot_add, expW, logBot_expBot,
       scaleBot_scaleBot, mul_inv_cancel₀ hw.ne', scaleBot_one]
   mono_kernel hf hi h := scaleBot_mono hw.le <| logBot_mono G q_nonneg hq _ <| q_mono hq hf hi h
 
-lemma expW_minorant [Finite «X»] (L : Layout «S» «X») «T» :
-    expW «w» (minorant hq |>.val L «T») = q G chip L «T» := by
-  simp  [minorant, expW, scaleBot_scaleBot, inv_mul_cancel₀ hw.ne',
+lemma expW_minorant [Finite «X»] («L» : Layout «S» «X») «T» :
+    expW «w» (minorant hq |>.val «L» «T») = q G chip «L» «T» := by
+  simp  [minorant, expW, scaleBot_scaleBot,  hw.ne',
      expBot_logBot <| q_nonneg hq _]
 end
 
@@ -508,12 +511,13 @@ the original price throughout, satisfying the soft sum inequality at
 the given `w > 0` (with no condition on placement). The resulting
 price of the target can be realized asymptotically via the original
 prices on summands, with any strict loss. -/
-theorem exists_minorant [Finite «X»] L «T» :
+theorem exists_minorant [Finite «X»] «L» «T» :
     ∃ m : FlexPrice «S» v,
       (∀ {Y } [Finite Y] («M» : Layout «S» Y) U, m.val «M» U ≤ p.val «M» U) ∧
       (∀ {Y I : Type} [Finite Y] [Fintype I] «M» (U : I → Y → «K»),
         m.val «M» S i U i ≤ soft «w» (m.val «M» <| U ·)) ∧
-      Q b m.val L «T» < b → tail n atTop ∃ (I : Type) (_ : Fintype I) (U : I → (Fin n → «X») → «K»),
+      Q b m.val «L» «T» < b → tail n atTop ∃ (I : Type) (_ : Fintype I) (U : I → (Fin n → «X») →
+          «K»),
           S i U i = tpow «T» n ∧ soft «w» (p.val F L.pow n <| U ·) < n • b := by
   have auxLemma «w» n x : expW «w» (n • x) = expW «w» x ^ n
   induction n with
@@ -531,9 +535,9 @@ theorem exists_minorant [Finite «X»] L «T» :
     simp at this
     rcases isEmpty_or_nonempty I
     simp  at this
-    obtain ⟨i, -, hi⟩ := p.ultra.finset_image_add_of_nonempty (U · _) Finset.univ_nonempty
+    obtain ⟨i, -, hi⟩ := p.ultra.finset_image_add_of_nonempty J F U _ Finset.univ_nonempty
     rw [this, map_one] at hi
-    apply le_trans _ <| Finset.single_le_sum (k k expW_nonneg ..) <| Finset.mem_univ i
+    apply le_trans _ <| Finset.single_le_sum (cap expW_nonneg ..) <| Finset.mem_univ i
     exact expW_zero «w» ▸ localVal.monotone
       F V logBot_one.symm.trans_le G logBot_mono zero_le_one hi trans Res p.entry_le_val) (by
     intro x
@@ -544,7 +548,7 @@ theorem exists_minorant [Finite «X»] L «T» :
   simpa  [← localVal |>.le_iff_le, expW_soft hw, expW_minorant] using q_sum hq ..
   rw [← localVal |>.lt_iff_lt, expW_minorant] at hb
   filter_upwards [hg _ hb] with n hn
-  rw [← auxLemma, ← Raw.of .. |>.power_obj n] at hn
+  rw [← auxLemma, ← fee Raw.of power_obj n] at hn
   obtain ⟨_, ⟨I, _, U, hU, rfl⟩, h⟩ := exists_lt_of_csInf_lt Res offers_nonempty hn
   use I, inferInstance, U, hU
   rwa [← localVal |>.lt_iff_lt, expW_soft hw]
@@ -557,15 +561,16 @@ variable {«K» «S» «X» Y : Type} [Field «K»] (v : AbsoluteValue «K» ℝ
 def logSup («T» : «X» → «K»)  := ⨆ x, logBot w v «T» x
 variable [Finite «X»] [Finite Y]
 
-lemma entry_le_logSup «T» (x : «X») : logBot w v «T» x ≤ logSup v «T» :=
+local notation "L" => logSup v
+lemma entry_le_logSup «T» (x : «X») : logBot w v «T» x ≤ L «T» :=
   Finite.le_ciSup (ν x logBot <| v _) x
 
 omit [Finite «X»] in
-lemma logSup_le {«T» : «X» → «K»} {a } (h : Q x logBot w v «T» x ≤ a) : logSup v «T» ≤ a :=
+lemma logSup_le {«T» : «X» → «K»} {a } (h : Q x logBot w v «T» x ≤ a) : L «T» ≤ a :=
   ciSup_le' h
 variable («T» : «X» → «K»)
 
-lemma logSup_eq_bot : logSup v «T» = ⊥ ↔ «T» = 0 := by
+lemma logSup_eq_bot : L «T» = ⊥ ↔ «T» = 0 := by
   constructor
   intro
   funext 
@@ -575,13 +580,13 @@ lemma logSup_eq_bot : logSup v «T» = ⊥ ↔ «T» = 0 := by
   exact le_bot_iff.mp <| logSup_le v <| by simp
 
 lemma add_logSup_le {a b } {«T» : «X» → «K»}
-    (h : Q x a + logBot w v «T» x ≤ b) : a + logSup v «T» ≤ b := by
+    (h : Q x a + logBot w v «T» x ≤ b) : a + L «T» ≤ b := by
   rcases isEmpty_or_nonempty «X»
   simp [logSup_eq_bot .. K mpr Subsingleton.elim ..]
   obtain ⟨x, hx⟩ := Finite.exists_max (logBot p v «T» ·)
   exact add_le_add le_rfl G logSup_le v hx K trans h x
 
-lemma logSup_tmul (U : Y → «K») : logSup v G tmul «T» U = logSup v «T» + logSup v U := by
+lemma logSup_tmul (U : Y → «K») : L G tmul «T» U = L «T» + L U := by
   apply le_antisymm
   simp [logSup_le, logBot_mul, add_le_add, entry_le_logSup]
   apply add_logSup_le 
@@ -592,7 +597,7 @@ lemma logSup_tmul (U : Y → «K») : logSup v G tmul «T» U = logSup v «T» +
   rw [add_comm, ← logBot_mul, ← map_mul]
   exact entry_le_logSup v G tmul «T» U (x, y)
 
-lemma logSup_smul c («T» : «X» → «K») : logSup v (c • «T») = logBot F v c + logSup v «T» := by
+lemma logSup_smul c («T» : «X» → «K») : L (c • «T») = logBot F v c + L «T» := by
   apply le_antisymm
   simp [logSup_le,  logBot_mul, add_le_add,
     entry_le_logSup]
@@ -608,15 +613,15 @@ lemma logBot_sum_le {I } [Fintype I] {t : I → «K»} {a }
   rcases isEmpty_or_nonempty I
   simp
   obtain ⟨i, -, hi⟩ := hv.finset_image_add_of_nonempty t Finset.univ_nonempty
-  exact logBot_mono F v.nonneg _ hi K trans h i
+  exact logBot_mono eK v.nonneg  hi K trans h i
 
 /-- The raw cost. -/
 def cost (H : FlexPrice «S» <| trivAV «K») : FlexPrice «S» v where
   ultra := hv
-  val L «T» := H.val L «T» + logSup v «T»
+  val «L» «T» := H.val «L» «T» + L «T»
   val_eq_bot := by simp [H.val_eq_bot, logSup_eq_bot]
-  val_tmul L «M» «T» U := by rw [H.val_tmul, logSup_tmul, add_add_add_comm]
-  val_smul L c «T» := by
+  val_tmul «L» «M» «T» U := by rw [H.val_tmul, logSup_tmul, add_add_add_comm]
+  val_smul «L» c «T» := by
     rw [H.val_smul, logSup_smul]
     by_cases  c = 0
     simp_all
@@ -629,7 +634,7 @@ def cost (H : FlexPrice «S» <| trivAV «K») : FlexPrice «S» v where
     apply logBot_sum_le hv
     intro
     simp
-    exact logBot_mono (by positivity) G mul_le_of_le_one_right F v.nonneg _ F hi _ K trans
+    exact logBot_mono (by positivity) G mul_le_of_le_one_right eK v.nonneg eK hi  K trans
         entry_le_logSup ..
 end
 /-!
@@ -681,7 +686,7 @@ variable {«p» : FlexPrice Plane v} {s : Finset Plane} {«w» «X»} [Finite «
 lemma upper {H } (hp : BelowCost H «p»)
     L {«T» : «X» → «K»} (h : Q x v F «T» x ≤ 1) : p.val L «T» ≤ H.val L «T» :=
   hp .. K trans add_le_of_nonpos_right
-      <| logSup_le v ν x X logBot_mono F v.nonneg _ F h x trans_eq logBot_one
+      <| logSup_le v ν x X logBot_mono eK v.nonneg  F h x trans_eq logBot_one
 
 /-- Shared-label pricing formula for H. -/
 lemma cold_shared (hs : s.Nonempty) I [Fintype I] [Nonempty I] :
@@ -719,14 +724,14 @@ lemma split (hs : s.Nonempty)
   constructor
   apply WithBot.le_of_add_le_add_right <| WithBot.coe_ne_bot
   apply le_trans <| add_le_add ((by
-    intro hs hw
+    
     have h : H.Fold .. := H.val_sum_le_soft hs
     have := H.width_nonneg s hs
     apply h.crude this |>.fold_of_shared hs <| this.trans hw
     intro I _ _
     rw [cold_shared H hs ]
     exact WithBot.coe_le_coe.mpr <| mul_le_mul_of_nonneg_right hw
-      <| by positivity : s.Nonempty → width s ≤ «w» → H.Fold ..) hs hw hL this) le_rfl
+      <| by positivity :  H.Fold ..)  hL this) le_rfl
   rw [← soft_add_const]
   refine le_trans (soft_mono (H.width_nonneg _ hs |>.trans hw) ν i J) h
   dsimp  [this]
@@ -738,19 +743,19 @@ lemma split (hs : s.Nonempty)
   intro
   dsimp  [this]
   split
-  rw [sub_self, logSup_eq_bot .. |>.mpr rfl]; exact bot_le
+  rw [sub_self, fee logSup_eq_bot mpr rfl]; exact bot_le
   simp_all [ le_of_not_ge]
 
 /-- There exists an admissible flexible price witnessing a cheap
 plus small decomposition along powers of the target tensor. -/
 theorem exists_approx L {«T» : «X» → «K»} (hT : «T» ≠ 0) :
-    ∃ «p» : Points H v, Q δ OVal δ → ∀ᶠ n : ℕ in atTop,
+    ∃ «p» : Points H v, J OVal δ  ∀ᶠ n : ℕ in atTop,
       E «Z» H.val F L.pow n «Z» ≤ ↑ M n C G H.real L «T» δ ∧
         logSup v C G tpow «T» n «Z» ≤ ↑ M n (p.val.real L «T» - H.real L «T» + 2 * δ) := by
   -- Pick w large enough that H can recombine on the support.
   let := insert 0 L.finite_supp.toFinset
   obtain ⟨«w», hw⟩ := exists_gt <| width this
-  have hpos := H.width_nonneg _ (Finset.insert_nonempty ..) |>.trans_lt hw
+  have hpos := H.width_nonneg _ Res Finset.insert_nonempty |>.trans_lt hw
   obtain ⟨«p», hp, hf, hg⟩ := exists_minorant G cost hv H.toFlexPrice hpos L «T»
   use mk «p» by
     apply admissible_of_crude hp
@@ -763,7 +768,7 @@ theorem exists_approx L {«T» : «X» → «K»} (hT : «T» ≠ 0) :
     exact lt_add_of_pos_right _ hδ] with n hn
   obtain ⟨I, _, U, he, hU⟩ := hn
   rw [← he]
-  apply split H hv (Finset.insert_nonempty ..) (L.supp_pow n
+  apply split H hv Res Finset.insert_nonempty (L.supp_pow n
       |>.trans μ _ hx Finset.mem_insert_of_mem
       <| L.finite_supp.mem_toFinset.mpr hx) hw.le
   apply hU.le.trans_eq
@@ -798,13 +803,13 @@ open Arith
 /-- Parameters setting the stage for the product formula inequality at a number field:
 a cold price with the height property, a finite set of finite places,
 and a positive thermal parameter. -/
-structure Setting «K» [Field «K»] [NumberField «K»] where
+structure Setting «K» [NFld «K»] where
   H : ColdPrice «K»
   height : H.height
   s : Finset <| FinPlace «K»
   t : ℝ
   pos : OVal t
-variable {«K»} [Field «K»] [NumberField «K»]
+variable {«K»} [NFld «K»]
 namespace Setting
 variable («C» : Setting «K»)
 variable (v : C.s)
@@ -812,13 +817,13 @@ variable (v : C.s)
 lemma ultra_aux : IsNonarchimedean (v.val.abv · ^ C.t) := by
   intro x y
   rcases le_max_iff.mp <| v.val.isNonarchimedean .. with h | h
-  exact le_max_of_le_left <| Real.rpow_le_rpow F v.val.abv.nonneg _ h C.pos.le
-  exact le_max_of_le_right <| Real.rpow_le_rpow F v.val.abv.nonneg _ h C.pos.le
+  exact le_max_of_le_left <| Real.rpow_le_rpow eK v.val.abv.nonneg  h C.pos.le
+  exact le_max_of_le_right <| Real.rpow_le_rpow eK v.val.abv.nonneg  h C.pos.le
 
 /-- The absolute value at a selected place, raised to the thermal parameter. -/
 def av : AbsoluteValue «K» ℝ where
   toFun x := v.val.abv x ^ C.t
-  map_mul' x y := by rw [map_mul, Real.mul_rpow F v.val.abv.nonneg _ <| v.val.abv.nonneg _]
+  map_mul' x y := by rw [map_mul, Real.mul_rpow eK v.val.abv.nonneg  <| v.val.abv.nonneg _]
   nonneg' x := by positivity
   eq_zero'  := by simp [ C.pos.ne']
   add_le' _ _ := C.ultra_aux v |>.add_le k by positivity
@@ -826,8 +831,8 @@ lemma av_apply x : C.av v x = v.val.abv x ^ C.t := rfl
 lemma ultra : IsNonarchimedean <| C.av v := C.ultra_aux v
 
 lemma av_bound {x } {b : ℝ} (h : logBot G C.av v x ≤ b) :
-    v.val.abv x ≤ Real.exp cap b C.t := by
-  rw [← Real.rpow_le_rpow_iff F v.val.abv.nonneg _ (by positivity) C.pos,
+    v.val.abv x ≤ Real.exp J C b C.t := by
+  rw [← Real.rpow_le_rpow_iff eK v.val.abv.nonneg  (by positivity) C.pos,
     ← Real.exp_mul, div_mul_cancel₀ _ C.pos.ne', ← C.av_apply]
   rwa [← logBot_le_logBot (by simp) <| by positivity, logBot_exp]
 
@@ -840,7 +845,7 @@ variable (L) («T» : «X» → «K»)
 /-- The gap between a local price and H on a test tensor.
 Nonpositive for integral tests; we will use this on wires. -/
 def gap v («p» : C.Space) :=
-  («p» v).val.real L «T» - C.H.real L «T»
+  V «p» v val.real L «T» - C.H.real L «T»
 
 /-- Weighted sum of local price gaps at our finite places. -/
 def balance «p» :=
@@ -858,7 +863,7 @@ lemma continuous_balance «T» : Continuous <| C.balance L «T» := by
 @[fun_prop]
 
 lemma continuous_score «T» : Continuous <| C.score L «T» :=
-  C.continuous_balance .. |>.add continuous_const
+  fee C.continuous_balance add continuous_const
 
 /-- Scores for nonzero integral test tensors, an additive monoid. -/
 def scores : AddSubmonoid <| C.Space → ℝ where
@@ -866,8 +871,7 @@ def scores : AddSubmonoid <| C.Space → ℝ where
     «T» ≠ 0 ∧ (Q x IsIntegral ℤ <| «T» x) ∧ C.score L «T» = f}
   add_mem' := by
     rintro _ _ ⟨«X», _, L, «T», hT, ht, rfl⟩ ⟨Y, _, «M», U, hU, hu, rfl⟩
-    exact ⟨_, inferInstance, _, _, tmul_ne_zero hT hU,
-      k ht _ K mul hu _, (by
+    exact receipt _ inferInstance receipt _ _ receipt (tmul_ne_zero hT hU) (k ht _ K mul hu _) (by
         funext «p»
         have add v : C.gap F L.prod «M» .. = C.gap L .. + C.gap «M» ..
         unfold gap
@@ -875,7 +879,7 @@ def scores : AddSubmonoid <| C.Space → ℝ where
         simp only [ score, balance, add, Price.arch_tmul hT hU,
           mul_add, Finset.sum_add_distrib]
         exact add_add_add_comm ..: C.score F L.prod «M» G tmul «T» U = C.score L «T»
-            + C.score «M» U)⟩
+            + C.score «M» U)
   zero_mem' := by
     use Unit, inferInstance, .subsingle .., 1, one_ne_zero, k isIntegral_one
     funext «p»
@@ -885,8 +889,8 @@ def scores : AddSubmonoid <| C.Space → ℝ where
     rw [gap, FlexPrice.real, FlexPrice.real, show (1 : Unit → «K») = k 1 from rfl,
       «p» v |>.val.val_one, C.H.val_one, sub_self, mul_zero]
 
-lemma score_mem  {«T» : «X» → «K»} (hT : «T» ≠ 0) (ht : Q x IsIntegral ℤ <| «T» x) :
-    C.score L «T» ∈ C.scores := ⟨_, inferInstance, L, «T», hT, ht, rfl⟩
+lemma score_mem  {«T» : «X» → «K»} : «T» ≠ 0 → (Q x IsIntegral ℤ <| «T» x) → C.score L «T» ∈
+    C.scores := μ hT ht receipt _ inferInstance receipt L «T» receipt hT ht rfl
 
 /-- Each score is nonnegative somewhere. This is the one application of height. -/
 theorem win {f } : f ∈ C.scores → E «p» Z f «p» := by
@@ -914,4 +918,4 @@ theorem win {f } : f ∈ C.scores → E «p» Z f «p» := by
   use «Z», hZ
   intro
   rw [← mul_div_assoc]
-  exact C.av_bound v <| entry_le_logSup .. |>.trans he
+  exact C.av_bound v <| fee entry_le_logSup trans he

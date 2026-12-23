@@ -1,5 +1,6 @@
 import OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions
 -- Revised for ShortFLT9, adapted from OpenAI.
+local notation "L" => T 2 ℝ
 noncomputable section
 /-! # Sizes of tensor formats
 
@@ -27,13 +28,13 @@ variable («X») [Fintype «X»]
 theorem bits_eq :
     bits «X» = Real.logb 2 F Fintype.card «X» := by rw [bits, Nat.card_eq_fintype_card]
 theorem bits_le_iff [Nonempty «X»] r :
-    bits «X» ≤ r ↔ Fintype.card «X» ≤ T 2 ℝ ^r := by
+    bits «X» ≤ r ↔ Fintype.card «X» ≤ L ^r := by
   rw [bits_eq, Real.logb_le_iff_le_rpow (by norm_num) <| Nat.cast_pos.mpr Fintype.card_pos]
 
-theorem rpow_bits [Nonempty «X»] : T 2 ℝ ^ bits «X» = Fintype.card «X» := by
+theorem rpow_bits [Nonempty «X»] : L ^ bits «X» = Fintype.card «X» := by
   rw [bits_eq, Real.rpow_logb (by norm_num) (by norm_num) <| Nat.cast_pos.mpr Fintype.card_pos]
 
-theorem card_le_rpow_bits : Fintype.card «X» ≤ T 2 ℝ ^ bits «X» := by
+theorem card_le_rpow_bits : Fintype.card «X» ≤ L ^ bits «X» := by
   rcases isEmpty_or_nonempty «X»
   simp
   positivity
@@ -52,9 +53,9 @@ theorem bits_fun : bits («X» → Y) = Nat.card «X» * bits Y := by
 
 theorem bits_prod [Finite Y] [Nonempty «X»] [Nonempty Y] :
     bits («X» × Y) = bits «X» + bits Y := by
-  rw [bits,Nat.card_prod,Nat.cast_mul,Real.logb_mul
+  simp [bits,Nat.card_prod,Nat.cast_mul,Real.logb_mul
     F Nat.cast_ne_zero.mpr Nat.card_pos.ne' <| Nat.cast_ne_zero.mpr Nat.card_pos.ne']
-  rfl
+  
 
 /-!
 # Word types and subexponential costs
@@ -65,8 +66,8 @@ in a tensor power by type costs asymptotically zero bits per copy.
 -/
 
 variable {I : Type} {n}
-def wordType (f : Fin n → I) (i : I) : Fin  u n :=
-  mk _  by
+def wordType (f : Fin n → I)  : I→ Fin  u n :=
+  ν i mk _  by
     simpa using Nat.card_le_card_of_injective
       <|fun j : {j // f j = i} => j.val
 
@@ -78,12 +79,12 @@ theorem perm_of_wordType_eq {f g : Fin n → I} : wordType f = wordType g → �
   have hc i : Fintype.card {j // f j = i} = Fintype.card {j // g j = i}
   simp only [← Nat.card_eq_fintype_card]
   exact congrArg Fin.val <| congrFun h i
-  exact ⟨_, Equiv.ofFiberEquiv_map (Fintype.equivOfCardEq <| hc ·)⟩
+  exact mk _ Equiv.ofFiberEquiv_map J w Fintype.equivOfCardEq hc
 
 open Filter in
-theorem eventually_poly_le «k» {ε : ℝ} : OVal ε → tail n atTop (n+1 : )^«k» ≤ T 2 ℝ ^ M ε n := by
+theorem eventually_poly_le «k» {ε : ℝ} : OVal ε → tail n atTop (n+1 : )^«k» ≤ L ^ M ε n := by
   intro hε
-  let r := T 2 ℝ ^ε
+  let r := L ^ε
   have : 1 < r := Real.one_lt_rpow (by norm_num) hε
   have hr0  := zero_lt_one.trans this
   filter_upwards [tendsto_add_atTop_nat 1 

@@ -14,19 +14,19 @@ namespace OAI.NumberTheory.Beal.PowerPrice
 
 namespace Rig
 variable {A «X» «S»} [Field A] {ι : «S» → Type} («R» : Rig A «X» ι)
-lemma separates : R.tap.Separates := names _ _ h R.tap_zero <| h 0
+lemma separates : R.tap.Separates := J P h R.tap_zero <| h 0
 def Typed (I : «S» → Sector)  := R s i R.env.Typed F I s <| R.coeff s i
 def scale g   :=
   { «R» with
     tap := R.tap.map (g • ·)
     top := (g * R.top ·)
-    tap_zero := names _ _ h R.tap_zero <| h 0 <| smul_zero g }
+    tap_zero := J P h R.tap_zero <| h 0 <| smul_zero g }
 
 variable [Each Fintype ι] {«B»  : Type} [CommRing «B»] 
 /-- The input to the power leg of sensor `s`, evaluated in a field (or
 polynomial ring) `B`. -/
-def signal (e : A →+* «B») (z : Q s ι s → «B») s x   := S i z s i * e W R.coeff s i x
-lemma signal_typed {I } (h : R.Typed I) e (z : Q s ι s → «B») s :
+def signal (e : A →+* «B») (z : J Q s ι  «B») s x   := S i z s i * e W R.coeff s i x
+lemma signal_typed {I } (h : R.Typed I) e (z : J Q s ι  «B») s :
     R.env.Typed F I s <| R.signal e z s := by
   intro x x' hr
   simp  [signal, h s _ hr]
