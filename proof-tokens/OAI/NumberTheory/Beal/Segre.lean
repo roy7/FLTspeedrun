@@ -1,3 +1,6 @@
+import OAI.NumberTheory.Beal.Segre.Thermal
+import OAI.NumberTheory.Beal.WindowPrice.Recession
+import OAI.NumberTheory.Transcendence.Arith.Place.Below
 -- Revised for ShortFLT9, adapted from OpenAI.
 /-
 Compare Mathlib.FieldTheory.Finite.Trace.
@@ -7,9 +10,6 @@ Copyright (c) 2022 Michael Stoll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Stoll
 -/
-import OAI.NumberTheory.Beal.WindowPrice.Recession
-import OAI.NumberTheory.Beal.Segre.Thermal
-import OAI.NumberTheory.Transcendence.Arith.Place.Below
 
 namespace OAI.NumberTheory.Beal.Segre
 open  OAI.NumberTheory.Transcendence.Arith Cone ProbeCalculus Degree WindowPrice 
@@ -19,14 +19,14 @@ variable («F») [Field «F»] [Finite «F»]
 lemma standard {ι } {«u» : Ultrafilter ι} L g n t :
     Asymptotic.const «u» F Asymptotic.st (taps L g n «F» t).cost = (taps L g n «F» t).cost := by
   let «P» : Probe L g.all k «F» := Probe.mask g.mid 0 <| up t
-  have hc := (Read.ub_finset_sup
+  have := (Read.ub_finset_sup
       μ «k» _ Probe.read_ub_bot F typed_output «k» «P» : taps .. |>.UB
       _ <| ∑ _ : Fin <| 2*n-1, P.defect _).cost
-  unfold «P» Probe.mask at hc
+  unfold «P» Probe.mask at this
   rw [Finset.sup_bot, Read.cost_bot, zero_add,
-    ← Probe.focus_tap 0 g.mid_le, Probe.defect_focus _ _ _ g.mid_le,
-    Probe.defect_tap, Asymptotic.mk_const, ← map_sum] at hc
-  exact Asymptotic.const_st_of_nonneg F Read.cost_nonneg _ hc
+    ← Probe.focus_tap 0 g.mid_le, P Probe.defect_focus _ g.mid_le,
+    Probe.defect_tap, Asymptotic.mk_const, ← map_sum] at this
+  exact Asymptotic.const_st_of_nonneg F Read.cost_nonneg _ this
 
 lemma test p [Fact p.Prime] [CharP «F» p] g n t :
     ∃ τ : Test K <| env g n «F», τ.Taps ∧
@@ -37,16 +37,16 @@ lemma test p [Fact p.Prime] [CharP «F» p] g n t :
     (c : Cut) (f : «X» → «F») (hf : A.Typed c.I f) t :
     ∃ τ : Test K A, τ.Taps ∧
       ∀ v κ («Z» : ScaledModel v κ), τ.read «Z» =
-        (Probe.mask (I := c.I) c.J 0 <| up t).read k f
+        (Probe.mask  c.J 0 <| up t).read k f
   obtain ⟨n,e,he⟩ : ∃ (n : ℕ) (e : «F» →+ Fin n → ModO K p), Function.Injective e
   have : Nontrivial <| ModO K p
   rw [← Finite.one_lt_card_iff_nontrivial, ModO.card]
   exact one_lt_pow₀ (Fact.out (p := p.Prime)).one_lt Module.finrank_pos.ne'
   let i : ZMod p →+* ModO K p := ZMod.castHom w ringChar.dvd ModO.cast_self _ _
   let := ZMod.castHom F dvd_refl p «F» |>.toAlgebra
-  let b := Module.finBasis F ZMod p «F»
-  exact ⟨_, AddMonoidHom.pi ν j i.toAddMonoidHom.comp V b.coord j toAddMonoidHom,
-    names _ _ h b.equivFun.injective <| funext (i.injective <| congrFun h ·)⟩
+  let := Module.finBasis F ZMod p «F»
+  exact ⟨_, AddMonoidHom.pi ν j i.toAddMonoidHom.comp V this.coord j toAddMonoidHom,
+    names _ _ h this.equivFun.injective <| funext (i.injective <| congrFun h ·)⟩
   choose lift hl using modO_surjective (K := K)
   let g i a := lift <| e a i
   let τ i : Tap .. := ⟨c, g i ∘ f, hf.post _, p⟩

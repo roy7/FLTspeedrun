@@ -1,5 +1,5 @@
--- Revised for ShortFLT6, adapted from OpenAI.
 import FLT.Terms
+-- Revised for ShortFLT6, adapted from OpenAI.
 
 /-! # Principal-minor form of Cauchy–Binet
 
@@ -15,14 +15,14 @@ theorem det_mul_eq_sum_principal_minors (A : Matrix n m «R») («B» : Matrix m
     Matrix.det M A «B» =
       ∑ s ∈ Finset.univ.powersetCard <| Fintype.card n,
         Matrix.det («B» * A |>.submatrix Subtype.val (Subtype.val : s → m)) := by
-  let localVal := («X» : «R»[X])
+  let := («X» : «R»[X])
   have auxLemma («M» : Matrix n n «R») :
-    (Matrix.det <| 1 + localVal • M.map «C»).coeff F Fintype.card n = M.det
+    (Matrix.det <| 1 + this • M.map «C»).coeff F Fintype.card n = M.det
   rw [Matrix.coeff_det_one_add_X_smul_eq_sum_minors, ← Finset.card_univ, Finset.powersetCard_self,
     Finset.sum_singleton]
   exact Matrix.det_submatrix_equiv_self F Equiv.subtypeUnivEquiv Finset.mem_univ «M»
   rw [← auxLemma _, (by
-    simpa  [Matrix.smul_mul, Matrix.mul_smul,  Matrix.map_mul] using
-      Matrix.det_one_add_mul_comm (localVal • A.map «C») _ : Matrix.det _ =
-      Matrix.det (1 + localVal • («B» * A).map «C»)),
+    simpa  using
+      Matrix.det_one_add_mul_comm (this • A.map «C») _ : Matrix.det _ =
+      Matrix.det (1 + this • («B» * A).map «C»)),
     Matrix.coeff_det_one_add_X_smul_eq_sum_minors]

@@ -1,5 +1,5 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.FlexTopology
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 namespace OAI.NumberTheory.Transcendence.Tensor.Layout
 /-- Present a finite, nonempty layout splitting off the leg at `i`. -/
@@ -8,10 +8,10 @@ lemma exists_split {«S» «X» } [Finite «X»] [Nonempty «X»] L i :
       («R» : Layout «S» Y) (e : «X» ≃ A × Y), Nat.card F L.Leg i = Nat.card A ∧ i ∉ R.supp ∧
       L = (atom i A |>.prod «R»).comap e := by
   classical
-  let e := L.legEquiv.trans <| Equiv.piSplitAt i _
-  refine ⟨_, _, inferInstance, J, inferInstance, pi fun j : {j // j ≠ i} => atom j.val _, e, rfl,
+  let := L.legEquiv.trans <| Equiv.piSplitAt i _
+  refine ⟨_, _, inferInstance, J, inferInstance, pi fun j : {j // j ≠ i} => atom j.val _, this, rfl,
     J, J⟩
-  exact Finite.of_surjective _ <| Prod.snd_surjective.comp e.surjective
+  exact Finite.of_surjective _ <| Prod.snd_surjective.comp this.surjective
   exact fun receipt x y h => h μ j hij j.property hij.symm |>.elim
   apply local_equiv_iff _ |>.mp
   exact Local.prod V L.at_coord i local_atom <| local_pi (L.at_coord · |>.local_atom)
@@ -43,7 +43,7 @@ lemma move_leg_left L («T» : «X» × Y → K) a b :
   have : Nonempty «X» := ⟨(Function.ne_iff.mp hT).choose.1⟩
   have h c d :
       p.real (atom d «X» |>.prod L) «T» - p.real (atom c «X» |>.prod L) «T» ≤
-      «W» {c,d} * Real.log F Nat.card «X»
+      «W» .. * Real.log F Nat.card «X»
   rw [sub_le_iff_le_add', ← WithBot.coe_le_coe, WithBot.coe_add, ← p.val_eq_real _ hT,
     ← p.val_eq_real _ hT, ← p.val_wire]
   classical
@@ -51,7 +51,7 @@ lemma move_leg_left L («T» : «X» × Y → K) a b :
   rw [← p.val_tmul]
   exact p.val_le_of_pull_contract _
     (ν q ((q.2,q.1.2),(q.2,q.1.1))) G Function.const _ 1
-    (fun _ _ _ h => receipt ⟨h.2,h.1.2⟩ h.2 h.1.1) Res Layout.pure_const (by simp)
+    (k k k ν h receipt ⟨h.2,h.1.2⟩ h.2 h.1.1) Res Layout.pure_const (by simp)
     k by simp [wire]
   exact abs_sub_le_iff.mpr ⟨by rw [Finset.pair_comm]; exact h .., h ..⟩
 
@@ -59,7 +59,7 @@ variable (L : Layout ..)
 lemma move_leg («T» : «X» × Y → K) a b :
     |p.real F L.prod G atom a Y «T» - p.real F L.prod G atom b Y «T»| ≤
       «W» {a,b} * Real.log F Nat.card Y := by
-  have h c : L.prod G atom c Y = (atom c Y |>.prod L).comap Res Equiv.prodComm
+  have h c : L.prod G atom c Y = (atom .. |>.prod L).comap Res Equiv.prodComm
   ext; exact and_comm
   rw [h, p.real_on_comap, h, p.real_on_comap]
   exact p.move_leg_left ..
@@ -75,7 +75,7 @@ lemma move_on («T» : «X» → K) f g (s : Finset I)
                simp, sub_self, abs_zero, Finset.sum_empty]
   | insert i s hi ih =>
     let «k» := Function.update f i <| g i
-    have ko : ∀ j ≠ i, f j = «k» j := μ _ h Function.update_of_ne h .. |>.symm
+    have : ∀ j ≠ i, f j = «k» j := μ _ h Function.update_of_ne h .. |>.symm
     rw [Finset.sum_insert hi]
     refine abs_sub_le _ G p.real F L.map «k» «T» _ |>.trans <| add_le_add J J
     exact (Function.update_self .. : «k» i = g i) ▸ (by
@@ -87,21 +87,8 @@ lemma move_on («T» : «X» → K) f g (s : Finset I)
         obtain ⟨A,Y,_,_,_,«R»,e,hA,hR,hL⟩ := L.exists_split i
         rw [hA, hL]
         simp  [ p.real_on_comap, R.map_congr
-            μ j hj ko j <| ne_of_mem_of_not_mem hj hR]
-        exact p.move_leg_left .. : |p.real F L.map f «T» - p.real F L.map «k» «T»| ≤
-        «W» {f i,«k» i} * Real.log w Nat.card L.Leg i)
-    exact (ih «k» <| by grind).trans_eq <| Finset.sum_congr rfl μ j hj by rw [ ko _
+            μ j hj this j <| ne_of_mem_of_not_mem hj hR]
+        exact p.move_leg_left .. : |p.real .. - p.real ..| ≤
+        «W» {f i,«k» i} * Real.log ..)
+    exact (ih «k» <| by grind).trans_eq <| Finset.sum_congr rfl μ j hj by rw [ this _
         <| ne_of_mem_of_not_mem hj hi]
-
-/-- Continuity as placement varies. -/
-lemma continuous_real_map (p : PlanePrice v) (L : Layout I «X») «T» :
-    Continuous ν f p.real F L.map f «T» := by
-  classical
-  apply continuous_iff_continuousAt.mpr
-  intro g
-  apply tendsto_iff_dist_tendsto_zero.mpr
-  apply squeeze_zero (k abs_nonneg _) ν f p.move_on L «T» f g _ names _ hi hn V hn F
-      L.finite_supp.mem_toFinset.mpr hi elim
-  simp only [Flat.Cap.width_pair]
-  simpa using (by fun_prop: Continuous ν f ∑ i ∈ L.finite_supp.toFinset,dist F f i F g i
-      * Real.log _).tendsto g

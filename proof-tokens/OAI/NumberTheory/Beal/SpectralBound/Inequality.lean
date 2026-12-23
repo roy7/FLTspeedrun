@@ -1,13 +1,13 @@
--- Revised for ShortFLT9, adapted from OpenAI.
-import OAI.NumberTheory.Beal.SpectralBound.Markers
-import OAI.NumberTheory.Beal.Bose.Existence
-import OAI.NumberTheory.Beal.Gauss.Existence
-import OAI.NumberTheory.Beal.Degree.Penalty
-import OAI.NumberTheory.Beal.WindowPrice.Existence
-import OAI.NumberTheory.Beal.NeutralSubstitution
-import OAI.NumberTheory.Beal.PrimeEstimate.Main
-import OAI.NumberTheory.Beal.JetBounds.LocalJets
+import OAI.M149
+import OAI.M205
+import OAI.M208
+import OAI.M246
+import OAI.M248
 import OAI.NumberTheory.Beal.Calibration.Calibrate
+import OAI.NumberTheory.Beal.Degree.Penalty
+import OAI.NumberTheory.Beal.SpectralBound.Markers
+import OAI.NumberTheory.Beal.WindowPrice.Existence
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 namespace OAI.NumberTheory.Beal.SpectralBound
 open Calibration Spectral ProbeCalculus WindowPrice  
@@ -60,10 +60,10 @@ theorem record [Nonempty A] «P» (hz : Prepared z) (hr : Ready z «S» m H)
     simpa  [State.fee_archivePlus] using
       P.pf_pure S.κ_pos {v} <| S.archivePlus_pure m H
   recession v «T» ht l h0 hl := by
-    have htop := hr.top_pos
     simp  [State.cost, ← mul_div_assoc, ← add_div, add_comm S.marks]
-    exact div_le_div_of_nonneg_right (P.recession_add v S.κ_pos ⟨div_nonneg h0 htop.le, div_le_one
-      htop |>.mpr hl⟩ ht.pure S.marks) hr.denom_pos.le
+    exact div_le_div_of_nonneg_right (P.recession_add v S.κ_pos ⟨div_nonneg h0 hr.top_pos.le,
+        div_le_one
+      hr.top_pos |>.mpr hl⟩ ht.pure S.marks) hr.denom_pos.le
   near v hv := by
     apply P.W_transfer v S.κ_pos |>.le G .div_const F .cost _ _ <| .const _
     exact (near_lab · hz hv hr)
@@ -82,6 +82,8 @@ theorem source «P» (s : Input K) : NeutralSubstitution.Rule «P» s → Source
 end OAI.NumberTheory.Beal.SpectralBound
 
 namespace OAI.NumberTheory.Beal.Spectral
+open OAI.NumberTheory.Beal.Calibration OAI.NumberTheory.Beal.Calibration.PolarAux ProbeCalculus
+    Cone Spectral Matrix in
 theorem inequality : OAI.NumberTheory.Transcendence.Tensor.Diagonal.NoCrossing →
     SpectralInequality :=
   by
@@ -93,4 +95,14 @@ theorem inequality : OAI.NumberTheory.Transcendence.Tensor.Diagonal.NoCrossing �
   obtain ⟨«P»⟩ := WindowPrice.from_inputs F Gauss.existence hc K
   have := Jets.jets K
   exact SpectralBound.bound PrimeEstimate.result W SpectralBound.source «P» s W
-      NeutralSubstitution.rule PrimeEstimate.result «P» s <| Calibration.calibrate s «P»
+      NeutralSubstitution.rule PrimeEstimate.result «P» s <| by
+        have  := Degree.segreTheory
+        exact Tree.calibration_of_selection W Tree.selection s G Width.of_saturated «P» F
+            Segre.saturated «P» Res sweepUpper
+          (by
+            intro q hq A _ _ «S» U t «T» m «M» H ht hU hH hM hm
+            apply «P».C_transfer.le G .add G .const_mul 2 G .sub G .div_const F .cost _ _ F .const
+                _ F
+                .const _ <| .add G .sub G .div_const F .cost _ _ F .const _ <| .div_const F .cost _
+                    _
+            exact (polar_lab s · «S» U t «T» m «M» H ht hU hH hM hm)) <| taper ..

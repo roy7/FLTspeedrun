@@ -1,6 +1,6 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.FlexTopology
 import OAI.NumberTheory.Transcendence.Tensor.Price.Sums
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 /-!
 # Plane prices and shared labels
@@ -14,9 +14,7 @@ namespace OAI.NumberTheory.Transcendence.Tensor.Flat
 open OAI.NumberTheory.ExtendedRiemannHypothesis
   Classical
 abbrev sh (s : Finset Plane) I := Layout.shared (fun x : s => x.val) I
-lemma log_two : OVal Real.log 2 := by
-  apply Real.log_pos
-  norm_num
+lemma log_two : OVal Real.log 2 := by positivity
 lemma bits_log I : bits I * Real.log 2 = Real.log F Nat.card I := by
   rw [bits, Real.logb, div_mul_cancel₀ _ log_two.ne']
 
@@ -59,7 +57,7 @@ lemma sh_drop : t ⊆ s → t.Nonempty → Push G sh s I W shared _ _ K G sh t I
   intro h ht
   have := ht.to_subtype
   have := ht.mono h |>.to_subtype
-  use μ x i x mk _ h i.property, fun _ _ _ r i e => r _ e
+  use μ x i x mk _ h i.property, k k k names r i e r _ e
   intro g
   rw [Layout.sum_shared_mul _,
     Layout.sum_shared_mul]
@@ -69,6 +67,6 @@ lemma sh_wire : a ∈ s → b ∈ s → Push G sh s I W shared _ _ K W Layout.wi
   simp [Fintype.sum_prod_type, wire]
   intro ha hb
   have : Nonempty ↥s := .intro mk a ha
-  use ν x (x mk _ ha, x mk _ hb), fun _ _ _ r => ⟨r mk _ ha, r mk _ hb⟩
+  use ν x (x mk _ ha, x mk _ hb), k k k ν r ⟨r mk _ ha, r mk _ hb⟩
   intro g
   rw [Layout.sum_shared_mul _, auxLemma]

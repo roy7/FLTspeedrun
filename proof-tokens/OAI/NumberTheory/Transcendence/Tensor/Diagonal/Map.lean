@@ -1,5 +1,5 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import FLT.Terms
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 /-!
 # Port maps
@@ -90,13 +90,13 @@ section
 variable («G» )
 def induce (p : «V» → Prop) : Map <| Subtype p := by
   classical
-  let f : Dart F Subtype p → Dart _ :=
+  let : Dart F Subtype p → Dart _ :=
     ν d if h : p _ then
       (⟨G.flip (d.1, d.2) |>.1, h⟩, G.flip (d.1, d.2) |>.2)
     else d
-  use f
+  use this
   rintro ⟨⟨x, hx⟩, i⟩
-  by_cases h : p (G.flip (x, i)).1 <;> simp [f, h, hx]
+  by_cases h : p (G.flip (x, i)).1 <;> simp [this, h, hx]
 
 theorem induce_flip_of_pos p d
     h :
@@ -106,7 +106,7 @@ theorem induce_flip_of_pos p d
 theorem induce_flip_of_neg p d : ¬p (G.flip (d.1, d.2)).1 → V G.induce p flip d = d :=
   by simp_all [induce]
 def Part (p : «V» → I)  := Q i (G.induce (p · = i)).Preconn
-def rename («G» : Map «V») (e : «V» ≃ «W») : Map «W» where
+def rename  (e : «V» ≃ «W») : Map «W» where
   flip d := onDart e <| G.flip (e.symm d.1, d.2)
   involutive := by
     intro d

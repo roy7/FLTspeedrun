@@ -1,5 +1,5 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Arch
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 /-!
 # Interface lemmas for the product formula
@@ -11,7 +11,6 @@ variable {K A «X»} [Field K] [NumberField K] [Field A] [Finite «X»]
 lemma ProductFormulaAt.sample_nonempty {H : ColdPrice A} {i }
     (h : H.ProductFormulaAt i) {t } (ht : OVal t) (v : FinPlace K) :
     Nonempty <| H.Sample i t v := by
-  classical
   obtain ⟨«P», _⟩ := h G Layout.atom 0 Unit
     (one_ne_zero <| congrFun · ()) G Function.const _ isIntegral_one _ ht
   exact ⟨«P» mk v Finset.mem_singleton_self v⟩
@@ -25,15 +24,15 @@ lemma ProductFormulaAt.query {H } {i : K →+* A}
         t * Price.arch «T» := by
   intro ht
   classical
-  let s := Finset.univ.image v
-  obtain ⟨«P», hP⟩ := h L hn hi s ht
-  let e : I ≃ s := .ofBijective ν j by
+  let := Finset.univ.image v
+  obtain ⟨«P», hP⟩ := h L hn hi this ht
+  let : I ≃ this := .ofBijective ν j by
     use v j
-    simp [s] ⟨
+    simp [this] ⟨
     names _ _ h hv <| congrArg Subtype.val h,
     by
       rintro ⟨_, hx⟩
       obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hx
       exact .intro j rfl⟩
-  rw [← e.sum_comp] at hP
-  use («P» <| e ·), hP
+  rw [← this.sum_comp] at hP
+  use («P» <| this ·), hP

@@ -1,6 +1,6 @@
--- Omitted unused declarations for ShortFLT, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Cone.PriceModel
 import OAI.NumberTheory.Transcendence.Arith.Place.Value
+-- Omitted unused declarations for ShortFLT, adapted from OpenAI.
 
 namespace OAI.NumberTheory.Beal
 noncomputable section
@@ -43,7 +43,7 @@ structure LocalModel «B» [Field «B»] [CharZero «B»] (p : Nat.Primes) exten
     tail i F U «B» x F prec i ∈ «S» i
   /-- Finite ring at this precision. -/
   «R» : ι «B» → Type
-  [commRing : Q i CommRing <| «R» i] [finite : Q i Finite <| «R» i]
+  [commRing : Each CommRing «R»] [finite : Each Finite «R»]
   π : Q i «S» i →+* «R» i
   π_surj : Q i Function.Surjective <| π i
   π_eq_zero : ∀ {i} x, π i x = 0 ↔ av x ≤ av p.val ^ prec i

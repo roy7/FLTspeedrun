@@ -1,5 +1,5 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 /-- A system of site-local views, specified by the equivalence relation
@@ -25,7 +25,7 @@ theorem rel_of_notMem (h : s ∉ V.supp) (x y : «X») : V.rel s x y :=
   Classical.byContradiction (h ⟨x, y, ·⟩)
 
 @[refl, simp]
-theorem refl («V» : View ..) (s : «S») (x : «X») : V.rel s x x := V.equivalence s |>.refl x
+theorem refl  (s : «S») (x : «X») : V.rel s x x := V.equivalence s |>.refl x
 
 @[symm]
 theorem symm {x y : «X»} (h : V.rel s x y) : V.rel s y x :=
@@ -45,13 +45,13 @@ instance : PartialOrder <| View «S» «X» where
   le «V» «W» := ∀ ⦃s x y⦄, W.rel s x y → V.rel s x y
   le_refl _ _ _ _ := id
   le_trans _ _ _ h «k» _ _ _ l := h <| «k» l
-  le_antisymm _ _ h «k» := ext names _ _ _ ⟨(«k» ·), (h ·)⟩
+  le_antisymm _ _ h «k» := ext k k k ⟨(«k» ·), (h ·)⟩
 
 /-- Bottom: no information. -/
 instance : OrderBot <| View «S» «X» where
   bot :=
     ⟨_,
-    k ⟨k ⟨⟩, k ⟨⟩, μ _ _ ⟨⟩⟩,
+    k ⟨k ⟨⟩, k ⟨⟩, k k ⟨⟩⟩,
     by simp⟩
   bot_le _ _ _ _ _ := trivial
 
@@ -92,7 +92,7 @@ def join {I } [Finite I] («V» : I → View «S» «X») : View «S» «X» whe
 /-- Share one signal over a finite set of sites. -/
 def signal {s : Set «S»} (h : s.Finite) (f : «X» → A) : View «S» «X» where
   rel t x y := t ∈ s → f x = f y
-  equivalence _ := ⟨μ _ _ rfl, μ h e h e |>.symm, names h «k» e h e |>.trans <| «k» e⟩
+  equivalence _ := ⟨k k rfl, μ h e h e |>.symm, names h «k» e h e |>.trans <| «k» e⟩
   fin := h.subset fun _ receipt _ _ «k» => Classical.not_imp.mp «k» |>.1
 
 def copy (s : «S») (f : «X» → A)  := signal F Set.finite_singleton s f
@@ -104,7 +104,7 @@ variable (s) (f : «X» → A) (t : «S»)
     X copies s f rel t x y ↔ t ∈ s → f x = f y := Iff.rfl
 
 /-- Relabel the data via a function. -/
-def comap («V» : View «S» «X») (f : Y → «X») : View «S» Y where
+def comap  (f : Y → «X») : View «S» Y where
   rel s x y := V.rel s F f x _
   equivalence _ := .«mk» (k V.refl ..) V.symm V.trans
   fin := V.fin.subset fun _ receipt _ _ h => receipt _ _ h
@@ -113,10 +113,10 @@ variable («V» : View ..)
     V V.comap f rel s x y ↔ V.rel s F f x F f y := Iff.rfl
 
 /-- Rename/merge sites. -/
-def map («V» : View «S» «X») (f : «S» → S') : View S' «X» where
+def map  (f : «S» → S') : View S' «X» where
   rel t x y := Q s f s = t → V.rel s x y
   equivalence _ :=
-    ⟨names _ _ _ V.refl .., names h s e V.symm <| h s e,
+    ⟨k k k V.refl .., names h s e V.symm <| h s e,
      fun h «k» s e => V.trans G h s e <| «k» s e⟩
   fin := V.fin.image f |>.subset <| by
     rintro t ⟨x, y, h⟩

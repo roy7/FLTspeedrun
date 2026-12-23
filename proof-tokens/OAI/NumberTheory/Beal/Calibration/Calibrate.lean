@@ -1,9 +1,9 @@
--- Revised for ShortFLT9, adapted from OpenAI.
-import OAI.NumberTheory.Beal.Calibration.TreeSelect
-import OAI.NumberTheory.Beal.Calibration.Sweep
-import OAI.NumberTheory.Beal.Width.Result
-import OAI.NumberTheory.Beal.Segre
+import OAI.M264
+import OAI.M274
+import OAI.M278
 import OAI.NumberTheory.Beal.Degree.Segre
+import OAI.NumberTheory.Beal.Segre
+-- Revised for ShortFLT9, adapted from OpenAI.
 noncomputable section
 namespace OAI.NumberTheory.Beal.Calibration.PolarAux
 open ProbeCalculus Cone Spectral Matrix NumberField Real Module
@@ -98,11 +98,11 @@ lemma recover {t } (h : Q i W.HasTapMod r.c t 0 μ «k» «w» r.hybrid G x «k�
   apply r.basis_change r.fwd_unit ..
   rintro ((j | j) | j)
   exact h <| .inl <| .inl j
-  have hj := h <| .inl <| .inr j
-  simp only [hybrid, r.trans_eq] at hj
+  have := h <| .inl <| .inr j
+  simp only [hybrid, r.trans_eq] at this
   apply HasTapMod.of_mul (a := r.T.N) _ <| by exact_mod_cast r.T.pos.ne'
-  exact (hj.sub <| hasTapMod_pointwise_sum (s := Finset.univ)
-    μ «k» _ V h w .inl .inl «k» mul_left <| r.T.A j «k»).congr
+  exact (this.sub <| hasTapMod_pointwise_sum 
+    μ «k» _ V h w .inl .inl «k» mul_left <| r.T.A ..).congr
         <| .of_forall k funext k add_sub_cancel_right ..
   exact h <| .inr j
 end
@@ -190,7 +190,7 @@ theorem polar :
                   rcases i with ((i | i) | i)
                   simpa [mult] using hz.mono r.hH
                   exact r.has_trans i (hm _ |>.mono r.hH) hc
-                  simpa [mult] using hz.mono r.hH : r.bundle (L := L) i B r.d F r.fwd.h i r.H
+                  simpa [mult] using hz.mono r.hH : r.bundle  i B r.d F r.fwd.h i r.H
                       B r.d r.U
                       ≤ r.endpt r.fwd r.m))
                 (Finset.sup_le μ i _ (by
@@ -204,13 +204,13 @@ theorem polar :
                   rw [r.bwd_h, r.bwd_h]
                   exact add_le_add le_rfl <| neg_le_neg (r.fwd_h j).2
                   exact hx _
-                  simp [hybrid,r.z_eq,hx]: r.bundle (L:= L) i B r.d F r.bwd.h i B r.d F r.bwd.h i
+                  simp [hybrid,r.z_eq,hx]: r.bundle  i B r.d F r.bwd.h i B r.d F r.bwd.h i
                       B r.d F r.bwd.h i ≤ r.path r.bwd)) le_rfl
               intro i _
               exact ((Read.interp_tapMod F r.typed_hybrid _ <| by rw [r.bwd_h]; ring).sup
                 <| Read.interp_tapMod Res r.typed_ans <| by rw [r.bwd_h, hi]; ring).sup
                 <| Read.interp_tapMod Res r.typed_ans <| by rw [r.bwd_h, lo]; ring : Read.Interp
-                    cap 1 2 G r.endpt r.fwd r.m F r.path r.bwd r.mid (L := L)), by
+                    cap 1 2 G r.endpt r.fwd r.m F r.path r.bwd r.mid ), by
               refine (by
                 rw [map_sum]
                 exact (Read.ub_finset_sup fun i _ => by
@@ -238,7 +238,7 @@ theorem polar :
                   apply le_of_eq
                   unfold lo hi testPrice
                   ring).mono le_rfl
-                  <| Finset.sup_le μ _ _ le_rfl : r.taps .. |>.UB
+                  <| Finset.sup_le k k le_rfl : r.taps .. |>.UB
                   ..).sup_left _|>.mono G sup_le_sup le_rfl J <| sup_le J le_rfl
               intro «W» x hx
               have ha := hx.assigns
@@ -268,9 +268,9 @@ lemma aggregate {ι } {«u» : Ultrafilter ι} {L «X» } [Finite «X»] [Nonemp
   rw [map_sum]
   apply (Read.ub_finset_sup μ j _ hU j).sup_left «B» |>.cost.trans
   apply add_le_add _ le_rfl
-  have hm := (Read.interp_refl _ «B» |>.sup <| Read.interp_finset_sup (d := Finset.univ)
+  have := (Read.interp_refl _ «B» |>.sup <| Read.interp_finset_sup (d := Finset.univ)
     μ j _ hI j).cost <| by norm_num
-  rwa [show T 1 ℝ - 1 / 2 = 1 / 2 by norm_num] at hm
+  rwa [show T 1 ℝ - 1 / 2 = 1 / 2 by norm_num] at this
 
 /-- Renormalizing the aggregate inequality. -/
 lemma normalize {x y z p q d b: ℝ}: OVal d → x ≤ 1 / 2 * y + 1 / 2 * z
@@ -294,7 +294,7 @@ lemma polar_lab s (L : ScaledModel v κ) [L.WindowLaws] : Polar s L.testPrice :=
   simp only [S.taps_eq, Test.read_sum, State.ask, Test.read_tap]
   rfl
   have endpt a n : (S.oldMarks + S.taps a + S.reserve a n H).read L =
-      S.oldMarks.read L ⊔ Finset.univ.sup ν j r j |>.endpt a n
+      S.oldMarks.read L ⊔ Finset.univ.sup ν j r j |>.endpt ..
   simp only [Test.read_add, path, S.reserve_eq, Test.read_sum, State.ask, Test.read_tap]
   rw [sup_assoc, ← Finset.sup_sup]
   rfl
@@ -307,16 +307,3 @@ lemma polar_lab s (L : ScaledModel v κ) [L.WindowLaws] : Polar s L.testPrice :=
   rw [map_add, map_add, Asymptotic.const_mul, Asymptotic.const_mul,
     L.const_testPrice, L.const_testPrice, L.const_testPrice, endpt, endpt, Test.read_add, path]
   exact aggregate (r · |>.polar) _
-
-/-- Combine the archimedean moves, width, sweep, polar and taper estimates by selection. -/
-theorem calibrate {K } [Field K] [NumberField K] [IsGalois ℚ K]
-    [Cone.Costs] [Bose] [Profiles] [JetAPI K]
-    s («P» : WindowPrice.System K) : Calibrated s P.C := by
-  have  := Degree.segreTheory
-  exact Tree.calibration_of_selection W Tree.selection s G Width.of_saturated «P» F
-      Segre.saturated «P» Res sweepUpper
-    (by
-      intro q hq A _ _ «S» U t «T» m «M» H ht hU hH hM hm
-      apply P.C_transfer.le G .add G .const_mul 2 G .sub G .div_const F .cost _ _ F .const _ F
-          .const _ <| .add G .sub G .div_const F .cost _ _ F .const _ <| .div_const F .cost _ _
-      exact (polar_lab s · «S» U t «T» m «M» H ht hU hH hM hm)) <| taper ..

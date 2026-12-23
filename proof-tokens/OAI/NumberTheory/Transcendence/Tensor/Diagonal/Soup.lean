@@ -1,6 +1,6 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import FLT.Terms
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 /-!
 # The two description formats for scalar expressions in the diagonal
@@ -132,8 +132,8 @@ theorem val_by_pin x :
   apply Finset.sum_congr rfl
   intro m _
   obtain ⟨i, hi⟩ := (by
-    have h := m.property.hi
-    have h' := m.property.lo
+    have := m.property.hi
+    have := m.property.lo
     use ⟨- S.exponent m.val |>.toNat, by omega⟩
     simp ; omega : ∃ i : Fin <| u s.D, S.exponent m.val = -i.val)
   rw [Finset.sum_eq_single_of_mem i <| Finset.mem_univ i]

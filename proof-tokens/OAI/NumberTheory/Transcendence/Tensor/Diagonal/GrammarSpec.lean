@@ -1,8 +1,8 @@
--- Revised for ShortFLT9, adapted from OpenAI.
+import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Clip
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.GrammarSocket
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.PatchSpec
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale
-import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Clip
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 /-!
 # A language of local rules generating disk maps
@@ -77,9 +77,9 @@ variable (h : L.Valid x m)
 include h
 theorem Valid.nonempty {f : «V» → L.R} : Multiset.tab f = m → Nonempty «V» := by
   intro hf
-  have hcount := h.roots
-  rw [Knit.roots, ← hf, Multiset.map_tab, Multiset.count_tab] at hcount
-  obtain ⟨⟨v, _⟩⟩ := (Nat.card_pos_iff.mp <| Nat.one_pos.trans_eq hcount.symm).1
+  have := h.roots
+  rw [Knit.roots, ← hf, Multiset.map_tab, Multiset.count_tab] at this
+  obtain ⟨⟨v, _⟩⟩ := (Nat.card_pos_iff.mp <| Nat.one_pos.trans_eq this.symm).1
   exact .intro v
 
 /-- Any configuration builds precisely one panel (given a tabulation). -/
@@ -163,11 +163,11 @@ variable {D I : Type} [Fintype I] {b : I → ℕ}
 
 open Classical in
 /-- Scalar assembled from compressed slabs after fixing all exposed bits. -/
-def bundleValue (x : Q i Fin F b i → Bool) j   :=
+def bundleValue (x : Q i Fin .. → Bool) j   :=
   ∑ c : Q i bundle i |>.Cfg <| x i,
-    let cost := S i V bundle i cost V c i rows
-    if C.Accept j cost then
-      2 ^ C.exponent j cost * T (∏ i, V bundle i weight V c i rows : ) ℝ
+    let := S i V bundle i cost V c i rows
+    if C.Accept j this then
+      2 ^ C.exponent j this * T (∏ i, V bundle i weight V c i rows : ) ℝ
     else 0
 
 /-!
@@ -258,7 +258,7 @@ per term of the expansion, across all slabs. -/
 def HasCompression  :=
   ∀ p z t , 100 ≤ t →
     E «T» Q s «T» ≤ s.T →
-      ∀ {A } {b : A → ℕ} («S» : Q a Slab <| b a)
+      ∀ {A } {b : A → ℕ} («S» : Each Slab b)
         (_ : Q a OVal b a) (_ : Q a «S» a |>.Small F s.B p <| s.B t),
       Nonempty <| Grammar.Compression s z t «S»
 

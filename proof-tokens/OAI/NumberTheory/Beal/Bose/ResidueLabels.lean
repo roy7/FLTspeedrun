@@ -1,6 +1,6 @@
--- Revised for ShortFLT9, adapted from OpenAI.
-import OAI.NumberTheory.Beal.LocalModel
 import OAI.NumberTheory.Beal.Bose.SeedBasic
+import OAI.NumberTheory.Beal.LocalModel
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 namespace OAI.NumberTheory.Beal.LocalModel
 open Filter Polynomial
@@ -21,7 +21,7 @@ variable {L} (h : Good L «P» x)
 include h
 theorem split : «P» = ∏ i, C «X» w «C» x i := by
   apply eq_of_monic_of_dvd_of_natDegree_le
-    (monic_prod_of_monic _ _ μ _ _ monic_X_sub_C _) h.monic
+    (P monic_prod_of_monic k k monic_X_sub_C _) h.monic
     (prod_dvd_of_coprime G Pairwise.set_pairwise F pairwise_coprime_X_sub_C h.inj _
       μ i _ dvd_iff_isRoot.mpr <| h.root i)
   simp_all [h.deg]
@@ -29,21 +29,21 @@ theorem split : «P» = ∏ i, C «X» w «C» x i := by
 theorem sep : Pairwise μ i j L.av (x i - x j) = 1 := by
   intro i j hij
   classical
-  have e := h.der i
-  rw [h.split, ← mul_prod_erase univ _ <| mem_univ i] at e
+  have := h.der i
+  rw [h.split, ← mul_prod_erase univ _ <| mem_univ i] at this
   have le «k»  := L.av_le_one <| L.O.sub_mem F h.mem i <| h.mem «k»
   apply le_antisymm <| le j
-  rw [← (by simpa [eval_prod] using e : ),← mul_prod_erase _ _ <| mem_erase.mpr mk hij.symm mem_univ
+  rw [← (by simpa [eval_prod] using this : ),← P mul_prod_erase <|
+      mem_erase.mpr mk hij.symm mem_univ
     j]
-  exact mul_le_of_le_one_right F L.av.nonneg _ <| prod_le_one₀ (μ _ _ L.av.nonneg _)
-    μ _ _ le _
+  exact mul_le_of_le_one_right F L.av.nonneg _ <| prod_le_one₀ (k k L.av.nonneg _)
+    k k le _
 
 theorem close {z } : L.av F P.eval z < 1 → E i L.av C z F x i = L.av F P.eval z := by
   intro hz
-  classical
-  have eq : L.av F P.eval z = ∏ i, L.av C z F x i
+  have : L.av F P.eval z = ∏ i, L.av C z F x i
   rw [h.split]; simp [eval_prod]
-  rw [eq] at hz ⊢
+  rw [this] at hz ⊢
   obtain ⟨i, hi⟩ : E i L.av _ < 1
   by_contra! hn
   exact hz.not_ge <| one_le_prod₀ μ i _ hn i
@@ -71,7 +71,12 @@ theorem teich_good : Good L («X» ^ q p n - «X») fun i : Fin <| q p n => emb 
   deg := by
     rw [natDegree_sub_eq_left_of_natDegree_lt <| by simpa using one_lt_q ..]
     simp
-  inj := emb.injective.comp <| teich_injective A
+  inj := emb.injective.comp <| by
+    intro x y h
+    have step hx hy  (e : slot A x = slot A y)  := by
+      have  := root_isPrimitiveRoot .. |>.pow_inj (by omega) (by omega) e
+      omega
+    grind [teich, slot_ne_zero]
   root i := by simp [teich_pow']
   mem i := L.mem_O_of_isIntegral <| teich_integral' ..
   der i := by
@@ -98,11 +103,11 @@ theorem teich_add_aux (i j : Fin <| q p n) :
   have hy : y ^ q .. = y := Subtype.ext <| teich_pow' ..
   obtain ⟨r, hr⟩ := exists_add_pow_prime_pow_eq p.property x ..
   simp
-  let localVal := x + y
-  change L.av (localVal ^ q .. - localVal : ) ≤ _
+  let := x + y
+  change L.av (this ^ q .. - this : ) ≤ _
   rw [(by
     unfold q at *
-    rw [hr, hx, hy]; ring : localVal ^ q .. - localVal = p.val * M M x y r), Subring.coe_mul,
+    rw [hr, hx, hy]; ring : this ^ q .. - this = p.val * M M x y r), Subring.coe_mul,
       map_mul]
   exact mul_le_of_le_one_right F L.av.nonneg _ <| L.av_le_one (x*y*r).property
 
@@ -120,7 +125,7 @@ theorem branches {m : ℕ} : OVal m → L.av m = 1 → ∃ x : Fin m → «B», 
   have hx' i : L.av F x i = 1
   apply pow_left_inj₀ F L.av.nonneg _ zero_le_one hm.ne' |>.mp
   rw [← map_pow, hx, map_one, one_pow]
-  have g : Good L («X» ^ m - «C» 1) x
+  have : Good L («X» ^ m - «C» 1) x
   constructor
   exact monic_X_pow_sub_C _ hm.ne'
   rw [natDegree_X_pow_sub_C, Fintype.card_fin]
@@ -128,7 +133,7 @@ theorem branches {m : ℕ} : OVal m → L.av m = 1 → ∃ x : Fin m → «B», 
   simp [hx]
   exact ν i L.mem_O_of_isIntegral <| IsIntegral.of_pow hm <| by rw [hx]; exact isIntegral_one
   simp [derivative_X_pow, h, hx']
-  use x, g.mem, hx, g.sep
+  use x, this.mem, hx, this.sep
 variable {m}
 /-- A group law on the product of a label and its small-noise coordinate,
 together with the additive evaluation in the stage ring. -/
@@ -162,15 +167,15 @@ theorem extn_aux {i } {c : Fin m → L.R i} {«Z» : AddSubgroup _} (hz : E j c 
       Z.sub_mem b.property a.property
     grind
   let  := u.addCommGroup
-  use ⟨H.subtype.comp u.addEquiv.toAddMonoidHom⟩, μ _ _ rfl
+  use ⟨H.subtype.comp u.addEquiv.toAddMonoidHom⟩, k k rfl
 
 theorem sep_lift_red {i x y} : x ∈ L.S i → y ∈ L.S i → L.av C x y = 1 → L.av (L.lift i
     G L.red i x - L.lift i G L.red i y) = 1 :=
   by
   intro hx hy h
   let a := L.lift i <| L.red i x
-  let b := L.lift i <| L.red i y
-  rw [show a-b = x-y + C C a x C b y by ring,
+  let := L.lift i <| L.red i y
+  rw [show a-this = x-y + C C a x C this y by ring,
     L.ultra.add_eq_left_of_lt F AbsoluteValue.map_neg _ <| by
     rw [h, sub_eq_add_neg _]
     apply L.ultra .. |>.trans_lt
@@ -179,50 +184,3 @@ theorem sep_lift_red {i x y} : x ∈ L.S i → y ∈ L.S i → L.av C x y = 1 �
 
 open Seed
 abbrev Noise i := AddMonoidHom.mulLeft T p.val F L.R i |>.range
-
-/-- Extend Teichmüller labels by a small noise coordinate. -/
-theorem teich_extn {A } [Field A] [CharZero A] [IsAlgClosed A] (emb : A →+* «B») n :
-    ∃ e: Q i Extn _ <| Fin G q p n × L.Noise i,tail i F U «B» R j y V e i f (j,y)
-        = L.red i F emb G teich A j + y.val:= by
-  let localVal := Fin <| q p n
-  have auxLemma (i j : localVal) :
-    ∃ «k» : localVal, ∃ y ∈ L.O,
-      emb G teich A i + emb G teich A j = emb G teich A «k» + p.val * y
-  let c (i : localVal) := emb <| teich A i
-  obtain ⟨«k», hk⟩ := L.teich_good emb n |>.close
-    <| lt_of_le_of_lt (L.teich_add_aux emb ..) L.av_p_lt
-  have ha i : IsAlgebraic ℚ <| c i := teich_integral' .. |>.tower_top.isAlgebraic
-  refine ⟨«k», (c i + c j - c «k») / p.val, L.mem_O_of_alg J J, J⟩
-  simpa  using w V div_le_one L.av_p_pos mpr hk.trans_le Res L.teich_add_aux
-  rw [div_eq_mul_inv]
-  exact V V V ha i add F ha j sub F ha «k» mul (isIntegral_natCast ..).isAlgebraic.inv
-  exact mul_div_cancel₀ _ F L.av.pos_iff.mp L.av_p_pos ▸ (add_sub_cancel ..).symm
-  let c (j : localVal) := emb <| teich A j
-  let «P» i (e : Extn _ <| Fin _ × L.Noise i) := R j y e.f (j, y) = L.red i F c j + y.val
-  use (Classical.epsilon <| «P» ·)
-  choose «k» z hzo hz using auxLemma
-  filter_upwards [eventually_all.mpr ν j L.eventually_mem_S <| L.teich_mem emb n j,
-    eventually_all.mpr ν j eventually_all.mpr ν l L.eventually_mem_S <| hzo j l] with i hc
-      he
-  apply Classical.epsilon_spec (p := «P» i)
-  apply L.extn_aux  mk 0 by simp [c]
-  intro j l
-  use «k» j l, L.red i <| z j l
-  rw [← L.red_add F hc _ <| hc _, hz ..,
-    L.red_add F hc _ <| L.S i |>.mul_mem Res natCast_mem <| he .., add_sub_cancel_left,
-    L.red_mul Res natCast_mem <| he .., red_natCast]
-  rfl
-  exact names j l h by
-    rintro ⟨z,hz⟩
-    have hmul := L.red_mul G natCast_mem _ p.val <| L.lift_mem z
-    simp at hmul
-    have eq := (L.red_eq_iff (L.S i |>.sub_mem F hc j F hc l)
-      <| L.S i |>.mul_mem Res natCast_mem <| L.lift_mem z).mp
-        <| by rw [L.red_sub F hc j F hc l, hmul]; exact hz.symm
-    let localVal' := L.teich_sep emb n h
-    rw [sub_eq_add_neg ..,
-      L.ultra.add_eq_left_of_lt F AbsoluteValue.map_neg _ <| by
-      rw [L.av.map_neg, map_mul, localVal']
-      exact X mul_le_of_le_one_right F L.av.nonneg _ F L.lift_av z trans_lt L.av_p_lt,
-          localVal'] at eq
-    exact L.threshold_lt i |>.not_ge eq

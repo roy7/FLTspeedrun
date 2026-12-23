@@ -1,6 +1,6 @@
--- Revised for ShortFLT9, adapted from OpenAI.
+import OAI.M234
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Envelope.Wire
-import OAI.NumberTheory.Transcendence.Tensor.Flat.Upgrade
+-- Revised for ShortFLT9, adapted from OpenAI.
 noncomputable section
 /-!
 # From wire tightness to shared-label tightness

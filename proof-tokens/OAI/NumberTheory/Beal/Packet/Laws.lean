@@ -1,13 +1,13 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Packet
 import OAI.NumberTheory.Transcendence.Arith.Adelic.Defs
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 open 
   BigOperators
 namespace OAI.NumberTheory.Beal
 open  WindowPrice
 lemma expect_pi_eval {ι : Type*} [Fintype ι] {«X» : ι → Type*}
-    [Q i Fintype <| «X» i] [Q i Nonempty <| «X» i] [Fintype <| Q i «X» i] i (f : «X» i → ℝ) :
+    [Each Fintype «X»] [Each Nonempty «X»] [Fintype <| Q i «X» i] i (f : «X» i → ℝ) :
     𝔼 x : Q i «X» i, f F x i = 𝔼 y, f y := by
   classical
   calc
@@ -17,9 +17,8 @@ lemma expect_pi_eval {ι : Type*} [Fintype ι] {«X» : ι → Type*}
 
 lemma expect_log_le {ι } [Fintype ι] [Nonempty ι] {f : ι → ℝ} (hf : Q i OVal f i) :
     𝔼 i, Real.log F f i ≤ Real.log (𝔼 i, f i) := by
-  have h := strictConcaveOn_log_Ioi.concaveOn.le_map_sum
+  have := strictConcaveOn_log_Ioi.concaveOn.le_map_sum
     (t := Finset.univ) (p := f) («w» := k (Fintype.card ι : ℝ)⁻¹)
-    (by intros; positivity) (by simp) <| by grind
   simp_all [Finset.expect_eq_sum_div_card,  Finset.mul_sum,
     div_eq_inv_mul]
 
@@ -36,7 +35,7 @@ lemma leaf_len_ge : D.len ≤ V g.leaf D len := by
 lemma leaf_len_le : V g.leaf D len ≤ D.len + 3 * g.η := by
   have l : OVal C 1 g.η / 2
   linarith [g.small]
-  have h : OVal B 1 g.η / 2
+  have : OVal B 1 g.η / 2
   linarith [g.pos]
   rw [Band.len, leaf_hi, leaf_lo, mul_div_mul_comm, Real.log_mul (by positivity)
     X div_pos D.hi_pos D.pos ne', Band.len, add_comm, add_le_add_iff_left]
@@ -59,7 +58,7 @@ lemma markers_pure s h : P.markers s h |>.Pure := by
   intro a _
   induction s a using Multiset.induction_on with
   | empty => simp
-  | cons t m ih =>
+  | cons t  =>
     simp
     use by
       simp [marker,  markerWin, Win.marker]
@@ -108,8 +107,8 @@ lemma fee_marker_le h {ε } : V P.leaf a Shaped ε → let D := P.angle.leaf s.b
     Finset.expect_add_distrib, ← Finset.expect_div]
   simp  [← mul_assoc]
   rw [mul_right_comm _ D.width q]
-  have hω := P.angle.omega_pos
-  have hD := D.width_pos
+  have := P.angle.omega_pos
+  have := D.width_pos
   apply mul_le_mul_of_nonneg_left _ <| by positivity
   apply add_le_add le_rfl
   have hW i : OVal «W» i

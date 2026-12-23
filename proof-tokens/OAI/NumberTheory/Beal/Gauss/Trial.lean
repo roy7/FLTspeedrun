@@ -1,7 +1,7 @@
--- Revised for ShortFLT9, adapted from OpenAI.
-import OAI.NumberTheory.Beal.Cone.AtSite
+import OAI.M83
 import OAI.NumberTheory.Beal.Cone.Environment
 import OAI.NumberTheory.Beal.Gauss.Sign
+-- Revised for ShortFLT9, adapted from OpenAI.
 noncomputable section
 namespace OAI.NumberTheory.Beal.Gauss
 open  Cone OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -11,7 +11,7 @@ structure Trial A «ν» «X» [Field A] where
   tap : View Plane «X»
   «S» : Type
   idx : «S» → Type
-  [finS : Fintype «S»] [finIdx : Q s Finite <| idx s]
+  [finS : Fintype «S»] [finIdx : Each Finite idx]
   site : «S» → Plane
   coeff : Q s idx s → «X» → MvPolynomial «ν» A
   sep : R x y (Q a tap.rel a x y) → x = y

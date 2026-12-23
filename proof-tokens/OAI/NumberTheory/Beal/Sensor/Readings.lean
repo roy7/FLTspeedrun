@@ -1,7 +1,7 @@
--- Revised for ShortFLT9, adapted from OpenAI.
+import OAI.NumberTheory.Beal.ProbeCalculus.Tuples
 import OAI.NumberTheory.Beal.Sensor.Bracket
 import OAI.NumberTheory.Beal.Sensor.Listening
-import OAI.NumberTheory.Beal.ProbeCalculus.Tuples
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 /-!
 # Readings for the sensor argument
@@ -175,7 +175,7 @@ theorem mix_typed [Fintype D] :
   intro a _
   apply Finset.sum_congr rfl
   intro n _
-  rw [e.2 _ (focus «P» i a).le]
+  rw [e.2 _ (focus ..).le]
 end
 
 include «R»
@@ -214,7 +214,7 @@ theorem has_add_right (hy : W.Has p y) : W.Has p B x y ↔ W.Has p x := by
 /-- Isolate a term by subtraction. -/
 theorem has_of_sum {ι : Type} [Fintype ι] j {f : ι → W.Val L.R} (hs : W.Has p <| S i f i)
     (hf : ∀ i ≠ j, W.Has p <| f i) : W.Has p <| f j := by
-  rw [← Finset.add_sum_erase _ _ <| Finset.mem_univ j] at hs
+  rw [← P Finset.add_sum_erase <| Finset.mem_univ j] at hs
   exact (has_add_right <| has_sum μ i hi hf i (Finset.mem_erase.mp hi).1).mp hs
 
 /-! ## Pages -/
@@ -244,9 +244,9 @@ theorem sIn_tap (hx : W.Sees R.pageBase x) i j :
     W.Typed (P.win i).cut.I (R.sIn «W» x i j) ∧
     W.At (up <| S.port «T» i |>.level j) (R.sIn «W» x i j) := by
   use assigns_pi.mp hx.assigns _ |>.typed <| R.sig_typed i
-  have h : W.shift _ |>.At .. :=
+  have : W.shift _ |>.At .. :=
     (R.sees_pageBase.mp hx <| P.page i j).assigns.zero.map <| R.sig i
-  rwa [shift_at, sub_neg_eq_add, zero_add, at_slot] at h
+  rwa [shift_at, sub_neg_eq_add, zero_add, at_slot] at this
 
 variable [Profiles]
 def channel : S.Run «T» L → Bool → D → Fin N → ℝ → ℝ :=
@@ -274,12 +274,12 @@ theorem sees_pages lower :
   rw [ite_eq_left rfl, sees_read <| R.sig_typed i] at hh
   exact hh.2
   rintro ⟨hb, hh⟩ s
-  have h := R.sees_pageBase.mp hb s
-  use h, h.assigns, ν i mk h.assigns ν j J
+  have := R.sees_pageBase.mp hb s
+  use this, this.assigns, ν i mk this.assigns ν j J
   split
   subst s
-  exact V sees_read F R.sig_typed i mpr mk h.assigns auxLemma hb .. |>.mp <| hh ..
-  exact sees_bot.mpr h.assigns
+  exact V sees_read F R.sig_typed i mpr mk this.assigns auxLemma hb .. |>.mp <| hh ..
+  exact sees_bot.mpr this.assigns
 end
 
 /-! ## Noise readings and recovery. -/
@@ -307,8 +307,8 @@ include hx
 theorem nIn_tap «u» :
     W.Typed «u».2.2.val W R.nIn «W» x «u» ∧ W.At F up W P.level S.h «T» «u» W R.nIn «W» x «u» := by
   use assigns_pi.mp hx.assigns «u» |>.typed <| etype
-  have h : W.shift _ |>.At .. := R.sees_noiseBase.mp hx «u» |>.zero.map R.noise
-  rwa [shift_at, sub_neg_eq_add, zero_add] at h
+  have : W.shift _ |>.At .. := R.sees_noiseBase.mp hx «u» |>.zero.map R.noise
+  rwa [shift_at, sub_neg_eq_add, zero_add] at this
 
 /-- Other pieces are invisible. -/
 theorem apart_block i
@@ -340,11 +340,12 @@ theorem auto_cap i a :
 
 def ear_iff i a j
     {f } (hf : Radial 0 f) :=
-  has_mul_iff (c := focus «P» i a) hf (R.level_nonneg receipt i j a) W R.val_noiseCoeff i j a
-    F (R.nIn_tap hx receipt i j a).1.mono (focus «P» i a).le (R.nIn_tap hx receipt i j a).2 |>.trans
-      <| has_piece_iff <| shift_typed.mpr (R.nIn_tap hx receipt i j a).1
+  has_mul_iff  hf (R.level_nonneg ..) W R.val_noiseCoeff i j a
+    F (R.nIn_tap hx receipt i j a).1.mono (focus «P» i a).le (R.nIn_tap hx ..).2 |>.trans
+      <| has_piece_iff <| shift_typed.mpr (R.nIn_tap hx ..).1
 end
 
+open OAI.NumberTheory.Beal.Sensor OAI.NumberTheory.Beal.Sensor.Curve in
 /-- Recover full individual noise readings by supplementing the mix with
 the complementary readings. -/
 theorem noise_recover : W.Sees F R.noises R.extraMode x → (R i a W.Has (L.view
@@ -366,21 +367,20 @@ theorem noise_recover : W.Sees F R.noises R.extraMode x → (R i a W.Has (L.view
   obtain ⟨hb, h⟩ := auxLemma R.radial_extra |>.mp hx
   refine auxLemma R.radial_win |>.mpr mk hb names i a j J
   have hc := R.ok.curve i a
-
   let c := S.curve «T» i a
   -- Hear through full = pay ∪ comp.
-  have e : R.winMode ⟨i,j,a⟩ = ν r max G c.pay j r <| c.comp j r :=
-    funext k c.max_pay_comp .. |>.symm
-  let localVal := hc.radial_pay j
-  rw [e, ← L.view_sup localVal <| hc.radial_comp j, has_sup]
-  refine mk J h i a j
+  let := hc.radial_pay j
+  rw [(funext k c.max_pay_comp .. |>.symm : R.winMode ⟨i,j,a⟩ = ν r max G c.pay j r <| c.comp ..),
+      ← L.view_sup this <| hc.radial_comp j, has_sup]
+  refine mk J h ..
   -- Through pay, isolate this term of the sum, since the others are
   -- available from their complementary readings.
   refine has_of_sum j (has_of_sum a G hs i a (μ _ hne R.apart_block hb _ _ _ hne _)|>.mono
-      <| L.view_mono localVal hc.radial_full
-    μ r _ c.pay_le_full j r) J
-  exact μ «k» hne h i a «k» |>.mono
-    <| L.view_mono localVal F hc.radial_comp «k» μ r _ c.pay_le_comp hne.symm r
+      <| L.view_mono this hc.radial_full
+    μ r _ (by unfold pay; split; rfl; exact c.full_nonneg r)) J
+  exact μ «k» hne h .. |>.mono
+    <| L.view_mono this F hc.radial_comp «k» μ r _ (by grind [pay, comp, full_nonneg] : c.pay j
+        r ≤ c.comp ..)
 end Noises
 
 /-! ## The combined transmission and its recovery bounds. -/
@@ -423,29 +423,27 @@ theorem cap_upper : R.transcript R.cap ≤ V R.pages false prod R.noiseBase := b
     Res R.val_sigCoeff (R.sIn_tap hb ..).1 (R.sIn_tap hb ..).2
     μ r hr listen_eq_zero.mpr <| R.ok.exterior i j ha r hr
 
-/-- The cap suffices to recover the lower slot readings on each page. -/
-theorem pages_lower : V R.pages true left R.seedEnv ≤ R.transcript R.full := by
-  refine Read.le_iff.mpr names «W» z hz sees_left.mpr mk hz.assigns J
-  obtain ⟨hb, hy, h⟩ := R.sees_transcript _ |>.mp hz
-  refine R.sees_pages true |>.mpr mk hb μ i j J
-  have hc := R.ok.curve i <| P.core i
-  have hs := (has_add_right <| R.auto_cap hy ..).mp
-    <| h .. |>.mono <| L.view_mono hc.radial_cap hc.radial_full
-      μ r _ S.curve .. |>.cap_le_full r
-  rw [sMix_eq] at hs
-  have hrad := S.port «T» i |>.radial_channel true j hc
-  -- At the lower channel profile all but one summand are automatic.
-  refine has_of_sum j F hs.mono J J
-  exact L.view_mono hrad hc.radial_cap k S.port .. |>.channel_le true j hc
-  exact μ «k» hne has_mul_auto hrad (R.ok.port i |>.level «k»)
-    Res R.val_sigCoeff (R.sIn_tap hb ..).1 (R.sIn_tap hb ..).2
-    k R.ok.port i |>.listen_other j hne
-
 theorem padded_lower : V R.pages true cost + V R.noises R.winMode cost ≤ R.padded.cost :=
-  Read.cost_decouple' F R.pages_lower.trans le_sup_left R.side (by
+  Read.cost_decouple' F (by
+    refine Read.le_iff.mpr names «W» z hz sees_left.mpr mk hz.assigns J
+    obtain ⟨hb, hy, h⟩ := R.sees_transcript _ |>.mp hz
+    refine R.sees_pages true |>.mpr mk hb μ i j J
+    have hc := R.ok.curve i <| P.core i
+    have hs := (has_add_right <| R.auto_cap hy ..).mp
+      <| h .. |>.mono <| L.view_mono hc.radial_cap hc.radial_full
+        μ r _ S.curve .. |>.cap_le_full r
+    rw [sMix_eq] at hs
+    have := S.port «T» i |>.radial_channel true j hc
+    -- At the lower channel profile all but one summand are automatic.
+    refine has_of_sum j F hs.mono J J
+    exact L.view_mono this hc.radial_cap k S.port .. |>.channel_le true j hc
+    exact μ «k» hne has_mul_auto this (R.ok.port i |>.level «k»)
+      Res R.val_sigCoeff (R.sIn_tap hb ..).1 (R.sIn_tap hb ..).2
+      k R.ok.port i |>.listen_other j hne : V R.pages true left R.seedEnv ≤ R.transcript
+          R.full).trans le_sup_left R.side (by
   refine Read.le_iff.mpr names «W» z hz sees_right.mpr mk hz.assigns J
   rw [padded, sees_sup, sees_sup, R.sees_transcript, sees_right, sees_left] at hz
-  have hs := hz.2.2
-  simp only [side, sees_finset_sup, sees_read <| R.sigMix_typed _, hs.assigns, true_and,
-    Finset.mem_univ, forall_true_left] at hs
-  exact R.noise_recover hz.1.2.2 μ i a V has_add_left Res hs mp <| hz.1.1.2.2 .. )
+  have := hz.2.2
+  simp only [side, sees_finset_sup, sees_read <| R.sigMix_typed _, this.assigns, true_and,
+    Finset.mem_univ, forall_true_left] at this
+  exact R.noise_recover hz.1.2.2 μ i a V has_add_left Res this mp <| hz.1.1.2.2 .. )

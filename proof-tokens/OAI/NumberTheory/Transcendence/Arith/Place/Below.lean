@@ -1,5 +1,5 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Transcendence.Arith.Place.Padic
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 /-!
 # Sets of places above finite primes
@@ -18,5 +18,5 @@ variable {K}
 
 variable (K) in
 lemma pPlaces_nonempty p [Fact p.Prime] : pPlaces K p |>.Nonempty := by
-  let v : PPlace K p := Classical.ofNonempty
-  use v.1, mem_pPlaces.mpr v.2
+  let : PPlace K p := Classical.ofNonempty
+  use this.1, mem_pPlaces.mpr this.2

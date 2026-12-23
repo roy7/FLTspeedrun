@@ -1,5 +1,5 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Map
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 /-!
 # Soup calculus for the tensor-network diagonal
@@ -22,7 +22,7 @@ namespace Multiset
 variable {I «J» «X» Y : Type*}
 /-- Tabulate a family as a multiset. Uses `Finite` rather than `Fintype`. -/
 def tab [Finite I] (f : I → «X»)  :=
-  let _ := Fintype.ofFinite I
+  let := Fintype.ofFinite I
   Finset.univ.val.map f
 
 section
@@ -104,7 +104,7 @@ theorem tab_ext {f } (hf : Function.Injective f) {p : Y → «X»}
     {g «k» : I → Y} : (Q i p F g i = f i) → (Q i p F «k» i = f i) → tab g = tab «k» → g = «k» := by
   grind [tab_eq_iff]
 
-theorem tab_sigma {K : I → Type*} [Q i Finite <| K i] (f : Sigma K → «X») :
+theorem tab_sigma {K : I → Type*} [Each Finite K] (f : Sigma K → «X») :
     tab f = (tab ν i tab (f ⟨i,·⟩)).sum := by
   let := Fintype.ofFinite I
   let (i : I) := Fintype.ofFinite <| K i
@@ -129,17 +129,17 @@ theorem tab_involutive {s } (hs : Function.Involutive s) {f : I → «X»} : tab
   by
   intro h
   classical
-  have hc x : Nat.card {i // f i = x} = Nat.card {i // f i = s x}
+  have hc x : Nat.card {i // f i = x} = Nat.card ..
   rw [← count_tab f <| s x, h, count_tab]
   exact Nat.card_congr <| Equiv.subtypeEquivRight k hs.injective.eq_iff.symm
   -- rank copies of each key
   let e := Equiv.sigmaFiberEquiv f |>.symm.trans
     <| Equiv.sigmaCongrRight ν x Finite.equivFin _
   have fst i : (e i).1 = f i := rfl
-  let localVal := (x : «X») × Fin (Nat.card {i // f i = x})
-  let flip (p : localVal) :
-      localVal := mk _ Fin.cast F hc _ p.2
-  refine ⟨(e.symm <| flip <| e ·), J, ν i J⟩
+  let := (x : «X») × Fin (Nat.card {i // f i = x})
+  let flip (p : this) :
+      this := mk _ Fin.cast F hc _ p.2
+  refine ⟨(e.symm <| flip <| e ·), J, ⟩
   simp [Function.Involutive, (by
   intro p
   apply Sigma.ext <| hs p.1
@@ -174,18 +174,18 @@ def Map.Match («G» : Map «V») (s : Dart «V» → Socket K)  := Q d s F G.fl
 theorem inBal_map {s }
     (f : Socket K → Socket K') (hf : Q «k» f F Prod.swap «k» = V f «k» swap)
     (hi : Function.Injective f) : InBal F s.map f ↔ InBal s := by
-  let localVal := Prod.swap ∘ f = f ∘ Prod.swap
+  let := Prod.swap ∘ f = f ∘ Prod.swap
   refine ⟨ν h J, by
     intro h
-    rw [InBal, Multiset.map_map, (by grind : localVal), ← Multiset.map_map, h]⟩
-  rw [InBal, Multiset.map_map, (by grind : localVal), ← Multiset.map_map] at h
+    rw [InBal, Multiset.map_map, (by grind : this), ← Multiset.map_map, h]⟩
+  rw [InBal, Multiset.map_map, (by grind : this), ← Multiset.map_map] at h
   exact Multiset.map_injective hi h
 
 theorem InBal.filter {s } (hs : InBal s)
     (p: Socket K → Prop) [DecidablePred p] (hp : Q «k» p k.swap ↔ p «k») : InBal <| s.filter p := by
   rw [InBal]
   symm
-  calc s.filter p
+  calc 
     _ = (s.map Prod.swap).filter p := by rw [hs]
     _ = _ := by
       rw [Multiset.filter_map]

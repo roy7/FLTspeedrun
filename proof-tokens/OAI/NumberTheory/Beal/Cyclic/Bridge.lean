@@ -1,5 +1,5 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Cyclic.BridgeBounds
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 namespace OAI.NumberTheory.Beal.Cyclic
 open Bridge Spectral   NumberField
@@ -9,17 +9,19 @@ lemma exists_field {«S» } : S.Finite → ∃ (K : Type) (_ : Field K) (_ : Num
       (f : K →+* Qbar), «S» ⊆ Set.range f := by
   intro h
   have := h.to_subtype
-  let K := FiniteGaloisIntermediateField.adjoin ℚ «S»
-  refine ⟨K, inferInstance, NumberField.of_module_finite ℚ K, J,
-    K.toIntermediateField.val.toRingHom, J⟩
-  exact K.isGalois
+  let := FiniteGaloisIntermediateField.adjoin ℚ «S»
+  refine ⟨this, inferInstance, NumberField.of_module_finite ℚ this, J,
+    this.toIntermediateField.val.toRingHom, J⟩
+  exact this.isGalois
   intro x hx
   use mk x FiniteGaloisIntermediateField.subset_adjoin ℚ «S» hx
   rfl
 
 theorem global_of_spectral : SpectralInequality → LocalBridge → Global Shape.Local := by
   intro hsi hlb «X» Y q A g hy hne hq htop hg hA hl hbig
-  obtain ⟨«w», hw⟩ := exists_root Qbar
+  obtain ⟨«w», hw⟩ := (by
+    apply IsAlgClosed.exists_pow_nat_eq
+    decide : ∃ «w» : Qbar, Root «w»)
   obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq cap T «X» Qbar Y (by decide : OVal 4)
   obtain ⟨K, _, _, _, f, hf⟩ := exists_field <| Set.finite_singleton z |>.insert «w»
   obtain ⟨w', rfl⟩ := hf <| Set.mem_insert ..

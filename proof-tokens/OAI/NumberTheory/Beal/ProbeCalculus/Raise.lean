@@ -1,11 +1,11 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.ProbeCalculus.ReadingLaws
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 
 namespace OAI.NumberTheory.Beal.ProbeCalculus.Read
 open Cone
 variable {ι «u»} {L : Series «u»} {«X» : ι → Type}
-  [Q i Finite F «X» i] [Q i Nonempty F «X» i] {A : Q i Env F «X» i} {t}
+  [Each Finite «X»] [Each Nonempty «X»] {A : Each Env «X»} {t}
 theorem raise_bot : Z t → (⊥ : Read L A).raise t = tap F up t k id := by
   intro ht
   apply Read.ext

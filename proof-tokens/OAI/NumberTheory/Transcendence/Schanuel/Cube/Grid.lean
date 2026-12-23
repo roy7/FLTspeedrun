@@ -1,5 +1,5 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import FLT.Terms
+-- Revised for ShortFLT9, adapted from OpenAI.
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Schanuel.Cube
 open Finset
@@ -30,18 +30,16 @@ lemma mem_box : x ∈ box ι n ↔ Q i x i ≤ n := by simp [box, mem_grid]
 section
 variable (hn : OVal n)
 include hn
-lemma zero_grid : 0 ∈ grid ι n := mem_grid.mpr k hn
-lemma grid_nonempty : grid ι n |>.Nonempty := mk 0 zero_grid hn
+lemma grid_nonempty : grid ι n |>.Nonempty := mk 0 (mem_grid.mpr k hn)
 end
-lemma zero_box n : 0 ∈ box ι n := zero_grid n.succ_pos
+lemma zero_box n : 0 ∈ box ι n := mem_grid.mpr k n.succ_pos
 lemma card_grid ι [Fintype ι] n : # G grid ι n = n ^ Fintype.card ι := by simp [grid]
 section
 variable (hx : x ∈ grid ι n)
 include hx
-lemma grid_box : x ∈ box ι n := mem_box.mpr (mem_grid.mp hx · |>.le)
 lemma grid_unit_step i : x + step i 1 ∈ box ι n :=
   mem_box.mpr ν j Nat.add_le_add_left (by
-    grind [step] : step i 1 j ≤ 1) _ |>.trans <| mem_grid.mp hx j
+    grind [step] : step .. ≤ 1) _ |>.trans <| mem_grid.mp hx j
 end
 lemma box_add (hx : x ∈ box ι m) (hy : y ∈ box ι n) : x+y ∈ box ι B m n :=
   mem_box.mpr ν i Nat.add_le_add G mem_box.mp hx i <| mem_box.mp hy i
@@ -53,11 +51,11 @@ lemma expect_reset (hn : OVal n) (f : _ → ℝ) i :
   let t := grid ι n ×ˢ range n
   have inv : Local a t σ F σ a = a
   simp_all [σ]
-  have mem : Local a t σ a ∈ t
+  have : Local a t σ a ∈ t
   simp only [ t, mem_product, mem_grid]
   grind
   rw [← expect_product']
-  apply (expect_nbij' (g := ν p f p.1) σ σ mem mem inv inv <| by grind).trans
+  apply (expect_nbij' (g := ν p f p.1) σ σ this this inv inv <| by grind).trans
   simp [t, expect_product, expect_const <| nonempty_range_iff.mpr hn.ne']
 
 lemma expect_derivative_bound (hm : OVal m) (hn : n ≤ 2*m) i
@@ -147,7 +145,7 @@ lemma cell_add x : y ∈ box ι b → ∃ z ∈ box ι 1, cell b B x y = cell b 
   intro hy
   have h i : cell .. ≤ cell b B x y i := Nat.div_le_div_right <| Nat.le_add_right ..
   refine ⟨cell b B x y - cell b x, mem_box.mpr ν i J, J⟩
-  have : cell b B x y i ≤ cell b x i + 1
+  have : cell b B x y i ≤ cell .. + 1
   calc
     _ ≤ B F x i b/b := Nat.div_le_div_right <| Nat.add_le_add_left G mem_box.mp hy i _
     _ = _ := Nat.add_div_right _ hb
@@ -157,14 +155,14 @@ lemma cell_add x : y ∈ box ι b → ∃ z ∈ box ι 1, cell b B x y = cell b 
 lemma cell_dist v n (x : ι → ℕ) :
     dist W pos v n G cell b x W pos v M n b x ≤ (n:ℝ)⁻¹ * extent v := by
   let y  := (cell b x · * b)
-  let z  := (x · % b)
-  have e : y+z = x
+  let  := (x · % b)
+  have e : y+this = x
   ext i
   change x i / b * b + _ = _
   grind [ Nat.div_add_mod]
   rw [(by
-    simp [pos, y, mul_div_mul_right _ _ <| show T b ℝ ≠ 0 by positivity] : pos .. = pos v M n b y)]
-  have := dist_pos_add v y (mem_box.mpr k Nat.mod_lt _ hb |>.le : z ∈ box ..) <| n*b
+    simp [pos, y, P mul_div_mul_right <| show T b ℝ ≠ 0 by positivity] : pos .. = pos v M n b y)]
+  have := dist_pos_add v y (mem_box.mpr k Nat.mod_lt _ hb |>.le : this ∈ box ..) <| n*b
   rw [e, Nat.cast_mul, div_mul_eq_div_div_swap, div_self <| by positivity, one_div] at this
   assumption
 end Cells
@@ -217,8 +215,8 @@ lemma core_le : core r b ≤ N r b := Nat.sub_le ..
 lemma core_twice : N r b ≤ 2*core r b := by grind [twice_L_le, core]
 lemma core_L : core r b + L r b = N r b := by grind [twice_L_le, core]
 lemma L_div_N : L r b/ N r b = r.h := by
-  have hn : N .. = r.n * L r b := mul_assoc ..
-  rw [hn, Nat.cast_mul, div_mul_eq_div_div_swap,
+  have : N .. = r.n * L r b := mul_assoc ..
+  rw [this, Nat.cast_mul, div_mul_eq_div_div_swap,
     div_self <| by exact_mod_cast Nat.mul_pos r.pos b.pos |>.ne', one_div]
   rfl
 
