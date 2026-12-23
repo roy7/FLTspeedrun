@@ -57,7 +57,7 @@ theorem of_exact {d } : W.HasTapMod c d 0 x → Radial 0 f → (Q r OVal r → f
     L.RealizesProfile «W» c f x :=
   by
   intro hx hf h
-  use hx.typed, hx.floor, World.Has.mono J <| view_le_mask hf h
+  use hx.typed, hx.floor, World.Has.mono J <| Probe.focus_mono c.le <| win_le_tap hf h
   simp
   apply (by
     rcases le_total 0 d

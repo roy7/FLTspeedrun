@@ -59,12 +59,6 @@ structure Good (a : Arena A «B») p  where
         (a.emb ∘ coeff «P» d) - wt d «w» ≤
       p.price.real L (a.eval «w» ∘ «P») + Flat.width s * Real.log D.card
 
-theorem coeff_mem {«P» : «X» → MvPolynomial «ν» A} {D }
-    (hD : Q x V «P» x support ⊆ D) {d} : coeff «P» d ≠ 0 → d ∈ D := by
-  intro hd
-  obtain ⟨x,hx⟩ := Function.ne_iff.mp hd
-  exact hD x <| MvPolynomial.mem_support_iff.mpr hx
-
 theorem eval_ne {a : Arena A «B»} [Finite «ν»] {«w» } (h : Function.Injective <| a.eval «w»)
     {«P» : «X» → MvPolynomial «ν» A} : «P» ≠ 0 → a.eval «w» ∘ «P» ≠ 0 := by
   intro hP

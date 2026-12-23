@@ -111,10 +111,6 @@ lemma cost_bend_le (hh : a ≤ h) (hk : Z «k») :
     hg
   grind [bend]
 
-lemma cost_mono_measure {«ν» } (h : «ν» ≤ «μ») :
-    cost «ν» f g ≤ cost «μ» f g :=
-  integral_mono_measure h (Eventually.of_forall <| by simp) <| cost_int «μ» hf hg
-
 lemma cost_sup_add_inf :
     cost «μ» (f ⊔ g) (k a) + cost «μ» (f ⊓ g) (k a) =
       cost «μ» f (k a) + cost «μ» g k a := by

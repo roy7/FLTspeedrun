@@ -114,6 +114,7 @@ lemma zero_far {z } : 1/2 ≤ z.re → «F» z = 0 → 1/2 ≤ ‖z-1‖ := by
 
 variable (h : Large L)
 include h
+open ArithmeticFunction Chebyshev in
 lemma zero_free {ρ } : 1 - 100 * width L ≤ ρ.re → |ρ.im| ≤ 2 * height L → «F» ρ ≠ 0 :=
   by
   have auxLemma σ t (ht : 1/4 ≤ |t|) : ‖ T G .«mk» σ t ℂ - 1‖⁻¹ ≤ 4
@@ -139,7 +140,22 @@ lemma zero_free {ρ } : 1 - 100 * width L ≤ ρ.re → |ρ.im| ≤ 2 * height L
   specialize h₂ (by
     grind [dist_comm, dist_eq, norm_real, Real.norm_of_nonneg]) he
   rw [e, ← ofReal_one, ← ofReal_div, ofReal_re, ofReal_one] at h₂
-  linarith  [three_four_one (by grind : 1 < σ) t,(W_strip h (c := .«mk» ..) hs' hs₂
+  linarith  [(by
+    let f n := T F Λ n ℂ
+    have h «u» : HasSum (ν n LSeries.term .. |>.re) V «W» _ re :=
+      reCLM.hasSum (show Summable <| LSeries.term f ⟨σ,«u»⟩ from
+        LSeriesSummable_vonMangoldt (by grind : 1 < σ)).hasSum
+    rw [← V (h 0 |>.mul_left 3 |>.add <| h t |>.mul_left 4).add F h _ tsum_eq]
+    apply tsum_nonneg
+    intro n
+    simp  [f,term_re,mul_zero,Real.cos_zero,mul_one]
+    split
+    norm_num
+    rw [mul_left_comm _ 2, Real.cos_two_mul]
+    apply (show Z Λ n / n^σ * (2 * B 1 F Real.cos _^2)
+      from mul_nonneg (div_nonneg vonMangoldt_nonneg <| by positivity) <| by positivity).trans
+    apply le_of_eq; ring : Z 3 * («W» mk σ 0).re + 4 * («W» mk σ t).re + («W» mk σ
+        2*t).re),(W_strip h (c := .«mk» ..) hs' hs₂
     <| show |0| ≤ 4 * height L by grind).1,(W_strip h (c := .«mk» ..) hs' hs₂
     <| show |2*ρ.im| ≤ 4 * height L by grind).1,(by
     change ‖ T σ ℂ - 1‖⁻¹ = _

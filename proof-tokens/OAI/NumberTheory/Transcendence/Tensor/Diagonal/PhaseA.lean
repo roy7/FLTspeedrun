@@ -335,23 +335,6 @@ theorem near [SparseGenus] {«F» } (h : Works slab «F») x :
     exact h.trans <| Nat.pow_le_pow_right (by decide) <| Nat.mul_le_mul_left _ <| arity_bound s :
         Fintype.card s.Call ≤ eK  M s.N F s.B z)
   diag_bound s
-
-theorem host_slab {«F» }: F.Fast → ∃ a: Slab s.arity,a.Small F s.B «p» F s.B 100 ∧ Works a «F» := by
-  have auxLemma «w» «k» : Codec.word _ |>.Easy «w» s.invocCodec.src «k» s.ask
-  have hr : s.invocCodec.Easy «w» s.invocCodec.src «k» id := .id _
-  intro t
-  change Bit _ _ _ ν «u» s.ask ..
-  rcases s.terminal_cases t with ⟨a,rfl⟩ | ⟨i,j,rfl⟩
-  simp_rw [s.ask_early]
-  exact hr.fst _
-  simp_rw [s.ask_cable]
-  exact hr.snd.apply ..
-  intro h
-  obtain ⟨a,hs,hv⟩ := (s.fast_invocCodec.mono <| by diag_bound s).slab
-    G auxLemma _ _ h.digits k h.bound ..
-  use a, hs.mono (by diag_bound s [arity_bound s]) <| by diag_bound s
-  intro
-  simp [hv, finsum_eq_sum_of_fintype, s.ask_inj.eq_iff]
 end PhaseA
 
 open PhaseA in
@@ -361,7 +344,23 @@ theorem CompressionImpliesPhaseA.assemblyStep [SparseGenus] [HasMeso] :
   obtain ⟨«T»,h⟩ := compress «p» z 100 le_rfl
   use «T»
   intro s hs «F» hf
-  obtain ⟨a,small_a,ha⟩ := host_slab hf
+  obtain ⟨a,small_a,ha⟩ := ((by
+    have auxLemma «w» «k» : Codec.word _ |>.Easy «w» s.invocCodec.src «k» s.ask
+    have hr : s.invocCodec.Easy «w» s.invocCodec.src «k» id := .id _
+    intro t
+    change Bit _ _ _ ν «u» s.ask ..
+    rcases s.terminal_cases t with ⟨a,rfl⟩ | ⟨i,j,rfl⟩
+    simp_rw [s.ask_early]
+    exact hr.fst _
+    simp_rw [s.ask_cable]
+    exact hr.snd.apply ..
+    intro h
+    obtain ⟨a,hs,hv⟩ := (s.fast_invocCodec.mono <| by diag_bound s).slab
+      G auxLemma _ _ h.digits k h.bound ..
+    use a, hs.mono (by diag_bound s [arity_bound s]) <| by diag_bound s
+    intro
+    simp [hv, finsum_eq_sum_of_fintype, s.ask_inj.eq_iff] : F.Fast → ∃ a: Slab s.arity,a.Small F
+        s.B «p» F s.B 100 ∧ Works a «F») hf)
   obtain ⟨c⟩  := h s hs _ (k Nat.mul_pos s.L_pos s.n_pos |>.trans_le <| Nat.le_add_left ..)
     k small_a
   obtain ⟨A,sa,fa,v⟩ := Loom.exists_soup (.«mk» c.dim V c.tiny _ records

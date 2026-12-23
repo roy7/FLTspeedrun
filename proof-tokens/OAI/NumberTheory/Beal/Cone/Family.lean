@@ -117,7 +117,6 @@ theorem Sim.tmul {v «w» } : t.Sim «R» «u» → v.Sim «R» «w» → V t.tm
 
 /-- The body is allowed to be dropped: can simulate the constant 1. -/
 def Init «R»  (t : Fam K «X»)  := t.Sim «R» <| unit ..
-theorem init_unit : unit K «X» |>.Init «R» := sim_refl _
 theorem init_coord i (h : Q x t.coeff x i = 1) : t.Init «R» :=
   sim_pull _ (fun _ _ _ _ => t.lay.refl ..) μ x _ h x |>.symm
 section

@@ -141,14 +141,6 @@ instance : Preorder <| Chart L where
   le := Relation.ReflTransGen Step
   le_refl _ := .refl
   le_trans _ _ _ := Relation.ReflTransGen.trans
-
-/-- Attach a supplied probe using a fresh address in the sample space. -/
-theorem exists_att [Q i Finite <| «X» i] [Q i AddCommGroup <| «X» i]
-    «P» (x : Q i c.C i → «X» i) : c.ctx.Supplies «P» x → E p c ≤ .«mk» _ G c.ctx.att «P» x p ∧
-      R i ω (p.map i ω).1 = c.proj.map i ω := by
-  intro h
-  obtain ⟨a,ha,hr⟩ := c.proj.exists_address ..
-  exact receipt _ w Relation.ReflTransGen.single Step.edge ⟨.«mk» ..,x,h,a,ha,hr⟩ μ _ _ rfl
 end Saturation
 
 /-! ### Values in saturated worlds -/

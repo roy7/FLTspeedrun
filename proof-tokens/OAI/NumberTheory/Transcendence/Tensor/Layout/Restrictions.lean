@@ -203,9 +203,6 @@ def legEquivOn «B» (hB : L.supp ⊆ «B») : «X» ≃ ∀ s : «B», L.Leg s 
     let g s  := if hs : s ∈ «B» then f ⟨s,hs⟩ else Classical.arbitrary _
     obtain ⟨x,e⟩ := L.legEquiv.surjective g
     use x, funext ν s by simpa [g] using congrFun e s.val
-
-theorem local_legEquiv : L.Local (pi (atom · _)) L.legEquiv :=
-  local_pi (L.at_coord · |>.local_atom)
 end
 
 /-!

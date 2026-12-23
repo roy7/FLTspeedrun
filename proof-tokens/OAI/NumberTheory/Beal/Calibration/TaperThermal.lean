@@ -43,22 +43,6 @@ theorem Aux.radical {s } {v : FinPlace K} {y } : Aux s v y → IsRadical T v.res
   rw [← v.intCast_mem, ← v.abv_eq_one_iff]
   simpa using h.unram
 
-theorem exists_aux (s : Input K) : ∃ v y, Aux s v y := by
-  obtain ⟨y,hy⟩ := Function.ne_iff.mp s.x_ne_zero
-  obtain ⟨b,hb⟩:= (V eventually_cofinite.mp w V Place.eventually_iff_fin.mp w Place.eventually_one
-      Int.cast_ne_zero.mpr F discr_ne_zero K and Place.eventually_iff_fin.mp (Place.eventually_one
-      (x:= T F s.x y K) <| by simp_all) image ν v T v.resPrime.val ℝ).bddAbove
-  obtain ⟨N,hN⟩ := exists_nat_gt <| max b _
-  obtain ⟨p,hp,hp'⟩ := Nat.exists_infinite_primes N
-  let := Fact.mk hp'
-  obtain ⟨v,hv⟩ := T Classical.ofNonempty G PPlace K p
-  have h := hN.trans_le <| show T N ℝ ≤ v.resPrime.val by simp_all
-  rw [max_lt_iff, max_lt_iff] at h
-  have hg  :=
-    of_not_not (h.1.not_ge <| hb ⟨v,·,rfl⟩)
-  use v,y,hg.1,div_le_iff₀ s.band.pos |>.mp h.2.1.le,V Real.le_log_iff_exp_le G lt_trans F
-      Real.exp_pos _ h.2.2 mpr h.2.2.le,hg.2
-
 section
 open ProbeCalculus Cone
 variable {v : FinPlace K} {κ} {L : ScaledModel v κ} {«W» : World L.series}
@@ -75,9 +59,6 @@ theorem piece_le (h : OVal H) (i : Fin q) τ : piece «J» i τ ≤ Probe.tap F 
   exact J.ceil τ h₁ h₂ h₃ |>.trans <| Probe.tap_mono <| by simp_all
 
 variable {d}
-theorem crop_le (h : OVal H) (i : Fin q) (hd : d ≤ H) : crop «J» i d ≤ Probe.tap F up H :=
-  sup_le (Finset.sup'_le_iff .. |>.mpr μ τ _ piece_le «J» h i τ)
-    <| Probe.tap_mono <| by simp_all
 
 theorem rebate_le [IsGalois ℚ K] (h : OVal H) (i : Fin q) : Z d → Asymptotic.const L.U (a.ω
     * rebate a D G Module.finrank ℚ K H d i) ≤
@@ -316,7 +297,8 @@ theorem thermal (L : ScaledModel v <| H * S.κ) [L.WindowLaws]
     intro «R» hR hothers
     rw [State.ask, Test.read_tap, map_sub]
     refine ((Read.tapMod_upgrade_probe  F ft «k» F dh «k» F NeZero.ne N dvd_rfl
-      le_sup_right <| crop_le «J» h _ <| dh «k»).mono le_rfl
+      le_sup_right <| (fun hd => sup_le (Finset.sup'_le_iff .. |>.mpr μ τ _ piece_le «J» h _ τ)
+                          <| Probe.tap_mono <| by simp_all) <| dh «k»).mono le_rfl
         <| sup_le (free «k» |>.trans hR) <| by
       intro «W» z hz
       rw [World.sees_read <| by exact .of_forall k V ft «k» post _]

@@ -191,19 +191,6 @@ theorem thin_noncrossing {τ : Bdy «w» s → ℤ} {d N } : Noncrossing chord �
     rw [hk] at span ⊢
     exact Thin.leaf _ span
 
-/-- With the full boundary alphabet as representatives, every cut is allowed. -/
-theorem thin_wide (τ : Bdy «w» s → ℤ) (hs : OVal s) : Thin τ M M 2 «w»  s <| List.ofFn id := by
-  classical
-  refine thin_noncrossing (chord := μ _ _ False) (by simp [Noncrossing]) hs
-    le_rfl (by simp) names _ _ _ J
-  apply spanned_of_small_family id card_bdy.le
-  intro x
-  use (if · = x then 1 else 0)
-  constructor
-  intro y
-  by_cases h : y=x <;> simp [h]
-  simp
-
 /-!
 ## Polygon webs
 

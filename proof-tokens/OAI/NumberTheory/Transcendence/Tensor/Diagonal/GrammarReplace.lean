@@ -93,8 +93,6 @@ abbrev mass q := L.mass q d.rows
 abbrev cost := L.cost d.rows
 theorem card : Nat.card d.W.V = d.size := by rw [size, ← d.tab_row, Multiset.card_tab]
 theorem small : d.size ≤ «cap» := d.card ▸ d.layout.small
-theorem k_le : d.k ≤ 4 * d.size := by
-  simpa [d.card, mul_comm] using Nat.card_le_card_of_injective _ d.W.inj
 
 def size_pos := d.card ▸ Nat.card_pos
 theorem terms_zero : d.terms = 0 ↔ Q v d.W.terminal v = none := by

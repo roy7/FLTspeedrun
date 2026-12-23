@@ -196,7 +196,18 @@ lemma Grows.sample (hH : Converges «u» φ (p · |>.toFlexPrice) H.toFlexPrice)
 lemma Grows.pf (h : Q i ∃ q : ColdPrice <| «F» i, q.ProductFormulaAt <| .id _) :
     ∃ q : ColdPrice A, q.ProductFormula := by
   choose p hp using h
-  obtain ⟨H, hH⟩ := g.model.cold_limit p
+  obtain ⟨H, hH⟩ := (by
+    obtain ⟨«Q», hQ⟩ := g.model.price_limit (by
+      intro x
+      filter_upwards [g.model.eq_zero x] with i h
+      classical
+      exact if_congr h rfl rfl : Tracks _ φ  _ <| trivAV A) (p · |>.toPrice)
+    use mk «Q» J
+    intro «X» _ L «T» a ha
+    exact tendsto_nhds_unique_of_eventuallyEq Res hQ
+      (continuous_scaleBot ha |>.tendsto _ |>.comp <| hQ ..)
+      <| .of_forall ν i p i |>.hom _ _ ha : ∃ «Q» : ColdPrice A, Converges _ φ (p · |>.toFlexPrice)
+          Q.toFlexPrice)
   use H
   intro K _ _ j «X» _ L «T» hn hi s t ht
   -- Test at each sufficiently large stage.

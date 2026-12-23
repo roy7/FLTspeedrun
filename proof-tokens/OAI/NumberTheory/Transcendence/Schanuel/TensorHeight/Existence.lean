@@ -18,8 +18,20 @@ For each number field we use a homogeneous arithmetic price realizing the
 plane metric. The cube amplifier gives the obstruction on every finite set of places.
 -/
 
+open TensorPrice Cube in
 theorem HeightObstruction.of_estimates : Cube.Amplification → HeightObstruction := by
   intro cube K _ _
   obtain ⟨H, metric, hom, square⟩ := cube K
   use H, metric, hom
-  exact fence_plane H <| fence_square H metric square
+  exact fence_plane H <| (fun s => by
+    apply fence_of_no_discount
+    intro sale
+    obtain ⟨«w», supply⟩ := square s ..
+    obtain ⟨a, b, unit⟩ := w.unit
+    obtain ⟨D, «C», Y, gap, off⟩ := coupons _ (by rw [H.d_pull, metric, unit]) w.nhds
+      (add_nonneg w.nonneg <| H.pull s |>.nonneg sale.tile) w.C
+    apply gap.not_ge
+    apply Price.pay_tx
+    apply Finance.tx
+    intro «T» _ _ f
+    apply grid_finance <;> assumption)

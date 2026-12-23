@@ -214,7 +214,11 @@ theorem exists_site: «J»≤I→J.lo=I.lo ∨ J.hi=I.hi→I.hi-I.lo≤D→Z H�
     apply lt_of_mul_lt_mul_left _ hs.le
     grind
   use hrq, mul_le_of_le_one_right hH <| by nlinarith
-  simpa  [mul_comm Q.mass] using mul_le_mul_of_nonneg_left F Q.mass_le_sub.trans hw.le hH
+  simpa  [mul_comm Q.mass] using mul_le_mul_of_nonneg_left F (by
+    obtain ⟨s, _, he⟩ := Q.mass_mvt
+    exact he ▸ div_le_self F sub_nonneg.mpr Q.lt.le <| one_le_mul_of_one_le_of_one_le
+      (by norm_num) <| one_le_pow₀ <| Real.one_le_sqrt.mpr <| by nlinarith : Q.mass ≤
+          Q.hi-Q.lo).trans hw.le hH
 end
 
 variable {ι} {«u» : Ultrafilter ι} {«X»} [Finite «X»] [Nonempty «X»]

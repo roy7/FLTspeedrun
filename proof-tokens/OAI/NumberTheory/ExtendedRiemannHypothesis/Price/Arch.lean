@@ -215,11 +215,6 @@ lemma val_delta [DecidableEq «X»] L (x : «X») :
   refine P.val_pure G Layout.pure_eq L.local_id G L.local_const L x x J |>.trans J
   intro y; by_cases h : y = x <;> simp [h]
   simp [logBot]
-
-/-- Price at total collapse. -/
-lemma val_atom a «T» x: (Q y v F «T» y ≤ v F «T» x) → P.val G Layout.atom a «X» «T»
-    = logBot w v «T» x :=
-  P.val_pure X Layout.at_atom a «T» pure x
 end
 
 lemma val_tpi {I } [Fintype I] {A : I → Type} [Q i Finite <| A i]

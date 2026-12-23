@@ -31,7 +31,7 @@ theorem tags_valid [L.WindowLaws] (hs : s.Valid g) : tags r |>.Valid F tile v <|
   supply {«W» x} hx {a j} ha {d} hd i := by
 
     exact r.supply _ (s.P.feeds_out x a
-      G le_trans (by gcongr; exact hd.2) hs.spacious
+      G le_trans (by gcongr; exact hd.2) (by rates [hs.top] : 4 * g.r 12000 ≤ s.top)
       (s.P.sees_markers.mp hx|>.2 a _ <| by
       simpa only [hs.slots_eq] using Multiset.mem_sum.mpr receipt j ha by simp) i) F hs.slot_le j
         F hs.base_nonneg.trans hd.1 hd.2

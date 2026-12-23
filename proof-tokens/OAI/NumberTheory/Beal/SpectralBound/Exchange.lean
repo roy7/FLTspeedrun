@@ -370,7 +370,7 @@ theorem upgrade [Nonempty A] (hr : Ready z «S» m H) :
   simp only [Act.idle, add_zero]
   exact afford_sup (by
     let d := S.d j.1
-    have hle : d ≤ H := le_add_of_nonneg_right z.U_pos.le |>.trans <| hr.ceil _
+    have hle : d ≤ H := le_add_of_nonneg_right (z.t_pos.trans z.t_lt).le |>.trans <| hr.ceil _
     rw [← sub_zero <| allowance ..]
     apply peek_upgrade w Probe.tap up d
       (Probe.tap_mono <| by simp_all) (by grind [Probe.cap]) _ |>.mono le_rfl

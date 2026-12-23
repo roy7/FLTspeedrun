@@ -266,10 +266,6 @@ theorem easy_letters: s.headerCodec.Easy «w» «S» «k» h → V planCodec s E
   exact .const _ : s.headerCodec.option.Easy ..).prod V hu.apply a fst
     V hu.apply a snd j |>.inr, .const _
 
-theorem easy_ordinary (hu : planCodec s |>.Easy «w» «S» «k» «u») :
-    X blockCodec _ F packetCodec s Easy «w» «S» «k» (ordinary <| «u» ·) :=
-  easy_pi_iff.mpr ν j hu.apply _
-
 theorem digits_weight: V planCodec s Easy «w» «S» 0 «u» → Digits «w» «S» (s.B <| 10^1020) ν a weight
     <| «u» a :=
   by

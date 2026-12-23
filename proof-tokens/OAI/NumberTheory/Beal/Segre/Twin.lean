@@ -104,12 +104,6 @@ lemma outputs_le : «P» ≤ «Q» → outputs g n «P» ≤ outputs g n «Q» :
   intro h
   rw [← sup_eq_right, ← outputs_sup, sup_eq_right.mpr h]
 
-lemma outputs_cost_le («P» «Q» : Probe L g.all «R») :
-    (outputs g n «P»).cost ≤ (outputs g n «Q»).cost + C M 2 n  1 • P.defect «Q» := by
-  have h : outputs .. |>.UB Res outputs <| ∑ _ : Fin <| 2*n-1, P.defect «Q» :=
-    Read.ub_finset_sup μ «k» _ Probe.read_ub F typed_output «k» ..
-  simpa using h.cost
-
 lemma inputs_tap_zero g n :
     inputs g n (k Probe.tap 0 : Sides L g «R») = ⊥ := by
   apply Read.ext

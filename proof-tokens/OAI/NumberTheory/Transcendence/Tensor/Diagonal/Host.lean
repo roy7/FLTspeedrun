@@ -55,13 +55,12 @@ theorem header_len : s.headerCodec.len ≤ 3*s.L+3 := by
   omega
 
 theorem cables_len : s.cablesCodec.len = s.L*s.n := by simp [cablesCodec]
-theorem fast_pidCodec : s.pidCodec.Fast «w» s.L := by
-  apply fast_word _ |>.mono
-  simp
 
 theorem fast_headerCodec : s.headerCodec.Fast «w» <| s.B <| 10^9 :=
   by
-  apply V s.fast_pidCodec.prod F fast_bool.prod (by
+  apply V (by
+    apply fast_word _ |>.mono
+    simp : s.pidCodec.Fast «w» s.L).prod F fast_bool.prod (by
     have h := s.pin_len
     simp at h
     apply fast_fin _ |>.prod fast_bool |>.mono

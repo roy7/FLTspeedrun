@@ -162,5 +162,3 @@ def model : Fontaine p := ⟨_,
           x).symm |>.trans <| map_pow ..,
     fun hp f g h => eq_of_apply_teichmuller_eq f g hp (h _ ⟨·,rfl⟩)⟩
 end WittBuild
-
-theorem nonempty_fontaine p : Nonempty <| Fontaine p := ⟨WittBuild.model p⟩

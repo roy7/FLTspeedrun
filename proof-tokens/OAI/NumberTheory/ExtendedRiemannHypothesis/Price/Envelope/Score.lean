@@ -160,16 +160,6 @@ lemma admissible_of_crude {H } : BelowCost H p → (Q s s.Nonempty → p.Crude s
   use hp, μ s hs hc s hs |>.fold_of_shared hs G H.width_nonneg _ hs names I _ _ J
   exact cold_shared H hs I ▸ upper hp _ k by grind [shared]
 
-lemma cold_fold : s.Nonempty → width s ≤ «w» → H.Fold s «w» := by
-  intro hs hw
-  have h : H.Fold .. := H.val_sum_le_soft hs
-  have hn := H.width_nonneg s hs
-  apply h.crude hn |>.fold_of_shared hs <| hn.trans hw
-  intro I _ _
-  rw [cold_shared H hs I]
-  exact WithBot.coe_le_coe.mpr <| mul_le_mul_of_nonneg_right hw
-    <| by positivity
-
 variable (hv : IsNonarchimedean v)
 include hv
 /-- Split an inexpensive decomposition into cheap tensor plus small error. -/
@@ -189,7 +179,15 @@ lemma split (hs : s.Nonempty)
   use S i «C» i
   constructor
   apply WithBot.le_of_add_le_add_right <| WithBot.coe_ne_bot
-  apply le_trans <| add_le_add (cold_fold H hs hw hL «C») le_rfl
+  apply le_trans <| add_le_add (((by
+    intro hs hw
+    have h : H.Fold .. := H.val_sum_le_soft hs
+    have hn := H.width_nonneg s hs
+    apply h.crude hn |>.fold_of_shared hs <| hn.trans hw
+    intro I _ _
+    rw [cold_shared H hs I]
+    exact WithBot.coe_le_coe.mpr <| mul_le_mul_of_nonneg_right hw
+      <| by positivity : s.Nonempty → width s ≤ «w» → H.Fold s «w») hs hw hL «C»)) le_rfl
   rw [← soft_add_const]
   refine le_trans (soft_mono (H.width_nonneg _ hs |>.trans hw) ν i J) h
   dsimp  [«C»]

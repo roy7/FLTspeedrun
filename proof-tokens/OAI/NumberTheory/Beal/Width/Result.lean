@@ -173,7 +173,12 @@ theorem total {H } : Z H → H ≤ g.r 500000 → P.angle.ω * P.q * M M M 2 p F
     ≤ P.totalGain H :=
   by
   intro hH hh
-  rw [mul_assoc 2 _, ← P.L.log_sum, Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
+  rw [mul_assoc 2 _, ← (by
+    have h := congrArg (fun n : ℕ => log n) P.L.prod_card
+    simp at h
+    rw [Real.log_prod <| by intros; positivity] at h
+    simpa only [Nat.card_eq_fintype_card, log_pow] using h : S i P.L.m i * log w Nat.card P.L.k i =
+        finrank ℚ K * log D), Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
   apply Finset.sum_le_sum
   intro i _
   apply le_trans _ <| gain_bound  ha hH hh ..
@@ -198,19 +203,6 @@ theorem coldStep {«P» : Setup K D} {A } [Fintype A] [DecidableEq A] (r : Run �
 variable («P» : Setup K D)
 def solo n t := (P.packet fun _ : Unit => P.leaf n).taps 1 k t
 
-/-- At full exact-tap depth the reserve is free, so we get
-a gain step for solo taps themselves. -/
-theorem solo_gain n {t}: Z t → C.C.cost W solo «P» n t + P.totalGain t
-    ≤ C.C.cost W solo «P» u n t :=
-  by
-  intro ht
-  let r : Run «P» Unit :=
-    .«mk» t ht (k P.leaf n) 1 isUnit_one _ G Function.const _ le_rfl (k 0) t le_rfl
-  simpa [Run.base, Run.core, Packet.markers, r] using! coldStep «C» sat r |>.trans (by
-    simpa [r, Run.core, Run.reserve] using reserve «C» r.large
-      _ r.B r.h r.H r.depth_le _
-      <| pow_ne_zero _ V one_pos.trans P.L.gt ne' : C.C.cost _ ≤ C.C.cost r.core)
-
 variable {ε} (hs : P.Static g ε) (ha : P.angle.η = g.r (-1000000000))
 include hs ha
 theorem solo_bound t (ht : Z t) (hh : t ≤ g.r 500000) n :
@@ -229,7 +221,15 @@ theorem solo_bound t (ht : Z t) (hh : t ≤ g.r 500000) n :
     apply le_of_eq
     ring
   | succ n ih =>
-    apply le_trans _ <| (add_le_add ih <| total «P» hs ha ht hh).trans <| solo_gain «C» sat «P» n ht
+    apply le_trans _ <| (add_le_add ih <| total «P» hs ha ht hh).trans <| ((by
+      intro ht
+      let r : Run «P» Unit :=
+        .«mk» t ht (k «P».leaf n) 1 isUnit_one _ G Function.const _ le_rfl (k 0) t le_rfl
+      simpa [Run.base, Run.core, Packet.markers, r] using! coldStep «C» sat r |>.trans (by
+        simpa [r, Run.core, Run.reserve] using reserve «C» r.large
+          _ r.B r.h r.H r.depth_le _
+          <| pow_ne_zero _ V one_pos.trans «P».L.gt ne' : «C».C.cost _ ≤ «C».C.cost r.core) : Z t →
+              «C».C.cost W solo «P» n t + «P».totalGain t     ≤ «C».C.cost W solo «P» u n t) ht)
     rw [P.leaf_succ, P.width_expand, ← mul_add, ← add_mul,  mul_add]
 
 theorem good : P.family.Good C.C.cost g D ε := by

@@ -109,7 +109,7 @@ theorem exists_tapSeq_le : ∃ t : ι → ℝ, tapSeq (up <| t ·) ≤ «P» := 
 
 theorem exists_le_tapSeq : ∃ t : ι → ℝ, «P» ≤ tapSeq (up <| t ·) := by
   obtain ⟨«P»,rfl⟩ := mk_surjective «P»
-  obtain ⟨t,ht⟩ := P.exists_high I
+  obtain ⟨t,ht⟩ := P.exists_high_var _
   use t, mk_le_mk («Q» := Raw.tap _).mpr fun _ _ _ _ _ hx hs => ht hx <| Ctx.supplies_tap.mp hs
 end Probe
 
@@ -301,7 +301,8 @@ theorem exists_limit (hu : ∃ n : ι → ℕ, Tendsto n «u» atTop) («F» : �
     valid := by
       intro ε hε
       obtain ⟨q,hq,hqe⟩ := exists_rat_btwn hε
-      exact hk (q,0) |>.mono μ _ hi good_mono (hi hq).1 hqe.le
+      exact hk (q,0) |>.mono μ _ hi ((μ h «k» .«mk» h.sep h.taps <| h.shear.mono
+                                          «k») ((hi hq).1) hqe.le)
   }
   intro ε hε
   obtain ⟨q,hq,hqe⟩ := exists_rat_btwn <| half_pos hε

@@ -209,7 +209,7 @@ section
 variable [LinearOrder α]
 theorem sorter_output x : X sorter b α output x = sort x := logbook_last x
 theorem sorter_depth b α [LinearOrder α] : X sorter b α depth ≤ b ^ 2 :=
-  length_layers _
+  length_phases ..
 theorem sorter_monotone x : Monotone <| sorter b α |>.output x := by
   simp_all [sorter_output, sort_monotone]
 

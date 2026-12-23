@@ -494,10 +494,6 @@ theorem getLeft? : c.option.Easy «w» «S» «k» (z · |>.getLeft?) :=
   by
   apply easy_restrict_iff.mp h |>.fst.congr
   intro s; cases z s <;> rfl
-theorem getRight? : d.option.Easy «w» «S» «k» (z · |>.getRight?) :=
-  by
-  apply easy_restrict_iff.mp h |>.snd.congr
-  intro s; cases z s <;> rfl
 theorem isLeft : Bit «w» «S» «k» (z · |>.isLeft) :=
   by
   apply h.getLeft?.isSome.congr
@@ -505,7 +501,9 @@ theorem isLeft : Bit «w» «S» «k» (z · |>.isLeft) :=
 theorem getLeft (g : Q s z s |>.isLeft) :
     c.Easy «w» «S» «k» ν s z s |>.getLeft <| g s := of_some <| h.getLeft?.congr <| by simp
 theorem getRight (g : Q s z s |>.isRight) :
-    d.Easy «w» «S» «k» ν s z s |>.getRight <| g s := of_some <| h.getRight?.congr <| by simp
+    d.Easy «w» «S» «k» ν s z s |>.getRight <| g s := of_some <| (by
+      apply easy_restrict_iff.mp h |>.snd.congr
+      intro s; cases z s <;> rfl : d.option.Easy «w» «S» «k» (z · |>.getRight?)).congr <| by simp
 end Easy
 
 theorem Fast.sum : c.Fast «w» «k» → d.Fast «w» l → V c.sum d Fast «w» B M 3 B «k» l  5 := by

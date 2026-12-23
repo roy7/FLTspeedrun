@@ -136,12 +136,6 @@ theorem signal_lead z (j : Fin q) i :
     L.signal z j -
         S «k» L.δ ^ k.val * L.rep i G z i F finProdFinEquiv («k», j) ∈
       L.prime i ^ L.m i := L.crt .. |>.choose_spec i
-
-theorem log_sum : S i L.m i * log w Nat.card L.k i = finrank ℚ K * log D := by
-  have h := congrArg (fun n : ℕ => log n) L.prod_card
-  simp at h
-  rw [Real.log_prod <| by intros; positivity] at h
-  simpa only [Nat.card_eq_fintype_card, log_pow] using h
 end Low
 
 structure Setup K [Field K] [NumberField K] D where

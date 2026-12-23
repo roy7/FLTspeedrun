@@ -73,7 +73,6 @@ theorem penalty p base (pos : OVal p.pay base)
 variable [Finite «S»]
 def ruler : Menu K «S» := Menu.single (Raw.label K id <| Fin 2).obj <| Raw.label_ne _ _ _
 lemma ruler_pay (p : Price K «S») : p.pay ruler = p.width id := p.pay_single _
-lemma width_cont : Continuous fun p : Price K «S» => p.width id := Price.continuous_eval _
 
 /-- Inner/outer alternative on a boundary price, in terms of
 three menu resources (demand, credit, yield). -/
@@ -137,11 +136,11 @@ theorem coupons p {a b } (one : p.d a b = 1) {U } (mem : U ∈ 𝓝 p)
   have cont : Continuous fun q : Price .. =>
       max (q.pay d - q.pay c) <| q.pay c + «R»*q.width id - q.pay y :=
     V V Price.pay_continuous d sub F Price.pay_continuous c max
-      <| V V Price.pay_continuous c add F continuous_const.mul width_cont sub
+      <| V V Price.pay_continuous c add F continuous_const.mul (Price.continuous_eval _) sub
         <| Price.pay_continuous y
   obtain ⟨x,z, eq, mono, big⟩ := penalty p ruler (by rwa [ruler_pay])
     F (Price.compact _ |>.of_isClosed_subset
-      G isClosed_eq width_cont continuous_const
+      G isClosed_eq (Price.continuous_eval _) continuous_const
       fun p hp a b => Price.d_width .. |>.trans <| le_of_eq hp).diff opn
     (by
       intro _ h

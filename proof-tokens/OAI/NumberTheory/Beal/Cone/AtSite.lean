@@ -76,9 +76,6 @@ theorem Gen.unique («k» : N.Gen f) : «M» = N := Leg.ext <| Eq.trans F Eq.sym
 end
 theorem exists_gen («M» : Leg ..) : ∃ (n : ℕ) (f : Fin n → «X» → L.K), M.Gen f :=
   Submodule.fg_iff_exists_fin_generating_family.mp M.fg
-theorem gen_zero : (0 : Leg L «X»).Gen fun _ : Unit => 1 := by
-  have auxLemma : (0 : Leg L «X»).space = 1 := rfl
-  rw [Gen, auxLemma, Submodule.one_eq_span, Set.range_const]
 
 theorem Gen.add : M.Gen f → N.Gen g → («M» + N).Gen fun i : I × «J» => f i.1 * g i.2 := by
   have auxLemma («M» N : Leg L «X») : («M» + N).space = M.space * N.space := rfl
@@ -195,7 +192,8 @@ end
 
 def ofFam L (t : Fam L.K «X») (h : t.Init L.int) : Body L «X» := .«mk» _ ⟨t,rfl⟩ h
 theorem ofFam_gen h : ofFam L t h |>.Gen t := rfl
-instance : Zero <| Body L «X» := ⟨ofFam L _ Fam.init_unit⟩
+open OAI.NumberTheory.Beal.Cone.Fam in
+instance : Zero <| Body L «X» := ⟨ofFam L _ (sim_refl _)⟩
 theorem zero_gen : (0 : Body L «X»).Gen <| Fam.unit .. := rfl
 @[simp] theorem nonneg (b : Body L «X») : Z b := zero_gen.le_iff b.out_gen |>.mpr b.out_gen.init
 instance : Add <| Body L «X» := ⟨μ b c ofFam L _ <| b.out_gen.init.tmul c.out_gen.init⟩
@@ -319,8 +317,6 @@ theorem sim_basis_kernel {t : Fam K «X»} {«k» : «X» × t.idx → «R»} :
   let := Fintype.ofFinite I
   refine sim_iff.mpr receipt g hg μ x j J
   simp [h, ← he]
-
-theorem init_basis : basis D e |>.Init «R» := sim_basis_kernel G View.pure_const _ 1 μ _ _ rfl
 theorem sim_basis [Finite «J»] {D' } {g : «X» → «J»}
     (h : D'.view.comap g ≤ D.view.comap e) : basis D e |>.Sim «R» <| basis D' g := by
   apply sim_basis_kernel
@@ -332,8 +328,10 @@ end Fam
 
 namespace Body
 variable (L) [Finite «X»]
+open OAI.NumberTheory.Beal.Cone.Fam in
 /-- Taps according to an arbitrary view. -/
-def view («V» : View Plane «X»)  := ofFam L G Fam.view _ «V» Fam.init_basis
+def view («V» : View Plane «X»)  := ofFam L G Fam.view _ «V» (sim_basis_kernel G View.pure_const _
+    1 μ _ _ rfl)
 def tap (a : Plane) (f : «X» → Y)  := view L <| .copy a f
 def taps «S»  (f : «X» → Y)  := view L <| .copies «S» f
 
@@ -400,9 +398,6 @@ theorem tap_pair (g : «X» → «Z») : tap L a (ν x (f x, g x)) = tap L a f +
 @[simp] theorem taps_singleton : taps L {a} f = tap L a f := by simp [taps,tap]
 theorem taps_union : taps L («S» ∪ «T») f = taps L «S» f + taps L «T» f := by
   simp  [taps,View.copies_union,view_sup]
-
-theorem tap_le_taps {a } {«S» } (ha : a ∈ «S») : tap L a f ≤ taps L «S» f :=
-  view_mono L X View.has_copies ha f copy_le
 variable [Finite «Z»] (g : «Z» → «X»)
 @[simp] theorem comap_tap :
     (tap L a f).comap g = tap L a (f ∘ g) := comap_view ..
@@ -457,7 +452,10 @@ theorem atSite_mono (h : «M» ≤ N) a : M.atSite a ≤ N.atSite a := by
   exact V V hf.atSite a le_iff F hg.atSite a mpr <| hg.sim a (h <| hf.mem ·)
 
 @[simp] theorem atSite_zero a : (0 : Leg L «X»).atSite a = 0 :=
-  gen_zero.atSite a |>.eq_iff Body.zero_gen |>.mpr <|
+  (by
+    have auxLemma : (0 : Leg L «X»).space = 1 := rfl
+    rw [Gen, auxLemma, Submodule.one_eq_span, Set.range_const] : (0 : Leg L «X»).Gen fun _ : Unit
+        => 1).atSite a |>.eq_iff Body.zero_gen |>.mpr <|
     Fam.sim_equiv F Equiv.refl _ (names _ _ _ mk G Function.const _ trivial μ _ _ rfl)
       μ _ _ rfl
 

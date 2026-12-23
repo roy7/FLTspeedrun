@@ -8,19 +8,6 @@ variable {K} [Field K] [NumberField K] {q A «J»}
 namespace SweepData
 open Sweep OAI.NumberTheory.Transcendence.Arith Filter
 variable {g} {v : FinPlace K}
-/-- We can insist on an unramified prime. -/
-theorem prime_unramified K [Field K] [NumberField K] :
-    tail g atTop ∃ v : FinPlace K, v.abv F discr K = 1 ∧ PrimeOK g v := by
-  obtain ⟨N,hN⟩:= (eventually_cofinite.mp
-      (w Place.eventually_iff_fin.mp Place.eventually_one w Int.cast_ne_zero.mpr discr_ne_zero K:
-      ∀ᶠ v: FinPlace K in cofinite,v.abv _ =
-        1) |>.image ν v v.resPrime.val).bddAbove
-  filter_upwards [prime_exists K N] with g hg
-  obtain ⟨v, hv, hp⟩ := hg
-  use v
-  constructor
-  exact of_not_not (hv.not_ge <| hN ⟨v, ·, rfl⟩)
-  assumption
 
 /-- Tile noise: one residue class mod the square. -/
 abbrev tile (v : FinPlace K) : Noise K where
@@ -63,8 +50,6 @@ theorem Valid.slot_injective : Function.Injective (s.reb · |>.slot) := by
   have hd := hs.slot_disjoint hne <| congrArg Slot.σ h
   rw [h, Set.disjoint_left] at hd
   exact hd F Band.lo_mem _ <| Band.lo_mem _
-
-theorem Valid.spacious : 4 * g.r 12000 ≤ s.top := by rates [hs.top]
 theorem Valid.base_le_top : s.base ≤ s.top := by
   simpa  [hs.top] using hs.base.2.trans <| g.r_strictMono.monotone <| by decide
 

@@ -63,8 +63,23 @@ theorem cold (h : OVal H) (hq : OVal q) (hm : Z S.top) (hv : Aux s v y)
 end Taper
 
 open Taper
+open OAI.NumberTheory.Beal.Calibration.Taper Filter OAI.NumberTheory.Transcendence.Arith in
 theorem taper s : Taper s O.C.cost := by
-  obtain ⟨v, y, hv⟩ := exists_aux s
+  obtain ⟨v, y, hv⟩ := (by
+    obtain ⟨y,hy⟩ := Function.ne_iff.mp s.x_ne_zero
+    obtain ⟨b,hb⟩:= (V eventually_cofinite.mp w V Place.eventually_iff_fin.mp w Place.eventually_one
+        Int.cast_ne_zero.mpr F discr_ne_zero K and Place.eventually_iff_fin.mp (Place.eventually_one
+        (x:= T F s.x y K) <| by simp_all) image ν v T v.resPrime.val ℝ).bddAbove
+    obtain ⟨N,hN⟩ := exists_nat_gt <| max b _
+    obtain ⟨p,hp,hp'⟩ := Nat.exists_infinite_primes N
+    let := Fact.mk hp'
+    obtain ⟨v,hv⟩ := T Classical.ofNonempty G PPlace K p
+    have h := hN.trans_le <| show T N ℝ ≤ v.resPrime.val by simp_all
+    rw [max_lt_iff, max_lt_iff] at h
+    have hg  :=
+      of_not_not (h.1.not_ge <| hb ⟨v,·,rfl⟩)
+    use v,y,hg.1,div_le_iff₀ s.band.pos |>.mp h.2.1.le,V Real.le_log_iff_exp_le G lt_trans F
+        Real.exp_pos _ h.2.2 mpr h.2.2.le,hg.2 : ∃ v y, Aux s v y)
   use v.resPrime.val, v.resPrime.property.ne_zero
   filter_upwards [State.eventually_old_fee s, Rate.small v.place.weight_pos,
     Rate.big_n <| Module.finrank ℚ K, Rate.big_r s.band.len]
@@ -403,7 +418,15 @@ theorem Chosen.sharp (hx : r.Chosen l x) : Sharp G r.snap l x «C» D g ε <| r.
     apply sub_le_sub_left
     rates [r.bounds.letters]
   upper a ha := by
-    apply (upper_exact a hx <| hx.toValid.child hx.room ha).trans
+    apply (((by
+      intro hx hy
+      rw [price_child, ← pred_bridge a hx.toValid, ← mul_add]
+      apply mul_le_mul_of_nonneg_left _ <| by positivity
+      have h := hx.next _ ⟨_,_, inferInstance, inferInstance, inferInstance, inferInstance, _, hy,
+          rfl⟩
+      grind [gap] : r.Chosen l x → G r.Valid u l W r.child l x a → (r.snap ..).cost «C»     F
+          a.test G r.snap l x ≤       r.refPrice x + a.charge G r.snap l x +         Fintype.card F
+              Letter s.m * g.r (-2000)) hx) <| hx.toValid.child hx.room ha).trans
     apply add_le_add le_rfl
     rates [r.bounds.letters]
   bare a ha hm := by
@@ -429,7 +452,15 @@ theorem exists_sharp : Run s «C» D g ε → ∃ (q : ℕ) (A : Type) (_ : Fint
   intro r
   obtain ⟨l,hl,_,⟨A,«J»,f,d,ne,fj,x,hx,rfl⟩,h⟩ := auxLemma _ _ _ _ (⟨_,
     ⟨_,_,inferInstance,inferInstance,inferInstance,inferInstance,_,
-      r.valid_root,rfl⟩, r.root_gap⟩ : ∃ y ∈ r.heights 0, -g.r _ ≤ y) (by
+      r.valid_root,rfl⟩, (by
+        rw [gap, le_sub_iff_add_le, price, le_div_iff₀ <| r.denom_pos Unit, SweepData.test, (by rfl
+            :
+          V r.data r.root slots = 0), Packet.markers_zero, zero_add]
+        apply Eq.trans_le _ <| r.good.launch _
+          (g.n_strictMono.monotone <| by decide) _ (by positivity)
+          <| g.r_strictMono.monotone <| by decide
+        simp  [root, Frame.pred_root, denom]
+        ring : -g.r (-10000) ≤ r.gap r.root)⟩ : ∃ y ∈ r.heights 0, -g.r _ ≤ y) (by
     rintro _ ⟨A,«J»,f,d,ne,fj,x,hx,rfl⟩
     apply hx.gap_le.trans_lt
     rates : Local y F r.heights _ y < -g.r _ + g.n 10000 * g.r (-2000))

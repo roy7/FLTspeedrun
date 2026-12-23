@@ -24,7 +24,7 @@ section
 variable (h : 1 < σ)
 include h
 lemma weight_int_error : Integrable <| weight error σ :=
-  V integrable_indicator_iff measurableSet_Ioi mpr <| growth_error.integrable h
+  V integrable_indicator_iff measurableSet_Ioi mpr <| (growth_psi.sub growth_exp).integrable h
 lemma weight_int_one: Integrable <| weight
     (k 1) σ:= V integrable_indicator_iff measurableSet_Ioi mpr <|
     (⟨measurable_const,by simp⟩: Growth _ 0 1).integrable <| by positivity

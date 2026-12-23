@@ -305,32 +305,6 @@ theorem filter_sum {I A : Type} «S» (m : I → Multiset A)
   | empty => simp
   | insert _ _ h ih => rw [Finset.sum_insert h, Finset.sum_insert h, Multiset.filter_add, ih]
 
-theorem records_inj x : Function.Injective <| B.records (x := x) := by
-  intro t t' h
-  have read «u»  p :
-      (B.records «u» |>.filter ν r r.1.1 = p).map Prod.snd = V «u».2 p rows
-  rw [records, filter_sum, Finset.sum_eq_single_of_mem p <| Finset.mem_univ _, Multiset.filter_map]
-  simp [Function.comp_def, Scale.header]
-  intro q _ hq
-  rw [Multiset.filter_map]
-  simp [Function.comp_def, Scale.header, hq]
-  have he p : V t.2 p rows = V t'.2 p rows
-  rw [← read, ← read, h]
-  have hcall : t.1 = t'.1
-  apply s.query_inj x
-  funext p
-  have h₁ := t.2 p |>.valid
-  have h₂ := t'.2 p |>.valid
-  rw [← he] at h₂
-  exact (Knit.existsUnique_valid h₁.bal h₁.roots.le <| by
-    intro h0
-    simpa [h0, Knit.roots] using h₁.roots).unique h₁ h₂
-  rcases t with ⟨c,«u»⟩
-  rcases t' with ⟨c',u'⟩
-  change c = c' at hcall
-  subst c'
-  exact congrArg _ <| funext (Knit.Cfg.ext <| he ·)
-
 theorem marks {A : Type} (f : s.Header → A) :
     (B.records t |>.filter ν r B.marked r.2).map (f ·.1) =
       Multiset.tab (f <| s.header x t.1 ·) := by
@@ -399,7 +373,33 @@ theorem loom_val (hb : B.Bounded) (h : B.Correct) x :
     mk _ auxLemma hb h _ |>.mpr t.2
   rw [Loom.val, ← finsum_comp_equiv <| Equiv.ofBijective _ (by
     constructor
-    exact names _ _ e Subtype.ext <| B.records_inj x <| congrArg Subtype.val e
+    exact names _ _ e Subtype.ext <| (by
+      intro t t' h
+      have read «u»  p :
+          (B.records «u» |>.filter ν r r.1.1 = p).map Prod.snd = V «u».2 p rows
+      rw [records, filter_sum, Finset.sum_eq_single_of_mem p <| Finset.mem_univ _,
+          Multiset.filter_map]
+      simp [Function.comp_def, Scale.header]
+      intro q _ hq
+      rw [Multiset.filter_map]
+      simp [Function.comp_def, Scale.header, hq]
+      have he p : V t.2 p rows = V t'.2 p rows
+      rw [← read, ← read, h]
+      have hcall : t.1 = t'.1
+      apply s.query_inj x
+      funext p
+      have h₁ := t.2 p |>.valid
+      have h₂ := t'.2 p |>.valid
+      rw [← he] at h₂
+      exact (Knit.existsUnique_valid h₁.bal h₁.roots.le <| by
+        intro h0
+        simpa [h0, Knit.roots] using h₁.roots).unique h₁ h₂
+      rcases t with ⟨c,«u»⟩
+      rcases t' with ⟨c',u'⟩
+      change c = c' at hcall
+      subst c'
+      exact congrArg _ <| funext (Knit.Cfg.ext <| he ·) : Function.Injective <| B.records (x := x))
+          <| congrArg Subtype.val e
     rintro ⟨m,hm⟩
     obtain ⟨t,rfl⟩ := h.extract _ _ hm
     exact .intro ⟨t,auxLemma hb h _ |>.mp hm⟩ rfl : Function.Bijective g),

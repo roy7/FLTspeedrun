@@ -295,8 +295,6 @@ theorem exists_sing_tri (hv : IsNonarchimedean v) (A : GL n K) : E d Sing v A d 
   exact mul_inv_cancel_right .. |>.symm
 
 variable {d}
-theorem exists_sing (hv : IsNonarchimedean v) (A : GL n K) : E d Sing v A d :=
-  exists_sing_tri hv A |>.imp μ _ h h.1
 theorem Sing.sum : Sing v A d → IsNonarchimedean v → S i sp v F d i = lcd v A := by
   rintro ⟨«P»,«Q»,hp,hq,rfl⟩ hv
   rw [lcd_mul, lcd_mul, hp.lcd_zero hv, hq.lcd_zero hv, add_zero, zero_add, lcd_dia]

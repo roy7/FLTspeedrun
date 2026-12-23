@@ -90,7 +90,6 @@ theorem length_phases a h : (phases b a h).length ≤ a ^ 2 := by
 def act (x : ℕ → α) (l : Layer b) i   :=
   if l.minSel i then min F x i <| x <| partner l.j i else max F x i <| x <| partner l.j i
 def layers b  := phases b b le_rfl
-theorem length_layers b : V layers b length ≤ b ^ 2 := length_phases ..
 variable (x : Wires b α)
 def sort := layers b |>.foldl advance x
 theorem sort_perm : V List.ofFn F sort x Perm <| List.ofFn x := by

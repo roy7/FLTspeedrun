@@ -35,8 +35,6 @@ def taps d   := S j S i Test.tap G Y.arg j i C F Y.t j d
 def flagTaps «F»   :=
   S j S i Test.tap W Y.flagArg «F» j i
     (Y.t j + if i = 0 then F.w / 2 else -cap F.w 2)
-
-lemma only_taps d : Y.taps d |>.Taps := by simp [ taps]
 end Signals
 open  OAI.NumberTheory.Transcendence.Arith Cone WindowPrice  Filter
 variable {K} [Field K] [NumberField K]
@@ -104,7 +102,27 @@ lemma cooling_plan (hpnt : PrimeEstimate.Result) I (hδ : OVal δ)
     ∀ «V» : Finset <| FinPlace K,
       ∑ v ∈ «V», v.place.weight *
         (if v.resPrime ∈ denominators I D then cooling I δ v.resPrime else 0) ≤ «C»
-  obtain ⟨«C», hC, «B», h⟩ := denominators_sum_bound hpnt I
+  obtain ⟨«C», hC, «B», h⟩ := (by
+    obtain ⟨«B», hB⟩ := eventually_atTop.1 <| theta_limit hpnt |>.eventually_le_const one_lt_two
+    have hlo := I.pos
+    have hhi := I.hi_pos
+    refine ⟨2 * I.hi / I.lo, by positivity, «B» * I.lo, μ D hD J⟩
+    apply le_of_mul_le_mul_right _ <| div_pos D.pos I.hi_pos
+    calc
+      _ ≤ ∑ p ∈ denominators .., log p.val := by
+        rw [Finset.sum_mul]
+        apply Finset.sum_le_sum
+        intro p hp
+        rw [div_mul_eq_mul_div, div_le_iff₀ <| prime_pos p]
+        exact mul_le_mul_of_nonneg_left
+          (div_le_iff₀ I.hi_pos |>.mpr V D.lt.trans (mem_denominators.mp hp).2 le)
+          V prime_log_pos p le
+      _ ≤ 2 * cap D.lo I.lo :=
+        (Finset.sum_le_sum_of_subset_of_nonneg Finset.sdiff_subset
+          names p _ _ prime_log_pos p |>.le).trans <| V div_le_iff₀ G div_pos D.pos I.pos mp <| hB _
+            <| le_div_iff₀ I.pos |>.mpr hD
+      _ = _ := by field_simp : ∃ «C» > 0, E «B» Q D «B» ≤ D.lo →       ∑ p ∈ denominators I D, log
+          p.val / p.val ≤ «C»)
   have ha  := div_pos zero_lt_two <| mul_pos I.pos hδ
   refine ⟨_, mul_pos ha hC, «B», names D hD «V» J⟩
   refine finitePart_mean .. |>.le W primePart_mean K G denominators I D G cooling I δ J |>.trans J
@@ -297,10 +315,6 @@ variable {ι : Type} (n : ι → ℝ)
 def charge «S» H «C»   := 2 + ∑ v ∈ «S», n v + fee v  H n v + «C»
 variable (hn : Q v Z n v)
 include hn
-lemma charge_pos «S» H {«C» } : Z «C» → OVal charge n «S» H «C» := by
-  intro hC
-  unfold charge
-  linarith [S.sum_nonneg μ v _ hn v, H.sum_nonneg μ v _ hn v]
 
 /-- The summation step in neutral substitution. `c` is cold cost, `w`
 thermal cost; unadorned letters refer to the auxiliary test; `0` suffix

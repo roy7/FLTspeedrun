@@ -231,24 +231,6 @@ def discrepancy (a : Dart «V» → ℚ) («w» : Fin b → ℚ) : n.A →ₗ[�
   map_smul' r _ := by simp [mul_left_comm .., mul_sub, Finset.mul_sum]
 
 variable [NeZero b]
-theorem exact_discrepancy a «w»
-    (h : Q y n.B y = 0 → n.discrepancy a «w» y = 0) :
-    ∃ s : «V» → ℚ, (Q i a F n.t i - «w» i = s (n.t i).1) ∧
-      Q d a d - a F n.g.flip d = s d.1 - s (n.g.flip d).1 := by
-  have «k» y z (e : n.B y = n.B z) : n.discrepancy a «w» y = n.discrepancy a «w» z
-  rw [← sub_eq_zero, ← map_sub]; exact h _ <| by simp [e]
-  choose «u» hu using n.range_single
-  use (n.discrepancy a «w» <| «u» ·)
-  constructor
-  intro i
-  have e := «k» _ F «u» (n.t i).1 <| by rw [B_endSpike, hu]
-  simpa [discrepancy, endSpike, single, n.inj.eq_iff] using e
-  intro d
-  have e := «k» _ («u» d.1 - «u» (n.g.flip d).1) <| by rw [B_spike, map_sub, hu, hu]
-  have eq j : n.t j = n.g.flip d ↔ n.t j = d
-  rw [← n.g.involutive.eq_iff, n.fixed]
-  simp at e
-  simpa [discrepancy, spike, single, eq, mul_sub] using e
 
 def Follows (c : Dart «V» → ℚ) := Q i c G face n.g F n.t i = c F n.t u i
 
@@ -281,7 +263,22 @@ theorem disk_iff : n.g.Disk n.boundary ↔ Surjective n.D ∧ ∀ c : n.C, n.Fol
     have hy := n.flow_iff y |>.mpr hy'
     exact sub_eq_zero.mpr <| totalFormula _ _ _ hc hy |>.symm.trans <|
       X h _ F hx.pair hy trans <| n.outerFormula _ _ _ hz hy
-  obtain ⟨s, hs, he⟩ := n.exact_discrepancy a «w» hd
+  obtain ⟨s, hs, he⟩ := (by
+    have «k» y z (e : n.B y = n.B z) : n.discrepancy a «w» y = n.discrepancy a «w» z
+    rw [← sub_eq_zero, ← map_sub]; exact hd _ <| by simp [e]
+    choose «u» hu using n.range_single
+    use (n.discrepancy a «w» <| «u» ·)
+    constructor
+    intro i
+    have e := «k» _ F «u» (n.t i).1 <| by rw [B_endSpike, hu]
+    simpa [discrepancy, endSpike, single, n.inj.eq_iff] using e
+    intro d
+    have e := «k» _ («u» d.1 - «u» (n.g.flip d).1) <| by rw [B_spike, map_sub, hu, hu]
+    have eq j : n.t j = n.g.flip d ↔ n.t j = d
+    rw [← n.g.involutive.eq_iff, n.fixed]
+    simp at e
+    simpa [discrepancy, spike, single, eq, mul_sub] using e : ∃ s : «V» → ℚ, (Q i a F n.t i - «w» i
+        = s (n.t i).1) ∧       Q d a d - a F n.g.flip d = s d.1 - s (n.g.flip d).1)
   let c' d := c d - s d.1/2 + r-z 0
   have mem : c' ∈ n.C
   intro d hnot

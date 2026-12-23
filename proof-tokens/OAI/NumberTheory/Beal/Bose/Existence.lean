@@ -248,7 +248,8 @@ theorem regular : Radial <| «F» L I := by
   linarith [pot_curvature L I x y one_pos mk hb by linarith]
 
 omit [Costs] in
-theorem μ_eq : L.μ I = BoseDist.zoom G «F» L I := L.μ_def I
+theorem μ_eq : L.μ I = BoseDist.zoom G «F» L I := (by rw [«μ»] : L.μ I = BoseDist.zoom (L.pot I ·
+    1))
 theorem boseLaws : L.BoseLaws where
   toQueryLaws := queryLaws L
   μ_le_logHaar I b := regular .. |>.zoom_le b

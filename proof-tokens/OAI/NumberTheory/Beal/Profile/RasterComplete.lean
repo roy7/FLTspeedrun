@@ -75,13 +75,16 @@ lemma uniq (hg : Completion a f «R») : «P» = «R» :=
   apply le_antisymm
   simpa using hf.defect hg
   simpa using hg.defect hf
+open MeasureTheory Set ENNReal in
 lemma res (h : «J» ≤ I) : Completion a f <| P.res «J» := by
   use hf.radial
   intro ε hε
   obtain ⟨g, «R», cg, h₁, h₂, h₃, h₄⟩ := hf.step ε hε
   exact ⟨_, _, cg.res h,
-    (cost_mono_measure _ hf.radial cg.radial <| μShape_mono h).trans h₁,
-    (cost_mono_measure _ cg.radial hf.radial <| μShape_mono h).trans h₂,
+    ((fun h => integral_mono_measure h (Eventually.of_forall <| by simp) <| cost_int _ hf.radial
+        cg.radial) <| μShape_mono h).trans h₁,
+    ((fun h => integral_mono_measure h (Eventually.of_forall <| by simp) <| cost_int _ cg.radial
+        hf.radial) <| μShape_mono h).trans h₂,
     Probe.defect_res_le _ _ h |>.trans h₃,
     Probe.defect_res_le _ _ h |>.trans h₄⟩
 

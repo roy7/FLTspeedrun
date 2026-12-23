@@ -178,11 +178,6 @@ def pay :=
 /-- Complementary profile. -/
 def comp :=
   if c.pivot r = j then 0 else c.full r
-theorem pay_le_full : c.pay j r ≤ c.full r := by
-  unfold pay; split; rfl; exact c.full_nonneg r
-
-theorem pay_le_comp {j «k» } (h : j ≠ «k») r : c.pay j r ≤ c.comp «k» r := by
-  grind [pay, comp, full_nonneg]
 
 theorem max_pay_comp : max G c.pay j r G c.comp j r = c.full r := by
   grind [pay, comp, full_nonneg]

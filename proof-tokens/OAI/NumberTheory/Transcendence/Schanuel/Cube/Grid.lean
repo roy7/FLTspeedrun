@@ -38,7 +38,6 @@ lemma card_grid ι [Fintype ι] n : # G grid ι n = n ^ Fintype.card ι := by si
 section
 variable (hx : x ∈ grid ι n)
 include hx
-lemma grid_box : x ∈ box ι n := mem_box.mpr (mem_grid.mp hx · |>.le)
 lemma grid_unit_step i : x + step i 1 ∈ box ι n :=
   mem_box.mpr ν j Nat.add_le_add_left (by
     grind [step] : step i 1 j ≤ 1) _ |>.trans <| mem_grid.mp hx j

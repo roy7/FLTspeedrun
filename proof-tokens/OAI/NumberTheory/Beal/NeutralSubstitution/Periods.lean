@@ -84,29 +84,6 @@ lemma denLog_limit I {g } (hg : OVal g) (hg' : g < I.len) :
     <| mul_le_mul_of_nonneg_right (by
     rw [div_le_div_iff₀ I.hi_pos I.pos, one_mul, ← le_div_iff₀ I.pos, ← Band.exp_len]
     exact exp_le_exp.mpr hg'.le) V exp_pos t le
-
-lemma denominators_sum_bound I :
-    ∃ «C» > 0, E «B» Q D «B» ≤ D.lo →
-      ∑ p ∈ denominators I D, log p.val / p.val ≤ «C» := by
-  obtain ⟨«B», hB⟩ := eventually_atTop.1 <| theta_limit h |>.eventually_le_const one_lt_two
-  have hlo := I.pos
-  have hhi := I.hi_pos
-  refine ⟨2 * I.hi / I.lo, by positivity, «B» * I.lo, μ D hD J⟩
-  apply le_of_mul_le_mul_right _ <| div_pos D.pos I.hi_pos
-  calc
-    _ ≤ ∑ p ∈ denominators .., log p.val := by
-      rw [Finset.sum_mul]
-      apply Finset.sum_le_sum
-      intro p hp
-      rw [div_mul_eq_mul_div, div_le_iff₀ <| prime_pos p]
-      exact mul_le_mul_of_nonneg_left
-        (div_le_iff₀ I.hi_pos |>.mpr V D.lt.trans (mem_denominators.mp hp).2 le)
-        V prime_log_pos p le
-    _ ≤ 2 * cap D.lo I.lo :=
-      (Finset.sum_le_sum_of_subset_of_nonneg Finset.sdiff_subset
-        names p _ _ prime_log_pos p |>.le).trans <| V div_le_iff₀ G div_pos D.pos I.pos mp <| hB _
-          <| le_div_iff₀ I.pos |>.mpr hD
-    _ = _ := by field_simp
 end
 
 /-! ### Periods and coverings -/

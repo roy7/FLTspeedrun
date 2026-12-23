@@ -389,7 +389,17 @@ theorem edge_expansion (hs: OVal s) (hsK: s ≤ 4*K) (τ: Bdy «w» s → ℤ) (
       (Q i V t i Bounds K «M» L H «w» ∧ V t i supported «w») ∧
       Q x eK e * τ x = S i V t i term x := by
   intro he
-  obtain ⟨t,tw,te,eq⟩ := thin_wide τ hs |>.expand e _ b
+  obtain ⟨t,tw,te,eq⟩ := (by
+    classical
+    refine thin_noncrossing (chord := μ _ _ False) (by simp [Noncrossing]) hs
+      le_rfl (by simp) names _ _ _ J
+    apply spanned_of_small_family id card_bdy.le
+    intro x
+    use (if · = x then 1 else 0)
+    constructor
+    intro y
+    by_cases h : y=x <;> simp [h]
+    simp : Thin τ M M 2 «w»  s <| List.ofFn id) |>.expand e _ b
   refine ⟨t,ν i J,eq⟩
   have lo : Z L*«w»
   exact_mod_cast Nat.zero_le _

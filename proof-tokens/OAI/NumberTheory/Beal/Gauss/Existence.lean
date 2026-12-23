@@ -136,7 +136,10 @@ theorem Orthogonal.interpolate [Finite «X»] [u.NeBot]
     {b } (hb : Tendsto (ν i p.real L <| MvPolynomial.eval F x i ∘ «P») «u» <| 𝓝 b) :
     p.real L G coeff «P» d + wt d «w» ≤ b + Flat.width s * Real.log D.card := by
   classical
-  let d' : D := mk d coeff_mem hD hd
+  let d' : D := mk d ((by
+    intro hd
+    obtain ⟨x,hx⟩ := Function.ne_iff.mp hd
+    exact hD x <| MvPolynomial.mem_support_iff.mpr hx : coeff _ d ≠ 0 → d ∈ D) hd)
   let r («k» : D) := Real.exp <| wt k.val «w»
   let row i («k» : D) := mon k.val <| x i
   let «T» i := MvPolynomial.eval F x i ∘ «P»

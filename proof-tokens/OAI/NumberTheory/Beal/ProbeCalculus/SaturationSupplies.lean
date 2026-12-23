@@ -198,8 +198,6 @@ end
 theorem ctx_ofCtx (Γ : Ctx L «C») : V ofCtx Γ ctx V ofCtx Γ root = Γ := Γ.shift_zero
 
 variable {Γ : Ctx L «C»} {x : Q i «C» i → «X» i}
-theorem generic_typed (h : Γ.Typed I x) : ofCtx Γ |>.Typed I μ i ω x i <| generic Γ i ω :=
-  local_atom.mp <| lift_local («W» := ofCtx Γ)  le_rfl <| h.mono k Env.local_atom.mpr
 
 theorem generic_assigns (h : Γ.Assigns A x) :
     ofCtx Γ |>.Assigns A μ i ω x i <| generic Γ i ω :=
@@ -350,7 +348,12 @@ theorem supplies_iff :
   obtain ⟨c,hc,r⟩ := W.eventually_root_le.and h.1 |>.exists
   -- Attach in the original coordinate frame.
   let P' := P.shift <| -W.offset
-  obtain ⟨p,hp,hmap⟩ := exists_att  P' _ <| ctx_supplies.mp <| h.eval hc r
+  obtain ⟨p,hp,hmap⟩ := (by
+    intro h
+    obtain ⟨a,ha,hr⟩ := c.proj.exists_address ..
+    exact receipt _ w Relation.ReflTransGen.single Step.edge ⟨.«mk» ..,_,h,a,ha,hr⟩ μ _ _ rfl :
+        c.ctx.Supplies P' _ → E p c ≤ .«mk» _ G c.ctx.att P' _ p ∧       R i ω (p.map i ω).1 =
+            c.proj.map i ω) <| ctx_supplies.mp <| h.eval hc r
   let d : Chart L := .«mk» _ G c.ctx.att P' F c.eval x p
   have hd : W.root ≤ d := hc.trans hp
   let x' : Q i d.C i → «X» i := μ i t c.eval x i t.1

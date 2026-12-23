@@ -17,8 +17,13 @@ variable (i : K →+* L)
 /-- Fibre over a place. -/
 abbrev Above v := {«w» // comap i «w» = v}
 instance (i : K →+* L) v : Fintype <| Above i v := finite_comap .. |>.fintype
+open NumberField BigOperators Function in
 instance (i : K →+* L) v : Nonempty <| Above i v := by
-  obtain ⟨«w», hw⟩ := comap_surjective i v
+  obtain ⟨«w», hw⟩ := ((by
+    intro v
+    by_contra! hv
+    apply v.weight_pos.ne'
+    simpa [hv] using sum_weight_comap i v |>.symm : Surjective <| comap i) v)
   use «w»
 
 lemma sum_weight_above v : ∑ «w» : Above i v, w.val.weight = v.weight := by

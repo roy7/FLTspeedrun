@@ -503,12 +503,3 @@ theorem interp_tap (f : Q i «X» i → Y i) (h : c = C 1 t • a + t • b) :
   subst c
   exact interp_ofBody _ _ _ _
     <| .of_forall k Body.slide_tap ..
-
-theorem interp_ticket_shift (p : ProbeRequest L «X») (h : c = C 1 t • a + t • b) :
-    Interp t («mk» A <| p.shift k a) («mk» A <| p.shift k b)
-      <| «mk» A <| p.shift k c := by
-  refine Blend.interp ⟨_, _, _, _,
-    _, rfl, rfl, rfl, J, J⟩
-  subst c
-  exact .of_forall ν i Body.Slide.refl _ |>.shift ..
-  simpa  [Raw.seed_shift] using Ctx.price_shift_mix _ h

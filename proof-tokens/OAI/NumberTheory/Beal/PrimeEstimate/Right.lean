@@ -81,7 +81,6 @@ include hs in
 lemma W_lap : «W» s = s * lap (ψ <| Real.exp ·) s :=
   lseries_lap _ (k vonMangoldt_nonneg) growth_psi (k rfl) hs
 def error x := ψ F Real.exp x - Real.exp x
-lemma growth_error : Growth error 1 <| Real.log 4 + 4 + 1 := growth_psi.sub growth_exp
 
 /-- The important transform numerator. -/
 def D s := -1 - logDeriv «F» s
@@ -176,21 +175,3 @@ lemma F_lower : C s.re 1^2 ≤ 2 * ‖«F» s‖ := by
     norm_cast
     exact abs_moebius_le_one) <| by positivity
 end
-
-/-- de la Vallée Poussin positivity. -/
-lemma three_four_one {σ } (hs : 1 < σ) t :
-    Z 3 * («W» mk σ 0).re + 4 * («W» mk σ t).re + («W» mk σ 2*t).re := by
-  let f n := T F Λ n ℂ
-  have h «u» : HasSum (ν n LSeries.term .. |>.re) V «W» _ re :=
-    reCLM.hasSum (show Summable <| LSeries.term f ⟨σ,«u»⟩ from
-      LSeriesSummable_vonMangoldt hs).hasSum
-  rw [← V (h 0 |>.mul_left 3 |>.add <| h t |>.mul_left 4).add F h _ tsum_eq]
-  apply tsum_nonneg
-  intro n
-  simp  [f,term_re,mul_zero,Real.cos_zero,mul_one]
-  split
-  norm_num
-  rw [mul_left_comm _ 2, Real.cos_two_mul]
-  apply (show Z Λ n / n^σ * (2 * B 1 F Real.cos _^2)
-    from mul_nonneg (div_nonneg vonMangoldt_nonneg <| by positivity) <| by positivity).trans
-  apply le_of_eq; ring

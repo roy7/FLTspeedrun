@@ -75,18 +75,6 @@ theorem eventually_ok [Finite D] : tail «T» atTop S.OK «T» := by
   assumption
   omega
 
-theorem tends_error [Fintype D] [Fintype «J»] lower :
-    Tendsto (S.error · lower) atTop <| 𝓝 0 := by
-  have zero {ι } [Fintype ι] (f : ℝ → ι → ℝ)
-      (h : Q j Tendsto (f · j) atTop <| 𝓝 0)  := by
-    simpa using tendsto_finsetSum Finset.univ μ j _ h j
-  refine zero _ k zero _ ν i zero _ ν j J
-  simp_rw [slotErr, sent_core]
-  simpa  [Trajectory.target, (by
-    unfold γ η; ring : S.γ .. - S.η .. = S.δ i + (P.win i).slope ..), target, path, band, core]
-      using
-    X S.path i F P.core i tends_sent F S.γ i F S.η i .. |>.const_mul _
-
 variable [Fintype D]
 /-- Exact residual reduction, across sensors and pieces. -/
 def adjustment «T»   :=

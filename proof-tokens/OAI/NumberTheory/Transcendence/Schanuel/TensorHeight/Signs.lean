@@ -138,6 +138,7 @@ theorem tint_pi {A : I → Type} [Q i Fintype <| A i] [DecidableEq I]
       <| Equiv.piSplitAt ..
     exact fun _ _ _ e => mk F e i ν j e j.val
 
+open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.Transcendence.Tensor.Layout in
 theorem tint [Fintype «S»] [Nonempty «X»] (L : Layout «S» «X») n (h : Fintype.card «X» < eK n) :
     SignExpansion L <| n ^ Fintype.card «S» := by
   classical
@@ -150,7 +151,8 @@ theorem tint [Fintype «S»] [Nonempty «X»] (L : Layout «S» «X») n (h : Fi
     use c, d
     constructor
     simp_all
-    exact ν j mk X Layout.at_atom s _ pure hd j).pull L.legEquiv L.local_legEquiv
+    exact ν j mk X Layout.at_atom s _ pure hd j).pull L.legEquiv (local_pi (L.at_coord ·
+        |>.local_atom))
 
 variable {K} [Field K] [Fintype «S»]
 /-- Decompose the power of a pure tensor into polynomially many pure
@@ -197,17 +199,6 @@ theorem mask_pow {m } (hm : L.Pure m) n :
   exact if_congr F Subtype.ext_iff.trans funext_iff rfl rfl
 
 variable [Nonempty «X»]
-theorem tint_pow (L : Layout «S» «X») n :
-    SignExpansion F L.pow n <| u n ^ (Fintype.card «X» * Fintype.card «S») := by
-  rw [pow_mul]
-  apply tint
-  simp
-  calc
-    _ ≤ eK M F Fintype.card «X» n := by rw [pow_mul]; gcongr; exact Nat.lt_two_pow_self.le
-    _ < _ := by
-      apply Nat.pow_lt_pow_right <| by decide
-      rw [← Nat.succ_le_iff, Nat.succ_eq_add_one, add_comm .., add_comm n 1]
-      exact_mod_cast one_add_mul_le_pow (a := T n ℤ) (by omega) _
 
 /-- Decompose a restriction kernel at a power into a linear combination
 of few digit kernels benign on a given stack: Frobenius cost at most
@@ -228,7 +219,17 @@ theorem benign_power {m }
             Fintype.card (Fin n → Y) * S i S x ‖f i x‖ ^ 2 := by
   obtain ⟨«B», tB, hB, r, mask, hmask, hpur, hd⟩ := mask_pow hm n
   let g b (z : I × (Fin n → Y)) x := f z.1 x * mask b ν j (x j, z.2 j)
-  choose c d hc h using (tint_pow L n _ <| g ·)
+  choose c d hc h using (((by
+    rw [pow_mul]
+    apply tint
+    simp
+    calc
+      _ ≤ eK M F Fintype.card «X» n := by rw [pow_mul]; gcongr; exact Nat.lt_two_pow_self.le
+      _ < _ := by
+        apply Nat.pow_lt_pow_right <| by decide
+        rw [← Nat.succ_le_iff, Nat.succ_eq_add_one, add_comm .., add_comm n 1]
+        exact_mod_cast one_add_mul_le_pow (a := T n ℤ) (by omega) _ : SignExpansion F L.pow n <| u
+            n ^ (Fintype.card «X» * Fintype.card «S»)) _) <| g ·)
   let «J» := «B» × Fin (u n ^ (Fintype.card «X» * Fintype.card «S»))
   let D (a : «J») (z : _ × (Fin n → Y)) :=
     d a.1 a.2 z.1 * mask a.1 ν j (z.1 j, z.2 j)

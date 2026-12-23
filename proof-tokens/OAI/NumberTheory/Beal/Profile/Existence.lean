@@ -49,11 +49,6 @@ lemma tap_le_view : Probe.tap F up a ≤ Z.view c «S» a f := by
 
 lemma view_le_win: Z.view c «S» a f
     ≤ Z.win c.I «S» a f:= X Probe.focus_le_iff c.le F tap_le_win hf mpr X win_res hf c.le ge
-
-lemma view_le_mask (h : Q r OVal r → f r ≤ t) :
-    Z.view c «S» a f ≤ Probe.mask c.J F up a F up t := Probe.focus_mono c.le <| win_le_tap hf h
-lemma view_le_tap (h : Q r OVal r → f r ≤ t) :
-    Z.view c «S» a f ≤ Probe.tap F up t := view_le_win hf |>.trans <| win_le_tap hf h
 lemma view_mono_ae (hg : Radial b g) (hab : a ≤ b)
     (h : ∀ᵐ r ∂logHaar, f r ≤ g r) : Z.view c «S» a f ≤ Z.view c «S» b g := by
   apply X Probe.focus_le_iff c.le w V Probe.tap_mono J trans tap_le_view hg mpr

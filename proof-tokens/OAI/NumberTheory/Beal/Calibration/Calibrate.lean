@@ -307,16 +307,3 @@ lemma polar_lab s (L : ScaledModel v κ) [L.WindowLaws] : Polar s L.testPrice :=
   rw [map_add, map_add, Asymptotic.const_mul, Asymptotic.const_mul,
     L.const_testPrice, L.const_testPrice, L.const_testPrice, endpt, endpt, Test.read_add, path]
   exact aggregate (r · |>.polar) _
-
-/-- Combine the archimedean moves, width, sweep, polar and taper estimates by selection. -/
-theorem calibrate {K } [Field K] [NumberField K] [IsGalois ℚ K]
-    [Cone.Costs] [Bose] [Profiles] [JetAPI K]
-    s («P» : WindowPrice.System K) : Calibrated s P.C := by
-  have  := Degree.segreTheory
-  exact Tree.calibration_of_selection W Tree.selection s G Width.of_saturated «P» F
-      Segre.saturated «P» Res sweepUpper
-    (by
-      intro q hq A _ _ «S» U t «T» m «M» H ht hU hH hM hm
-      apply P.C_transfer.le G .add G .const_mul 2 G .sub G .div_const F .cost _ _ F .const _ F
-          .const _ <| .add G .sub G .div_const F .cost _ _ F .const _ <| .div_const F .cost _ _
-      exact (polar_lab s · «S» U t «T» m «M» H ht hU hH hM hm)) <| taper ..

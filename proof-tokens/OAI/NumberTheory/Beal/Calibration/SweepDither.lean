@@ -38,31 +38,6 @@ theorem sees_encoded d (hz : W.Assigns (k s.noise n) z) :
 section
 variable (hs : s.Valid g)
 include hs
-/-- From noisy row taps, we can tap the `C`-rows of noisy outputs
-through the tag levels. -/
-theorem tap_C (hb : s.NoiseBound n L c e)
-    (hy : W.Sees Res s.noisy y) i a j : j ∈ s.labels a → W.HasTapMod s.P.angle.cut G s.level a j 0
-      μ «k» «w» (V s.reb j «C» *ᵥ s.mix n i G y «k» «w») a := by
-  have auxLemma {cut } {d }
-    «M» (v : W.Val k A → 𝓞 K) a 
-    (hv : Q b «M» a b ≠ 0 → W.HasTapMod cut d 0 μ «k» «w» v «k» «w» b) :
-    W.HasTapMod cut d 0 μ «k» «w» («M» *ᵥ v «k» «w») a
-  apply hasTapMod_pointwise_sum
-  intro b _
-  by_cases h : «M» a b = 0
-  simp  [h]
-  exact hasTapMod_zero
-  exact hv b h |>.mul_left _
-  intro ha
-  rw [← hs.rebate j |>.factor]
-  simp  [← mulVec_mulVec]
-  apply auxLemma ..
-  intro b h
-  exact hb.taps hy .. |>.mono <| hs.level_le_depth a b j ha h
-
-theorem level_mem (hH : g.r 12000 ≤ H)
-    a j (ha : j ∈ s.labels a) : s.level a j ∈ Set.Icc s.base H :=
-  mk Res s.base_le_level hs.level_le a j ha |>.trans hH
 end
 
 def padded n (t : s.Tags L) H   :=
@@ -80,8 +55,27 @@ theorem padded_upper : s.Valid g → t.Valid n H → s.NoiseBound n L c e → g.
   have hz := hy.2.2.assigns
   apply sees_encoded s.level hz |>.mpr
   intro i a j ha
-  have hd := level_mem hs hH a j ha
-  have hp := tap_C hs hb hy.1 i a j ha |>.hasResidue_exact <| ht.ceil j hd
+  have hd := (mk Res s.base_le_level hs.level_le a j ha |>.trans hH : s.level a j ∈ Set.Icc s.base
+      H)
+  have hp := ((by
+    have auxLemma {cut } {d }
+      «M» (v : W.Val k A → 𝓞 K) a 
+      (hv : Q b «M» a b ≠ 0 → W.HasTapMod cut d 0 μ «k» «w» v «k» «w» b) :
+      W.HasTapMod cut d 0 μ «k» «w» («M» *ᵥ v «k» «w») a
+    apply hasTapMod_pointwise_sum
+    intro b _
+    by_cases h : «M» a b = 0
+    simp  [h]
+    exact hasTapMod_zero
+    exact hv b h |>.mul_left _
+    intro ha
+    rw [← hs.rebate j |>.factor]
+    simp  [← mulVec_mulVec]
+    apply auxLemma ..
+    intro b h
+    exact hb.taps hy.1 .. |>.mono <| hs.level_le_depth a b j ha h : j ∈ s.labels a → W.HasTapMod
+        s.P.angle.cut G s.level a j 0       μ «k» «w» (V s.reb j «C» *ᵥ s.mix n i G y «k» «w») a)
+            ha) |>.hasResidue_exact <| ht.ceil j hd
   simp  [mix, mulVec_add] at hp
   apply (hasResidue_focus s.P.angle.mid_le <| hz.typed <| .of_forall k s.noise_typed n ν z
       (V s.reb j «C» *ᵥ n.vec i z) a).mp
@@ -107,7 +101,8 @@ theorem padded_upper : s.Valid g → t.Valid n H → s.NoiseBound n L c e → g.
   apply Read.ub_finset_sup
   intro j ha
   exact Probe.read_ub (.of_forall k s.noise_typed ..) .. |>.weaken
-    <| ht.defect j <| level_mem hs hH a j ha
+    <| ht.defect j <| (mk Res s.base_le_level hs.level_le a j ha |>.trans hH : s.level a j ∈
+        Set.Icc s.base H)
   apply (hLocal.comap <| .of_forall k Env.local_snd).sup_left
     _ |>.cost.trans
   exact add_le_add (Read.cost_mono <| sup_le le_rfl <| auxLemma hs ht hb hH) le_rfl

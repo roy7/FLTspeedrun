@@ -85,7 +85,8 @@ theorem digits_sign : Digits «w» V siteCodec s src (s.B <| 10^1100) sign := by
     have hp := hu.fst.fst
     have hv := hu.snd.apply none |>.fst
     apply (test_sorted
-      (sorter_quick (c := packetCodec s) hp μ _ _ Easy.order_le) F easy_ordinary hv
+      (sorter_quick (c := packetCodec s) hp μ _ _ Easy.order_le) F (fun hu => easy_pi_iff.mpr ν j
+          hu.apply _) hv
       (hu.snd.apply · |>.snd.fst) |>.and <| Cargo.test
       w hp.mono Nat.zero_le _ G easy_letters hu.fst hv
       ν d hu.snd.apply d |>.snd.snd.mono <| Nat.zero_le _).mono

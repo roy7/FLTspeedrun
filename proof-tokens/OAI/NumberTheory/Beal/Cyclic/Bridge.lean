@@ -19,7 +19,9 @@ lemma exists_field {«S» } : S.Finite → ∃ (K : Type) (_ : Field K) (_ : Num
 
 theorem global_of_spectral : SpectralInequality → LocalBridge → Global Shape.Local := by
   intro hsi hlb «X» Y q A g hy hne hq htop hg hA hl hbig
-  obtain ⟨«w», hw⟩ := exists_root Qbar
+  obtain ⟨«w», hw⟩ := (by
+    apply IsAlgClosed.exists_pow_nat_eq
+    decide : ∃ «w» : Qbar, Root «w»)
   obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq cap T «X» Qbar Y (by decide : OVal 4)
   obtain ⟨K, _, _, _, f, hf⟩ := exists_field <| Set.finite_singleton z |>.insert «w»
   obtain ⟨w', rfl⟩ := hf <| Set.mem_insert ..

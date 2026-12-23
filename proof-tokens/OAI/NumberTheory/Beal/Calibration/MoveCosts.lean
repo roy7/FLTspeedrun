@@ -139,11 +139,6 @@ lemma corr_norm :
 
 variable (O : Orth r A)
 def liftedL : Matrix F Letter m F Letter m ℂ := .fromBlocks O.L 0 (corr «w» c • A⁻¹) 1
-lemma liftedL_mul : A.det = 1 → liftedL «w» c O * fromBlocks A (c • A) 0 1 =
-      fromBlocks M O.L A (c • M O.L A) (corr «w» c • 1) (u M G corr «w» c c • 1) := by
-  intro ha
-  simp [liftedL, fromBlocks_multiply, nonsing_inv_mul _ <| ha.symm ▸ isUnit_one, add_smul, mul_smul]
-  exact smul_comm ..
 
 def lengths : Letter m → ℝ := Sum.elim (O.len · + toll «w» c) k «w» - toll «w» c
 section
@@ -152,7 +147,12 @@ include ha
 lemma norm_lifted i :
     S j ‖ M W liftedL «w» c O (fromBlocks A (c • A) 0 1 : Matrix F Letter m ..) i j‖ ^ 2 *
       exp M 2 G Act.logScale «w» j = exp (2 * lengths «w» c O i) := by
-  rw [liftedL_mul «w» c O ha, Fintype.sum_sum_type]
+  rw [((by
+    intro ha
+    simp [liftedL, fromBlocks_multiply, nonsing_inv_mul _ <| ha.symm ▸ isUnit_one, add_smul,
+        mul_smul]
+    exact smul_comm .. : A.det = 1 → liftedL «w» c O * fromBlocks A (c • A) 0 1 =       fromBlocks
+        M O.L A (c • M O.L A) (corr «w» c • 1) (u M G corr «w» c c • 1)) ha), Fintype.sum_sum_type]
   cases i with
   | inl  =>
     simp [Act.logScale, lengths, mul_pow, -Fintype.sum_sum_type]
@@ -343,16 +343,6 @@ lemma basisA_head : (basisA s v σ).submatrix Sum.inl id = «C» s σ := by
 def seg : XCoord m ⊕ Unit → Coord m := Sum.map id k 0
 theorem seg_injective : Function.Injective <| @seg m :=
   Function.injective_id.sumMap <| Function.injective_of_subsingleton _
-theorem seg_lt (i : XCoord m ⊕ Unit) (j : Coord m) : j ∉ Set.range seg → front F seg i < front j :=
-  by
-  intro h
-  obtain j | j := j
-  exact h ⟨.inl j, rfl⟩ |>.elim
-  obtain i | i := i
-  exact front_lt ..
-  fin_cases j
-  exact h ⟨.inr (), rfl⟩ |>.elim
-  exact Nat.lt_succ_self _
 
 def α : Fin 2 → ℂ := ν i s.flag v |>.α i
 def flg : Matrix Unit F Fin 2 ℂ := .of k α s v
@@ -372,7 +362,15 @@ lemma seg_det :
 lemma seg_len (O : Orth front <| basisA s v σ) :
     S i O.len F .inl i + O.len F .inr 0 =
       localJ s σ / 2 + V s.flag v «fee» F s.Xi σ := by
-  have hlen := O.initial seg seg_injective seg_lt
+  have hlen := O.initial seg seg_injective (fun i j => by
+    intro h
+    obtain j | j := j
+    exact h ⟨.inl j, rfl⟩ |>.elim
+    obtain i | i := i
+    exact front_lt ..
+    fin_cases j
+    exact h ⟨.inr (), rfl⟩ |>.elim
+    exact Nat.lt_succ_self _)
   rw [Fintype.sum_sum_type, Fintype.sum_unique fun i : Unit => _, vol, seg_det] at hlen
   have ne : (gram <| basisA s v σ |>.submatrix seg id).det ≠ 0 :=
     O.pos.submatrix seg_injective |>.det_pos.ne'
@@ -425,18 +423,17 @@ lemma exists_mix (ht : Z t - V s.flag v «w» / 2) (hu : t + V s.flag v «w» / 
   ext (i | i) (j | j) <;> simp [Act.mix, basisA, one_apply]
   exact μ _ i (Act.mix_h_mem s v ht hu <| .inl i).1
 
-lemma tendsto_toll : Tendsto (fun D : ℕ => toll (-2 * log D) 1) atTop <| 𝓝 0 := by
-  simpa [toll] using ((tendsto_exp_atBot.comp <|
-      (V tendsto_log_atTop.comp tendsto_natCast_atTop_atTop const_mul_atTop_of_neg <| show
-      -2 < 0 by
-      norm_num).const_mul_atBot <| by norm_num).const_add 1 |>.log <| by simp).div_const 2
-
 /-- Archimedean cost of the mixed move for sufficiently large width steps. -/
 lemma eventually_mix ε : Z t - V s.flag v «w» / 2 → t + V s.flag v «w» / 2 ≤ U → OVal ε → ∀ᶠ D :
     ℕ in atTop, ∃ «V» : Act.mix s U t v |>.Vol <| -2 * log D,
       V.pred ≤ C U t * finrank ℚ K * s.j + finrank ℚ K * V s.flag v «w» * s.S v + ε := by
   intro ht hu he
-  filter_upwards [tendsto_toll.const_mul
+  filter_upwards [(by
+    simpa [toll] using ((tendsto_exp_atBot.comp <|
+        (V tendsto_log_atTop.comp tendsto_natCast_atTop_atTop const_mul_atTop_of_neg <| show
+        -2 < 0 by
+        norm_num).const_mul_atBot <| by norm_num).const_add 1 |>.log <| by simp).div_const 2 :
+            Tendsto (fun D : ℕ => toll (-2 * log D) 1) atTop <| 𝓝 0).const_mul
       _ |>.eventually
         <| ge_mem_nhds  <| by simpa ] with D hD
   obtain ⟨«V», hV⟩ := exists_mix s v U t ht hu _

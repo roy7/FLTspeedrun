@@ -39,7 +39,11 @@ theorem rule [IsGalois ℚ K] [Profiles] [JetAPI K]
   obtain ⟨hd, «C», hC, choose⟩ := sel
   let n (v : FinPlace K) := v.place.weight
   have hn : Q v Z n v := ν v v.place.weight_pos.le
-  apply remove_error _ <| charge_pos n hn «S» H hC.le
+  apply remove_error _ <| ((by
+    intro hC
+    unfold charge
+    linarith [«S».sum_nonneg μ v _ hn v, H.sum_nonneg μ v _ hn v] : Z «C» → OVal charge n «S» H
+        «C») hC.le)
   intro ε hε
   -- Choose a covering family with period large enough for the gap estimate.
   obtain ⟨«R», hR⟩ := gap Y s «S» hd hk «P» «T» ht hε

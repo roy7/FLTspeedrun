@@ -173,18 +173,3 @@ lemma grid_finance (sale : PriceDefect <| H.pull s)
     rfl: V q'.pull Sum.inl pull f = V q'.pull «F» pull Sum.inl)] using lower h sale.live F q'.pull
         «F»
       <| off _
-
-/-- The fence on all finite arrangements from a square price. -/
-theorem fence_square H (metric : H.d = dist)
-    (sq : Square H) [Finite «S»] [Nonempty «S»] s : FiniteObstruction K «S» <| H.pull s := by
-  apply fence_of_no_discount
-  intro sale
-  obtain ⟨«w», supply⟩ := sq s ..
-  obtain ⟨a, b, unit⟩ := w.unit
-  obtain ⟨D, «C», Y, gap, off⟩ := coupons _ (by rw [H.d_pull, metric, unit]) w.nhds
-    (add_nonneg w.nonneg <| H.pull s |>.nonneg sale.tile) w.C
-  apply gap.not_ge
-  apply Price.pay_tx
-  apply Finance.tx
-  intro «T» _ _ f
-  apply grid_finance <;> assumption

@@ -17,15 +17,6 @@ lemma denom_pos A [Fintype A] [Nonempty A] : OVal r.denom A :=
 lemma width_add n «k» : V r.fam.leaf B n «k» width = V r.fam.leaf n width + «k» * log D := by
   rw [r.good.width_eq, r.good.width_eq n, Nat.cast_add]; ring
 
-lemma root_gap : -g.r (-10000) ≤ r.gap r.root := by
-  rw [gap, le_sub_iff_add_le, price, le_div_iff₀ <| r.denom_pos Unit, SweepData.test, (by rfl :
-    V r.data r.root slots = 0), Packet.markers_zero, zero_add]
-  apply Eq.trans_le _ <| r.good.launch _
-    (g.n_strictMono.monotone <| by decide) _ (by positivity)
-    <| g.r_strictMono.monotone <| by decide
-  simp  [root, Frame.pred_root, denom]
-  ring
-
 variable [Fintype A] [DecidableEq A] [Fintype «J»]
 /-! ### Across one width step -/
 
@@ -168,15 +159,6 @@ lemma price_child_erase :
   exact r.price_scale_aux _
 
 variable {r l x} [IsGalois ℚ K]
-theorem upper_exact : r.Chosen l x → G r.Valid u l W r.child l x a → (r.snap ..).cost «C»
-    F a.test G r.snap l x ≤
-      r.refPrice x + a.charge G r.snap l x +
-        Fintype.card F Letter s.m * g.r (-2000) := by
-  intro hx hy
-  rw [price_child, ← pred_bridge a hx.toValid, ← mul_add]
-  apply mul_le_mul_of_nonneg_left _ <| by positivity
-  have h := hx.next _ ⟨_,_, inferInstance, inferInstance, inferInstance, inferInstance, _, hy, rfl⟩
-  grind [gap]
 
 theorem bare_exact : r.Chosen l x → a.mark = true → G r.Valid u l W r.child l x a → r.Valid
     u l (r.child l x a).erase → (R j i (r.child l x a |>.f.reb j).f i ≤ g.r 12000) →

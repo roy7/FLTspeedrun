@@ -114,7 +114,7 @@ theorem Partition.split_off: I.Partition p → I.Split «J» K → «J» ∈ p �
   intro r hr
   suffices r ∈ ⋃ U ∈ p.erase «J», U by
     simp_all
-  refine closure_minimal  J (p.erase «J»|>.finite_toSet.isClosed_biUnion μ U _ U.isClosed) <| by
+  refine closure_minimal  J (p.erase «J»|>.finite_toSet.isClosed_biUnion μ U _ isClosed_Icc) <| by
     rwa [closure_Ioc K.lt.ne]
   intro t ht
   obtain ⟨U,hu,e⟩ := hp.cover t <| s.right_le mk ht.1.le ht.2

@@ -362,11 +362,6 @@ theorem Raw.exists_high_var «P» (I : ι → Sector) :
   simp
   exact Body.taps_mono _ (by rfl) names _ _ e Prod.ext e rfl
 
-theorem Raw.exists_high «P» I :
-    ∃ t : ι → ℝ, ∀ ⦃«C» ⦄ [Q i Finite <| «C» i] [Q i Nonempty <| «C» i]
-      ⦃Γ : Ctx L «C»⦄ ⦃x : Q i «C» i → «X» i ⦄, Γ.Typed I x →
-      Γ.At (up <| t ·) x → Γ.Supplies «P» x := P.exists_high_var _
-
 namespace Ctx
 theorem at_shift_up (Γ : Ctx L «C») (s : ι → ℝ) :
     ∀ᶠ t : ι → ℝ in atTop,

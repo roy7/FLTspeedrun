@@ -267,7 +267,7 @@ theorem mild {e } : p.low «w» e + p.high «w» e = 0 → (-p.L+p.M) * patchBit
 
 theorem fresh_size : Nat.card t.V ≤ 12 * d.size := by
   have := t.size
-  have := d.k_le
+  have := by simpa [d.card, mul_comm] using Nat.card_le_card_of_injective _ d.W.inj
   omega
 
 theorem fresh_bounds : p.AltBounds «w» <| fresh p d hd t ht where

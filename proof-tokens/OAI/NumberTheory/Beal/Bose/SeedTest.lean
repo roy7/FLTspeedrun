@@ -219,7 +219,14 @@ theorem testPrice_gap I (f : Q i «G» i →+ L.R i) {x : Q i Fin m → L.R i} :
       (by positivity :
     OVal m*s)
   simp at hlim
-  exact (angular_pot L h hs |>.sub <| angular_testPrice L f h hs).le_of_tendsto
+  exact (angular_pot L h hs |>.sub <| ((by
+    intro hs I «J» K hI
+    have he := radial L I h s |>.pull 0 f |>.len_split hI
+    rw [Probe.res_pull _ _ _ hI.left_le, Probe.res_pull _ _ _ hI.right_le,
+      res_query hs.le hI.left_le, res_query hs.le hI.right_le] at he
+    simp_rw [len_pull _ _ _ _ hs] at he
+    exact Asymptotic.const_inj.mp he : OVal s → Angular ν I testPrice L I (f ·) h s)
+        hs)).le_of_tendsto
     (sub_nonneg.mpr <| testPrice_le L · _ _ hs)
     (sub_le_sub le_rfl <| testPrice_lower L · f hx hsep hm hh hs) hlim I
 end
@@ -312,7 +319,50 @@ theorem slot_bound : OVal h → OVal s → L.pot I h s ≤ testPrice L I W slotL
   have ht : OVal t := div_pos hk <| hk.trans_le hr
   have ha : L.pot I _ _ - boseCost _ M G q p n _ ≤
     testPrice L I localVal _ _ + boseCost _ _
-  obtain ⟨e, he⟩ := L.teich_extn emb n
+  obtain ⟨e, he⟩ := (by
+    let localVal := Fin <| q p n
+    have auxLemma (i j : localVal) :
+      ∃ «k» : localVal, ∃ y ∈ L.O,
+        emb G teich A i + emb G teich A j = emb G teich A «k» + p.val * y
+    let c (i : localVal) := emb <| teich A i
+    obtain ⟨«k», hk⟩ := L.teich_good emb n |>.close
+      <| lt_of_le_of_lt (L.teich_add_aux emb ..) L.av_p_lt
+    have ha i : IsAlgebraic ℚ <| c i := teich_integral' .. |>.tower_top.isAlgebraic
+    refine ⟨«k», (c i + c j - c «k») / p.val, L.mem_O_of_alg J J, J⟩
+    simpa  using w V div_le_one L.av_p_pos mpr hk.trans_le Res L.teich_add_aux
+    rw [div_eq_mul_inv]
+    exact V V V ha i add F ha j sub F ha «k» mul (isIntegral_natCast ..).isAlgebraic.inv
+    exact mul_div_cancel₀ _ F L.av.pos_iff.mp L.av_p_pos ▸ (add_sub_cancel ..).symm
+    let c (j : localVal) := emb <| teich A j
+    let «P» i (e : Extn _ <| Fin _ × L.Noise i) := R j y e.f (j, y) = L.red i F c j + y.val
+    use (Classical.epsilon <| «P» ·)
+    choose «k» z hzo hz using auxLemma
+    filter_upwards [eventually_all.mpr ν j L.eventually_mem_S <| L.teich_mem emb n j,
+      eventually_all.mpr ν j eventually_all.mpr ν l L.eventually_mem_S <| hzo j l] with i hc
+        he
+    apply Classical.epsilon_spec (p := «P» i)
+    apply L.extn_aux  mk 0 by simp [c]
+    intro j l
+    use «k» j l, L.red i <| z j l
+    rw [← L.red_add F hc _ <| hc _, hz ..,
+      L.red_add F hc _ <| L.S i |>.mul_mem Res natCast_mem <| he .., add_sub_cancel_left,
+      L.red_mul Res natCast_mem <| he .., red_natCast]
+    rfl
+    exact names j l h by
+      rintro ⟨z,hz⟩
+      have hmul := L.red_mul G natCast_mem _ p.val <| L.lift_mem z
+      simp at hmul
+      have eq := (L.red_eq_iff (L.S i |>.sub_mem F hc j F hc l)
+        <| L.S i |>.mul_mem Res natCast_mem <| L.lift_mem z).mp
+          <| by rw [L.red_sub F hc j F hc l, hmul]; exact hz.symm
+      let localVal' := L.teich_sep emb n h
+      rw [sub_eq_add_neg ..,
+        L.ultra.add_eq_left_of_lt F AbsoluteValue.map_neg _ <| by
+        rw [L.av.map_neg, map_mul, localVal']
+        exact X mul_le_of_le_one_right F L.av.nonneg _ F L.lift_av z trans_lt L.av_p_lt,
+            localVal'] at eq
+      exact L.threshold_lt i |>.not_ge eq : ∃ e: Q i Extn _ <| Fin G q p n × L.Noise i,tail i F U
+          «B» R j y V e i f (j,y)         = L.red i F emb G teich A j + y.val)
   let  := (e · |>.group)
   let localVal' := mul_pos ht hs
   apply (sub_le_comm.mp <| testPrice_gap L I  (e · |>.f) (x := localVal)
@@ -433,7 +483,18 @@ theorem tends_seed_loss {«Z» : Type} {z } p h
   have hz := boseCost_tendsto_atTop h |>.comp (by
     have pos := hb.eventually <| eventually_gt_atTop 0
     apply tendsto_atTop_mono' z _ <| tendsto_inv_nhdsGT_zero.comp (tendsto_nhdsWithin_iff.mpr
-      ⟨tends_div_q p |>.comp hb,
+      ⟨(by
+        apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds <|
+          tendsto_pow_const_div_const_pow_of_one_lt 4
+          (by exact_mod_cast p.property.one_lt: 1 < T p.val ℝ) |>.comp <| tendsto_atTop_mono
+              (k Nat.le_succ _) tends_cutoff
+        filter_upwards [eventually_ge_atTop _] with b hb
+        exact div_nonneg hb <| Nat.cast_nonneg _
+        filter_upwards [eventually_ge_atTop _] with b hb
+        simp  [ q]
+        apply div_le_div_of_nonneg_right <| sqrt_sqrt_pow hb |>.symm.le.trans
+          <| pow_le_pow_left₀ F sqrt_nonneg _ V Nat.lt_floor_add_one _ le _
+        positivity : Tendsto (ν b b / q p F cutoff b) atTop <| 𝓝 0) |>.comp hb,
         pos.mono μ i hi div_pos hi <| Nat.cast_pos.mpr <| NeZero.pos _⟩ : Tendsto (ν i b i
           / m i) ..) |>.atTop_mul_const hc
     filter_upwards [pos, hs] with i hi hsi

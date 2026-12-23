@@ -386,19 +386,6 @@ theorem price_limit (tr : Tracks «u» φ «w» v) («P» : Q i Price «W» <| �
     ∃ «Q» : Price «W» v, Converges «u» φ («P» · |>.toFlexPrice) Q.toFlexPrice :=
       m.price_limit_of_tendsto (tendsto_const_nhds.congr' <| EventuallyEq.symm <| tr ·) «P»
 end
-
-theorem cold_limit {«u» : Ultrafilter I} (m : Model «u» φ) («P» : Q i ColdPrice _) :
-    ∃ «Q» : ColdPrice A, Converges «u» φ («P» · |>.toFlexPrice) Q.toFlexPrice := by
-  obtain ⟨«Q», hQ⟩ := m.price_limit (by
-    intro x
-    filter_upwards [m.eq_zero x] with i h
-    classical
-    exact if_congr h rfl rfl : Tracks _ φ  _ <| trivAV A) («P» · |>.toPrice)
-  use mk «Q» J
-  intro «X» _ L «T» a ha
-  exact tendsto_nhds_unique_of_eventuallyEq Res hQ
-    (continuous_scaleBot ha |>.tendsto _ |>.comp <| hQ ..)
-    <| .of_forall ν i «P» i |>.hom _ _ ha
 end Model
 end OAI.NumberTheory.ExtendedRiemannHypothesis.Price
 
@@ -437,16 +424,6 @@ lemma continuous_real :
     Res continuous_val ν «P» mt P.val_eq_bot.1 h
 
 open Filter
-lemma isClosedEmbedding_pointwise : IsClosedEmbedding <| pointwise («S» := «S») (v := v) := by
-  use isEmbedding_pointwise
-  apply isClosed_iff_frequently.mpr
-  intro y hy
-
-  have  := comap_neBot_iff_frequently.2 hy
-  exact ⟨(by constructor <;> simp: Price.Model G comap _ F 𝓝 y _).flexPriceOfTendsto (k
-      tendsto_const_nhds) id
-  _
-  μ L «T» tendsto_pi_nhds.mp (tendsto_comap : Tendsto pointwise ..) <| .of .., rfl⟩
 
 /-- A closed set of flexible prices that is bounded above at each tensor is compact. -/
 lemma isCompact_of_bddAbove {«C»: Set <| FlexPrice «S» v}: IsClosed «C» → (∀ {«X»} [Finite «X»] L
@@ -455,6 +432,16 @@ lemma isCompact_of_bddAbove {«C»: Set <| FlexPrice «S» v}: IsClosed «C» �
       E z Local p «C» p.val L «T» ≤ z) → IsCompact «C» := by
   intro hc h
   choose hi bdd using fun «T» : Raw .. => h T.lay T.val
-  exact (isClosedEmbedding_pointwise.isCompact_preimage
+  exact ((by
+    use isEmbedding_pointwise
+    apply isClosed_iff_frequently.mpr
+    intro y hy
+
+    have  := comap_neBot_iff_frequently.2 hy
+    exact ⟨(by constructor <;> simp: Price.Model G comap _ F 𝓝 y _).flexPriceOfTendsto (k
+        tendsto_const_nhds) id
+    _
+    μ L «T» tendsto_pi_nhds.mp (tendsto_comap : Tendsto pointwise ..) <| .of .., rfl⟩ :
+        IsClosedEmbedding <| pointwise («S» := «S») (v := v)).isCompact_preimage
     <| isCompact_univ_pi ν «T» isCompact_Icc ..).of_isClosed_subset hc
       fun p hp «T» _ => mk bot_le bdd «T» p hp

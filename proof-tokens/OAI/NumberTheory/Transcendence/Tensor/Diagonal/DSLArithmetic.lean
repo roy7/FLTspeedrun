@@ -356,9 +356,6 @@ theorem fast_fin m : fin m |>.Fast «w» <| B G Nat.clog 2 m 3*3 := by
     exact (⟨.«mk» _ ·,funext <| k Nat.testBit_ofBits_lt ..⟩) : «u» ∈ Set.range V fin m val
         ↔ Nat.ofBits «u» < m).symm
 
-theorem fast_tiny α [Finite α] : tiny α |>.Fast «w» <| B G Nat.clog 2 F Nat.card α 3*3 :=
-  fast_fin _ |>.equiv _
-
 /-! ### Signed words -/
 
 theorem fast_signed n : signed n |>.Fast «w» <| 7*n+37 := by

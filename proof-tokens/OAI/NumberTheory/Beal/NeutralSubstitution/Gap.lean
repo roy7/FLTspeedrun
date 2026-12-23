@@ -386,6 +386,7 @@ lemma plain: v ∉ «S» → (Q i v.resPrime ∉ denominators s.band F a.D i) �
   exact sees_star Y a hd hk hx.assigns |>.mpr fun i «k» j σ =>
     RealizesRow.of_taps σ F hy j <| .inr <| a.admits .. |>.fin v |>.integral hv <| hi i
 
+open OAI.NumberTheory.Beal.NeutralSubstitution.Signals in
 lemma cooled [IsGalois ℚ K] [JetAPI K] (hv : v ∉ «S») (ht : Q j Z Y.t j) (hT : T.Pure)
     {δ r } : OVal δ → r ∈ Set.Icc 0 1 → (Q i v.resPrime ∈ denominators s.band F a.D i →
       (v.abv F discr K = 1 ∧ Supply s Y «T» hk δ v) ∧ r = cooling s.band δ v.resPrime) →
@@ -397,7 +398,7 @@ lemma cooled [IsGalois ℚ K] [JetAPI K] (hv : v ∉ «S») (ht : Q j Z Y.t j) (
   apply add_le_add _ le_rfl
   apply le_trans _ <| P.dom v hk <| by
     simp
-    use hT, Y.only_taps 0 |>.pure
+    use hT, (by simp [ taps] : Y.taps 0 |>.Taps) |>.pure
   refine P.W_transfer v hk |>.cost_le ν L Read.le_iff.mpr names «W» x hx J
   have h := hx
   simp at h

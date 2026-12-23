@@ -123,24 +123,6 @@ variable [Fintype «J»] [Fintype D]
 abbrev hardware «k» := P.rig R.e S.h «T» R.live <| R.b «k»
 
 variable [Finite «X»] [Nonempty «X»]
-theorem realizes_base :
-    R.base.Realizes ν «k» Body.view _ V R.hardware «k».1 tap := by
-  have hp s :
-      V V R.bare s raise G S.raiseBy «T» s Realizes
-        _
-  simpa  [bare, ← TapList.read_raise _ _ _ <| R.raise_nonneg s] using TapList.realizes ..
-  have hn «u» :
-      (Read.raise ⊥ <| P.level S.h «T» «u» : Read L.series <| R.atom «u»).Realizes
-        _
-  simpa  [Read.raise_bot <| R.level_nonneg «u»] using Read.realizes_tap ..
-  apply ((realize_pi hp |>.comap <| .of_forall ν «k» Env.local_fst ).sup
-    <| realize_pi hn |>.comap <| .of_forall ν «k» Env.local_snd ).add_tap_zero _ |>.congr
-  apply Eventually.of_forall
-  intro «k»
-  change _ = TapList.body _ _
-  simp only [rigTap, map_add, map_sum, TapList.body_pull, TapList.body_ask, up_zero,
-    Body.comap_sum, Body.comap_comap, Body.comap_tap]
-  rfl
 end BaseReading
 
 /-! ## Lifting the sensor mix. -/
@@ -228,7 +210,23 @@ theorem send_full i :
 variable [Bose]
 
 theorem cost_full : V R.transcript R.full cost = outer L.u _ R.raw := by
-  rw [transcript, (R.realizes_base.sup <| Read.realizes_finset_sup
+  rw [transcript, ((by
+    have hp s :
+        V V R.bare s raise G S.raiseBy «T» s Realizes
+          _
+    simpa  [bare, ← TapList.read_raise _ _ _ <| R.raise_nonneg s] using TapList.realizes ..
+    have hn «u» :
+        (Read.raise ⊥ <| P.level S.h «T» «u» : Read L.series <| R.atom «u»).Realizes
+          _
+    simpa  [Read.raise_bot <| R.level_nonneg «u»] using Read.realizes_tap ..
+    apply ((realize_pi hp |>.comap <| .of_forall ν «k» Env.local_fst ).sup
+      <| realize_pi hn |>.comap <| .of_forall ν «k» Env.local_snd ).add_tap_zero _ |>.congr
+    apply Eventually.of_forall
+    intro «k»
+    change _ = TapList.body _ _
+    simp only [rigTap, map_add, map_sum, TapList.body_pull, TapList.body_ask, up_zero,
+      Body.comap_sum, Body.comap_comap, Body.comap_tap]
+    rfl : R.base.Realizes ν «k» Body.view _ V R.hardware «k».1 tap).sup <| Read.realizes_finset_sup
      μ i _ by
        rw [send_full, Probe.read_congr F R.mix_typed i <|
            R.lift i |>.mono μ _ hk funext ν x (hk
@@ -401,6 +399,7 @@ theorem bracket_of_cost [Costs] : R.Bracket := by
         + R.excess) le_rfl le_rfl
   simpa  [auxLemma''] using (abs_le.mp <| auxLemma false).2
 
+open MeasureTheory Topology Classical OAI.NumberTheory.Beal.WindowPrice.Mux.Schedule in
 /-- At large spacing, each bid is uniformly close to its baseline plus
 the live protocol price less the correction. -/
 theorem _root_.OAI.NumberTheory.Beal.WindowPrice.Mux.near_bid
@@ -416,7 +415,17 @@ theorem _root_.OAI.NumberTheory.Beal.WindowPrice.Mux.near_bid
   intro hε
   let «S» : Schedule «P» v κ := .«mk» h hh δ β
   have he  :=
-    eventually_all.mpr ν l S.tends_error l |>.eventually <| ge_mem_nhds <| half_pos hε
+    eventually_all.mpr ν l (by
+      have zero {ι } [Fintype ι] (f : ℝ → ι → ℝ)
+          (h : Q j Tendsto (f · j) atTop <| 𝓝 0)  := by
+        simpa using tendsto_finsetSum Finset.univ μ j _ h j
+      refine zero _ k zero _ ν i zero _ ν j J
+      simp_rw [slotErr, sent_core]
+      simpa  [Trajectory.target, (by
+        unfold γ η; ring : S.γ .. - S.η .. = S.δ i + (P.win i).slope ..), target, path, band, core]
+          using
+        X S.path i F P.core i tends_sent F S.γ i F S.η i .. |>.const_mul _ : Tendsto (S.error · l)
+            atTop <| 𝓝 0) |>.eventually <| ge_mem_nhds <| half_pos hε
   filter_upwards [S.eventually_ok, he,
     Metric.tendsto_nhds.mp S.tends_adjustment _ <| half_pos hε]
     with «T» hok he ha live L b hb a h₁ h₂

@@ -272,32 +272,6 @@ lemma has_late (hs : s ≤ b.shifts) g {x} : Ω.Has (base «Z» hκ b I g).raw x
   rw [pow_add]
   field_simp
   simpa  [e]
-
-lemma base_teich I {z } (hz : ‖z‖ ≤ 1) (hne : z ≠ 0) {f g }
-    (hg : Q r OVal r → g r = max 0 (f r - p^ M 2 b.n * -Real.log ‖z‖ / r)) :
-    (base «Z» hκ b I f).pull (.mulLeft <| W.teich <| Red.mk p <| Z.sec b.n z ·) =
-      base «Z» hκ b I g := by
-  let «M» := deep «Z» hκ b le_rfl
-  apply X BProbe.pull_inj _ F Eventually.of_forall M.surj mp
-  rw [BProbe.pull_pull]
-  refine BProbe.pull_congr _ J |>.trans (BProbe.pull_pull Res base
-    (k V W.map F Red.mk p toAddMonoidHom)
-    (.mulLeft <| W.teich <| Z.sec b.n z ·)).symm |>.trans J
-  simp
-  apply BProbe.raw_injective
-  rw [BProbe.raw_pull, M.pull, M.pull, ← Z.view_full]
-  have hf := radial_strip M.pos f
-  rw [← up_zero]
-  apply X ScaledModel.view_pull_scale hf W Z.val_sec b.n hz hne trans
-  rw [Z.view_full]
-  apply Z.win_congr
-    F hf.tilt G mul_nonneg hκ.le F neg_nonneg.mpr G Real.log_nonpos F norm_nonneg _ hz
-    <| radial_strip M.pos g
-  intro r hr
-  rw [hg _ <| div_pos hr M.pos]
-  congr 2
-  have hp := prime_pos v.resPrime
-  field_simp
 end
 
 section
@@ -521,7 +495,29 @@ lemma teich_main {«P» : Prism ..} {«C» } (hC : Placed «Z» b «C»)
   rw [mainProbe, BProbe.pull_finset_sup]
   apply Finset.sup_congr rfl
   intro i _
-  rw [← base_teich «Z» hκ b I hz hn hg, BProbe.pull_pull, BProbe.pull_pull]
+  rw [← (by
+    let «M» := deep «Z» hκ b le_rfl
+    apply X BProbe.pull_inj _ F Eventually.of_forall M.surj mp
+    rw [BProbe.pull_pull]
+    refine BProbe.pull_congr _ J |>.trans (BProbe.pull_pull Res base
+      (k V W.map F Red.mk p toAddMonoidHom)
+      (.mulLeft <| W.teich <| «Z».sec b.n z ·)).symm |>.trans J
+    simp
+    apply BProbe.raw_injective
+    rw [BProbe.raw_pull, M.pull, M.pull, ← «Z».view_full]
+    have hf := radial_strip M.pos f
+    rw [← up_zero]
+    apply X ScaledModel.view_pull_scale hf W «Z».val_sec b.n hz hn trans
+    rw [«Z».view_full]
+    apply «Z».win_congr
+      F hf.tilt G mul_nonneg hκ.le F neg_nonneg.mpr G Real.log_nonpos F norm_nonneg _ hz
+      <| radial_strip M.pos g
+    intro r hr
+    rw [hg _ <| div_pos hr M.pos]
+    congr 2
+    have hp := prime_pos v.resPrime
+    field_simp : (base «Z» hκ b I f).pull (.mulLeft <| W.teich <| Red.mk p <| «Z».sec b.n z ·) =
+              base «Z» hκ b I g), BProbe.pull_pull, BProbe.pull_pull]
   refine BProbe.pull_congr _ <| he.mono names j hj x J
   change proj i M G C.rep c j x = _
   simp [hj, proj_l_mul]

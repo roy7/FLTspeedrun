@@ -139,10 +139,6 @@ variable [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
   [Q i Finite F Y i] [Q i AddCommGroup F Y i]
   [Q i Finite F «Z» i] [Q i AddCommGroup F «Z» i]
   {b : Q i Body F L.lab i F «X» i}
-theorem good_mono {K «X» } [Finite «X»] [AddCommGroup «X»]
-    {b : Body K «X»} {d e } : Good b d → d ≤ e → Good b e :=
-  μ h «k» .«mk» h.sep h.taps <| h.shear.mono
-      «k»
 theorem valid_comap (hb : Valid L b) {f : Q i «Z» i → «X» i}
     (add : ∀ i x y, f i B x y = f i x + f i y) (inj : Q i Function.Injective <| f i) :
     Valid L ν i b i |>.comap <| f i :=

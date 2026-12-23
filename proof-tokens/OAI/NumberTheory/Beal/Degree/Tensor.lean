@@ -163,14 +163,14 @@ theorem det_bound [Q j Nonempty <| D j]
   rw [← h, ← hs j |>.sum hv, Finset.mul_sum]
   grind [Finset.sum_le_sum]
   obtain ⟨_,⟨«B»,d,hf,hl,hd,rfl⟩,h⟩ := exists_lt_of_csInf_lt (by
-    choose d hd using (exists_sing hv <| A ·)
+    choose d hd using ((fun A => exists_sing_tri hv A |>.imp μ _ h h.1) <| A ·)
     exact ⟨_,A,d,hA,by simp,hd,rfl⟩ : S.Nonempty) <| lt_add_of_pos_right _ hδ
   use «B», d, hf, hl, hd
   intro «C» e hc hl' he
   exact h.le.trans <| add_le_add_left (csInf_le hb <| by grind) _
   use «B», hBA, hBl
   intro U hu hu'
-  choose r hr using ν j exists_sing hv <| «B» j * U j * («B» j)⁻¹
+  choose r hr using ν j (fun A => exists_sing_tri hv A |>.imp μ _ h h.1) <| «B» j * U j * («B» j)⁻¹
   choose «P» «Q» hp hq heq using hr
   choose m hm using μ j i ho _
   let «C» j := dia F m j * («Q» j * «B» j)

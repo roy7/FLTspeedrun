@@ -51,9 +51,6 @@ lemma pull_le_iff_le_push :
 
 lemma tap_le_push : tap a ≤ P.push f := by
   rwa [← pull_le_iff_le_push hf hp, pull_tap]
-
-lemma pull_push_le :
-    V P.push f pull a f ≤ «P» := pull_le_iff_le_push hf hp |>.mpr le_rfl
 end
 
 variable (g : Q i «Z» i →+ «X» i)

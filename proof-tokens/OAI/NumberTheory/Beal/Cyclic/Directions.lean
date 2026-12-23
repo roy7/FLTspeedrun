@@ -13,11 +13,6 @@ variable {K L} [Field K] [Field L]
 lemma map_row (σ : K →+* L) «w» z i : σ W row «w» z i = row F σ «w» F σ z i := by
   rcases show i = 0 ∨ i = 1 by omega with rfl | rfl <;> simp [row]
 
-lemma exists_root K [Field K] [CharZero K] [IsAlgClosed K] :
-    ∃ «w» : K, Root «w» := by
-  apply IsAlgClosed.exists_pow_nat_eq
-  decide
-
 namespace Root
 variable {«w» z : K}
 lemma map (h : Root «w») (σ : K →+* L) : Root <| σ «w» := by simpa [Root] using congrArg σ h
@@ -215,38 +210,6 @@ theorem long_content (hw : Root «w») : Content C 1 «w» cap F wild p 2 <| wil
   apply (JExact.one.mono <| by norm_num).bound.sub hw.loss.bound |>.exact
   simpa using hs.val.of_pow <| by decide
   rwa [mul_div_cancel₀ _ <| by norm_num]
-
-/-- The two signs of each square root give the coordinate axes and diagonals. -/
-theorem exists_near_target {z } (hw : Root «w»)
-    {m}: W JExact (z ^ 2 - ε b) m C m 1 → wild p < m - wild p →
-        ∃ x «F» «M»,TargetRow «w» x b «F» «M» ∧
-      JBound C z x C m F wild p C C m F wild p 1 := by
-  have auxLemma {«M» : PadicAlgCl p} {r δ }
-    (h : JExact «M» r <| r - 1) (hr : r ≤ δ) : Content «M» r δ
-  use h.mono <| by linarith
-  exact_mod_cast h.pow_loss 2
-  intro hz hm
-  have H  := sub_pos.mp <| wild_nonneg p |>.trans_lt hm
-  cases b
-  rcases (by rwa [hw.sq] : JExact (z^2 - «w»^2) ..).peel_sq hw.loss VExact.two H hm.le with h | h
-  · refine ⟨«w», bare !![1,-1;0,1] <| by simp , _,
-      ⟨hw.sq, hw.jet.val, J, J, J, long_content hw⟩, h.bound⟩
-    all_goals norm_num [penalty, Flag.α, bare, weightLog]
-    linear_combination hw.sq
-  · have hn : Root <| -«w»
-    simpa [Root]
-    use -«w», bare !![1,1;0,1] <| by simp , 1-(-«w»), ⟨hn.sq, hn.jet.val, J, J, J, long_content hn⟩
-    simp; exact h.bound
-    all_goals norm_num [penalty, Flag.α, bare, weightLog]
-    linear_combination -hw.sq
-  rcases hz.peel_sq_one VExact.two H hm.le with h | h
-  · refine ⟨1, bare !![0,1;-1,0] <| by simp , _,
-      ⟨one_pow _, VExact.one, J, J, J, auxLemma hw.jet_det le_rfl⟩, h.bound⟩
-    all_goals norm_num [penalty, Flag.α, bare, weightLog, det]
-  use -1, bare !![1,0;0,1] <| by simp , 2, ⟨J, VExact.one.neg, J, J, J, auxLemma
-      F JExact.two_of VExact.two le_rfl⟩
-  simp; exact h.bound
-  all_goals norm_num [penalty, Flag.α, bare, weightLog, ε]
 
 theorem weightLog_nonneg b : Z weightLog b := by
   cases b <;>

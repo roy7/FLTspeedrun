@@ -240,9 +240,6 @@ lemma cipherFlag_det : X cipherFlag s v det = 1 := by
   rw [cipherFlag, det_fromBlocks_zero₂₁, det_one, one_mul]
   change (Int.castRingHom _ |>.mapMatrix _).det = 1
   rw [← RingHom.map_det, s.flag v |>.det, _root_.map_one]
-
-lemma cipher_unit : IsUnit <| cipher s := by rw [isUnit_iff_isUnit_det, cipher_det]; exact
-  isUnit_one
 lemma cipherFlag_unit : IsUnit <| cipherFlag s v := by simp [isUnit_iff_isUnit_det, cipherFlag_det]
 
 namespace Act
@@ -254,7 +251,9 @@ lemma xOnly_unit {«M» : Matrix _ _ <| 𝓞 K} (hM : IsUnit «M») (h : Coord m
     IsUnit X xOnly «M» h mat := by
   simpa [xOnly]
 
-lemma pure_unit : IsUnit (Act.pure s U t).mat := xOnly_unit F cipher_unit s _
+lemma pure_unit : IsUnit (Act.pure s U t).mat := xOnly_unit F (fun s => by
+  rw [isUnit_iff_isUnit_det, cipher_det]; exact
+isUnit_one) s _
 lemma neg_unit : IsUnit (Act.neg s U t «T»).mat := xOnly_unit T.unit _
 lemma mix_unit : IsUnit (Act.mix s U t v).mat := by
   simp [isUnit_iff_isUnit_det, mix, cipherFlag_det]

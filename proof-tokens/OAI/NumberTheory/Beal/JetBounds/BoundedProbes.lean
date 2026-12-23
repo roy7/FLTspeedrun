@@ -13,7 +13,8 @@ theorem pull_push_of_kernel : (Q i Function.Surjective <| f i) → tap a ≤ «P
     World L) x, W.Has (tap a : Probe L I «X») x →
       (R i «w» f i G x i «w» = 0) → W.Has «P» x) → V P.push f pull a f = «P» := by
   intro hf hp hk
-  refine le_antisymm G pull_push_le hf hp <| le_iff.mpr names «W» x hx J
+  refine le_antisymm G (fun hf hp => pull_le_iff_le_push hf hp |>.mpr le_rfl) hf hp <| le_iff.mpr
+      names «W» x hx J
   obtain ⟨ht, hy⟩ := World.has_pull.mp hx
   obtain ⟨y, hy, he⟩ := World.has_push hf |>.mp hy
   simpa   using (hk «W» _ w ht.sub hy.mono hp μ j ω by

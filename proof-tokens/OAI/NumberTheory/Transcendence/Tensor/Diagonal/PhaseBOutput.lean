@@ -186,7 +186,7 @@ theorem value_eq x : E.output.val x = E.value x := by
   split
   subst «w»; simp [tag]
   split
-  exact E.root_nonneg _
+  exact by unfold root; split <;> decide
   rfl
   exact E.decode «w» _ hne (μ _ hr Jobs.mem_fiber _ |>.mp hr |>.2)
     w hLocal.trans hk _
@@ -229,7 +229,7 @@ abbrev coordCodec : Codec E.Coord :=
 
 theorem short {«X» } [Finite «X»] (h : Nat.card «X» ≤ 2 ^ s.B 20000) :
     tiny «X» |>.Fast F «w» s <| s.B 21000 := by
-  apply fast_tiny _ |>.mono
+  apply (fast_fin _ |>.equiv _) |>.mono
   diag_bound s [(Nat.clog_le_iff_le_pow <| by decide).mpr h]
 
 theorem tile_card : Nat.card E.Tile ≤ 2 ^ s.B 19999 := by
@@ -295,48 +295,7 @@ theorem mix_fast d {a } : |a| ≤ 1 → Digits F «w» s E.rowCodec.src (s.B <| 
     Easy.const («k» := 0) A.hot) _ hm) _ h).mono J
   diag_bound s [A.public_fast.len_le]
 
-theorem tax_emits : tiny E.Small |>.Emits F «w» s E.rowCodec.src (s.B <| 10^300) E.tax := by
-  let := Fintype.ofFinite E.Small
-  refine .dense J J J
-  rintro (_ | d)
-  exact E.any_amount (if E.Anchor · then 1 else 0)|>.mono <| s.B_pos _
-  exact (E.mix_fast d <| E.C.slope d).1
-  rintro r (_ | d)
-  change V E.unitCharge r natAbs ≤ _
-  unfold unitCharge
-  grind
-  apply (E.mix_fast d <| E.C.slope d).2 r |>.trans
-  diag_bound s
-  rw [← Nat.card_eq_fintype_card]; diag_bound s [E.small_card]
-
 /-! ### Local checks -/
-
-theorem key_emits : A.data.key.Emits F «w» s E.rowCodec.src 1 E.perKey := by
-  refine .single E.key_easy F E.any_amount E.root J le_rfl
-  grind [root]
-
-theorem ballot_emits :
-    tiny _ |>.Emits F «w» s E.rowCodec.src (s.B <| 10^250) E.ballot := by
-  refine .dense J J <| by diag_bound s [query_card (s := s)]
-  intro q
-  let f (p : E.Tile × Bool) :=
-    (if E.position p.1 = some q.1 then vote q.2 <| E.tileBit p.1 else 0)
-      - if E.Anchor p.1 then vote q.2 p.2 else 0
-  refine V E.tile_easy.prod F easy_bool_iff.mpr W A.word_easy E.key_easy E.packet_easy q.1
-      gate_digits J f |>.mono J
-  rw [len_prod, len_bool]; diag_bound s [E.tile_fast.len_le]
-  rw [Nat.mul_zero]; diag_bound s
-  intro r q
-  apply le_trans _ <| Nat.one_le_pow _ _ <| by decide
-  unfold ballot vote
-  split_ifs <;> decide
-
-theorem check_emits : E.localCodec.Emits F «w» s E.rowCodec.src (s.B <| 10^260) E.check := by
-  apply (emits_socketCharge
-    (ν p E.any_tile (E.socket · p)) le_rfl|>.sumElim <| by
-      apply V E.ballot_emits.tag w V E.any_tile E.address mono s.B_pos _ congr
-      simp_all [token]).mono
-  diag_bound s
 
 /-! ### Exterior charges -/
 
@@ -356,7 +315,27 @@ theorem fast : E.output.FastB := by
   let localVal' := «w» s
   have auxLemma :
     workerCodec A |>.prod E.localCodec |>.Emits localVal' E.rowCodec.src _ E.perWorker
-  apply (E.check_emits.tag («u» := E.tag)
+  apply ((by
+    apply (emits_socketCharge
+      (ν p E.any_tile (E.socket · p)) le_rfl|>.sumElim <| by
+        apply V (by
+          refine .dense J J <| by diag_bound s [query_card (s := s)]
+          intro q
+          let f (p : E.Tile × Bool) :=
+            (if E.position p.1 = some q.1 then vote q.2 <| E.tileBit p.1 else 0)
+              - if E.Anchor p.1 then vote q.2 p.2 else 0
+          refine V E.tile_easy.prod F easy_bool_iff.mpr W A.word_easy E.key_easy E.packet_easy q.1
+              gate_digits J f |>.mono J
+          rw [len_prod, len_bool]; diag_bound s [E.tile_fast.len_le]
+          rw [Nat.mul_zero]; diag_bound s
+          intro r q
+          apply le_trans _ <| Nat.one_le_pow _ _ <| by decide
+          unfold ballot vote
+          split_ifs <;> decide : tiny _ |>.Emits F «w» s E.rowCodec.src (s.B <| 10^250)
+              E.ballot).tag w V E.any_tile E.address mono s.B_pos _ congr
+        simp_all [token]).mono
+    diag_bound s : E.localCodec.Emits F «w» s E.rowCodec.src (s.B <| 10^260) E.check).tag («u» :=
+        E.tag)
     <| V E.key_easy.prod F E.any_tile Sigma.fst mono <| s.B_pos _).congr
   simp_all [perWorker]
   obtain ⟨he, hs⟩ := E.mix_fast E.gate.τ (a := 1) <| by decide
@@ -391,7 +370,22 @@ theorem fast : E.output.FastB := by
     apply hs r |>.trans
     diag_bound s,
       he.mono <| by diag_bound s,
-      V E.post_emits.sumElim w E.tax_emits.sumElim E.key_emits.sumElim auxLemma mono
+      V E.post_emits.sumElim w (by
+        let := Fintype.ofFinite E.Small
+        refine .dense J J J
+        rintro (_ | d)
+        exact E.any_amount (if E.Anchor · then 1 else 0)|>.mono <| s.B_pos _
+        exact (E.mix_fast d <| E.C.slope d).1
+        rintro r (_ | d)
+        change V E.unitCharge r natAbs ≤ _
+        unfold unitCharge
+        grind
+        apply (E.mix_fast d <| E.C.slope d).2 r |>.trans
+        diag_bound s
+        rw [← Nat.card_eq_fintype_card]; diag_bound s [E.small_card] : tiny E.Small |>.Emits F «w»
+            s E.rowCodec.src (s.B <| 10^300) E.tax).sumElim (by
+        refine .single E.key_easy F E.any_amount E.root J le_rfl
+        grind [root] : A.data.key.Emits F «w» s E.rowCodec.src 1 E.perKey).sumElim auxLemma mono
           <| by diag_bound s,
       by
         let localVal := 2 ^ s.B (10^200)

@@ -235,11 +235,6 @@ lemma hasFiniteMulSupport {x } (hx : x ≠ 0) :
     Function.HasFiniteMulSupport fun v : Place K => v.abv x :=
   eventually_cofinite.mp <| eventually_one hx
 
-lemma eventually_le_one x : ∀ᶠ v : Place K in cofinite, v.abv x ≤ 1 := by
-  by_cases hx : x = 0
-  simp [hx]
-  exact eventually_one hx |>.mono μ _ h h.le
-
 lemma eventually_log x : ∀ᶠ v : Place K in cofinite, Real.log F v.abv x = 0 := by
   by_cases hx : x = 0
   simp [hx]

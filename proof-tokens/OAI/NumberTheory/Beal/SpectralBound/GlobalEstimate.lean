@@ -198,7 +198,6 @@ open  Spectral Calibration Weighted
 variable {K } [Field K] [NumberField K] {s : Input K}
 variable (z : Scene s)
 def Scene.t_pos := s.band.width_pos.trans z.width_lt
-theorem Scene.U_pos : OVal z.U := z.t_pos.trans z.t_lt
 
 variable {z q } {A } {«S» : State s q A} {m H }
 theorem Ready.top_pos (h : Ready z «S» m H) : OVal S.top := z.low_pos.trans_le h.low_le

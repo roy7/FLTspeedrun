@@ -158,7 +158,16 @@ def prism : Prism p K := ⟨_,
           <| congrArg Prod.snd
         e
       have hdiag σ  := V hm σ symm ▸ Finset.prod_pos <| hp σ
-      have h  := F.ev_det_bound s x
+      have h  := (by
+        let «E» := evaluation p K
+        rw [(by
+          ext σ τ
+          exact congrFun Res F.ev_repr σ |>.symm: Matrix.of _ = «E»
+              * V F.atShift s mapMatrix F Matrix.of _),Matrix.det_mul,←
+              RingHom.map_det,norm_mul,mul_pow,← norm_pow E.det,branch_det]
+        exact mul_le_of_le_one_right F norm_nonneg _ <| pow_le_one₀ F norm_nonneg _ <|
+            F.norm_atShift_le
+          .. : ‖(Matrix.of μ σ τ F.ev s σ <| x τ).det‖ ^ 2 ≤ ‖(discr K : ℂ_[p])‖)
       rw [M.det_of_isLowerTriangular <| by
         intro σ τ h
         change F.ev s σ _ = 0
@@ -199,5 +208,5 @@ end Fontaine
 /-- The coefficient prisms for the local jet construction. -/
 theorem prisms K [Field K] [NumberField K] [IsGalois ℚ K] : Prisms K := by
   intro p
-  obtain ⟨«F»⟩ := nonempty_fontaine p
+  obtain ⟨«F»⟩ := (⟨WittBuild.model p⟩ : Nonempty <| Fontaine p)
   exact mk _ F.lifts K

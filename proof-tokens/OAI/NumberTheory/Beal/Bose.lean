@@ -36,8 +36,6 @@ namespace LocalModel
 variable (L : LocalModel «B» p)
 /-- Radial Bose measure in a sector, at zoom parameter `b`. -/
 def «μ» (I : Sector) : ℝ → Measure ℝ := BoseDist.zoom (L.pot I · 1)
-theorem μ_def I : L.μ I = BoseDist.zoom (L.pot I · 1) := by
-  rw [«μ»]
 
 /-- Query laws. -/
 structure QueryLaws (L : LocalModel «B» p)  where

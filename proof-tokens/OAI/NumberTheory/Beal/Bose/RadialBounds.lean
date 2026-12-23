@@ -529,14 +529,6 @@ theorem len_pull I h : OVal s → (radial L I h s |>.pull 0 f).len = Asymptotic.
   rw [← cost_test <| Probe.tap_le_pull _ _ _, test_pull]
   exact cost_request _ _ _ _ hs
 
-theorem angular_testPrice h : OVal s → Angular ν I testPrice L I (f ·) h s := by
-  intro hs I «J» K hI
-  have he := radial L I h s |>.pull 0 f |>.len_split hI
-  rw [Probe.res_pull _ _ _ hI.left_le, Probe.res_pull _ _ _ hI.right_le,
-    res_query hs.le hI.left_le, res_query hs.le hI.right_le] at he
-  simp_rw [len_pull _ _ _ _ hs] at he
-  exact Asymptotic.const_inj.mp he
-
 /-- Thus costs on any alphabet contained in the range are bounded. -/
 theorem request_ub_of_range {g : Q i «X» i → L.R i}
     (hg : tail i F U «B» Q z g i z ∈ Set.range F f i) h (hs : OVal s) :

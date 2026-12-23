@@ -112,24 +112,6 @@ lemma loss_nonneg x i : Z D.loss x i := by unfold loss; positivity
 def pair i j   := N r b * dist G D.y x i G D.y x j
 end
 
-/-- Deterministic replacement estimate. Compare to the opposite tip
-of the distant chord; write the result in terms of progress. -/
-lemma loss_step : x ∈ grid ι D.m → D.loss x i ^ 2 + D.progress i i x ≤ (‖v i‖ + t)^2
-    + reach v i t^2 :=
-  by
-  intro hx
-  have ha := pow_le_pow_left₀ (by positivity) W D.axis _ hx i 2
-  rw [dist_comm] at ha
-  have hr := (D.reach_and_pot i <| grid_box hx).1
-  rw [← n_mul_time ..] at hr
-  have ht := time r b|>.property.1
-  unfold loss y progress pot
-  rw [← n_mul_time ..]
-  linear_combination N ..^2 *
-    cn F D.g x F D.F i _ F D.g B x  G step i 1 + ha + pow_le_pow_left₀ (by positivity) hr 2 + (by
-      positivity : Z T Res time ℝ *
-      M Res N G dist _ F D.g x ^ 2)
-
 def lossBound (v : ι → Vec) i t   :=
   Real.sqrt <| (‖v i‖ + t)^2 + reach v i t^2 - 2*‖v i‖^2 + 4*err v i t
 lemma loss_avg : 𝔼 x ∈ grid ι D.m, D.loss x i ≤ lossBound v i t := by
@@ -137,7 +119,20 @@ lemma loss_avg : 𝔼 x ∈ grid ι D.m, D.loss x i ≤ lossBound v i t := by
   have h := expect_mul_sq_le_sq_mul_sq G grid ι D.m (D.loss · i) k 1
   simp  [ expect_const ne] at h
   refine Real.le_sqrt_of_sq_le <| h.trans J
-  have hl := expect_le ne ν x D.loss_step i
+  have hl := expect_le ne ν x (by
+    intro hx
+    have ha := pow_le_pow_left₀ (by positivity) W D.axis _ hx i 2
+    rw [dist_comm] at ha
+    have hr := (D.reach_and_pot i <| mem_box.mpr (mem_grid.mp hx · |>.le)).1
+    rw [← n_mul_time ..] at hr
+    have ht := time r b|>.property.1
+    unfold loss y progress pot
+    rw [← n_mul_time ..]
+    linear_combination N ..^2 *
+      cn F D.g x F D.F i _ F D.g B x  G step i 1 + ha + pow_le_pow_left₀ (by positivity) hr 2 + (by
+        positivity : Z T Res time ℝ *
+        M Res N G dist _ F D.g x ^ 2) : x ∈ grid ι D.m → D.loss x i ^ 2 + D.progress i i x ≤ (‖v i‖
+            + t)^2     + reach v i t^2)
   rw [expect_add_distrib] at hl
   have hp := (abs_le.mp <| D.mean_progress i i).1
   grind [real_inner_self_eq_norm_sq]

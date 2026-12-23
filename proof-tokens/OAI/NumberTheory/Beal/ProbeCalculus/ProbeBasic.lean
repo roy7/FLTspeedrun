@@ -79,6 +79,7 @@ theorem has_sum {κ} {x: κ → W.Val «X»} {d}: (Local j d W.Has «P» <| x j)
   Finset.sum_induction x _ (μ _ _ Has.add) has_zero
 end World
 
+open Filter Saturation OAI.NumberTheory.Beal.ProbeCalculus.World in
 theorem Probe.mk_le_mk {«P» «Q» } :
     Probe.mk I «P» ≤ Probe.mk I «Q» ↔
       ∀ «C» [Q i Finite <| «C» i] [Q i Nonempty <| «C» i]
@@ -87,7 +88,8 @@ theorem Probe.mk_le_mk {«P» «Q» } :
   constructor
   intro h «C» _ _ Γ x hx hq
   exact World.generic_supplies.mp
-    (h _ _ mk F World.generic_typed hx World.generic_supplies.mpr hq).2
+    (h _ _ mk F (fun h => local_atom.mp <| lift_local («W» := ofCtx Γ)  le_rfl <| h.mono k
+        Env.local_atom.mpr) hx World.generic_supplies.mpr hq).2
   exact fun h «W» x mk hx hq => receipt hx hx.1 hx.2.and hq.2 |>.mono μ _ hc h _ _ _ hc.1 hc.2
 
 /-! ### Taps, restrictions, products and shifts -/

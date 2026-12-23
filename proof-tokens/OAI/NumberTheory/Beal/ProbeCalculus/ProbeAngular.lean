@@ -543,8 +543,6 @@ theorem mask_mono (hbc : Local r «J» temp r b ≤ temp r c) :
 theorem tap_le_mask (hab : Local r «J» temp r a ≤ temp r b) :
     (tap a: Probe L I «X») ≤ mask «J» a b:= focus_tap _ h |>.ge.trans <| focus_mono h
         <| tap_mono hab
-theorem mask_le_tap (hab : Local r I temp r a ≤ temp r b) :
-    (mask «J» a b : Probe L I «X») ≤ tap b := X focus_le_iff h F tap_mono hab mpr X res_tap _ h ge
 end
 theorem shift_mask a b c: «J» ≤ I → (mask «J» a b: Probe L I «X»).shift c
     = mask «J» B a c B b c:= by

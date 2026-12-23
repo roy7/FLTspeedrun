@@ -104,34 +104,6 @@ structure Mask a b c I p where
     {L } {h₁ «u» h₂ v g : «X» → I}
       : L.At a h₁ → L.At a «u» → L.At b h₂ → L.At b v → L.At c g → ProfileBound (K := K) L
           (ν x if test F h₁ x F «u» x F h₂ x F v x <| g x then 1 else 0) p
-
-theorem exists_mask a b c I [Finite I] [Nonempty I] {ε } : OVal ε → E n OVal n ∧ Nonempty
-    (Mask a b c (Fin n → I) <| (perim3 a b c * bits I + ε) * n) :=
-  by
-  intro he
-  obtain ⟨n,«k»,m,hn,hm,⟨e⟩,hp⟩ := Code.efficient I («w» := perim3 a ..)
-    (by unfold perim3; positivity) he
-  let : NeZero m := .«mk» hm.ne'
-  use n
-  constructor
-  assumption
-  refine ⟨fun h «u» h' v g => left F e.toEmbedding h F e.toEmbedding «u» + right F e.toEmbedding h'
-      F e.toEmbedding v + top F e.toEmbedding g = 0,
-      by
-        intro h «u» v g
-        simp [diag],
-      J⟩
-  intro K _ _ «X» _ _ L h «u» h' v g hh hu hh' hv hg «W» «P» hw
-  convert! (bound_zero_sum (by
-    intro x y r
-    dsimp; rw [hh x y r, hu x y r] : L.At a ν x left
-      w e.toEmbedding h x <| e.toEmbedding <| «u» x) (by
-      intro x y r
-      dsimp; rw [hh' x y r, hv x y r] :
-        L.At b ν x right w e.toEmbedding h' x <| e.toEmbedding <| v x)
-            (hg.then_apply ν z top ..) «P» hw).trans
-    <| WithBot.coe_le_coe.mpr <| mul_le_mul_of_nonneg_right hp log_two.le using 3
-  congr
 end Cap
 
 /-!
@@ -195,13 +167,40 @@ def Pays I  (q : Finset Plane → ℝ)  :=
     (q t + dist a b * bits I) * n ≤ q s * n + r
 
 variable [Finite I] [Nonempty I] {q}
+open Code in
 lemma Pays.insert_le (h : Pays I q) {z } : s.Nonempty → (Local v s ‖v‖ ≤ ‖z‖) → q
     G insert z s - width G insert z s * bits I ≤ q s - width s * bits I :=
   by
   intro hs hm
   refine chain (ν s q s - width s * bits I) hs hm fun _ _ a b c step =>
     le_of_forall_pos_le_add μ ε he J
-  obtain ⟨n, hn, m⟩ := exists_mask a b c I he
+  obtain ⟨n, hn, m⟩ := ((by
+    intro he
+    obtain ⟨n,«k»,m,hn,hm,⟨e⟩,hp⟩ := Code.efficient I («w» := perim3 a ..)
+      (by unfold perim3; positivity) he
+    let : NeZero m := .«mk» hm.ne'
+    use n
+    constructor
+    assumption
+    refine ⟨fun h «u» h' v g => left F e.toEmbedding h F e.toEmbedding «u» + right F e.toEmbedding
+        h'
+        F e.toEmbedding v + top F e.toEmbedding g = 0,
+        by
+          intro h «u» v g
+          simp [diag],
+        J⟩
+    intro K _ _ «X» _ _ L h «u» h' v g hh hu hh' hv hg «W» «P» hw
+    convert! (bound_zero_sum (by
+      intro x y r
+      dsimp; rw [hh x y r, hu x y r] : L.At a ν x left
+        w e.toEmbedding h x <| e.toEmbedding <| «u» x) (by
+        intro x y r
+        dsimp; rw [hh' x y r, hv x y r] :
+          L.At b ν x right w e.toEmbedding h' x <| e.toEmbedding <| v x)
+              (hg.then_apply ν z top ..) «P» hw).trans
+      <| WithBot.coe_le_coe.mpr <| mul_le_mul_of_nonneg_right hp log_two.le using 3
+    congr : OVal ε → E n OVal n ∧ Nonempty     (Mask a b c (Fin n → I) <| (perim3 a b c * bits I +
+        ε) * n)) he)
   have hb := h step m.some
   rw [← add_mul, mul_le_mul_iff_left₀ <| Nat.cast_pos.mpr hn] at hb
   linear_combination hb - bits I * step.exact_gain

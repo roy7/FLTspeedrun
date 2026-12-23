@@ -45,10 +45,6 @@ structure Good (A : Network «V») (l : List _)  where
 
 abbrev left : Dart «V» → Dart («V» ⊕ «W») := onDart Sum.inl
 abbrev right : Dart «W» → Dart («V» ⊕ «W») := onDart Sum.inr
-theorem left_inj : Function.Injective <| left («V» := «V») («W» := «W») :=
-  Sum.inl_injective.prodMap Function.injective_id
-theorem right_inj : Function.Injective <| right («V» := «V») («W» := «W») :=
-  Sum.inr_injective.prodMap Function.injective_id
 structure Joint (A : Network «V») («B» : Network «W») l
     p r q t  where
   first : A.Good <| l ++ p::r
@@ -157,8 +153,9 @@ theorem good [Finite «V»] [Finite «W»] : J.graft.Good J.legs where
     exact μ x y h x |>.symm.trans <| h y
   nodup := by
     rw [legs, List.append_assoc, List.perm_append_comm_assoc .. |>.nodup_iff, ← List.map_append]
-    apply (List.nodup_cons.mp J.second.nodup).2.map right_inj |>.append <| (List.nodup_cons.mp <|
-      List.nodup_middle.mp J.first.nodup).2.map left_inj
+    apply (List.nodup_cons.mp J.second.nodup).2.map (Sum.inr_injective.prodMap
+        Function.injective_id) |>.append <| (List.nodup_cons.mp <|
+      List.nodup_middle.mp J.first.nodup).2.map (Sum.inl_injective.prodMap Function.injective_id)
     simp [List.Disjoint, left, right, onDart]
 
 theorem small {«w» } (ha : Q v A.rule v |>.Small «w») (hb : Q v B.rule v |>.Small «w») :

@@ -194,7 +194,15 @@ theorem value_near x : Near cap 1 4 F A.val x <| E.value x := by
   rw [show 1/4 = err 2 by norm_num [err], A.val_eq, value,
     finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype]
   refine Near.sum_budget (n := volume s * s.B 1) J
-    (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact A.profile_card x)
+    (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact (by
+      have auxLemma {«C» } {c : Codec «C»} {«w» «k» } (h : c.Fast «w» «k») :
+        Nat.card «C» ≤ eK «k»
+      have := Nat.card_le_card_of_injective _ c.encNat.injective
+      simp at this
+      exact this.trans <| Nat.pow_le_pow_right (by decide) h.len_le
+      apply (Capsule.profile_bound _ _ (μ _ h h.distinct) μ _ h h.volume).trans
+      diag_bound s [auxLemma A.data.key_fast, auxLemma A.packet_fast] : Nat.card {p // A.Allowed x
+          p} ≤ 2 ^ volume s))
     <| by diag_bound s
   intro p _
   simp_rw [← E.spec]
@@ -434,8 +442,6 @@ def socket : E.Tile → Port → Socket E.Color :=
   μ t p (Set.rangeFactorization E.paint (t,p,true), Set.rangeFactorization E.paint (t,p,false))
 def root (t : E.Tile) : ℤ :=
   if V E.kit t.1 terminal t.2 = some ⟨0, E.kit t.1 |>.pos⟩ then 1 else 0
-theorem root_nonneg t : Z E.root t := by
-  unfold root; split <;> decide
 
 abbrev roots := Jobs.total (E.root <| E.tile ·)
 abbrev Balanced := Bal <| E.socket ∘ E.tile

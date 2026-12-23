@@ -383,22 +383,6 @@ theorem slots_vanish c (i : I) (h : c i ≠ 0) :
 section
 variable [Fintype I] [DecidableEq I]
 open Finset
-theorem colors_count i a b : i ≠ a → i ≠ b → a ≠ b → Fintype.card (I → Fin 3) ≤
-      27 * ∑ c : I → Fin 3, if c i = 0 ∧ c a = 1 ∧ c b = 2 then 1 else 0 := by
-  intro ia ib ab
-  let success (c : I → Fin 3) := c i = 0 ∧ c a = 1 ∧ c b = 2
-  let force (c : I → Fin 3) j :=
-    if j = i then 0 else if j = a then 1 else if j = b then 2 else c j
-  have forced c : success <| force c
-  simp [success,force,ia.symm,ib.symm,ab.symm]
-  let f c : _ × Subtype success :=
-    ((c i,c a,c b),mk _ forced c)
-  simpa [Fintype.card_subtype] using Fintype.card_le_of_injective f <| by
-    intro c d h
-    simp [f] at h
-    funext j
-    have e := congrFun h.2 j
-    grind
 
 theorem slots_many i : Q l l.Nodup → i ∉ l →
     Fintype.card (I → Fin 3) * l.length ≤
@@ -409,7 +393,22 @@ theorem slots_many i : Q l l.Nodup → i ∉ l →
     simp at nod hi
     have prev := slots_many i l nod.2.2 hi.2.2
     simp only [List.length_cons, slots, sum_add_distrib]
-    linarith [colors_count i a b hi.1 hi.2.1 nod.1.1]
+    linarith [((by
+      intro ia ib ab
+      let success (c : I → Fin 3) := c i = 0 ∧ c a = 1 ∧ c b = 2
+      let force (c : I → Fin 3) j :=
+        if j = i then 0 else if j = a then 1 else if j = b then 2 else c j
+      have forced c : success <| force c
+      simp [success,force,ia.symm,ib.symm,ab.symm]
+      let f c : _ × Subtype success :=
+        ((c i,c a,c b),mk _ forced c)
+      simpa [Fintype.card_subtype] using Fintype.card_le_of_injective f <| by
+        intro c d h
+        simp [f] at h
+        funext j
+        have e := congrFun h.2 j
+        grind : i ≠ a → i ≠ b → a ≠ b → Fintype.card (I → Fin 3) ≤       27 * ∑ c : I → Fin 3, if c
+            i = 0 ∧ c a = 1 ∧ c b = 2 then 1 else 0) hi.1 hi.2.1 nod.1.1)]
 end
 
 structure RowOk (c : I → Fin 3) (l : List I) {n }

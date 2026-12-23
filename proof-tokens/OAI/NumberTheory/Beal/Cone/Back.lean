@@ -244,7 +244,6 @@ end
 
 variable [Finite «X»] {p «S»} {f : «X» → Y}
 theorem holds_view {«V»: View Plane «X»}: Holds G view L «V» <| view L «V» := view_add_self .. |>.le
-theorem holds_tap : Holds W tap L p f <| tap L p f := holds_view
 theorem holds_taps : Holds W taps L «S» f <| taps L «S» f := holds_view
 theorem Holds.sep : Holds b c → c.Sep → b.Sep := μ h hc h.eq ▸ hc.add_left _
 
@@ -338,7 +337,7 @@ theorem one_anchor p :
   filter_upwards [self_mem_nhdsWithin] with r hr
   let d := tap L F q r (id : Y → Y)
   apply X add_le_add le_rfl G ord_mono kc F c.le_add d trans
-  apply (two_anchors hb F hc.right d f hr <| holds_tap.left _).trans
+  apply (two_anchors hb F hc.right d f hr <| (holds_view).left _).trans
   have e v :
       localVal + v.comap Prod.snd = mixed b B c v f p
   unfold mixed
@@ -362,7 +361,8 @@ theorem ord_tap_group {f : «X» → Y} {«S» } (hb : b.Sep)
     (b + tap L p f).ord ≤
       b.ord + (Flat.width G insert p «S» - Flat.width «S») * Real.log F Nat.card Y := by
   obtain ⟨a,ha⟩ := hs
-  have h' := mixing hb F holds_taps.mono W tap_le_taps _ _ ha f p
+  have h' := mixing hb F holds_taps.mono W (fun L f ha => view_mono L X View.has_copies ha f
+      copy_le) _ _ ha f p
   have «k» := h.comap (Prod.fst : «X» × Y → «X»)
   simp at «k»
   have hi := Finset.insert_nonempty p «S»

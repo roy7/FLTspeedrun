@@ -92,16 +92,3 @@ lemma move_on («T» : «X» → K) f g (s : Finset I)
         «W» {f i,«k» i} * Real.log w Nat.card L.Leg i)
     exact (ih «k» <| by grind).trans_eq <| Finset.sum_congr rfl μ j hj by rw [ ko _
         <| ne_of_mem_of_not_mem hj hi]
-
-/-- Continuity as placement varies. -/
-lemma continuous_real_map (p : PlanePrice v) (L : Layout I «X») «T» :
-    Continuous ν f p.real F L.map f «T» := by
-  classical
-  apply continuous_iff_continuousAt.mpr
-  intro g
-  apply tendsto_iff_dist_tendsto_zero.mpr
-  apply squeeze_zero (k abs_nonneg _) ν f p.move_on L «T» f g _ names _ hi hn V hn F
-      L.finite_supp.mem_toFinset.mpr hi elim
-  simp only [Flat.Cap.width_pair]
-  simpa using (by fun_prop: Continuous ν f ∑ i ∈ L.finite_supp.toFinset,dist F f i F g i
-      * Real.log _).tendsto g

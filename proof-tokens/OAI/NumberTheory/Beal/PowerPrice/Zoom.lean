@@ -183,9 +183,6 @@ lemma frozen_scale (h : P.Valid) {g } : OVal g → frozen «Z» (ν n «R» n |>
 
 def warm {v κ } (z : Z.Z v κ)  :=
   «mk» Z.U ν j V «R» F Z.b j bid P.arena F P.lab G Z.pr z j <| wt «Q» <| Z.b j
-lemma warm_le (h : P.Valid) {v κ } (hk : OVal κ) (z : Z.Z v κ) :
-    warm «Z» «R» «Q» z ≤ frozen «Z» «R» «Q»:= monotone_mk ν j h.dominated _ _ G div_pos hk w
-        Nat.cast_pos.mpr Z.b_pos j _
 
 open Real
 /-- The fee per unit. -/

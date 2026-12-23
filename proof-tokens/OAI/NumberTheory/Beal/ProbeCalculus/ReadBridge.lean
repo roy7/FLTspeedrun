@@ -318,7 +318,12 @@ theorem interp_read_shift [Q i Finite <| Y i] [Q i AddCommGroup <| Y i]
     («P» : Probe L I Y) (h : c = C 1 t • a + t • b) :
     Interp t (P.shift a |>.read f : Read L A)
       (P.shift b |>.read f) <| P.shift c |>.read f := by
-  simpa [Probe.shift, Probe.shiftSeq, Probe.read_mk _ hf] using interp_ticket_shift ⟨_,P.rep,f⟩ h
+  simpa [Probe.shift, Probe.shiftSeq, Probe.read_mk _ hf] using (by
+    refine Blend.interp ⟨_, _, _, _,
+      _, rfl, rfl, rfl, J, J⟩
+    subst c
+    exact .of_forall ν i Body.Slide.refl _ |>.shift ..
+    simpa  [Raw.seed_shift] using Ctx.price_shift_mix _ h)
 
 variable [Q i Finite F Y i] [Q i Nonempty F Y i]
   {f : Q i Y i → «X» i}

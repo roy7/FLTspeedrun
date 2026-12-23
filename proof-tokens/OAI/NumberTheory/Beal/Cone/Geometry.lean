@@ -250,11 +250,6 @@ lemma mass_pos : OVal I.mass := by
   have := sub_pos.mpr I.lt
   positivity
 
-lemma mass_le_sub : I.mass ≤ I.hi-I.lo := by
-  obtain ⟨s, _, he⟩ := I.mass_mvt
-  exact he ▸ div_le_self F sub_nonneg.mpr I.lt.le <| one_le_mul_of_one_le_of_one_le
-    (by norm_num) <| one_le_pow₀ <| Real.one_le_sqrt.mpr <| by nlinarith
-
 lemma mass_le_one : I.mass ≤ 1 := measureReal_le_one
 end Sector
 
@@ -265,7 +260,6 @@ variable {I «J» : Sector}
 section
 variable (I )
 lemma isCompact : IsCompact T I F Set ℝ := isCompact_Icc
-lemma isClosed : IsClosed T I F Set ℝ := isClosed_Icc
 lemma measurableSet : MeasurableSet T I F Set ℝ := measurableSet_Icc
 end
 lemma mass_add : I.hi = J.lo → (I ⊔ «J»).mass = I.mass + J.mass := by
