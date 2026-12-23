@@ -145,7 +145,7 @@ theorem panel (hb : b ≤ u m) : grid n m |>.Panel <| terminal b where
     | succ i ih =>
       apply ih.trans
       simpa using grid .. |>.reach_flip ((i.castSucc,j),2)
-    exact fun (ij) (i'j') => h .. |>.symm.trans <| h ..
+    exact fun (ij) (iq') => h .. |>.symm.trans <| h ..
   each «k» := by simp [terminal_iff hb]
   stub := by
     rintro ⟨⟩ h
