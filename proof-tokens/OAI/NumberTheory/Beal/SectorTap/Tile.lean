@@ -349,7 +349,7 @@ theorem fee_bound {n H D «R» ℓ «w» v x y } : Z n → Z H → Z D → Z «R
     _ = _ := by rw [«fee», mul_assoc <| H*n]
 
 variable {K «J» «S»} [Field K] [Finite «J»] [Finite «S»]
-  {A } {c : Cut} {H D «R» ℓ} {r : «J» → ℝ}
+  {A : Env «X»} {c : Cut} {H D «R» ℓ} {r : «J» → ℝ}
   {f : «X» → «J» → 𝓞 K}
   (L : Series «u»)
 theorem exists_one b
@@ -434,7 +434,7 @@ open Cone SectorTap NumberField Filter Real
 variable {ι} {«u» : Ultrafilter ι}
   {K «S» : Type} [Field K] [NumberField K] [Finite «S»]
   {«X»} [Finite «X»] [Nonempty «X»] {A : Env «X»}
-  {c d «R» ℓ f}
+  {c : Cut} {d «R» ℓ f}
 -- Cost estimate before choosing the slack parameter.
 theorem tile_bound L (b : Module.Basis «S» ℤ _)
     (hd : Z d) (hR : Z «R») (hℓ : Z ℓ) (hf : A.Typed c.I f)
