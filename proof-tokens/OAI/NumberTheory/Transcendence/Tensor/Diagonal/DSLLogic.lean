@@ -134,8 +134,8 @@ theorem Codec.pull_src (c : Codec σ) (f : τ → σ) : c.src.pull f = c.ofFn f 
 theorem Makes.pull {D } (h : Makes «w» «S» «k» D) (f : τ → σ) :
     Makes «w» F S.pull f «k» <| D.pull f := by
   induction h with
-  | stop  =>
-     stop
+  | stop hd =>
+    apply stop
     rw [Signals.available_pull]
     exact Set.image_mono hd
   | step hn a ha gate _ ih =>
