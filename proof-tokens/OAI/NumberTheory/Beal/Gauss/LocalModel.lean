@@ -10,7 +10,7 @@ Links empirical product formula prices to zoom laboratories.
 
 noncomputable section
 namespace OAI.NumberTheory.Beal
-open OAI.NumberTheory.Transcendence.Arith Filter Topology
+open OAI.NumberTheory.Transcendence.Arith Filter 
 variable {K} [Field K] [NumberField K]
 namespace Gauss
 variable {A} [Field A] {i : K →+* A}

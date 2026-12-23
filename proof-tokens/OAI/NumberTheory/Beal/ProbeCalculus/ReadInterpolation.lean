@@ -2,14 +2,14 @@
 import OAI.NumberTheory.Beal.ProbeCalculus.ReadLogic
 noncomputable section
 namespace OAI.NumberTheory.Beal.ProbeCalculus
-open OAI.NumberTheory.Beal.Cone Filter
+open OAI.NumberTheory.Beal.Cone 
 section
-variable {ι} {«u» : Ultrafilter ι} {L : Series «u»} {«W» : World L}
+variable {ι «u» } {L : Series «u»} {«W» : World L}
   {«X» Y «Z» : ι → Type}
   {A : Q i Env F «X» i} {«B» : Q i Env F Y i}
-  {I} {a b c : Plane} {s t}
+  {I} {a b c } 
   {D : ι → Type} [Q i Finite F D i] [Q i Nonempty F D i]
-  {H : ι → Type} [Q i Finite F H i] [Q i Nonempty F H i]
+  {H }  
   {Γ : Ctx L D}
 namespace Ctx
 theorem request_more (Γ : Ctx ..) p (x : Q i D i → «X» i)
@@ -21,7 +21,7 @@ theorem request_more (Γ : Ctx ..) p (x : Q i D i → «X» i)
   simpa   using add_right_comm ..
 
 variable {b : Q i Body F L.lab i F D i}
-variable (h : Γ.Free b)
+  (h : Γ.Free b)
 include h
 theorem Free.price_add c :
     (Γ.more ν i b i + c i).price = V Γ.more c price := by
@@ -209,7 +209,7 @@ theorem cost_tap_atom a :
   simp [Sector.w_pair]
 
 variable [Q i Finite F Y i] [Q i Nonempty F Y i]
-variable {f : Q i Y i → «X» i}
+  {f : Q i Y i → «X» i}
     (hf : tail i «u» V «B» i «Local» F A i F f i)
 include hf
 theorem comap_tap a (g : Q i «X» i → «Z» i) :
@@ -249,7 +249,7 @@ theorem sees_raise {t } (ht : Z t) : W.Sees F R.raise t x ↔ (W.shift <| -up t)
 end World
 
 namespace Read
-open Ctx World
+open Ctx 
 theorem cost_raise («R» : Read L A) {t } : Z t → V R.raise t cost = R.cost + (tap
     F up t k id : Read L A).cost :=
   by
@@ -345,8 +345,8 @@ end Read
 end
 
 variable {ι} {«u» : Ultrafilter ι} {L : Series «u»}
-  {«X» Y : ι → Type} {A : Q i Env F «X» i} {a b c}
-  {D} [Q i Finite F D i] [Q i Nonempty F D i] {Γ : Ctx L D}
+  {«X» Y : ι → Type} {A : Q i Env F «X» i} {a b c D} [Q i Finite F D i] [Q i Nonempty F D i] {Γ :
+      Ctx L D}
 /-- Keep the port, seed and wiring of a request, and install another valid body. -/
 abbrev ProbeRequest.rebody (p : ProbeRequest L «X»)
     {b : Q i Body _ <| p.Y i × p.P.Y i} (h : Valid L b) : ProbeRequest L «X» :=
@@ -428,8 +428,6 @@ theorem Blend.interp : Blend t R₀ R₁ Rm → Interp t R₀ R₁ Rm := by
 theorem blend_refl t («R» : Read L A) : Nonempty <| Blend t «R» «R» «R» := .intro ⟨R.rep, _, _,
   R.rep.P.valid, R.rep.P.valid, mk_rep _ |>.symm, mk_rep _ |>.symm,
     mk_rep _ |>.symm, .of_forall k .refl _, mix_eq .. |>.symm⟩
-
-section
 variable (h : Interp t R₀ R₁ Rm) (ht : t ∈ Set.Icc 0 1)
 include h ht in
 theorem Interp.cost :
@@ -445,7 +443,6 @@ theorem Interp.le_sup : Rm ≤ R₀ ⊔ R₁ := by
   intro D _ _ Γ x hx he
   simpa  [he] using
     h.mono (S₀ := R₀ ⊔ R₁) (S₁ := R₀ ⊔ R₁) le_sup_left le_sup_right le_rfl |>.eval ht hx
-end
 
 theorem interp_refl t («R» : Read L A) : Interp t «R» «R» «R» := blend_refl .. |>.some.interp
 theorem Interp.sup : Interp t R₀ R₁ Rm → Interp t S₀ S₁ Sm → Interp t (R₀ ⊔ S₀) (R₁ ⊔ S₁)

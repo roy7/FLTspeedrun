@@ -3,7 +3,6 @@ import OAI.NumberTheory.Beal.Profile.Covers
 noncomputable section
 namespace OAI.NumberTheory.Beal.Segre
 open Profile Filter MeasureTheory Set
-open scoped Topology
 variable {«J»} [Fintype «J»] [Nonempty «J»]
   (h s : «J» → ℝ)
 /-- Profile given by queries (heights `h`, scores `s`). -/
@@ -41,8 +40,6 @@ lemma load_nonneg j {r } : OVal r → Z load h s j r := by
   intro hr
   unfold load
   split <;> positivity
-
-section exposure
 variable [DecidableEq «J»]
 def rest j := roof W Function.update h j 0 <| Function.update s j 0
 lemma roof_single j t r :

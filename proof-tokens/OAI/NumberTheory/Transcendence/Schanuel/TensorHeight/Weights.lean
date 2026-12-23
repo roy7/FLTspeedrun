@@ -6,13 +6,9 @@ import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Duality
 /-!
 # Grouping words and restricting to nonnegative weights
 -/
-
-noncomputable section
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
 open Tensor TensorPrice
-open scoped Classical
 open Filter Multiplicative
-set_option maxHeartbeats 50000
 abbrev GradedTensor K «S» [Field K] := (Multiplicative ℕ × Obj K «S») × Multiplicative ℤ
 
 variable {K «S»} [Field K] {I}
@@ -39,14 +35,12 @@ def issues: F Submonoid G GradedTensor K «S» → ℕ → WeightTest K «S»:= 
   «M»
 
 variable [NumberField K] [Places K]
-section
-variable («P» : WeightedPrices K «S» I) (b : I → ℝ)
+variable («P» : WeightedPrices K «S» I) (b )
 def reserve (s : Set <| GradedTensor K «S»)  := Submonoid.closure <| s ∩ P.bank b
 def Cashable (a δ : ℝ)
     (t : Multiplicative ℕ × Obj K «S») s c  :=
   let n := toAdd t.1
   HasSpanBound t.2 B M n a B M n δ  c B M n δ  c <| issues W reserve «P» b s n
-end
 
 lemma batch («P» : WeightedPrices K «S» I) b a δ :
     Batch <| Cashable «P» b a δ where

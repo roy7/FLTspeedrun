@@ -5,13 +5,11 @@ noncomputable section
 namespace OAI.NumberTheory.Beal.Width
 open NumberField Matrix
 variable {K} [Field K] {q}
-section
 variable («S» : Stage K q)
 def twist («k» i j : Fin q)  :=
   if i.val + j.val = k.val then 1 else if i.val + j.val = k.val + q then S.δ else 0
 theorem mul_sum x y «k» :
     S.mul x y «k» = S i S j twist «S» «k» i j * (x i * y j) := by simp [Stage.mul, twist, ite_mul]
-end
 
 variable [NumberField K] {D}
 namespace Setup
@@ -335,8 +333,6 @@ theorem gain_le_seg n {H h } : Z H → Z h → gain g n H h ≤ seg g n H h := b
   have := g.omega_pos; positivity
 
 /-! ### Price target -/
-
-open NumberField WindowPrice
 
 def Setup.totalGain («P» : Setup K D) H :=
   S i gain P.angle F P.N i H w log Nat.card F P.L.k i

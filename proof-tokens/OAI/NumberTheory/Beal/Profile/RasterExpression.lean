@@ -2,11 +2,11 @@
 import OAI.NumberTheory.Beal.Profile.RasterBasic
 noncomputable section
 namespace OAI.NumberTheory.Beal.LocalModel.G
-open Cone Profile ProbeCalculus MeasureTheory Filter Set
-open scoped Topology ENNReal
+open Cone Profile ProbeCalculus MeasureTheory Filter 
+open scoped Topology 
 variable {«B»} [Field «B»] [CharZero «B»] {«p»}
   {«L» : LocalModel «B» «p»} {I «J» «S»}
-  {a b h «k» s t : ℝ} {f g : ℝ → ℝ} {c}
+  {a b h «k» s  : ℝ} {f g : ℝ → ℝ} {c}
   {«P» «R» : L.Screen I «S»}
 local notation "p" => q «L» I «S»
 local notation "L" => Asymptotic.const (U «B»)
@@ -94,8 +94,6 @@ lemma lipschitz : tail s atTop Monotone ν «u» f «u» + s * «u» := by
 end
 
 variable [Bose]
-
-section
 variable (hf : Span a f «P»)
 include hf in
 lemma res (h : «J» ≤ I) : Span a f <| P.res «J» := by
@@ -243,7 +241,6 @@ lemma defect (hg : Span a g «R») :
   rw [cost_eq_sub K hf.radial hg.radial, map_sub, ← clip_hi, ← hi hf hg |>.«cap», ← hg.cap]
   unfold Probe.defect Probe.cap
   simp
-end
 
 omit [Bose] in
 /-- Comparing with a steep line through a crossing point.

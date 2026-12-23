@@ -5,22 +5,17 @@ import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Mask
 /-!
 # Uniform bounds for powers of a family of tensors
 -/
-
-noncomputable section
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
 open Tensor TensorPrice
-open scoped Classical
-set_option maxHeartbeats 50000
 variable {K «S» «T»} [Field K] [NumberField K] [Places K] {I}
 open Filter
-open scoped Pointwise
+  Pointwise
 /-- Bonds uniformly across a menu. -/
 def UniformBound («P» : WeightedPrices K «S» I) (U : Set <| Obj K «S») (a : ℝ) (b : I → ℝ)  :=
   Local x U PowerBound «P» x a b
 
 namespace UniformBound
-variable {«P» : WeightedPrices K «S» I} {U «V»}
-  {a a'} {b b' : I → ℝ}
+variable {«P» : WeightedPrices K «S» I} {U «V» a a'} {b b' : I → ℝ}
 lemma singleton {x } : PowerBound «P» x a b → UniformBound «P» {x} a b := by
   rintro _ _ rfl
   assumption

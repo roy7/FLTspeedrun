@@ -3,10 +3,9 @@ import OAI.NumberTheory.Transcendence.Arith.Gauge.Minkowski
 noncomputable section
 namespace OAI.NumberTheory.Beal.NeutralSubstitution
 open Real NumberField OAI.NumberTheory.Transcendence.Arith Filter
-open scoped Classical
+  Classical
 variable {K} [Field K] [NumberField K]
 open OAI.NumberTheory.Transcendence.Arith.Gauge
-open Module (finrank)
 /-- A (two-entry) row. -/
 abbrev Row («R» : Type*) := Fin 2 → «R»
 

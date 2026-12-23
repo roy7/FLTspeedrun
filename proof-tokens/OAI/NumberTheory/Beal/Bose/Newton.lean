@@ -2,10 +2,10 @@
 import OAI.NumberTheory.Beal.Degree.PowerBody
 import OAI.NumberTheory.Beal.Degree.LegSum
 
-noncomputable section
+
 
 namespace OAI.NumberTheory.Beal.BoseSlice
-open Real Filter Topology
+open Real  
 variable {m n : ℕ}
 /-- Total degree of a word. -/
 def degree («w» : Fin n → Fin m) : Fin <| u M n m  :=
@@ -64,8 +64,8 @@ theorem lower {d s t } : OVal d → OVal s → OVal m → (∀ n D [Nonempty <| 
     _ = _ := by simp
 
 open Cone Finset
-variable {L : PriceModel} {«X» D : Type} {«M» : Leg L «X»}
-variable {s}
+variable {L } {«X» D : Type} {«M» : Leg L «X»}
+  {s}
 theorem rescue_of_spikes [Costs] [Finite «X»] c
     (h : Q «w» ∃ g ∈ M.space, L.av F g «w» = exp (-s) ∧ ∀ v ≠ «w», g v = 0) :
     Body.tap L c id |>.FrameLE F M.atSite c s := by

@@ -23,8 +23,8 @@ def read (t : TapList «X») : Read L k A :=
 end OAI.NumberTheory.Beal.WindowPrice.TapList
 
 namespace OAI.NumberTheory.Beal.WindowPrice.Mux
-open Cone ProbeCalculus OAI.NumberTheory.Transcendence.Arith
-open scoped Classical
+open Cone  OAI.NumberTheory.Transcendence.Arith
+  Classical
 variable {K} [Field K] [NumberField K] {«X»} [Finite «X»] [Nonempty «X»] {A : Env «X»}
   {«J» D N} («P» : Mux K A «J» D N)
   {v : FinPlace K} {κ} (L : ScaledModel v κ) (δ : D → ℝ)

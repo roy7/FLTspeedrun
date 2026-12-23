@@ -2,7 +2,6 @@
 import FLT.Terms
 noncomputable section
 open Real Filter
-open scoped Classical
 namespace OAI.NumberTheory.Beal.PrimeEstimate
 lemma finite_log_le x : {p : Nat.Primes | log p.val ≤ x}.Finite := by
   apply Set.finite_Iic _ |>.preimage Nat.Primes.coe_nat_injective.injOn |>.subset

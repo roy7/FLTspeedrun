@@ -17,8 +17,6 @@ This file gives:
 * the equivalence of balancing and realizability;
 * local environments as sockets.
 -/
-
-section
 noncomputable section
 namespace Multiset
 variable {I «J» «X» Y : Type*}
@@ -45,7 +43,6 @@ theorem prod_tab [Fintype I] [CommMonoid «X»] (f : I → «X») : V tab f prod
   rw [tab_def]; rfl
 
 variable [Finite I] [Finite «J»]
-section
 variable (f : I → «X»)
 @[simp]
 theorem map_tab (g : «X» → Y) : Multiset.map g F tab f = tab (g <| f ·) := map_map ..
@@ -57,7 +54,6 @@ theorem mem_tab {f : I → «X»} {x } : x ∈ tab f ↔ E i f i = x := by simp 
 theorem card_tab : card F tab f = Nat.card I := by
   let := Fintype.ofFinite I
   simp [tab_def, Nat.card_eq_fintype_card]
-end
 
 theorem nodup_tab {f : I → «X»} : Nodup F tab f ↔ Function.Injective f := by
   let := Fintype.ofFinite I
@@ -220,8 +216,6 @@ theorem bal_tab {sock : «X» → Port → Socket K} {f } :
   rw [Bal, sockets_tab, inBal_tab]
   use fun receipt g hg h => .intro ⟨g,hg⟩ h, fun mk «G» h => receipt _ G.involutive h
 end
-
-section
 variable {s : Dart «V» → Socket K}
 theorem Map.Match.unique {«G» H : Map «V»} : G.Match s → H.Match s →
     Function.Injective s → «G» = H :=
@@ -234,7 +228,6 @@ theorem Map.Match.rename {«G» : Map «V»} (h : G.Match s) (e : «V» ≃ «W�
     G.rename e |>.Match <| s ∘ onDart e.symm := by
   intro d
   simpa [Map.rename_flip, onDart] using h _
-end
 
 variable {A}
 /-- Read-only overlap of local environments. -/

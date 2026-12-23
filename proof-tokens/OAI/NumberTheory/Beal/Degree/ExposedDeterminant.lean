@@ -3,8 +3,7 @@ import OAI.NumberTheory.Beal.Degree.Rear
 noncomputable section
 namespace OAI.NumberTheory.Beal.Degree
 open Filter Topology Cone Real
-variable {«B» : Type} [Field «B»] [CharZero «B»] {p : Nat.Primes}
-variable {Ω I «J» : Type} [Fintype I] [Fintype «J»]
+variable {«B» } [Field «B»] [CharZero «B»] {p Ω I «J» } [Fintype I] [Fintype «J»]
 
 theorem expose {«X» : Type} {«u» }
     A {a f } : HasDerivAt f (-a) 0 → f 0 = 0 → (tail t F 𝓝 0 ∃ r : «X» → ℝ,
@@ -90,7 +89,7 @@ instance : Nonempty <| Report I «J» := .intro mk 1 0
 def Valid (r : Sample «B» Ω → Report I «J»)  :=
   tail z T.full V T.scene z Good F T.scores z.1.1 cap 1  F T.zoom z V r z n V r z D
 
-variable {«T»} {r : Sample «B» Ω → Report I «J»}
+variable {«T» r }
 def Report.frac (r : Report I «J») (b : ℝ) (j : «J») (i : I)  := r.D j i/r.n/b
 theorem Valid.scale (hr : T.Valid r) i j :
     Tendsto (ν z r z |>.frac F T.zoom z j i) T.full <| 𝓝 <| T.a i j := by

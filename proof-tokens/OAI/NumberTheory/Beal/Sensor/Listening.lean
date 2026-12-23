@@ -10,12 +10,10 @@ import OAI.NumberTheory.Beal.Profile.Existence
 listening through a different profile on the input (and conversely).
 -/
 
-noncomputable section
-
 /-! Further rules for raising readings. -/
 
 namespace OAI.NumberTheory.Beal.ProbeCalculus
-open Cone Filter
+open Cone 
 variable {ι «u»} {L : Series «u»}
   {«X» Y : ι → Type} {I} {A : Q i Env F «X» i}
 
@@ -26,7 +24,7 @@ theorem World.has_shift_neg {«W» : World L} {«P» : Probe L I Y} {a } {y : W.
   rw [← has_shift , shift_shift, neg_add_cancel, shift_zero]
 
 variable [Q i Finite F «X» i] [Q i Nonempty F «X» i]
-    {f : Q i «X» i → Y i} {t}
+    {f t}
 
 theorem Probe.raise_read («P» : Probe L I Y) : (tail i «u» V A i Typed I <| f i) → Z t →
     (P.read f : Read L A).raise t = Read.raise ⊥ t ⊔ V P.shift F up t read f :=
@@ -58,10 +56,7 @@ end OAI.NumberTheory.Beal.ProbeCalculus
 namespace OAI.NumberTheory.Beal.Sensor
 open Cone OAI.NumberTheory.Transcendence.Arith ProbeCalculus Profile
 variable {K} [Field K] [NumberField K] {v : FinPlace K} {κ}
-  {L : ScaledModel v κ} {«W» : World L.series} {c I f a}
-  {x}
-
-section Sectors
+  {L : ScaledModel v κ} {«W» : World L.series} {c I f a x}
 theorem has_piece_iff (hx : W.Typed c.J x) :
     W.Has (L.view c .id a f) x ↔ W.Has (L.win c.J .id a f) x := by
   rw [← L.view_res , World.has_res c.le, and_iff_right hx]
@@ -86,9 +81,6 @@ theorem has_full_iff [L.WindowLaws] {p : Finset Sector} (hp : I.Partition p)
       <| Finset.mem_univ T ⟨«J»,hJ⟩ p
   rw [L.win_res hf <| hp.le hJ]
   exact L.view_res (c := receipt I «J» hp.le hJ) |>.ge
-end Sectors
-
-section Listen
 variable [L.WindowLaws] {«u» d}
 /-- Assuming the floor, listening on the input is equivalent to hearing
 on the output. -/

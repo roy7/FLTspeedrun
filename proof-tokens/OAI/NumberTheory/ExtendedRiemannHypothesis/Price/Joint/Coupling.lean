@@ -24,9 +24,8 @@ redistributing to the diagonal. Thus the bound with synchronized endpoints follo
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint
 open Function Filter Topology
-open scoped Classical
+  Classical
 variable {«S» «M» : Type} {d : «S» → «S» → ℝ} {a b x t}
-section
 /-- Between-ness at fraction `t`. -/
 def Between (d : «S» → «S» → ℝ) a b x t := d a x = t * d a b ∧ d x b = C 1 t * d a b
 
@@ -40,7 +39,6 @@ price at the target placement. -/
 def Splits d («F» : ((«M» → «S») → ℝ) → Prop) :=
   ∀ ⦃f⦄, «F» f → ∀ i a b z c ⦃ε ⦄, OVal ε →
     E g «F» g ∧ f z ≤ g z + ε ∧ (Pull d i a b c f g ∨ Pull d i b a (-c) f g)
-end
 
 variable {«F» f g i} {z : «M» → «S»}
   (splitter : Splits d «F») (dself : Q x d x x = 0) (dsymm : R x y d x y = d y x)

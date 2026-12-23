@@ -7,18 +7,13 @@ For a pair of geodesic segments with equal basepoint, and with distances proport
 at equal times, the interpolating sector has seminorm geometry.
 See `sectorMap_triangle_seminorm`.
 -/
-
-section
-namespace OAI.NumberTheory.Transcendence.Shared.SpectralBooks
-
-section -- OAI/Geometry/HyperbolicGroups/Basic
+namespace OAI.NumberTheory.Transcendence.Shared.SpectralBooks -- OAI/Geometry/HyperbolicGroups/Basic
 /-- A constant-speed metric segment, parametrized on [0,1]. -/
 def IsSegment {«X» } [MetricSpace «X»] (γ : ℝ → «X») (x y : «X»)  :=
   γ 0 = x ∧ γ 1 = y ∧
   Local s G Set.Icc 0 1 Local t G Set.Icc 0 1 dist F γ s F γ t = |s - t| * dist x y
 
 def IsGeodesic «X» [MetricSpace «X»]  := ∀ x y : «X», E γ IsSegment γ x y
-end
 
 section -- Sector
 open Set
@@ -118,9 +113,9 @@ lies in the parameter domain, so Busemann convexity compares the two speeds.
 -/
 
 open Set Filter
-open scoped Topology
+  Topology
 variable {«X» «E» : Type*} [PseudoMetricSpace «X»] [NormedAddCommGroup «E»] [NormedSpace ℝ «E»]
-variable {«C» : Set «E»} (H : «E» → «X»)
+  {«C» : Set «E»} (H : «E» → «X»)
     (hseg : Local p «C» Local q «C» ∀ t : ℝ, t ∈ Icc 0 1 →
       dist F H p F H (C 1 t • p + t • q) = t * dist F H p F H q)
     (hcon : Local z «C» Local p «C» Local q «C» ∀ t : ℝ, t ∈ Icc 0 1 →
@@ -219,9 +214,7 @@ theorem convex_seminorm_of_affine : Convex ℝ «C» → V interior «C» Nonemp
     hC.openSegment_self_interior_subset_interior hx ho
       ⟨_, t, sub_pos.mpr ht.2, ht.1, sub_add_cancel .., rfl⟩
   exact (rep G hint q hq G hint p hp F sub_pos.mpr ht.2 _ <| by module).symm
-end
-
-section -- SectorTriangle
+end -- SectorTriangle
 /-! # The seminorm on the parameter triangle of a bounded sector -/
 
 open Set

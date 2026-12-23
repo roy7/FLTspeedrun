@@ -10,7 +10,6 @@ noncomputable section
 namespace OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Fermion
 open Finset Filter LaurentPolynomial
 open PowerSeries hiding «C»
-open scoped Polynomial PowerSeries
 -- Fermion/WickKernel
 /-! # Integral expansions of the fermionic contraction kernel
 
@@ -39,8 +38,6 @@ reverse expansion uses the reciprocal polynomial variable with the sign and
 degree shift determined by the pole order. Truncated kernels multiply in
 these two presentations, and their coefficients stabilize in each degree.
 -/
-
-section
 variable (rev : Bool) («k» : ℕ)
 def poleEmbed («P» : Polynomial ℤ)  :=
   if rev then LaurentPolynomial.C ((-1)^«k») * («T» (-«k») * invert P.toLaurent)
@@ -51,7 +48,6 @@ The polynomial witnesses use the ordinary variable even in the reverse chart. -/
 def PoleApprox (c : ℤ) (p : ℕ → LaurentPolynomial ℤ)  :=
   ∃ «P» : ℕ → Polynomial ℤ, (Q N p N = poleEmbed rev «k» F «P» N) ∧
     Q n tail N atTop V «P» N coeff n = c * forwardKernel «k» n
-end
 
 namespace PoleApprox
 theorem constant rev c : PoleApprox rev 0 c k LaurentPolynomial.C c := by

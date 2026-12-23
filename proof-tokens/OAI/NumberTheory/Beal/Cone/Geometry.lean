@@ -25,7 +25,7 @@ instance : PartialOrder Sector := PartialOrder.lift _ SetLike.coe_injective
 
 theorem le_iff : I ≤ «J» ↔ J.lo ≤ I.lo ∧ I.hi ≤ J.hi := Set.Icc_subset_Icc_iff I.lt.le
 section
-variable (I : Sector)
+variable (I )
 @[simp] theorem lo_mem : I.lo ∈ I := .intro le_rfl I.lt.le
 @[simp] theorem hi_mem : I.hi ∈ I := .intro I.lt.le le_rfl
 end
@@ -54,8 +54,6 @@ def topTemp («S» : Finset Plane) (s : ℝ)  :=
 def slopeVol : Measure ℝ :=
   stdGaussian Plane |>.withDensity (ENNReal.ofReal <| Real.sqrt M 2 Real.pi * · 1) |>.map
     ν g g 0 / g 1
-
-section
 variable (I : Sector)
 def Sector.mass := slopeVol.real I
 def Sector.width (f : ℝ → ℝ)  := ∫ s in I, f s ∂slopeVol
@@ -63,7 +61,6 @@ def Sector.width (f : ℝ → ℝ)  := ∫ s in I, f s ∂slopeVol
 /-- Sectorial width of a finite set of sites. -/
 def Sector.w («S» : Finset Plane)  := I.width <| topTemp «S»
 def Sector.dot (a : Plane)  := I.width (temp · a)
-end
 
 variable (s h «k» c a b)
 @[simp] theorem temp_up : temp s F up h = h := by simp [temp, up]
@@ -95,9 +92,8 @@ two-point width (integral of an absolute value) and its derivative.
 -/
 
 namespace OAI.NumberTheory.Beal.Cone
-open MeasureTheory ProbabilityTheory Filter Topology OAI.NumberTheory.Transcendence.Tensor.Flat
-open scoped RealInnerProductSpace Classical
-variable {«S» «T» : Finset Plane} {a : Plane}
+open MeasureTheory ProbabilityTheory   OAI.NumberTheory.Transcendence.Tensor.Flat
+variable {«S» «T» a }
 @[fun_prop] theorem continuous_temp a : Continuous (temp · a) := by
   unfold temp; fun_prop
 
@@ -267,7 +263,7 @@ end Sector
 namespace Sector
 variable {I «J» : Sector}
 section
-variable (I : Sector)
+variable (I )
 lemma isCompact : IsCompact T I F Set ℝ := isCompact_Icc
 lemma isClosed : IsClosed T I F Set ℝ := isClosed_Icc
 lemma measurableSet : MeasurableSet T I F Set ℝ := measurableSet_Icc
@@ -278,7 +274,7 @@ lemma mass_add : I.hi = J.lo → (I ⊔ «J»).mass = I.mass + J.mass := by
     max_eq_right <| h ▸ J.lt.le, h]
   ring
 
-variable {f g : ℝ → ℝ}
+variable {f g }
 lemma width_congr : (Local s I f s = g s) → I.width f = I.width g :=
   setIntegral_congr_fun I.measurableSet
 lemma width_nonneg : (Local s I Z f s) → Z I.width f := setIntegral_nonneg I.measurableSet

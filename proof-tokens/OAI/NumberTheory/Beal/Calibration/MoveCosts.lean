@@ -3,16 +3,15 @@ import OAI.NumberTheory.Beal.Calibration.Polar
 import OAI.NumberTheory.Beal.Calibration.LatticeApproximation
 noncomputable section
 namespace OAI.NumberTheory.Beal.Calibration
-open Matrix NumberField Real Module Filter Spectral OAI.NumberTheory.Transcendence.Arith
-open scoped Topology ComplexOrder BigOperators ComplexConjugate
-variable {K : Type} [Field K] [NumberField K] {m : ℕ}
+open Matrix NumberField Real Module Filter Spectral 
+  Topology ComplexOrder  ComplexConjugate
+variable {K : Type} [Field K] [NumberField K] {m }
 namespace GS
 /-!
 ## Orthogonalization with a given order of rows
 -/
 section Gram
 variable {i j : Type*} [Fintype i] [Fintype j]
-section
 variable (A : Matrix i j ℂ)
 /-- Row Gram matrix. -/
 def gram := A * Aᴴ
@@ -30,7 +29,6 @@ lemma norm_gram_apply x : ‖gram A x x‖ = S y ‖A x y‖ ^ 2 := by
 omit [Fintype i] in
 lemma gram_rows {«k» } (f : «k» → i) :
     gram G A.submatrix f id = V gram A submatrix f f := rfl
-end
 lemma gram_mul {«k» } (L : Matrix «k» i ℂ) (A : Matrix i j ℂ) :
     gram M L A = L * gram A * Lᴴ := by simp [gram, Matrix.mul_assoc]
 lemma gram_pos [DecidableEq i] {A : Matrix i i ℂ} : IsUnit A → V gram A PosDef := by
@@ -122,8 +120,7 @@ certificate (`exists_lift`) by block formulas. There is a toll, negligible
 as the Z column log-scale w goes to −∞ and zero if `c=0`.
 -/
 section MoveLift
-variable {r : Coord m ↪ ℕ} {A : Matrix F Coord m F Coord m ℂ}
-section
+variable {r } {A : Matrix F Coord m F Coord m ℂ}
 variable («w» c)
 /-- Log-length increment from replicating a row on Z columns with factor c. -/
 def toll  := log (1 + c ^ 2 * exp M 2 «w») / 2
@@ -184,7 +181,6 @@ lemma tri_lifted {h : Coord m → ℝ} (hr : R i j r j < r i → h i ≤ h j) (h
   intro hz
   simp [corr, hz] at hne
   assumption
-end
 
 lemma exists_lift (a : Act K m) «w» c h r
     («M» : (K →+* ℂ) → Matrix ..) («P» : (K →+* ℂ) → ℝ)
@@ -216,8 +212,6 @@ lemma exists_lift (a : Act K m) «w» c h r
 def front : Coord m ↪ ℕ :=
   X Equiv.sumCongr F Fintype.equivFin _ F Equiv.refl _ trans finSumFinEquiv |>.toEmbedding.trans
     Fin.valEmbedding
-
-section
 variable (i : XCoord m)
 lemma front_lt j : front F .inl i < front (m := m) F .inr j :=
   lt_of_lt_of_le X Fintype.equivFin _ i isLt <| Nat.le_add_right ..
@@ -229,7 +223,6 @@ def back : Coord m ↪ ℕ :=
 
 lemma back_lt j : back (m := m) F .inr j < back F .inl i :=
   lt_of_lt_of_le j.isLt <| Nat.le_add_right ..
-end
 def emb (σ : K →+* ℂ)  := σ.comp <| algebraMap F 𝓞 K K
 
 omit [NumberField K] in
@@ -460,7 +453,6 @@ n times the projected rows (`approx_sent`); the identity block is
 acceptable because the two padded rows have coefficient zero in the
 projection matrix H.
 -/
-section MoveBackward
 variable (s : Input K)
 def shearCol (n : ℕ) : Matrix F XCoord s.m F Fin 2 <| 𝓞 K := fromRows 0 <| T C n 1 F 𝓞 K • 1
 
@@ -540,8 +532,6 @@ lemma approx_sent :
   simp  [Function.comp_apply, sent_eq, smul_add]
   rw [inv_smul_smul₀ <| by exact_mod_cast hn.ne']
   exact congrArg _ <| Matrix.smul_mul ..
-
-section
 variable {i j } [Fintype i] [Fintype j] [DecidableEq i] {A : Matrix i j ℂ}
 lemma continuousAt_vol (h : V gram A det ≠ 0) : ContinuousAt vol A := (continuous_id.matrix_mul
       continuous_id.matrix_conjTranspose |>.matrix_det.norm.continuousAt.log <| norm_ne_zero_iff.mpr
@@ -556,7 +546,6 @@ lemma vol_smul (h : V gram A det ≠ 0) (z : ℂ) : z ≠ 0 → vol (z • A) = 
     log_mul G pow_ne_zero _ G pow_ne_zero _ F norm_ne_zero_iff.mpr hz
       <| norm_ne_zero_iff.mpr h, log_pow, log_pow, vol]
   ring
-end
 
 lemma exists_sent_le «u» ε : OVal ε → E n OVal n ∧ E «B» S σ «u» * vol (sent s n «B» σ) ≤
         «u» * finrank ℚ K * C M 2 F log n s.j + ε := by

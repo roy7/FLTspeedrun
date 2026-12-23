@@ -12,7 +12,7 @@ Authors: Yury Kudryashov
 import OAI.NumberTheory.Beal.JetBounds.Frame
 noncomputable section
 namespace OAI.NumberTheory.Beal.Jets
-open Profile MeasureTheory Filter
+open Profile MeasureTheory 
 variable {p}
   {b : Budget p} {D D' t r}
 
@@ -29,7 +29,7 @@ theorem ext_pos (h : Q r OVal r → f r = g r) : f = g := by
   rw [f.off hr, g.off hr]
 
 section
-variable (g : Strip b)
+variable (g )
 theorem nonneg r : Z g r := by
   rcases lt_or_ge 0 r with hr | hr
   exact g.win.le hr
@@ -114,7 +114,7 @@ instance : Lattice <| Strip b :=
     .rfl .rfl (μ _ _ rfl) μ _ _ rfl
 
 section
-variable (f g : Strip b)
+variable (f g )
 @[simp] theorem sup_apply r : (f ⊔ g) r = max F f r F g r := rfl
 @[simp] theorem inf_apply r : (f ⊓ g) r = min F f r F g r := rfl
 end
@@ -145,15 +145,12 @@ def clip (b : Budget p) φ (hφ : Window 0 φ) : Strip b where
     μ r hr ite_eq_left hr ▸ min_le_left ..
   low hr := by rw [ite_eq_left hr, ← le_div_iff₀' hr]; exact min_le_right ..
   off hr := ite_eq_right hr.not_gt
-
-section
 variable {φ hφ }
 theorem clip_apply (hr : OVal r) :
     clip b φ hφ r = min F φ r cap b.energy r := ite_eq_left hr
 theorem clip_of_low : OVal r → r * φ r ≤ b.energy → clip b φ hφ r = φ r := by
   intro hr h
   rw [clip_apply hr, min_eq_left <| le_div_iff₀' hr |>.mpr h]
-end
 
 /-- Rectangle on a band, with clipping. -/
 def rect (b : Budget p) (D : Band) (t : ℝ)  := clip b G D.up 0 t <| D.window_up ..
@@ -187,7 +184,7 @@ theorem rect_flat : Z t → D.hi * t ≤ b.energy → (rect b D t).Flat D t := b
   simpa [D.up_of_notMem _ _ hd] using b.pos.le
 
 section
-variable (g : Strip b)
+variable (g )
 /-- Lower a strip measurably. -/
 def lower φ (hm : Measurable φ) (h : Q r OVal r → Z φ r ∧ φ r ≤ g r)
     (ho : ∀ r ≤ 0 , φ r = 0) : Strip b := ⟨φ,

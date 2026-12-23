@@ -95,7 +95,6 @@ variable {I : Type}
 /-- Zero-padded wiring. -/
 def patch (c : Codec α) (e : c.idx ↪ I) (x : α)  :=
   Function.extend e F c.val x k false
-section
 variable (e : c.idx ↪ I)
 theorem patch_apply x i : c.patch e x F e i = c.val x i :=
   e.injective.extend_apply ..
@@ -103,7 +102,6 @@ theorem patch_outside x {j } : j ∉ Set.range e → c.patch e x j = false :=
   Function.extend_apply' _ _ _
 theorem patch_injective : Function.Injective <| c.patch e :=
   names _ _ h c.inj <| funext ν i by rw [← patch_apply e, h, patch_apply]
-end
 def intoFin (c : Codec α) {n } (h : c.len ≤ n)  :=
   Finite.equivFin c.idx |>.toEmbedding.trans <| Fin.castLEEmb h
 
@@ -185,11 +183,8 @@ def view (c : Codec σ) : σ → Script «k» q → c.idx ⊕ Fin «k» → Fin 
   ν x Sum.elim μ i _ c.val x i
 
 /-! ### Short-address challenges -/
-
-section
 open Codec
 abbrev scriptCodec «k» q : Codec <| Script «k» q := pi k word _
-section
 variable (c : Codec σ)
 def count «k» := Nat.card <| (c.idx ⊕ Fin «k») × (c.idx ⊕ Fin «k»)
 theorem count_eq «k» : count c «k» = B c.len «k» ^ 2 := by
@@ -200,7 +195,6 @@ def pair «k» : Fin G count c «k» ≃ (c.idx ⊕ Fin «k») × (c.idx ⊕ Fin
   Finite.equivFin _ |>.symm
 abbrev queryCodec «k» q :=
   w V fin G count c «k» prod V word F Fin q prod w word Fin q
-end
 
 variable {c : Codec σ} {n}
 /-- The tests: one short-address request per pair of columns. -/

@@ -13,7 +13,6 @@ noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 namespace Patch
 section
-open Crossing
 variable {N «w» «X»}
 def hit (i p : ℕ)  := if i = p then 1 else 0
 theorem Web.link («W» : Web N «X») {i j } (hi : i < N) (hj : j < N)
@@ -92,10 +91,8 @@ simultaneous modular approximations. Round the coefficients only once,
 after all crossings have been resolved. Both the error and the modular
 carry have bounded height and can be decoded at the two edges.
 -/
-
-section
 open Finset
-open scoped ComplexConjugate Real Classical
+  ComplexConjugate Real Classical
 variable {«X» I «G» : Type} [Fintype «X»] [Fintype I] [Fintype «G»]
 def phase (t : ℝ) := Complex.exp <| t * (2 * ↑π * Complex.I)
 lemma pha_add x y : phase B x y = phase x * phase y := by
@@ -315,7 +312,6 @@ theorem quantize («w» : I → «X» → ℤ) (Y : «X» → ℤ) {«Q» «T» 
     simp only [L,d,sub_mul,sum_sub_distrib,mul_assoc,← mul_sum,mul_sub,
       mul_div_cancel₀ _ (show localVal' by positivity),abs_of_pos (show localVal by positivity)]
     ring
-end
 
 variable {K «M» L H «w» s «B»}
 theorem Polygon.Spans.digits {«P»: Polygon M 4 K ..}: P.Spans B B M 8 K M 2 B L H 3 cap «w» 2

@@ -7,9 +7,8 @@ noncomputable section
 
 namespace OAI.NumberTheory.Beal.NeutralSubstitution
 open Real NumberField OAI.NumberTheory.Transcendence.Arith Filter
-open Cone ProbeCalculus WindowPrice Profile Spectral
-open scoped Classical
-variable {K : Type} [Field K] [NumberField K]
+  Cone ProbeCalculus WindowPrice Profile Spectral
+variable {K } [Field K] [NumberField K]
 section
 section
 variable {v : FinPlace K} {κ} {L : ScaledModel v κ}
@@ -121,10 +120,8 @@ end
 
 /-! ### The cost of denominator places -/
 
-variable {v : FinPlace K} {κ} {L : ScaledModel v κ} {«W»}
-  {c s D}
-
-variable [IsGalois ℚ K] [JetAPI K]
+variable {v : FinPlace K} {κ} {L : ScaledModel v κ} {«W» c s D}
+  [IsGalois ℚ K] [JetAPI K]
 /-- Shift a two-layer feed up the Frobenius ladder; obtain a boost
 worth two denominators. -/
 lemma two_layer hk (hu : v.abv F discr K = 1)
@@ -312,8 +309,7 @@ end
 
 variable {«X»} [Finite «X»] [Nonempty «X»] {A : Env «X»}
   {«J»} [Fintype «J»] (Y : Signals K A «J»)
-
-variable {s : Input K} {«S» d p m}
+  {s : Input K} {«S» d p m}
   (a : Aux s frob «S» d p m) (hd) {κ : ℝ} (hk : OVal κ) {v : FinPlace K}
 
 section

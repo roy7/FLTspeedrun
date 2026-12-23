@@ -8,7 +8,6 @@ noncomputable section
 /-! Polynomials with integral coefficients. -/
 
 namespace OAI.NumberTheory.Beal.Gauss
-section
 open MvPolynomial
 def intPoly («ν» A : Type) [Field A] : Subring <| MvPolynomial «ν» A :=
   map (integralClosure ℤ A).toSubring.subtype |>.range
@@ -21,13 +20,11 @@ theorem intPoly_coeff {f } (hf : f ∈ intPoly «ν» A) d :
 
 theorem intPoly_C {x } (hx : IsIntegral ℤ x) : «C» x ∈ intPoly «ν» A := ⟨«C» mk x hx, map_C ..⟩
 theorem intPoly_X j : «X» j ∈ intPoly «ν» A := mk _ map_X ..
-end
 
 /-! Power and limit conveniences for price arguments. -/
 
 open OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.Transcendence.Tensor Filter
   Topology
-section
 variable {«S» K «X»} [Field K] [Finite «X»] {v : AbsoluteValue K ℝ}
   (p : FlexPrice «S» v) (L) {«T» : «X» → K}
 theorem real_tpow (hT : «T» ≠ 0) n : p.real F L.pow n G tpow «T» n = n * p.real L «T» := by
@@ -38,7 +35,6 @@ theorem real_smul {c } : c ≠ 0 → «T» ≠ 0 → p.real L (c • «T») = Re
   have h := p.val_smul L c «T»
   rwa [p.val_eq_real _ <| smul_ne_zero hc hT, p.val_eq_real _ hT,
     logBot, ite_eq_right <| v.eq_zero.not.mpr hc, ← WithBot.coe_add, WithBot.coe_eq_coe] at h
-end
 
 theorem tendsto_log_linear d (h : Z d) :
     Tendsto (fun n : ℕ => Real.log u M n d / n) atTop <| 𝓝 0 := by
@@ -66,13 +62,13 @@ noncomputable section
 namespace OAI.NumberTheory.Beal.Gauss
 section
 open Cone OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.Transcendence.Tensor Filter
-  Topology
+  
 variable {A «B» «ν» «X»} [Field A] [Field «B»] [Finite «ν»] [Finite «X»]
 /-- Polynomial tensor price. -/
 def poly (a : Arena A «B») (p : PriceAt «B») L
     («P» : «X» → MvPolynomial «ν» A) «w» := p.price.real L <| a.eval «w» ∘ «P»
 
-variable {«P» : «X» → MvPolynomial «ν» A} {L}
+variable {«P» : «X» → MvPolynomial «ν» A} 
 /-- Witness: lower coefficient-price estimate at every good price. -/
 structure PowerCoeff L («P» : «X» → MvPolynomial «ν» A)
     ε n d  where
@@ -160,7 +156,7 @@ theorem extract_eval (p : PriceAt «B») e z
     rw [h]; funext; exact map_zero _] at h'
   exact h'.trans <| add_le_add le_rfl hsmall
 
-variable {a b : Arena A «B»} {p q : PriceAt «B»}
+variable {a b : Arena A «B»} {p q }
 section
 variable (h : Dominates a p b q)
 include h
@@ -198,9 +194,9 @@ theorem Good.scale (h : Good a p) {g } (hg : OVal g) : Good F a.scale g <| p.sca
 end
 
 section
-open Cone OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.Transcendence.Tensor
+open   OAI.NumberTheory.Transcendence.Tensor
 variable {A K «ν» «X» : Type} [Field A] [Field K]
-    {i}
+    
 
 theorem pow_opp m n : m ≠ n → ∃ z : ℂ, ‖z‖ = 1 ∧ z ^ m = -z ^ n := by
   intro h
@@ -292,11 +288,9 @@ def PolyArch i («P» : «X» → MvPolynomial «ν» A) (r : (K →+* ℂ) → 
     anorm σ z «P» ≤ Real.exp w «M» σ.comp i
 
 end
-
-section
-open Cone OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.Transcendence.Tensor
+open Cone  OAI.NumberTheory.Transcendence.Tensor
   OAI.NumberTheory.Transcendence.Arith Filter Topology
-open scoped BigOperators
+  BigOperators
 structure Params (K «ν» : Type) [Field K] [NumberField K] where
   «V» : Finset <| FinPlace K
   t : ℝ
@@ -312,7 +306,6 @@ variable {K A «ν»} [Field K] [NumberField K] [Field A]
 
 def Params.radius (d : Params K «ν») σ j :=
   (d.w₁ σ j - d.w j + d.q * (d.w₂ σ j - d.w j)) / d.t
-section
 variable («S» : System i)
 abbrev Profile («ν» : Type) := PriceAt S.B → («ν» → ℝ) → ℝ
 
@@ -322,7 +315,6 @@ def PolynomialFormula (d : Params K «ν»)
     («M» : (K →+* ℂ) → ℝ) (f : Profile «S» «ν») (c : ℝ)  :=
   ∑ v ∈ d.V, v.place.weight * S.mean v d.t (ν s c - f F S.lab s d.w) ≤
     𝔼 σ, B B M d.t F «M» σ C G f S.cold F d.w₁ σ c M d.q C G f S.cold F d.w₂ σ c
-end
 
 variable {«S» : System i} {d «M»}
   {f g : Profile «S» «ν»} {c b}
@@ -377,7 +369,7 @@ theorem pf_eps («R» : ℝ → (K →+* ℂ) → ℝ) (hR : Q σ Tendsto («R»
 
 namespace System
 variable {«X»} [Finite «X»]
-variable («S» : System i)
+  («S» : System i)
 def monProf : Layout Plane «X» → («X» → A) → («ν» →₀ ℕ) → Profile «S» «ν» :=
   fun L «T» m p «w» => p.price.real L (S.arena.emb ∘ «T») - wt m «w»
 def polyProf [Finite «ν»] : Layout Plane «X» → («X» → MvPolynomial «ν» A) → Profile «S» «ν» :=
@@ -448,9 +440,8 @@ theorem pf_poly [Finite «ν»] : «P» ≠ 0 → (Q x «P» x ∈ intPoly ..) �
   dsimp only [System.monProf, System.polyProf, poly, Arena.eval] at h' ⊢
   linarith
 end Core
-end
 
-open Cone OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.Transcendence.Tensor
+open   OAI.NumberTheory.Transcendence.Tensor
 variable {A «B» K «ν» «X» : Type} [Field A] [Field «B»] [Field K] [NumberField K]
 def signed {«R» : Type} [Neg «R»] (s : «ν» → Bool) (z : «ν» → «R») : «ν» → «R» :=
   ν j if s j then -z j else z j

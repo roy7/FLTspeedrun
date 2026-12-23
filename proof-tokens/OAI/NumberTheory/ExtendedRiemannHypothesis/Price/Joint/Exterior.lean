@@ -7,11 +7,9 @@ Restrict the fermion identity to the subspace of a prescribed degree.
 Each creation raises the degree by one. Thus only one level can occur
 in the middle of either matrix product.
 -/
-
-section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint
 open OAI.NumberTheory.Transcendence.Shared.SpectralBooks.Fermion
-open Finset
+  Finset
 abbrev Level «Q» b := {«S» : FockState «Q» // S.val.card = b}
 theorem card_level «Q» b : Fintype.card G Level «Q» b = Q.choose b := by
   rw [Fintype.card_congr ((Equiv.subtypeSubtypeEquivSubtypeInter (· ∈ V range «Q» powerset)

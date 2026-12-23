@@ -4,12 +4,12 @@ import OAI.NumberTheory.Beal.Cone.Back
 noncomputable section
 
 namespace OAI.NumberTheory.Beal.Cone.Proof
-open Body OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.Transcendence.Tensor
-open scoped Classical
+open Body  OAI.NumberTheory.Transcendence.Tensor
+  Classical
 open Filter Topology
 section
 variable [Costs]
-variable {L «X» Y} [Finite «X»] [Nonempty «X»]
+  {L «X» Y} [Finite «X»] [Nonempty «X»]
   {b c : Body L «X»}
 
 /-- Rear formula with actual limit in every presentation. -/
@@ -184,11 +184,11 @@ theorem cost_pi [Q i Nonempty <| «X» i] {b : Q i Body L _}
     hbase,Finset.mul_sum]
 end
 
-variable {L : PriceModel} {«X» Y «Z» : Type}
+variable {L } {«X» Y «Z» : Type}
 section
 variable {b c : Body L «X»}
 section
-variable (b : Body L «X»)
+variable (b )
 /-- Body on words. -/
 def power n : Body L <| Fin n → «X» := S i b.comap (· i)
 theorem power_add (b c : Body L «X») n : power B b c n = power b n + power c n := by

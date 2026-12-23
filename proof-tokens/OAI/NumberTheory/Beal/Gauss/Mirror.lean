@@ -4,10 +4,10 @@ import OAI.NumberTheory.Beal.Gauss.Zoom
 import OAI.NumberTheory.Beal.Cone.Costs
 noncomputable section
 namespace OAI.NumberTheory.Beal.Gauss
-open OAI.NumberTheory.Transcendence.Arith Cone OAI.NumberTheory.ExtendedRiemannHypothesis
-open scoped BigOperators
+open  Cone 
+  BigOperators
 variable {K A «B»} [Field K] [NumberField K] [Field A] [Field «B»] {i : K →+* A}
-variable {«ν» «X»} [Finite «ν»] [Finite «X»]
+  {«ν» «X»} [Finite «ν»] [Finite «X»]
 namespace Trial
 variable («T» : Trial A «ν» «X») (a) (p : PriceAt «B») («w»)
 def body  := Body.view p.lab T.tap + S s (T.leg a p «w» s).atSite F T.site s
@@ -17,12 +17,10 @@ def price  := T.body a p «w» |>.cost T.env
 end Trial
 
 namespace System
-section
 variable («S» : System i) («T» : Trial A «ν» «X»)
 def coldPrice «w» := T.price S.arena S.cold «w»
 def loss «w» {v t} (s : S.Ω v t) :=
   S.coldPrice «T» «w» - T.price S.arena F S.lab s «w»
-end
 structure Valid («S» : System i)  where
   hom {«ν» «X» : Type} [Finite «ν»] [Finite «X»] [Nonempty «X»]
       («T»: Trial A «ν» «X») «w» {g}: OVal g → S.coldPrice F T.scale g (g • «w») = g
@@ -52,13 +50,11 @@ def Existence  :=
 end OAI.NumberTheory.Beal.Gauss
 end
 
-noncomputable section
-
 /-! Calm comparison consequences for integral trials. -/
 
 namespace OAI.NumberTheory.Beal.Gauss
 section
-open OAI.NumberTheory.Transcendence.Arith Filter Topology
+open  Filter Topology
 variable {K A} [Field K] [NumberField K] [Field A] {i : K →+* A}
   {«S» : System i}
 namespace System.Valid
@@ -97,8 +93,8 @@ end
 -/
 
 section
-open OAI.NumberTheory.Transcendence.Tensor Cone OAI.NumberTheory.ExtendedRiemannHypothesis Filter
-  Topology
+open  Cone OAI.NumberTheory.ExtendedRiemannHypothesis Filter
+  
 variable {A «B» «ν» «X»} [Field A] [Field «B»]
 /-- Two bodies can use the same generating family before re-placement. -/
 def MatchBody {p q : PriceAt «B»} (b : Body p.lab «X») (c : Body q.lab «X»)  :=

@@ -5,7 +5,6 @@ noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.FlexPrice
 open OAI.NumberTheory.Transcendence.Tensor
 variable {«S» K} [Field K] {v : AbsoluteValue K ℝ} (p : FlexPrice «S» v)
-section
 variable (s : Finset «S»)
 /-- A crude sum bound (on tensors placed on sites in `s`):
 there exists `c` such that a sum costs at most the maximum price plus
@@ -22,7 +21,6 @@ def Fold («w» : ℝ)  :=
   ∀ {«X» I : Type} [Finite «X»] [Fintype I] {L : Layout ..},
     L.supp ⊆ s →
     ∀ «T» : I → «X» → K, p.val L (S i «T» i) ≤ soft «w» (p.val L <| «T» ·)
-end
 
 lemma Fold.crude {p : FlexPrice «S» v} {s «w» } : p.Fold s «w» → Z «w» → p.Crude s :=
   μ h hw receipt «w» hw fun hL «T» _ hub => h hL «T» |>.trans <| soft_le_add_log_card hw hub
@@ -56,8 +54,6 @@ lemma le_of_log_types (I : Type) [Fintype I] {x y : WithBot ℝ} {c } : Z c → 
       apply h.trans
       rw [mul_add, mul_left_comm _ c, ← mul_assoc T n ℝ, mul_comm _ ε]
       gcongr
-
-section
 variable («T» : I → «X» → K)
 abbrev word (f : Fin n → I) := tpi («T» <| f ·)
 
@@ -65,7 +61,6 @@ omit [Finite «X»] in
 lemma pow_expand n : tpow (S i «T» i) n = S f word «T» f := by
   funext
   simp [word, Fintype.prod_sum]
-end
 
 omit [Finite «X»] [Fintype I] in
 lemma word_pull (L : Layout «S» «X») («T» : I → «X» → K)

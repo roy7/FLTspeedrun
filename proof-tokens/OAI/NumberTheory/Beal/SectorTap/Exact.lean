@@ -1,12 +1,12 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.SectorTap.Tile
 
-noncomputable section
+
 
 namespace OAI.NumberTheory.Beal.ProbeCalculus
 open Cone Filter NumberField
 variable {ι} {«u» : Ultrafilter ι} {L : Series «u»} {«W» : World L}
-variable {K} [Field K]
+  {K} [Field K]
   {c : Cut} {d : ℝ}
 namespace World
 -- Decode in a shadowed setting: x is the signal, y the box variable.

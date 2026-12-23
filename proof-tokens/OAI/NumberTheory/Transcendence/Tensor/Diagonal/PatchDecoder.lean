@@ -23,7 +23,6 @@ abbrev Signal := ℕ × ℕ
 
 namespace Network
 variable {«V» «W»}
-section
 variable (A : Network «V»)
 abbrev States := Q v A.rule v |>.state
 abbrev msg : A.States → Dart «V» → Signal := LocalRule.messages A.rule
@@ -36,7 +35,6 @@ def weight (s : A.States)  := ∏ᶠ v, V A.rule v wt F s v
 open Classical in
 def eval l x  :=
   ∑ᶠ s, if A.Legal l s x then A.weight s else 0
-end
 structure Good (A : Network «V») (l : List _)  where
   nodup : l.Nodup
   stub d : d ∈ l → A.graph.flip d = d
@@ -58,8 +56,7 @@ structure Joint (A : Network «V») («B» : Network «W») l
 
 namespace Joint
 open Classical
-variable {A : Network «V»} {«B» : Network «W»} {l r p}
-  {q t} («J» : Joint A «B» l p r q t)
+variable {A : Network «V»} {«B» : Network «W»} {l r p q t} («J» : Joint A «B» l p r q t)
 
 def legs (_ : Joint A «B» l p r q t)  := l.map left ++ t.map right ++ r.map left
 def swap (_ : Joint A «B» l p r q t) : Dart («V» ⊕ «W») → Dart («V» ⊕ «W»)
@@ -267,7 +264,6 @@ abbrev Bdy «w» s := Fin s → Msg «w»
 variable {«w» s}
 def send (a : Msg «w») : Signal := (a.1, a.2)
 def encode (x : Bdy «w» s)  := send ∘ x
-section
 variable (i : Label «w»)
 def diag : Signal := (i,i)
 theorem send_inj : Function.Injective <| @send «w» := by
@@ -282,7 +278,6 @@ theorem Fits.mono {d x } : Fits d x → d ≤ «w» → Fits «w» x :=
   mk F h.1.trans_le e h.2.trans_le e
 
 theorem fits_diag : Fits «w» <| diag i := .intro i.isLt i.isLt
-end
 theorem fits_send (a : Msg «w») : Fits «w» <| send a := mk a.1.isLt a.2.isLt
 
 namespace Node
@@ -436,13 +431,10 @@ theorem fork (hL : Decoder l L) (hR : Decoder r «R») (g : Label d → Label d 
   apply eval _ _ (by decide : 3 ≤ 4) (k rfl) _ («k»,i,j)
   simp [Function.Injective, f, diag_inj.eq_iff, Prod.ext_iff]
 end Decoder
-
-section
 variable (t : Piece s)
 /-- All boundary values of a decoder are bounded, even when its internal width is larger. -/
 def Piece.supported («w» : ℕ)  := Q x (¬ Q i Fits «w» <| x i) → t.eval x = 0
 def Piece.small («w» b : ℕ)  := (Q v t.rule v |>.Small b) ∧ t.supported «w»
-end
 theorem Piece.small.mono {t : Piece s} {b c } : t.small «w» b → b ≤ c → t.small «w» c :=
   μ h hle ⟨ν v h.1 v |>.mono hle,h.2⟩
 

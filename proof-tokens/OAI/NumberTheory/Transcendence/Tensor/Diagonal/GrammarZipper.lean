@@ -24,8 +24,6 @@ We also factor a configuration's numerical weight over a glued family.
 These are abstract formulations of the "zipper" for diagonal compression.
 See `Replace` for application to windows substituting for others in a disk.
 -/
-
-section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 open Function
@@ -76,7 +74,6 @@ def Fits (φ : I → I) (s : I → Socket K)  := Q i s F φ i = V s i swap
 namespace Window
 variable {«k» : I → ℕ}
 open Map (embedDart)
-section
 variable {n } («w» : Window b n)
 def Inside (s : Dart w.V → Socket K)  :=
   ∀ d ∉ Set.range w.stub , s F w.G.flip d = V s d swap
@@ -85,7 +82,6 @@ theorem flip_out {d } : d ∉ Set.range w.stub →
     w.G.flip d ∉ Set.range w.stub :=
   fun hd mk s h => hd mk s by
       simpa [w.fixed] using congrArg w.G.flip h
-end
 
 /-- Type of stubs, given family of window arities. -/
 abbrev Stubs («k» : I → ℕ) := (i : I) × Fin F «k» i
@@ -181,8 +177,6 @@ open Classical in
 /-- Regroup whole windows. -/
 def pack (m : Multiset <| Vert «w»)  :=
   (m.filter ν r leader «w» r.1 = r).map Sigma.fst
-
-section
 open Classical
 theorem count_pack m t :
     (pack «w» m).count t = m.count G leader «w» t := by
@@ -233,7 +227,6 @@ theorem flat_pack {m } : Bal G sock «w» edge m → X pack «w» m bind F rows 
   rintro ⟨t,v⟩
   rw [count_flat, count_pack]
   exact auxLemma h ..
-end
 
 /-! ### Presenting a family -/
 
@@ -394,8 +387,6 @@ theorem Valid.terms {L} {m : Multiset (L : Knit b D).«R»} : L.Valid x m → L.
   obtain ⟨v,hv,hu⟩ := (h.sound rfl hm).2.each i
   use ⟨μ a c Subtype.ext <| hu a a.2 |>.trans X hu c c.2 symm⟩
   exact .intro mk v hv
-
-section
 variable (m : Multiset «X»)
 theorem terms_bind f :
     L.terms F m.bind f = (m.map (L.terms <| f ·)).sum := by
@@ -412,7 +403,6 @@ theorem mass_bind q (m : Multiset «X») f :
 theorem cost_bind f :
     L.cost F m.bind f = (m.map (L.cost <| f ·)).sum := by
   simp [cost, Multiset.map_bind, Multiset.sum_bind]
-end
 
 theorem card_le_mass {q } (hq : OVal q) m : m.card ≤ L.mass q m := by
   unfold mass

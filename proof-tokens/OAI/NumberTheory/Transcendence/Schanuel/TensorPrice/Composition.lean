@@ -7,13 +7,11 @@ import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Duality
 This file proves the general purchase rule `splice`,
 and develops properties of transactions preparing for separation.
 -/
-
-noncomputable section
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorPrice
 open Tensor
-open scoped Classical
-open Filter Topology
-open scoped Pointwise
+  Classical
+open Filter 
+  Pointwise
 variable {K «S» I} [Field K]
   {A «B» «C» : Alpha K «S»} {r m} {x : Obj K «S»}
 def Rate (A : Alpha K «S») (m : ℕ) (x : Obj K «S») (r : ℝ)  :=

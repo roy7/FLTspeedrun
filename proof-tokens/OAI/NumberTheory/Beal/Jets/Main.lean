@@ -6,12 +6,11 @@ noncomputable section
 
 namespace OAI.NumberTheory.Beal.Jets.Build
 section
-open Cone ProbeCalculus Profile Filter
-variable {ι «u»} {«L» : Series «u»} {I}
-  {p} {b : Budget p}
-  {A «X» Y : ι → Type} [Q i Finite F A i] [Q i Nonempty F A i]
-variable [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
-variable [Q i Finite F Y i] [Q i AddCommGroup F Y i]
+open Cone ProbeCalculus  Filter
+variable {ι «u»} {«L» : Series «u»} {I p} {b : Budget p}
+  { «X» Y : ι → Type}  
+  [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
+  [Q i Finite F Y i] [Q i AddCommGroup F Y i]
 structure Tracks («P» : Strip b → BProbe «L» I «X»)  where
   ceil {t g} : g.Ceil t → V «P» g Ceil t
   sup {f g h} : (Q r OVal r → h r = max F f r F g r) → «P» h = «P» f ⊔ «P» g
@@ -90,7 +89,7 @@ lemma energy_strip (ha : OVal a) {g : Strip b} {«E» E' }
 
 namespace Project
 variable [Z.WindowLaws]
-variable {I «S»}
+  {I «S»}
   {Y : Z.ι → Type} [Q j CommRing F Y j] [Q j Finite F Y j]
   {q : Q j S.X F Z.R j →+ Y j} («P» : Project «Z» b a «S» q)
 lemma tracks_win (ha : OVal a) {«F» : Strip b → BProbe ..}
@@ -194,10 +193,10 @@ end
 
 open OAI.NumberTheory.Transcendence.Arith Cone ProbeCalculus Profile Filter
   OAI.NumberTheory.ABC.Witt
-variable {«K» : Type} [Field «K»] [NumberField «K»]
-  {v : FinPlace «K»} {κ : ℝ}
-variable («Z» : ScaledModel v κ) [Z.WindowLaws] (hκ : OVal κ) (b : Budget v.resPrime)
-  {«k» s : ℕ}
+variable {«K» } [Field «K»] [NumberField «K»]
+  {v : FinPlace «K»} {κ }
+  («Z» : ScaledModel v κ) [Z.WindowLaws] (hκ : OVal κ) (b : Budget v.resPrime)
+  {«k» s }
 section
 local notation "p" => v.resPrime.val
 lemma enough : s ≤ b.shifts → p^s * b.energy ≤ b.n * Real.log p := by
@@ -304,7 +303,7 @@ end
 section
 local notation "p" => v.resPrime.val
 variable {I} {Ω : World Z.series}
-variable {D t}
+  {D t}
 omit [Z.WindowLaws] in
 lemma small_int i (z : ℤ) : V Z.lab i av z < 1 ↔ T z F ZMod p = 0 := by
   rw [← map_intCast Z.emb, Z.av_emb, ← v.norm_embedding, map_intCast,
@@ -336,8 +335,6 @@ lemma final_eq «k» j (x : ℕ) :
       T p W «T» «Z» u «k» j ^«k» * T x W «T» «Z» u «k» j := by
   rw [W.map_final, W.p_pow_final Red.cast_self, mul_comm]
   simpa using map_nsmul (W.final («p» := p) ) x T 1 Res Red
-
-include hκ
 
 section
 variable (hD : Period v.resPrime D) {g }
@@ -429,8 +426,8 @@ open Over
 def mainProbe I (g : Strip b) : BProbe Z.series I <| «X» «Z» b :=
   Finset.univ.sup ν i base «Z» hκ b I g |>.pull k proj i
 
-variable {«Z» b hκ} {I «J» : Sector} {Ω : World Z.series} {g : Strip b}
-  {x y : Ω.Val G «X» «Z» b}
+variable {«Z» b hκ I «J» } {Ω : World Z.series} {g }
+  {x y }
 local notation "L" => mainProbe «Z» hκ b
 local notation "ΣK" "B" => base «Z» hκ b
 local notation "K" => deep «Z» hκ b le_rfl

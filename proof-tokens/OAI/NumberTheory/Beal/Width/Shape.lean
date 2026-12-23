@@ -4,12 +4,9 @@ import OAI.NumberTheory.Beal.Packet
 noncomputable section
 namespace OAI.NumberTheory.Beal.Width
 open NumberField Module OAI.NumberTheory.Transcendence.Arith Real Matrix Filter
-open scoped BigOperators
+  BigOperators
 /-! ### Projecting the candidate set -/
-
-section Project
-open scoped Classical
-section
+open  Classical
 variable {«X» Y : Type} [Fintype «X»] [Nonempty «X»] [Fintype Y]
 def miss (p : «X» → Y) (y : Y) : ℝ := @ite _ (y ∈ Set.range p) F Classical.propDecidable _ 0 1
 
@@ -61,7 +58,6 @@ theorem exists_pair [AddCommGroup Y] {p : «X» → Y} (h : 𝔼 y, miss p y < 1
       Fintype.expect_equiv F Equiv.addLeft z (miss p <| z + ·) _ k rfl]
     exact add_lt_add h h |>.trans_eq <| add_halves _ : 𝔼 y, B Res miss G miss p y < 1)
   grind [miss]
-end
 
 theorem matrix_project {«X» «F» } [Fintype «X»] [Nonempty «X»] [Field «F»] [Fintype «F»]
     {q d } (v : «X» → Fin q → «F») : Function.Injective v → ∃ «M» : Matrix F Fin d ..,
@@ -97,14 +93,12 @@ theorem matrix_project {«X» «F» } [Fintype «X»] [Nonempty «X»] [Field «
     simpa [mulVec,dotProduct,«T»] using div_mul_cancel₀ _ <| sub_ne_zero.mpr hj: «T» *ᵥ
         (v z - v x) =
       y)]
-end Project
 
 /-! ### Auxiliary prime -/
 
 variable {K : Type} [Field K] [NumberField K]
 local notation "L" => finrank ℚ K
 local notation "ΣK" => K →+* ℂ
-section
 /-- Residue field. -/
 def «Res» (v : FinPlace K)  := 𝓞 K ⧸ v.asIdeal
 
@@ -118,9 +112,6 @@ def red : 𝓞 K →+* «Res» v := Ideal.Quotient.mk v.asIdeal
 theorem red_surjective : Function.Surjective <| red v := Ideal.Quotient.mk_surjective
 theorem red_eq_zero {x } : red v x = 0 ↔ x ∈ v.asIdeal := Ideal.Quotient.eq_zero_iff_mem
 end «Res»
-end
-
-section
 variable (v : FinPlace K)
 /-- Width at the auxiliary prime. -/
 def start := log w Fintype.card «Res» v / M 2 L
@@ -128,7 +119,6 @@ theorem start_pow : exp F start v ^ M 2 L = Fintype.card F «Res» v := by
   have he : OVal L := Module.finrank_pos
   rw [← exp_nat_mul, Nat.cast_mul, Nat.cast_ofNat, start, mul_div_cancel₀ _ <| by positivity,
     exp_log <| by positivity]
-end
 
 theorem choose_prime {D : ℕ} (hD : OVal D) {«P» : ℝ → Prop} (h : tail t atTop «P» t) :
     E v T D F 𝓞 K ∉ v.asIdeal ∧ «P» w exp start v := by
@@ -250,8 +240,6 @@ theorem exists_candidates {D: ℕ} (hD: OVal D) {«B» «L» ε}: Z «B» → Z 
       ν x hsmall _ x.2,
       ν x X power_bound hB G hsmall _ x.2 trans
         <| add_le_add_left G hms _ x.2 _ |>.trans he⟩
-
-section
 variable {v : FinPlace K} {«B» «L» «W» «C» d}
 theorem Candidates.repeatBlock (s : Candidates v «B» «L» «W» «C» q d)
     (hL: 1 ≤ «L») {m } (hm : OVal m) : Nonempty <| Candidates v «B» «L» «W» «C» M m q <| m * d := by
@@ -326,7 +314,6 @@ theorem Candidates.encode: Candidates v «B» «L» «W» «C» q d → Z «B» 
   use «T», f, hf, hsmall, (Finset.expect_le_expect μ y _ hpow y).trans J
   rw [← Finset.expect_mul, Finset.expect_add_distrib, Fintype.expect_const, ← Finset.mul_expect]
   gcongr
-end
 
 /-! ### Shape and existence -/
 

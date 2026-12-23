@@ -4,7 +4,7 @@ import OAI.NumberTheory.Transcendence.Schanuel.CAT.Basic
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Schanuel.Cube
 open Finset CAT
-open scoped Classical BigOperators RealInnerProductSpace unitInterval
+  Classical BigOperators RealInnerProductSpace unitInterval
 variable {ι} [Fintype ι]
 structure Frame (v : ι → Vec) r b t («X» : Type) [MetricSpace «X»] where
   m : ℕ
@@ -24,7 +24,7 @@ include D in
 def tol_pos := r.hpos.trans_le D.tol
 lemma m_pos : OVal D.m := by grind [D.twice, N_pos]
 section
-variable (v : ι → Vec) (i : ι) (t : ℝ)
+variable (v ) (i : ι) (t : ℝ)
 def reach := ‖v i‖ + t * extent v + t*t
 def err := t * (reach v i t + reach v i t) + t * extent v^2
 end
@@ -217,7 +217,7 @@ lemma bill_avg : 𝔼 x ∈ grid ι D.m, D.bill x ≤ billBound v t := by
   exact add_le_add (sum_le_sum μ _ _ D.loss_avg _)
     <| sum_le_sum μ _ _ sum_le_sum μ _ _ D.pair_avg ..
 
-variable (v : ι → Vec)
+variable (v )
 @[fun_prop] lemma continuous_billBound : Continuous <| billBound v := by
   unfold billBound pairBound lossBound err reach
   fun_prop
@@ -241,8 +241,6 @@ dyadic means over cubes of translates; to get the needed coupling under
 translations, the means can be taken recursively by averaging the two
 submeans for offsets even and odd on one axis.
 -/
-
-section Regularize
 variable {«X»} [MetricSpace «X»] [Space «X»]
 abbrev Mesh (ι «X» : Type) := (ι → ℕ) → «X»
 def mid (f g : Mesh ι «X») : Mesh ι «X» := ν x chord F f x F g x halfTime
@@ -280,11 +278,7 @@ lemma descent {l } (hl : E «k» l = eK «k») («P» : (ι → ℕ) → Prop) (
       simp [e, step_of_ne e]
     simpa using go univ
 
-end Regularize
-
 /-! ### Constructing frames given anchor data -/
-
-section Setup
 variable {«X» : Type} [MetricSpace «X»] {r b v}
 section
 variable (v : ι → Vec)

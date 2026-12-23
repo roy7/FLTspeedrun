@@ -7,15 +7,14 @@ import OAI.NumberTheory.Beal.Packet.Laws
 noncomputable section
 namespace OAI.NumberTheory.Beal.WindowPrice.Mux
 open Cone Sensor Real Finset OAI.NumberTheory.Transcendence.Arith
-open scoped BigOperators
-variable {K «X» «J» D : Type} [Field K] [NumberField K]
-variable {A : Env «X»} {N} («P» : Mux K A «J» D N)
+  BigOperators
+variable {K «X» «J» D } [Field K] [NumberField K]
+  {A : Env «X»} {N} («P» : Mux K A «J» D N)
 /-! ## Bounding the root mean square of the slot noise -/
 
 section
-open scoped Classical
+open  Classical
 variable [Finite «X»]
-section
 variable (σ : K →+* ℂ)
 /-- Log radius of all noises in a slot. -/
 def rad (i : D) (j : Fin <| u N)  :=
@@ -23,12 +22,10 @@ def rad (i : D) (j : Fin <| u N)  :=
 
 def radius i (t : P.Term i)  :=
   P.rad σ i t.1 + if t.2.isSome then 0 else P.win i |>.tau
-end
 
 def partsBound (c : Cut) : ℝ := if c.J = c.I then 1 else 3
 
 local instance : Fintype «X» := Fintype.ofFinite «X»
-section
 variable («w» : Win K A)
 def moment (σ : K →+* ℂ) := 𝔼 x, ‖σ <| w.x x / w.d‖ ^ 2
 def mass σ :=
@@ -44,12 +41,10 @@ lemma mean_mass : 𝔼 σ, mass «w» σ = 1 := by
       <| expect_nonneg μ _ _ expect_nonneg μ _ _ sq_nonneg _
   change «E» * (exp <| 2 * cap F log «E» 2)⁻¹ = 1
   rw [mul_div_cancel₀ _ <| by norm_num, exp_log h, mul_inv_cancel₀ h.ne']
-end
 
 variable [Nonempty «X»] [Fintype «J»] [Fintype D] {b} [idx : Fintype F P.Assign b]
-
-variable {«F»} [Field «F»] [CharZero «F»] [IsAlgClosed «F»]
-variable (e : K →+* «F»)
+  {«F»} [Field «F»] [CharZero «F»] [IsAlgClosed «F»]
+  (e : K →+* «F»)
 
 lemma rms_rig h «T» : P.rig e h «T» true b |>.RMS e P.radius := by
   refine ⟨μ σ i mass F P.win i σ, J, ν i mean_mass _ |>.le⟩
@@ -139,7 +134,7 @@ variable [Finite «X»]
 def offset κ α σ :=
   S i P.weight i * S j prob F P.base i j * P.beta κ α σ i j
 
-open Filter Topology
+open Filter 
 lemma payable {«V» } (hc : P.Covered «V»)
     {κ } (hk : OVal κ) {g : FinPlace K → ℝ} {a }
     (h : Q α ∑ v ∈ «V», v.place.weight * (g v + P.dues κ v) ≤

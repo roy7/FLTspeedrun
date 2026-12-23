@@ -6,7 +6,7 @@ noncomputable section
 namespace OAI.NumberTheory.Transcendence.Schanuel.Cube
 section
 open Tensor TensorPrice Set Filter Topology
-open scoped Classical
+  Classical
 variable {K «S»} [Field K]
 /-- Planar and minimal among such. -/
 structure Base (H : Price K Plane)  where
@@ -36,8 +36,6 @@ lemma minimal {D : Set <| Price K «S»} : IsCompact D → D.Nonempty → ∃ p 
 lemma base (ex : ∃ H : Price K Plane, H.d = dist) : ∃ H : Price K Plane, Base H :=
   let receipt H h m := minimal F Geodesic.proper.isCompact_preimage isCompact_singleton ex
   receipt H h m
-
-section
 variable {p : Price K Plane}
 lemma Homog.place (h : Homog p) {t } (ht : Z t)
     (v : «S» → Plane) x : p.pull (t • v ·) x = t * p.pull v x := by
@@ -53,9 +51,6 @@ lemma zoom_d (h : p.d = dist) {t } (ht : OVal t) :
   funext
   rw [zoom, Price.d_scale, Price.d_pull, h, dist_smul₀, Real.norm_of_nonneg ht.le,
     inv_mul_cancel_left₀ ht.ne']
-end
-
-section
 variable {p : Price K Plane}
 lemma convex (h : p.d = dist) (f g : «S» → Plane) {t } (ht : t ∈ Icc 0 1) x :
     p.pull (ν i C 1 t • f i + t • g i) x ≤
@@ -87,7 +82,6 @@ lemma Base.homog (h : Base p) : Homog p :=
     rw [Price.pull_apply, Obj.map_map, show (t⁻¹ • ·) ∘ (t • ·) = id from
       funext k inv_smul_smul₀ ht.ne' _, Obj.map_id] at g
     exact inv_mul_eq_iff_eq_mul₀ ht.ne' |>.mp g.symm : Homog p)
-end
 
 /-! ### Finite test for minimality -/
 
@@ -141,13 +135,11 @@ lemma compactness {H } (h : Base H) tgt :
 /-! ### Reduction to certified placement -/
 
 variable {ι «B»}
-section
 variable (d : Device K ι «B») («k» : «S» → ι)
 abbrev Device.reindex :=
   { d with tile := (d.tile · ∘ «k») }
 lemma Device.place_map i «T» :
     d.place i G Obj.map «k» «T» = V d.reindex «k» place i «T» := Obj.map_map ..
-end
 lemma Good.reindex {H } {«w» : Outline H}
     {v «k» «T» } {L : Finset <| Obj K «S»}
     {L' } {d : Device K ι w.B} (g : Good «w» v G Obj.map «k» «T» L' d)
@@ -239,9 +231,8 @@ repetition.
 Also here: preparation of the neighborhood and device.
 -/
 
-open Tensor TensorPrice Finset Filter Topology
-open scoped Classical
-variable {K ι} [Field K] [Fintype ι] (r b : Batch)
+open  TensorPrice Finset Filter Topology
+variable {K ι} [Field K] [Fintype ι] (r b )
 /-- Surface scale. -/
 def «J» (ι : Type) [Fintype ι] r b := N r b ^ C F Fintype.card ι 1
 

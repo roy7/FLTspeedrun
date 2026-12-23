@@ -5,8 +5,7 @@ import OAI.NumberTheory.Beal.PrimeEstimate.ErrorTerm
 noncomputable section
 namespace OAI.NumberTheory.Beal.NeutralSubstitution
 open Real Filter
-open scoped Topology
-section
+  Topology
 section
 variable (I D : Band)
 /-- Denominator primes. -/
@@ -15,7 +14,6 @@ def denominators :=
 
 /-- Sum of logs of denominator primes. -/
 def denLog := ∑ p ∈ denominators I D, log p.val
-end
 
 variable {I D p}
 

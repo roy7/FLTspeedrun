@@ -4,9 +4,7 @@ import OAI.NumberTheory.Beal.PowerPrice.Penalty
 noncomputable section
 namespace OAI.NumberTheory.Beal.PowerPrice
 open Real Finset
-open scoped BigOperators RealInnerProductSpace
-
-open Gauss
+  BigOperators RealInnerProductSpace
 variable {K A «X» «S» : Type} {ι : «S» → Type} [Field K] [Field A]
 def Rig.RMS [Q s Fintype <| ι s] [NumberField K] [Fintype «X»]
     («R» : Rig A «X» ι) (e : K →+* A) (ρ : (K →+* ℂ) → Q s ι s → ℝ)  :=
@@ -97,15 +95,12 @@ lemma average [Fintype «X»] s {«B» } : OVal b → OVal m s → (S i exp M 2 
     (mul_le_mul_of_nonneg_left h <| by positivity) hb.le
   field_simp
 end Single
-
-section
 variable («Q» : Q s ι s → ℝ)
 /-- Weights in the initial rig. -/
 def wt b s i := «Q» s i / b
 /-- How the weight numerators shift with the torus radii. -/
 def shift κ α (ρ : Q s ι s → ℝ) s i :=
   «Q» s i + κ * B α G ρ s i
-end
 
 /-- Construct admissible torus bounds for the cancellation product formula step. -/
 lemma arch_exists [NumberField K] [Fintype «S»] [Fintype «X»] [Nonempty «X»]

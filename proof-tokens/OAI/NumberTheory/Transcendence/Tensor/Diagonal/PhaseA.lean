@@ -300,7 +300,7 @@ variable {s : Scale}
 abbrev «p» := 10^1300
 abbrev z := peak + 10^10
 section
-variable (s : Scale)
+variable (s )
 theorem arity_bound : s.arity ≤ s.B z := by diag_bound s [s.header_len]
 theorem total : ∑ _ : s.pid, s.arity ≤ s.N * s.B z := by
   simp

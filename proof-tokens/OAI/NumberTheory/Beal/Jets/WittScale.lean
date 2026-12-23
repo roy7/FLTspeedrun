@@ -4,16 +4,16 @@ import OAI.NumberTheory.Beal.Jets.LateGhost
 import OAI.NumberTheory.Beal.ScaledModel.Padic
 import OAI.NumberTheory.Transcendence.Arith.Local.Basic
 
-noncomputable section
+
 
 namespace OAI.NumberTheory.Beal.ScaledModel
 section
-open OAI.NumberTheory.Transcendence.Arith Cone ProbeCalculus Profile Filter MeasureTheory
-open OAI.NumberTheory.ABC.Witt
+open OAI.NumberTheory.Transcendence.Arith Cone ProbeCalculus Profile  MeasureTheory
+  OAI.NumberTheory.ABC.Witt
 variable {K} [Field K] [NumberField K] {v : FinPlace K} {κ}
-variable {«Z» : ScaledModel v κ} [WindowLaws «Z»] {Ω : World Z.series}
-variable {c a f}
-variable {p : ℕ} [Fact p.Prime] {m n}
+  {«Z» : ScaledModel v κ} [WindowLaws «Z»] {Ω : World Z.series}
+  {c a f}
+  {p : ℕ} [Fact p.Prime] {m n}
 lemma view_cap_of_integrable {«S»} : Radial a f → Integrable (f · - a) logHaar →
     (Z.view c «S» a f).«cap» F up a =
       Asymptotic.const Z.U (Nat.card S.D * c.J.mass * ∫ r, f r - a ∂logHaar) := by
@@ -76,9 +76,9 @@ lemma has_view_ghost {x} (hx : Ω.Has (Z.view c G W.shape p u n a (f <| (p^n : )
 end
 
 open OAI.NumberTheory.Transcendence.Arith Cone ProbeCalculus Profile Filter
-open OAI.NumberTheory.ABC.Witt Jets
+  OAI.NumberTheory.ABC.Witt Jets
 variable {K} [Field K] [NumberField K] {v : FinPlace K} {κ}
-variable (L : ScaledModel v κ)
+  (L : ScaledModel v κ)
 local notation "p" => v.resPrime.val
 variable {x}
 /-- A fixed-precision section lifts its valuation from a single lab element. -/
@@ -97,10 +97,9 @@ lemma val_sec m : ‖x‖ ≤ 1 → x ≠ 0 → L.Val G L.sec m x (κ * -Real.lo
   rw [L.av_cp, Real.log_rpow <| norm_pos_iff.mpr h, mul_assoc, mul_neg]
 
 variable {L} [WindowLaws L]
-variable {c a f}
-variable {n : ℕ} {Ω : World L.series}
-
-variable (hf : Radial a f)
+  {c a f}
+  {n : ℕ} {Ω : World L.series}
+  (hf : Radial a f)
 include hf
 lemma has_view_witt_kernel (he : Q r OVal r → r * C F f r a ≤ κ * (Real.log p / p^n))
     {z} (hz : Ω.Has T w Probe.tap up a W Probe L.series c.I _ z)

@@ -46,8 +46,8 @@ end OAI.NumberTheory.Beal.PowerPrice.Rig
 
 namespace OAI.NumberTheory.Beal.PowerPrice
 section
-open Gauss Cone OAI.NumberTheory.Transcendence.Arith Finset
-open scoped BigOperators
+open Gauss Cone  Finset
+  BigOperators
 variable {K A «X» «S» «B»} {ι : «S» → Type} [Field A] [Field «B»]
 lemma charges_mono m α {b ε } (hb : OVal b) (hε : Z ε) (s : «S») :
     Monotone <| charges m α b ε s := names _ _ h mul_le_mul_of_nonneg_left W pen_mono _ hb h hε
@@ -57,7 +57,7 @@ variable [Fintype «S»] [Q s Fintype F ι s] («R» : Rig A «X» ι)
 section Finite
 variable [Finite «X»] [Nonempty «X»]
   {a : Arena A «B»} {p} (ha : a.Generic p)
-variable («w»)
+  («w»)
 def bid (a: Arena A «B») (p: PriceAt «B») («w»: Q s ι s → ℝ):= R.trial.price a p <| extend «X» «w» 0
 
 include ha
@@ -155,13 +155,13 @@ lemma empirical [Costs] [Fintype «X»] [Nonempty «X»] (h : P.Valid)
 end Rig
 end
 
-open Gauss Cone OAI.NumberTheory.Transcendence.Arith Finset Asymptotic Filter Topology
-open scoped BigOperators
+open Gauss Cone  Finset Asymptotic Filter Topology
+  BigOperators
 variable {K A «S»} [Field K] [NumberField K] [Field A]
   {e : K →+* A} {«P» : System e} («Z» : Zoom «P»)
   {ι : «S» → Type} [Fintype «S»] [Q s Fintype F ι s]
   {«X» : ℕ → Type} («R» : Q n Rig A F «X» n ι) [Q n Nonempty F «X» n]
-variable («Q»)
+  («Q»)
 section
 variable [Q n Finite F «X» n]
 def frozen  := «mk» Z.U ν j V «R» F Z.b j cold «P» <| wt «Q» <| Z.b j

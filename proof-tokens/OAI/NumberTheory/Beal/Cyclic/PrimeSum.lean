@@ -3,22 +3,16 @@ import OAI.NumberTheory.Primes
 import FLT.Terms
 noncomputable section
 namespace OAI.NumberTheory.Beal.Cyclic
-section
 
 namespace Shape
-section
 variable {K } [Field K]
 /-- Fourth roots used in the square construction. -/
 def Root («w» : K)  := «w»^2 = -1
 def row («w» z : K) : Fin 2 → K := ![1 - z, «w» + «w»*z]
-end
 
 /-- Log norm of a flag for the two signs of z². -/
 def weightLog (short : Bool)  := if short then 0 else Real.log 2 / 2
 end Shape
-end
-
-section
 open Real
 abbrev Qbar := AlgebraicClosure ℚ
 def primeSum (g : Nat.Primes → ℝ)  := ∑ᶠ p , g p * log p.val
@@ -27,8 +21,6 @@ def primeSum (g : Nat.Primes → ℝ)  := ∑ᶠ p , g p * log p.val
 −2γ − 2 log (2π) < −4.65. -/
 def budget (q : ℝ)  := 2 * log q + 2 * (q / C q 1 * log q - log C q 1) - 4.65
 abbrev LocalPred := (p : Nat.Primes) → ℝ → PadicAlgCl p.val → ℝ → Prop
-
-open Shape
 /-- A pair of conjugate local tests on the primitive rational ratio X/Y. -/
 def Global («Local» : LocalPred)  :=
   ∀ («X» Y : ℤ) q A g,
@@ -38,11 +30,10 @@ def Global («Local» : LocalPred)  :=
       ∀ r : PadicAlgCl p.val, r^2 = «X» / Y →
         ∃ a b, «Local» p q r a ∧ «Local» p q (-r) b ∧ 2 * g p ≤ a + b) →
     9 ≤ A → primeSum g ≤ A + log 2 + max 0 (log 4.001 + budget q)
-end
 
 /-! Convenience lemmas for prime sums and valuations. -/
 
-open Real Function
+open Real 
 structure HasPrimeSum (f : Nat.Primes → ℝ) x  where
   fin : f.HasFiniteSupport
   eq : primeSum f = x

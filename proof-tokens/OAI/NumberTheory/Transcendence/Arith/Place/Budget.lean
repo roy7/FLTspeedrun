@@ -9,8 +9,7 @@ finitely many places it is at most one, with equality for nonzero tuples.
 
 noncomputable section
 
-open NumberField Function Filter
-open scoped Classical
+open   Filter
 namespace OAI.NumberTheory.Transcendence.Arith
 variable {K : Type*} [Field K] [NumberField K] {ι : Type*}
 namespace Place

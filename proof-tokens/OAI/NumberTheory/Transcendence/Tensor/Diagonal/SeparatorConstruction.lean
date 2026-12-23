@@ -22,12 +22,10 @@ open Function Finset
 section
 abbrev Trial := Fin 1024
 
-variable {«M» : ℕ}
+variable {«M» }
 def Hit (fallback : Fin «M») («k» : Trial) (d : ℕ) (x : Fin «M») (below mass : ℕ)  :=
   (d = 0 → x = fallback) ∧
   (d ≠ 0 → 1024 * below ≤ k.val * d ∧ k.val * d < 1024 * B below mass)
-
-section histogram
 variable («w» : Fin «M» → ℕ)
 def below (x : Fin «M»)  := S j if j < x then «w» j else 0
 theorem below_plus x : below «w» x + «w» x = S j if j ≤ x then «w» j else 0 := by
@@ -80,7 +78,6 @@ theorem heavy_quantile i x : S j «w» j < 1024 * «w» x → E «k» x = quanti
   have k1 : «k»*d ≤ localVal := Nat.div_mul_le_self ..
   have k2  := Nat.div_lt_iff_lt_mul hd |>.mp <| Nat.lt_succ_self «k»
   grind
-end histogram
 
 def Pick (i : Fin «M») (q : Trial → Fin «M») («P» : Trial → Prop) (x : Fin «M»)  :=
   (Q «k» ¬«P» «k») ∧ x = i ∨
@@ -98,9 +95,8 @@ theorem pick i (q : Trial → Fin «M») «P» : ∃! x, Pick i q «P» x := by
 /-- Greater load, then lower name first. -/
 abbrev Before (i j : Fin «M») (h h' : ℕ) := h' < h ∨ h = h' ∧ i < j
 
-variable {«V» : Type} [Fintype «V»] («G» : Map «V») (p : «V» → Fin «M») («Q»)
+variable {«V» } [Fintype «V»] («G» ) (p : «V» → Fin «M») («Q»)
 def targets (i : Fin «M») : Trial → Fin «M» := quantile W wt «G» p i i
-section
 variable (f : Fin «M» → Fin «M»)
 def Ok (i j : Fin «M»)  :=
   Before j i (load «G» p «Q» j) (load «G» p «Q» i) ∧ f j = j ∧
@@ -108,7 +104,6 @@ def Ok (i j : Fin «M»)  :=
 
 def Rule :=
   Q i Pick i W targets «G» p i (Ok «G» p «Q» f i <| targets «G» p i ·) <| f i
-end
 theorem rule : ∃! f, Rule «G» p «Q» f := by
   cases isEmpty_or_nonempty <| Fin «M»
   use id, isEmptyElim, μ _ _ funext isEmptyElim
@@ -134,8 +129,8 @@ theorem rule : ∃! f, Rule «G» p «Q» f := by
   grind
   exact pick .. |>.unique F hg i <| hF ..
 
-variable {«G» p «Q»} {f : Fin «M» → Fin «M»}
-variable (h : Rule «G» p «Q» f)
+variable {«G» p «Q» f }
+  (h : Rule «G» p «Q» f)
 include h
 theorem Rule.light i j : f i = i → f j = j → (Before j i (load «G» p «Q» j)
     <| load «G» p «Q» i) → 1024 * «Q» * wt «G» p i j ≤ load «G» p «Q» i :=
@@ -206,7 +201,7 @@ theorem masked («G» : Map «V») (p : «V» → Fin «M») (L : «V» → A) i
   next h => rw [G.induce_flip_of_pos _ _ h]
   next h => rw [G.induce_flip_of_neg _ _ h]
 
-variable {«G» : Map «V»} {n p : «V» → Fin «M»}
+variable {«G» } {n p : «V» → Fin «M»}
 theorem fiberRoot (hn : Injective n) (hp : Led «G» n p) i : {v // p v = i} → ∃! y : {v // p v
     = i}, decide (n y = p y) = true :=
   by
@@ -343,15 +338,13 @@ rule.
 -/
 
 namespace Round
-variable {«M» : ℕ}
+variable {«M» }
 /-- Next key, volume, degree and quantiles. -/
 abbrev Header «M» := Fin «M» × Fin u «M» × Fin u M 4 «M» × (Trial → Fin «M»)
-section
 variable (a : Header «M»)
 def volOf := a.2.1.val
 def degOf := a.2.2.1.val
 def targetsOf := a.2.2.2
-end
 def loadOf «Q» (a : Header «M») := «Q» * degOf a + volOf a
 
 /-- None: degree. Others respectively: strictly below the quantile; equal;
@@ -361,7 +354,7 @@ abbrev DartStat := Option <| Trial ⊕ Trial ⊕ Trial
 /-- None: volume. -/
 abbrev Stat := Option DartStat
 section
-variable («k» : Trial)
+variable («k» )
 abbrev less : DartStat := some <| .inl «k»
 abbrev mass : DartStat := some <| .inr <| .inl «k»
 abbrev eligible : DartStat := some <| .inr <| .inr «k»
@@ -398,8 +391,7 @@ def system («M» «Q» : ℕ) : Block.System «M» 4 F Header «M» Stat where
       exact show 4 = ∑ _t : Port, 1 by simp  ▸ sum_le_sum μ t _ by split <;> omega
   check := Check «Q»
 
-variable {«V» : Type} [Fintype «V»] («G» : Map «V») (p : «V» → Fin «M») («Q» : ℕ)
-  (h : Fin «M» → Header «M»)
+variable {«V» } [Fintype «V»] («G» ) (p : «V» → Fin «M») («Q» h )
 
 abbrev total := Block.tot G system «M» «Q» «G» p <| h ∘ p
 theorem totalVol i : total «G» p «Q» h i none = vol p i := rfl

@@ -1,12 +1,12 @@
 -- Omitted unused declarations for ShortFLT, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Cone.PriceModel
 import OAI.NumberTheory.Transcendence.Arith.Place.Value
-section
+
 namespace OAI.NumberTheory.Beal
 noncomputable section
 open Cone Filter
 namespace LocalModel
-open scoped Classical
+open  Classical
 /-- Inner stage; the finite set will allow approximation sequences, not just constants. -/
 def ι («B» : Type)  := ℕ × Finset (ℕ → «B»)
 
@@ -51,7 +51,7 @@ attribute [instance] LocalModel.commRing LocalModel.finite
 namespace LocalModel
 variable {«B»} [Field «B»] [CharZero «B»] {p}
   (L : LocalModel «B» p) {i x y}
-open scoped Classical
+open  Classical
 theorem mem_O_of_isIntegral (hx : IsIntegral ℤ x) : x ∈ L.O :=
   L.mem_O_of_alg
     G OAI.NumberTheory.Transcendence.Arith.abv_le_one_of_isIntegral L.ultra hx
@@ -81,7 +81,6 @@ def red i (x : «B»)  :=
   if h : x ∈ L.S i then L.π i ⟨x, h⟩ else 0
 theorem red_of_mem hx : L.red i x = L.π i mk x hx := dite_eq_left hx
 @[simp] theorem red_coe (x : L.S i) : L.red i x = L.π i x := L.red_of_mem x.property
-section
 variable (hx : x ∈ L.S i) (hy : y ∈ L.S i)
 include hx hy in
 theorem red_eq_iff :
@@ -108,7 +107,6 @@ include hx hy in
 theorem red_sub : L.red i C x y = L.red i x - L.red i y := by
   rw [L.red_of_mem _, L.red_of_mem hx, L.red_of_mem hy]
   exact map_sub F L.π i ⟨x, hx⟩ mk y hy
-end
 
 theorem red_pow (hx : x ∈ L.S i) n : L.red i (x ^ n) = L.red i x ^ n := by
   rw [L.red_of_mem _, L.red_of_mem hx]

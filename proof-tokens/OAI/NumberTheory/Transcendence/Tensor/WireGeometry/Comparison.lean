@@ -46,8 +46,6 @@ class Realizable «F»  where
       I → «X»),
       «Local» «F» T dist F Distance «X» ∧ (R x y dist F f x F f y = d x y) ∧
       ∀ x y : «X», Local t G Icc 0 1 E z Between dist x y z t
-
-variable [Fintype I] [Nonempty I]
 /-- In a Busemann space with fractions, they trace out geodesics. -/
 theorem geodesic_of_fraction {«X» : Type} [MetricSpace «X»] : SectorBusemann «X» → (∀ x y :
     «X», Local t G Icc 0 1 E z SectorFraction x y z t) → IsGeodesic «X» :=
@@ -96,8 +94,6 @@ variable {«F»}
 def HasPlane («F» : Family)  := «Local» «F» T dist F Distance G EuclideanSpace ℝ F Fin 2
 
 /-! ## Sector geometry -/
-
-section Linear
 variable {«E» : Type} [NormedAddCommGroup «E»]
 theorem Local.shifted [NormedSpace ℝ «E»]: «Local» «F» T dist F Distance «E» →
     ShiftedCrossingCost «E»:= by
@@ -117,8 +113,6 @@ theorem isometry_of_dim {E' : Type} [NormedAddCommGroup E'] [InnerProductSpace �
   obtain ⟨f, hf⟩ := finrank_le_iff_exists_linearMap.mp h
   exact ⟨f.range.subtypeₗᵢ.comp (stdOrthonormalBasis .. |>.equiv Res stdOrthonormalBasis
     <| finCongr V LinearMap.finrank_range_of_inj hf symm).toLinearIsometry⟩
-
-end Linear
 
 /-- Two consequences of realizing the lengths in a Euclidean sector. -/
 structure SectorLaws «F» a c d (D : ℝ → ℝ)  where
@@ -223,7 +217,7 @@ variable {I} [Fintype I] [Nonempty I] {d : Distance I}
 def Tight («F» : Family) (o x y : I) (d : Distance I)  :=
   Q e F.good e → e ≤ d → e o = d o → e x y = d x y → e = d
 
-variable {o x y : I}
+variable {o x y }
 /-- Tightness plus a saturated triangle forces exact radial scaling. -/
 theorem Tight.scaling (htg : Tight «F» o x y d) (hs : d o x + d o y = d x y)
     (h : «Local» «F» T dist F Distance «X») {p : I → «X»} (hp : R i j dist F p i F p j = d i j)

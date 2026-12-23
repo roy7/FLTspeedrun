@@ -11,8 +11,6 @@ is unique liftability, which simplifies annotation by deterministic certificates
 We apply this in particular to "decks": knits with an extra layer of
 numerical states.
 -/
-
-section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 variable {b D}
@@ -58,12 +56,9 @@ theorem valid_iff {m } : U.Valid x m ↔ Bal U.sock m ∧ L.Valid x F m.map p.fo
   assumption
   simpa [roots, p.terminal] using hr
   simpa [Exposes, p.terminal, p.bit] using he
-
-section
 variable (c : U.Cfg x)
 def cfg : L.Cfg x := mk _ p.valid_iff.mp c.valid |>.2
 @[simp] theorem rows_cfg : V p.cfg c rows = c.rows.map p.forget := rfl
-end
 
 /-- Lift assignments over one graph realization correspond bijectively
 to the configurations over the projected one. -/

@@ -1,7 +1,7 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.ProbeCalculus.ReadingLaws
 
-noncomputable section
+
 namespace OAI.NumberTheory.Beal.Calibration.Taper
 open ProbeCalculus Cone
 variable {ι «u» L}

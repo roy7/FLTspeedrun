@@ -6,16 +6,13 @@ namespace OAI.NumberTheory.Beal.Cyclic.Shape
 open Real
 /-- Valuation of the row determinant, equal to the loss in extracting square roots. -/
 def wild (p : ℕ) : ℝ := if p = 2 then 1 else 0
-
-section
-variable (p : ℕ) (short : Bool)
+variable (p ) (short : Bool)
 /-- Value of content of a flag row (cyclic matrix at flag root). -/
 def vf :=
   if short then wild p else wild p / 2
 
 /-- Depth in flag coordinates. -/
 def depth (m : ℝ)  := m - 2 * vf p short
-end
 
 /-- Active sign: short flags near +1. -/
 def ε {«R» } [One «R»] [Neg «R»] (short : Bool) : «R» :=
@@ -46,7 +43,6 @@ theorem score_scale_one q σ d {t } : Z t → score q σ t M t d = t * score q �
 end OAI.NumberTheory.Beal.Cyclic.Shape
 
 namespace OAI.NumberTheory.Beal.Cyclic
-section
 open Real Spectral Shape
 def freq (q : ℝ) (hq : 1 < q) : Band := ⟨q⁻¹,
     1,
@@ -77,9 +73,8 @@ def Shape.Witness {p } [Fact p.Prime] {q : ℝ} (hq : 1 < q) («w» z : PadicAlg
 def LocalBridge  :=
   ∀ (p : Nat.Primes) q (hq : 1 < q) «w» z t d,
     Root «w» → z ^ 2 = t → t ≠ 1 → t ≠ -1 → «Local» p q t d → Witness hq «w» z d
-end
 
-open Real Spectral MeasureTheory Set
+open Real Spectral MeasureTheory 
 variable {q}
 /-- Use logarithmic frequency `t = log u`. -/
 theorem psi_freq («F» : Flag) hq :

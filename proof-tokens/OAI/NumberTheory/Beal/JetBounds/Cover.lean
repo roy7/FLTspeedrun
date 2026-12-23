@@ -4,8 +4,8 @@ import OAI.NumberTheory.Beal.JetBounds.MarkerReadings
 import OAI.NumberTheory.Beal.JetBounds.Separation
 noncomputable section
 namespace OAI.NumberTheory.Beal.Jets
-open Cone ProbeCalculus Filter NumberField
-open ProbeCalculus.BProbe OAI.NumberTheory.Transcendence.Arith Profile
+open Cone ProbeCalculus  NumberField
+  ProbeCalculus.BProbe OAI.NumberTheory.Transcendence.Arith Profile
 variable {K : Type} [Field K] [NumberField K]
 /-- The embedding for markers that apply τ⁻¹. -/
 def emb (v : FinPlace K) (τ : Gal(K/ℚ)) : K →+* ℂ_[v.resPrime] :=
@@ -13,7 +13,7 @@ def emb (v : FinPlace K) (τ : Gal(K/ℚ)) : K →+* ℂ_[v.resPrime] :=
 theorem emb_apply v τ (x : K) : emb v τ x = v.embedding (τ⁻¹ x) := rfl
 
 variable {v : FinPlace K} {κ} {L : ScaledModel v κ}
-variable {«P» : Prism v.resPrime K} {b}
+  {«P» : Prism v.resPrime K} {b}
 /-- Ghost windows on global literals are the ordinary windows at
 shifted frequencies. -/
 def Realized («F» : Frame L.series «P» b)  :=
@@ -32,7 +32,7 @@ def Available (v : FinPlace K) («P» : Prism v.resPrime K)  :=
 def Lower K [Field K] [NumberField K]  := ∀ v : FinPlace K, E «P» Available v «P»
 
 variable {«W» : World L.series}
-variable {«T» : Frame L.series «P» b} {x y}
+  {«T» : Frame L.series «P» b} {x y}
 /-! ## Choosing the budget -/
 
 theorem exists_budget p «E» s n :
@@ -63,7 +63,7 @@ theorem available (h : Available v «P») (L : ScaledModel v κ) (hk : OVal κ) 
 theorem emb_norm v τ (x : K) :
     ‖emb v τ x‖ = v.abv (τ⁻¹ x) := by simp [emb_apply]
 section
-variable (v : FinPlace K)
+variable (v )
 theorem discr_norm : ‖(discr K : ℂ_[v.resPrime])‖ = v.abv F discr K := by
   simpa using emb_norm v 1 <| discr K
 
@@ -82,11 +82,10 @@ end
 /-! ## Global values -/
 
 variable {c}
-section
 variable {A}
 namespace Frame
 section
-variable («T» : Frame L.series «P» b)
+variable («T» )
 def global i  := T.literal i |>.comp <| modO _
 def push («T» : Frame L.series «P» b) («W» : World L.series) : W.Val (k 𝓞 K) →+* W.Val T.X where
   toFun x i «w» := T.global i <| x i «w»
@@ -132,7 +131,7 @@ end
 
 namespace Ready
 variable (h : Ready «T»)
-variable {m τ g f}
+  {m τ g f}
 include h
 theorem iff_realizesProfile (hm : m ≤ b.shifts) (ht : W.Typed c.I x) (hf : W.At 0 x) :
     W.SuppliesAtCut c (T.jet c.J (m,emb v τ) 1 g) G T.push «W» x ↔
@@ -141,7 +140,7 @@ theorem iff_realizesProfile (hm : m ≤ b.shifts) (ht : W.Typed c.I x) (hf : W.A
   exact h.real hm τ g c x ht hf
 
 variable [Profiles]
-variable (hm : m ≤ b.shifts)
+  (hm : m ≤ b.shifts)
 include hm
 theorem of_realizesProfile (hx : L.RealizesProfile «W» c f <| τ⁻¹ • x) (hw : Window 0 f)
     (le : Q r OVal r → g r ≤ f M W freq v κ m r) :
@@ -163,12 +162,10 @@ theorem realizesProfile_iff τ
   intro r hr
   rw [eq _ <| div_pos hr <| freq_pos h.pos, mul_div_cancel₀ _ V freq_pos h.pos ne']
 end Ready
-end
 
 section
 variable {q t l «u» : ℝ} {D} {a : Angle}
 namespace Strip
-section
 variable {p} {b : Budget p} {g f f' : Strip b}
 /-- Jet profile on a band through height t (at the given
 relative-to-absolute frequency conversion factor). -/
@@ -217,12 +214,11 @@ theorem Wants.gate : g.Wants q D t → t ≤ C 1 a.η/2 * B l «u» → Lit a f 
   exact g.low hr |>.trans <| h'.trans <| le_add_of_nonneg_left n₁
   exact g.low hr |>.trans <| h.trans <| le_add_of_nonneg_right n₂
   simpa [hg.2 r hr hd] using add_nonneg n₁ n₂
-end
 end Strip
 
 namespace Ready
 variable [Profiles] (h : Ready «T»)
-variable {m} {τ : Gal(K/ℚ)} {g : Strip b}
+  {m} {τ : Gal(K/ℚ)} {g : Strip b}
 include h
 theorem leaf {I } (hm : m ≤ b.shifts)
     (hx : L.RealizesProfile «W» F .full I (a.leaf D |>.up 0 t) <| τ⁻¹ • x) :
@@ -233,9 +229,9 @@ theorem leaf {I } (hm : m ≤ b.shifts)
 
 section
 variable (hm : m ≤ b.shifts)
-variable (hx : L.RealizesProfile «W» F .full a.left G V a.leaf D up 0 l (τ⁻¹ • x))
-variable (hy : L.RealizesProfile «W» F .full a.right G V a.leaf D up 0 «u» (τ⁻¹ • y))
-variable (hl : Z l) (hu : Z «u») (hg : g.Wants W freq v κ m D t)
+  (hx : L.RealizesProfile «W» F .full a.left G V a.leaf D up 0 l (τ⁻¹ • x))
+  (hy : L.RealizesProfile «W» F .full a.right G V a.leaf D up 0 «u» (τ⁻¹ • y))
+  (hl : Z l) (hu : Z «u») (hg : g.Wants W freq v κ m D t)
 include hm hx hy hl hu hg
 theorem mul_one (ht : t ≤ C 1 a.η/2 * B l «u») :
     W.SuppliesAtCut a.cut (T.jet a.mid (m,emb v τ) 1 g) <| T.push «W» <| x*y := by
@@ -425,7 +421,7 @@ theorem realizesProfile_iter (lower : Lower K) (hk : OVal κ) (hu : v.abv F disc
       <| hf.le <| mul_pos hp hr
 
 variable {t}
-variable (lower : Lower K) (hk : OVal κ) (hu : v.abv F discr K = 1)
+  (lower : Lower K) (hk : OVal κ) (hu : v.abv F discr K = 1)
 include lower hk hu
 theorem period_at
     {D } : Period v.resPrime D → Z t → t * D.hi ≤ κ * Real.log v.resPrime.val → (∀ σ :

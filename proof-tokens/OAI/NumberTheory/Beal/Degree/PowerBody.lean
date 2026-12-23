@@ -4,7 +4,7 @@ import OAI.NumberTheory.Beal.Bose.Cost
 noncomputable section
 namespace OAI.NumberTheory.Beal.Cone
 open Real
-open scoped Classical
+  Classical
 namespace PriceModel
 variable (L : PriceModel)
 /-- A scalar with specified valuation. -/
@@ -36,8 +36,6 @@ theorem shrink_scl {s t} : s ≤ t → L.scl s • f ∈ «M» → L.scl t • f
   ν hst L.shrink <| by simpa
 
 /-! ## Monic reduction -/
-
-section
 open Polynomial
 theorem pow_span [Finite «X»] {f : «X» → L.K} (hf : Q x L.av F f x ≤ 1)
     (i : ℕ) : f ^ i ∈ Submodule.span L.int
@@ -60,7 +58,6 @@ theorem pow_span [Finite «X»] {f : «X» → L.K} (hf : Q x L.av F f x ≤ 1)
     obtain ⟨j,hj,rfl⟩ := Finset.mem_image.mp hy
     exact .intro ⟨j,Finset.mem_range.mp hj⟩ rfl : (Algebra.adjoin ..).toSubmodule ≤ Submodule.span
       ..) <| Algebra.adjoin .. |>.pow_mem G Algebra.self_mem_adjoin_singleton _ _ _
-end
 
 /-- High powers follow from the first `Nat.card X`, also with a prefactor. -/
 theorem pow_mem [Finite «X»] (hf : Q x L.av F f x ≤ 1) {h } i
@@ -74,7 +71,7 @@ theorem pow_mem [Finite «X»] (hf : Q x L.av F f x ≤ 1) {h } i
 end PriceModel
 
 namespace Leg
-variable {L : PriceModel} {«X» Y I : Type}
+variable {L } {«X» Y I : Type}
 /-- Closure under multiplication, expressed as idempotence. -/
 def Closed («M» : Leg L «X»)  := «M» + «M» = «M»
 
@@ -82,14 +79,13 @@ variable {«M» N : Leg L «X»} {f g : «X» → L.K}
 theorem Closed.mul_mem (h : M.Closed) (hf : f ∈ M.space) (hg : g ∈ M.space) : f * g ∈ M.space :=
   congrArg space h |>.le <| Submodule.mul_mem_mul hf hg
 section
-variable («M» N : Leg L «X»)
+variable («M» N )
 theorem le_add_left : «M» ≤ «M» + N := le_add_of_nonneg_right N.nonneg
 theorem le_add_right : N ≤ «M» + N := le_add_of_nonneg_left M.nonneg
 end
 def Closed.of_le (h : «M» + «M» ≤ «M») := le_antisymm h <| le_add_left ..
 theorem Closed.of_mul (h : Local f M.space Local g M.space f*g ∈ M.space) : M.Closed :=
   .of_le <| Submodule.mul_le.mpr h
-section
 variable (h : M.Closed)
 include h in
 theorem Closed.pow_mem (hf : f ∈ M.space) (n : ℕ) : f ^ n ∈ M.space := by
@@ -123,7 +119,6 @@ def Closed.subalgebra (h : M.Closed) : Subalgebra L.int <| «X» → L.K where
 
 include h in
 def Closed.subring : Subring <| «X» → L.K := h.subalgebra.toSubring
-end
 @[simp] theorem closed_tap [Finite «X»] (p : «X» → Y) : tap L p |>.Closed := by
   apply Closed.of_mul
   intro f hf g hg
@@ -177,7 +172,6 @@ theorem comap_series [Finite Y] (hf : Q x L.av F f x ≤ 1) (h : pen 0 = 0)
 /-- The power leg, for an integral observation. Dummy zero otherwise. -/
 def power L (f : «X» → L.K) : Leg L «X» :=
   if Q x L.av F f x ≤ 1 then series L f 0 else 0
-section
 variable (hf : Q x L.av F f x ≤ 1)
 include hf in
 theorem series_zero_pen :
@@ -221,7 +215,6 @@ theorem power_add_le (hg : Q x L.av F g x ≤ 1) :
     power L B f g ≤ power L f + power L g :=
   (closed_power .. |>.add <| closed_power ..).power_le
     <| Submodule.add_mem _ W le_add_left _ _ F mem_power hf <| le_add_right _ _ <| mem_power hg
-end
 
 theorem power_smul_le {a b } (hab : L.av a ≤ L.av b) (hb : Q x L.av M b  F f x ≤ 1) :
     power L (a • f) ≤ power L (b • f) :=
@@ -239,8 +232,6 @@ theorem power_le_tap {p : «X» → Y} (hp : R x y p x = p y → f x = f y) : po
 end Leg
 end OAI.NumberTheory.Beal.Cone
 end
-
-noncomputable section
 
 namespace OAI.NumberTheory.Beal.Cone.Body
 open Real
@@ -282,8 +273,6 @@ theorem wire_power [Costs] {v : «X» → Y} {s } (hv : R x y v x = v y → f x 
   exact pow_le_pow_left₀ F L.av.nonneg _ F hf x _
   simpa only [← Fin.sum_univ_eq_sum_range] using geom_le_boseCost
      dist_nonneg hs _
-
-section
 omit [Finite «X»]
 
 /-- Summing simultaneous additions under a common context. -/

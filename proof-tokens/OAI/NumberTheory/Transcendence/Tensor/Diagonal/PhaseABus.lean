@@ -214,14 +214,12 @@ theorem ask_inj : Function.Injective s.ask := by
 
 /-- Joint pin, wiring. -/
 abbrev Call := s.Pin × s.Wiring
-section
-variable (x : s.Input) (c : s.Call) (p : s.pid)
+variable (x : s.Input) (c : s.Call) (p )
 def header : s.Header := (p, x p, c.1)
 
 /-- Invocation at one processor. -/
 def invoke : s.Invoc := (s.header x c p, c.2.val p)
 def query := s.ask <| s.invoke x c p
-end
 def origin : s.pid := Function.const _ false
 theorem query_inj x : Function.Injective <| s.query x := by
   intro c d h
@@ -243,7 +241,7 @@ structure Bus (s : Scale) where
 
 namespace Bus
 attribute [instance] finite
-variable {s : Scale} («B» : Bus s)
+variable {s } («B» : Bus s)
 /-! ## Loom definition  -/
 
 abbrev Record := s.Header × B.kit.R
@@ -258,14 +256,12 @@ def Preamble (r : B.Record)  :=
   Q a B.kit.terminal r.2 = some F s.early a → B.kit.bit r.2 = s.headerBit r.1 a
 def Slot (d : Dart B.kit.R) (i : Fin s.L) (j : Fin s.n)  :=
   B.kit.terminal d.1 = some G s.cable i j ∧ d.2 = 0
-section
 variable (d d' : Dart B.kit.R)
 def Fits := B.kit.sock d'.1 d'.2 = X B.kit.sock d.1 d.2 swap
 def Internal := (¬∃ i j, B.Slot d i j) ∧ B.Fits d d'
 def Bridge (i : Fin s.L)  :=
   (E j B.Slot d i j ∧ B.Slot d' i j.rev) ∧
     B.kit.bit d.1 = B.kit.bit d'.1 ∧ B.Fits d d
-end
 
 abbrev forget (d : Dart B.Record) : Dart B.kit.R := (d.1.2, d.2)
 def Linked (d d' : Dart B.Record)  :=
@@ -289,8 +285,7 @@ abbrev loom : Loom s where
 
 abbrev Deal x := Σ c , Q p B.kit.Cfg <| s.query x c p
 
-variable {x : s.Input}
-section
+variable {x }
 variable (t : B.Deal x)
 def records : Multiset B.Record := S p (t.2 p).rows.map F Prod.mk W s.header x t.1 p
 def cost := S p B.kit.cost V t.2 p rows
@@ -366,7 +361,6 @@ theorem sum_exp : (B.records t |>.map B.loom.exp).sum = B.exponent t := by
   rw [Multiset.sum_map_add, B.sum_bonus, exponent, CostGate.exponent, ← B.sum_cost,
     Pi.multiset_sum_apply, Multiset.map_map]
   rfl
-end
 
 /-! ## Correctness condition
 
@@ -454,13 +448,11 @@ structure Snapshot («B» : Bus s) x where
 
 namespace Snapshot
 attribute [instance] finite
-variable {x : s.Input} («S» : Snapshot «B» x) (p : s.pid)
+variable  («S» : Snapshot «B» x) (p )
 abbrev «Local» := {v  // (S.f v).1.1 = p}
-section
 variable (v : S.Local p)
 abbrev head := S.f v |>.1
 abbrev tile := S.f v |>.2
-end
 def inner : Map <| S.Local p := S.G.induce _
 abbrev terminal v := B.kit.terminal <| S.tile p v
 theorem inner_flip d :
@@ -557,8 +549,6 @@ def deal : B.Deal x := mk S.call ν p mk _ by
 end Snapshot
 
 /-! ## Building  -/
-
-variable {x : s.Input}
 structure Run (t : B.Deal x) where
   «V» : s.pid → Type
   [finite (p ) : Finite <| «V» p]

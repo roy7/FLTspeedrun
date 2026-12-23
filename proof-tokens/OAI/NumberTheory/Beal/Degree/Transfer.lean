@@ -35,8 +35,6 @@ def input (s : I → «J» → ℝ) (j : «J») (i : I)  := L.scl G s i j • C.
 omit [Finite «X»] in
 theorem input_int {s } (hs : Z s) j i x : L.av (C.input s j i x) ≤ 1 :=
   L.int.mul_mem F L.scl_mem_int.mpr Res hs <| C.int ..
-
-section
 variable [Fintype «J»]
 def body («M» : «J» → Leg L «X»)  := C.base + S j V «M» j atSite F C.h j
 theorem ord_copies [Costs] [Nonempty «X»] n «M» :
@@ -46,7 +44,6 @@ theorem ord_copies [Costs] [Nonempty «X»] n «M» :
   rw [Finset.sum_comm]
   simpa [body, copies, Finset.sum_add_distrib] using Costs.ord_pi fun _ : Fin n =>
     T F C.sep_base.add_right _ V C.body «M» Sep
-end
 
 variable [Fintype I]
 def raw (s : I → «J» → ℝ) (j : «J»)  := S i Leg.power L W C.input s j i
@@ -54,7 +51,6 @@ end Scene
 
 section
 variable [Fintype I]
-section
 variable (s : I → «J» → ℝ)
 def entry (j : «J») («w» : Data L «X» I n) («k» : Fin n → I → ℕ) (x : Fin n → «X»)  :=
   ∏ r, ∏ i, (L.scl G s i j * «w» x i r) ^ «k» r i
@@ -62,7 +58,6 @@ def parts {d : I → ℕ} (m : Keys n d) (r : Fin n) (i : I)  := m i |>.val r
 def block (d : «J» → I → ℕ) : Data L «X» I n → Lines L (Fin n → «X») ν j Keys n
     <| d j :=
   fun «w» j x m => entry s j «w» F parts m x
-end
 theorem block_eq s d («w» : Data L «X» I n) (j : «J») x :
     block s d «w» j x = blockMon _ ν i L.scl G s i j • «w» x i :=
   by
@@ -73,7 +68,7 @@ end
 
 namespace Scene
 variable [Finite «X»] [Fintype I] («C» : Scene L «X» I «J»)
-variable {s}
+  {s}
 theorem gen_raw {D } n j (e : D → ℕ)
     (h : Q i X Leg.power L W C.input s j i Gen (C.input s j i ^ e ·)) :
     copiesLeg G C.raw s j n |>.Gen
@@ -88,7 +83,7 @@ variable [Fintype «J»] [Nonempty «X»]
 def Good (s : I → «J» → ℝ) (ε : ℝ) (n : ℕ) (d : «J» → I → ℕ)  :=
   ↑ M n C V C.body F C.raw s ord ε ≤ V C.stage n val W block s d F C.data n
 
-open Filter OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
+open Filter OAI.NumberTheory.Transcendence.Tensor 
 theorem choose_n «w» m {ε }: OVal ε → E n OVal n ∧ «w» * log (Nat.card <| «J» → I → Fin u M n m) ≤ n
     * ε :=
   by
@@ -176,8 +171,8 @@ def Load [Fintype I] («M» : Leg L «X») (z : I → «X» → L.K) (pen : (I �
   Q «k» L.scl F pen «k» • ∏ i, z i ^ «k» i ∈ M.space
 
 namespace Load
-variable [Fintype I] {«M» : Leg L «X»} {z : I → «X» → L.K} {pen}
-variable (h : Load «M» z pen)
+variable [Fintype I] {«M» } {z : I → «X» → L.K} {pen}
+  (h : Load «M» z pen)
 include h
 theorem comap {Y } (p : Y → «X») :
     Load F M.comap p (z · ∘ p) pen := by
@@ -244,16 +239,13 @@ def plus («M» : Leg L «X») («w» : Data L «X» I n)  :=
 variable {«C» s g q «w»}
 def factor (L : PriceModel) (g : «J» → (I → ℕ) → ℝ) (j : «J») («k» : Fin n → I → ℕ) : L.Kˣ :=
   ∏ r, Units.mk0 (L.scl <| -g j F «k» r) F L.scl_ne_zero _
-
-open Matrix
 variable [Fintype «J»]
 /-- Lift error budget per copy. -/
 def budget (I : Type) [Fintype I] (d : Plane) (h : «J» → Plane) (q : ℝ)  :=
   S j ∑ _ : I, boseCost G dist d F h j q
 
 variable [Costs] [Nonempty «X»]
-
-variable [DecidableEq I]
+  [DecidableEq I]
 def mat (L : PriceModel) (g : «J» → (I → ℕ) → ℝ) n (d : «J» → I → ℕ) j :
     GL G Keys n F d j L.K := dia (factor L g j <| parts ·)
 theorem Near.val_bound (hw : C.Near q «w») (hq : OVal q) «M»
@@ -303,8 +295,8 @@ end Scene
 end
 
 open Cone Real Matrix
-open scoped BigOperators
-variable {L : PriceModel} {«X» I «J» : Type} {n : ℕ}
+  BigOperators
+variable {L «X» I «J» } {n : ℕ}
 /-- Isometries are nonexpanding. -/
 theorem close_mul {K } [Field K] {v : AbsoluteValue ..} (hv : IsNonarchimedean v)
     {«M» } (hm : Iso v «M») {x y : Fin n → K} {t }
@@ -354,7 +346,7 @@ def mean (d : I → ℕ) (n : ℕ) [NeZero n] (g : (I → ℕ) → ℝ)  := 𝔼
 namespace Scene
 
 variable [Finite «X»] [Nonempty «X»] [Fintype «J»] [Costs] [CharZero L.K]
-  {«C» : Scene L «X» I «J»} {s : I → «J» → ℝ} {d : «J» → I → ℕ}
+  {«C» : Scene L «X» I «J»} {s d }
 def loss (n : ℕ) (d : I → ℕ) (a t «w» : ℝ)  := (S i C M M 3 a   F d i M B M n t cap F d i t «w») / n
 theorem Good.gain {q ε a t } (h : C.Good s ε n d) (hq : OVal q) {«S» } (hs : «S» ≤ L.int)
     (sym : C.Symmetry q «S») (ha : OVal a) (hu : ∃ x ∈ «S», L.av x = exp (-a))
@@ -394,8 +386,6 @@ theorem Good.gain {q ε a t } (h : C.Good s ε n d) (hq : OVal q) {«S» } (hs :
 end Scene
 end OAI.NumberTheory.Beal.Degree
 end
-
-noncomputable section
 
 namespace OAI.NumberTheory.Beal.Degree.Penalty
 open Cone Body Real

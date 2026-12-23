@@ -4,8 +4,8 @@ import OAI.NumberTheory.Beal.Cone.Environment
 import OAI.NumberTheory.Beal.Gauss.Sign
 noncomputable section
 namespace OAI.NumberTheory.Beal.Gauss
-open OAI.NumberTheory.Transcendence.Arith Cone OAI.NumberTheory.ExtendedRiemannHypothesis
-open scoped BigOperators
+open  Cone OAI.NumberTheory.ExtendedRiemannHypothesis
+  BigOperators
 structure Trial A «ν» «X» [Field A] where
   env : Env «X»
   tap : View Plane «X»
@@ -21,7 +21,7 @@ structure Trial A «ν» «X» [Field A] where
 namespace Trial
 attribute [instance] finS finIdx
 variable {A «B» K «ν» «X» : Type} [Field A] [Field «B»] [Field K]
-variable («T» : Trial A «ν» «X»)
+  («T» : Trial A «ν» «X»)
 instance (s ) : Nonempty <| T.idx s := T.unit s |>.nonempty
 def scale (g : ℝ)  :=
   { «T» with

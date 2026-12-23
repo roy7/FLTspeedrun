@@ -3,13 +3,10 @@ import OAI.NumberTheory.Beal.Degree.ExposedDeterminant
 noncomputable section
 namespace OAI.NumberTheory.Beal.Degree.Segre
 open OAI.Combinatorics
-open Finset Real
-open scoped BigOperators
-section
+  Finset Real
+  BigOperators
 variable {I : Type} [Fintype I] [DecidableEq I]
-variable {«X» : I → Type} [Q i Fintype F «X» i] [Q i Nonempty F «X» i]
--- Variant/extension of the split calculation in Beal/Packet/API `expect_pi_eval`.
-section
+  {«X» : I → Type} [Q i Fintype F «X» i] [Q i Nonempty F «X» i]
 variable (i) (f : «X» i → ℝ)
 omit [Q i Nonempty _] in
 theorem split (g : (∀ j : {j // j ≠ i}, «X» j) → ℝ) :
@@ -22,7 +19,6 @@ theorem split (g : (∀ j : {j // j ≠ i}, «X» j) → ℝ) :
 
 theorem marginal : 𝔼 x : Q j «X» j, f F x i = 𝔼 y, f y := by
   simpa using split i f k 1
-end
 
 theorem deviation («μ» v : I → ℝ) (f : Q i «X» i → ℝ) (h : Q i 𝔼 y, f i y = «μ» i)
     (hv : Q i 𝔼 y, f i y ^ 2 - «μ» i ^ 2 ≤ v i) :
@@ -42,7 +38,6 @@ theorem deviation («μ» v : I → ℝ) (f : Q i «X» i → ℝ) (h : Q i 𝔼
   rw [sub_eq_zero]
   apply split i _ (f j <| · <| .«mk» j hj) |>.trans
   rw [h, marginal .., h]
-end
 
 variable {K}
 abbrev Inputs K := Bool × Fin K

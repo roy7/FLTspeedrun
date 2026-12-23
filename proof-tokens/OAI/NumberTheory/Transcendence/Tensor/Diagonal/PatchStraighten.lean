@@ -27,7 +27,7 @@ structure Quad N where
   cd : c < d
   bound : d < N
 
-variable {N «w» s «k» : ℕ}
+variable {N «w» s «k» }
 namespace Quad
 variable (q : Quad N)
 def e13 : Edge N := ⟨q.a, q.c, q.ab.trans q.bc |>.le, q.cd.trans q.bound⟩
@@ -36,12 +36,10 @@ def e12 : Edge N := .«mk» q.a q.b q.ab.le <| q.bc.trans <| q.cd.trans q.bound
 def e34 : Edge N := .«mk» q.c q.d q.cd.le q.bound
 def e23 : Edge N := .«mk» q.b q.c q.bc.le <| q.cd.trans q.bound
 def e14 : Edge N := .«mk» q.a q.d V q.ab.trans F q.bc.trans q.cd le q.bound
-section
 variable (f : Edge N → ℕ)
 def cross := f q.e13 + f q.e24
 def horiz := f q.e12 + f q.e34
 def vert := f q.e23 + f q.e14
-end
 
 /-- Strict uncrossing inequalities. -/
 lemma drop {«u» v}: «u»+v ≤ «k» → «u»*q.horiz potential + v*q.vert potential + «k»
@@ -87,13 +85,11 @@ structure Spot («P» : Polygon N «w» s) «k» where
 
 namespace Spot
 variable (spt : P.Spot «k»)
-section
-variable (z : P.All.el)
+variable (z )
 open Classical in
 def kernel := if spt.core.Ok z then P.g z else 0
 def test : ℤ :=
   if spt.a z = spt.c z ∧ spt.b z = spt.d z then 1 else 0
-end
 theorem eval_test x : P.eval x = S y spt.kernel (x,y) * spt.test (x,y) := by
   classical
   apply Finset.sum_congr rfl
@@ -128,7 +124,6 @@ def weight (z : P.All.el) (r : Tuple t)  :=
 
 abbrev AuxΩ := P.Ω.prod <| spt.aux t
 abbrev New := Joint «w» s <| spt.AuxΩ t
-section
 variable (z : V spt.New t el)
 def fst : P.All.el := (z.1,z.2.1)
 def snd : Tuple t := z.2.2
@@ -143,7 +138,6 @@ theorem aux_local :
 
 def newKernel :=
   P.g G spt.fst t z * spt.weight t G spt.fst t z G spt.snd t z
-end
 
 /-- Polygon after installing one term of the crossing resolution. -/
 theorem child {«C» } : «k» ≤ «w» → P.Small «C» → ∃ «Q» : Polygon N ..,
@@ -268,7 +262,6 @@ theorem div_lower «w» D : OVal D → D ≤ «w» → «w» ≤ 2*D*cap «w» D
   omega
 
 namespace Polygon
-variable {N «w» s «k» «C» «B» : ℕ}
 def Spans («P» : Polygon N «w» s) (A d «B» : ℕ)  :=
   ∃ (I : Type) (_ : Fintype I) (t : I → Bdy .. → ℤ),
     Fintype.card I ≤ eK d ∧

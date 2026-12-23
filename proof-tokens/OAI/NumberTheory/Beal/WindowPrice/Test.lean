@@ -4,7 +4,7 @@ import OAI.NumberTheory.Beal.Spectral
 import OAI.NumberTheory.Beal.Cone.Environment
 noncomputable section
 open NumberField OAI.NumberTheory.Transcendence.Arith
-open scoped Classical BigOperators
+  Classical BigOperators
 namespace OAI.NumberTheory.Beal.WindowPrice
 open Cone
 /-- Multiplexed variant of ψ, taking the ratio (lo / hi) as argument. -/
@@ -12,7 +12,7 @@ def psi (z : ℝ)  :=
   (1 - Real.eulerMascheroniConstant - Real.log C 1 z - z * Real.log z / C 1 z) / 2
 
 section
-variable (K) [Field K] [NumberField K] {«X»} (A : Env «X»)
+variable (K) [Field K]  {«X»} (A : Env «X»)
 @[ext] structure Tap where
   cut : Cut
   x : «X» → 𝓞 K
@@ -44,13 +44,11 @@ end
 variable {K} [Field K] [NumberField K] {«X» Y} {A : Env «X»} {«E» : Env Y}
 @[simps!] def Win.marker I (x : «X» → 𝓞 K) (tx : A.Typed I x) : Win K A :=
   .«mk» F .full I x tx 1 one_ne_zero 0 le_rfl
-section
 variable {f } (hf : E.Local A f)
 @[simps] def Tap.pull (t : Tap K A)  :=
   {t with x := t.x ∘ f, typed := t.typed.comp hf}
 @[simps] def Win.pull («w» : Win K A)  :=
   {«w» with x := w.x ∘ f, typed := w.typed.comp hf}
-end
 @[simp] def Cmd.pull {f } (hf : E.Local A f) : Cmd K A → Cmd K «E»
   | .tap t => .tap <| t.pull hf
   | .win «w» D => .win F w.pull hf D

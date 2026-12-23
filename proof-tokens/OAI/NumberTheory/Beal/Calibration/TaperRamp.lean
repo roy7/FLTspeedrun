@@ -5,17 +5,12 @@ namespace OAI.NumberTheory.Beal.Calibration.Taper
 variable {q}
 /-- Depth to try to reach for a leaf. -/
 def ramp (H : ℝ) (i : Fin q)  := H - H / q * i.val
-
-section
-variable (a : Angle) (H : ℝ) (i : Fin q)
+variable (a : Angle) (H ) (i : Fin q)
 /-- Depth received in output first jet. -/
 def top₁ := C 1 a.η / 2 * B H G ramp H i
 
 /-- Depth received in output second jet. -/
 def top₂ := C 1 a.η / 2 * ramp H i
-end
-
-section
 variable (a : Angle) (D : Band)
 /-- Two-leaf charge at batch index i. -/
 def charge (e H «M» : ℝ) (i : Fin q)  :=
@@ -29,7 +24,6 @@ def rebate (e H d : ℝ) (i : Fin q)  :=
 /-- Error bound for taper account. -/
 def waste (e H «M» : ℝ) (q : ℕ)  :=
   e * B M D.len (H / q / 2 + «M»^2 / H + 2 * a.η * H) M M 6 a.η H
-end
 
 variable {H}
 theorem ramp_nonneg (h : OVal H) (i : Fin q) : Z ramp H i := by

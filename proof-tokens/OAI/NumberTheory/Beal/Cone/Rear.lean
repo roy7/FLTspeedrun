@@ -5,8 +5,7 @@ import OAI.NumberTheory.Beal.Cone.Convexity
 noncomputable section
 
 namespace OAI.NumberTheory.Beal.Cone.Proof
-open Body OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.Transcendence.Tensor
-open scoped Classical
+open   OAI.NumberTheory.Transcendence.Tensor
 open MeasureTheory Filter Topology
 variable {I «J» «S» «T» r}
 section

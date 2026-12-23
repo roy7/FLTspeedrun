@@ -7,12 +7,12 @@ import OAI.NumberTheory.Beal.Bose.Angular
 noncomputable section
 
 namespace OAI.NumberTheory.Beal.LocalModel.BoseImpl
-open Cone ProbeCalculus Profile Filter
+open Cone ProbeCalculus Profile 
 section
 /-! ## Testing at a fresh letter -/
 
 section
-variable {ι : Type} {U : Ultrafilter ι} {L : Series U} {I}
+variable {ι U } {L : Series U} {I}
   {«X» Y : ι → Type}
 abbrev Test (L : Series U) I («X» : ι → Type) [Q i Finite <| «X» i] [Q i Nonempty <| «X» i] :=
   Read L (Env.atom I <| «X» ·)
@@ -39,7 +39,6 @@ def eq_of_shift {a } (h : P.shift a = Q.shift a) :=
 
 variable [Q i Finite F Y i] [Q i AddCommGroup F Y i]
   {«Z» : ι → Type} [Q i Finite F «Z» i] [Q i Nonempty F «Z» i] {A : Q i Env F «Z» i}
-section
 variable («P» : Probe L I «X»)
 theorem read_pull f
     {g : Q i «Z» i → Y i} (hg : tail i U V A i Typed I <| g i) :
@@ -52,7 +51,6 @@ theorem read_pull f
 
 theorem test_pull (f : Q i Y i →+ «X» i) :
     test G P.pull 0 f = P.read (f ·) := read_pull _ _ etype
-end
 def eq_of_realizes {«R» «S» : Read L A} {b c }
     (hr : R.Realizes b) (hs : S.Realizes c) (h : tail i U b i = c i) :=
   le_antisymm (hr.le hs <| h.mono μ _ hi hi.le) <| hs.le hr <| h.mono μ _ hi hi.ge
@@ -144,7 +142,6 @@ theorem score_pow {«u» } (hu : L.av «u» = exp (-s)) (m : ℕ) : L.av («u» 
   rw [map_pow, hu, ← mul_neg, exp_nat_mul]
 
 variable [Costs]
-section
 variable {«X» : ι «B» → Type} [Q i Finite F «X» i] [Q i Nonempty F «X» i]
   {A : Q i Env F «X» i}
 section
@@ -173,7 +170,6 @@ theorem read_coord [Fintype S.D] (hs : Z s)
   exact hf.mono μ _ hi hi.post (S.coord · d)
   exact .of_forall μ _ _ by rw [← S.coord_map, π_select]
   exact .of_forall k by rw [weighted_eq, Leg.place_sum]; rfl
-end
 
 theorem tap_le_ask : Z s → Probe.tap a ≤ L.ask I a c s := tap_le_query («S» := Shape.id)
 
@@ -225,7 +221,6 @@ end
 section
 variable [Costs] {L : LocalModel «B» p} {I «S» «T» «V» a c d}
   {s s' t : ℝ}
-section Pull
 theorem pull_query_scale {«k» «u» } : Z s → «u» ∈ L.O → L.av «u» = Real.exp (-«k») →
     (L.query I «S» a c s).pull a (S.scale <| L.red · «u») = L.query I «S» a c B s «k» :=
   by
@@ -278,7 +273,6 @@ theorem pull_query_unary {g : Shape.Unary m n ..} : g.Reflects → Z s → (L.qu
   refine le_of_test W Probe.tap_le_pull _ _ _ <| realizes_select hm
     G score_pow Res av_scl m etype |>.le G realizes_unary g hs J
   exact .of_forall k Leg.atSite_mono (le_weighted_unary hg ..) _
-end Pull
 
 theorem has_query_bilin {«W» : World L.series} {x y} (g : Shape.Bilin ..) : Z s → Z t → W.Has
     (L.query I «S» a c s) x → W.Has (L.query I «T» a c t) y → W.Has (L.query I «V» a c
@@ -309,7 +303,7 @@ theorem has_query_bilin {«W» : World L.series} {x y} (g : Shape.Bilin ..) : Z 
   exact h ⟨.intro ha hx, ha, hy⟩ |>.2
 
 variable {«X» : ι «B» → Type} [Q i Finite F «X» i] [Q i Nonempty F «X» i]
-  {A : Q i Env F «X» i} {f : Q i «X» i → L.R i}
+  {A : Q i Env F «X» i} {f }
 omit [Costs] in
 theorem select_id {i } (x : L.R i) :
     X select Shape.id x val = L.lift i x := coord_select Shape.id x ()
@@ -399,8 +393,7 @@ abbrev request I (f : Q i «X» i → L.R i) (h s : ℝ) : Test L.series I «X»
 def testPrice (I : Sector) (f : Q i «X» i → L.R i) (h s : ℝ)  :=
   Asymptotic.st (request L I f h s).cost
 
-variable [Costs] {h s : ℝ}
-section
+variable [Costs] {h s }
 variable (I)
 theorem radial_of_nonpos : h ≤ 0 → Z s → radial L I h s = Probe.tap 0 := by
   intro hh hs
@@ -518,9 +511,8 @@ theorem pot_convex h «k»: OVal s → t ∈ Set.Icc 0 1 → L.pot I B M C 1 t h
     V cost_test F tap_le_ask hs.le trans <| len_radial _ _ _ hs
   rwa [eq, eq, eq, ← Asymptotic.const_mul, ← Asymptotic.const_mul,
     ← map_add, Asymptotic.const_le] at hh
-end
 
-variable {I «J» : Sector}
+variable {I «J» }
 theorem angular_pot h : OVal s → Angular (L.pot · h s) := by
   intro hs I «J» K hI
   have he := radial L I h s |>.len_split hI

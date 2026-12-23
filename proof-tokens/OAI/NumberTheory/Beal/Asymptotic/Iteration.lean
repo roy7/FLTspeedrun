@@ -2,8 +2,6 @@
 import OAI.NumberTheory.Beal.Asymptotic
 
 noncomputable section
-
-open Filter
 namespace OAI.NumberTheory.Beal
 variable {ι κ : Type*} («u» : Ultrafilter ι) (v : Ultrafilter κ)
 /-- Tensor product ultrafilter (first is outer, second inner). -/
@@ -43,7 +41,7 @@ theorem pack_mk (f : ι → κ → ℝ) :
 theorem pack_const_const a : pack «u» v (k const v a) = const _ a := by
   simp_rw [← mk_const, pack_mk]
 
-variable {«u» v} {x y : ι → Asymptotic v}
+variable {«u» v x y }
 theorem pack_mono : x ≤ᶠ[«u»] y → pack «u» v x ≤ pack «u» v y := by
   intro h
   apply iterMono

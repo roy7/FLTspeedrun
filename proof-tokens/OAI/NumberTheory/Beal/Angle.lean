@@ -1,6 +1,6 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Cone.Geometry
-noncomputable section
+
 namespace OAI.NumberTheory.Beal
 open Cone
 /-- The sectors about a bilinear gate. All slopes in `[-1,1]`. Left, right

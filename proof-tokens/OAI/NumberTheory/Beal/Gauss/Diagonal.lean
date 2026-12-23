@@ -3,8 +3,8 @@ import OAI.NumberTheory.Transcendence.PeriodRelations.Score.Sectors
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint.Convex
 import OAI.NumberTheory.Beal.Gauss.Sign
 open OAI.NumberTheory.Transcendence Tensor PeriodRelations.Score
-open OAI.NumberTheory.ExtendedRiemannHypothesis
-open scoped Classical
+  OAI.NumberTheory.ExtendedRiemannHypothesis
+  Classical
 variable {K «X»} [Field K] [Finite «X»]
 namespace OAI.NumberTheory.Beal.Gauss.Diagonal
 variable {«S»} {L : Layout «S» «X»} {n}

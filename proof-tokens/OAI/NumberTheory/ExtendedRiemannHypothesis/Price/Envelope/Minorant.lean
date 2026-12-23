@@ -64,7 +64,6 @@ variable {«w» : ℝ} (hw : OVal «w»)
 include hw
 section
 variable [Finite «X»] [Finite Y] {L : Layout «S» «X»} {«M» : Layout «S» Y}
-section
 variable (e : («X» → K) →+ Y → K)
 def rate_map (h : Q «T» p.val «M» F e «T» ≤ p.val L «T») «T» :=
   hull_map_le (k expW_nonneg ..) (k expW_nonneg ..) e
@@ -74,7 +73,6 @@ def rate_map_mul {a }
     (h : Q «T» p.val «M» F e «T» ≤ a + p.val L «T») «T» :=
   hull_map_le_mul (k expW_nonneg ..) (k expW_nonneg ..) e Res expW_nonneg
     (k V V expW_strictMono hw monotone F h _ trans_eq <| expW_add ..) «T»
-end
 
 lemma rate_pull {f } (hf : M.Local L f) «T» :
     rate p «w» «M» («T» ∘ f) ≤ rate p «w» L «T» :=
@@ -117,7 +115,7 @@ lemma envelope_bound [Finite «X»] (L : Layout «S» «X») «T» t :
 /-! ## The multiplicative minorant -/
 
 section
-variable {p} {hw} {q : Obj K «S» →* ℝ} (hq : OrbitCone G envelope p hw q)
+variable {p hw} {q : Obj K «S» →* ℝ} (hq : OrbitCone G envelope p hw q)
 include hq
 lemma q_nonneg x : Z q x := hq.nonneg G envelope_nonneg p hw _
 section

@@ -120,8 +120,6 @@ theorem Disk.closed : G.Disk b → (Local d b G.flip d = d) → G.Disk [] := by
 end Flow
 
 /-! ## Change of names  -/
-
-section Rename
 variable {«V» «W»} {«G» : Map «V»} {b} (e : «V» ≃ «W»)
 theorem totalArea_eq [Fintype «V»] («u»: Dart «V» → Plane) : totalArea «u» = S v vertexArea «u» v :=
   finsum_eq_sum_of_fintype _
@@ -144,15 +142,12 @@ theorem Panel.rename {n } {terminal : «V» → Option F Fin n}
   simp [rename_flip, onDart, h.stub _ hw]
   intro r hr
   simpa [Function.comp_def, onDart] using h.disk_of _ hr |>.rename e
-end Rename
 
 /-! ## Join
 
 Given a family of maps with marked stubs, and a wiring of those stubs (an
 involution of the combined stub set, again with fixed points allowed), join
 the maps to a single map by connecting as indicated. -/
-
-section Join
 variable {I : Type} {«V» «B» : I → Type}
     («G» : (i : I) → Map F «V» i) (stub : (i : I) → «B» i → Dart F «V» i)
     (hinj : Q i Function.Injective F stub i) (hfix : R i s V «G» i flip G stub i s = stub i s)
@@ -248,7 +243,6 @@ theorem totalArea_sigma [Fintype I] [Q i Finite <| «V» i] («u» : Dart F Sigm
   let : Q i Fintype <| «V» i := k Fintype.ofFinite _
   simp only [totalArea_eq]
   exact Fintype.sum_sigma _
-end Join
 end Map
 
 /-!

@@ -11,12 +11,8 @@ The square estimates, the boundary coupons, and transaction
 finance give a short-selling contradiction if there's a discount.
 This proves the height obstruction on all finite sets of sites.
 -/
-
-noncomputable section
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
-open Tensor TensorPrice Cube Arith
-open scoped Classical
-set_option maxHeartbeats 50000
+open Tensor TensorPrice Cube 
 variable {K «S» «B»} [Field K]
 lemma bond_sparse [NumberField K] [Places K] (r : Raw ..)
     (ind : Q x r.val x = 0 ∨ r.val x = 1) {n : ℕ} (sp : V Function.support r.val ncard ≤ eK n)
@@ -64,10 +60,9 @@ lemma grid_price d {z : Obj K «S»} (hz : z ≠ 0) (q : Price K <| «B» ⊕ d.
   rw [q.mul d.live <| right_ne_zero_of_mul <| grid_live d hz, q.prod _ _ μ i _ placed hz i]
 
 section Square
-variable {H : Price K Plane} {«w» : Outline H} {s}
+variable {H } {«w» : Outline H} {s}
   {z : Obj K «S»} {L d D «C» Y}
-
-variable (h : Good «w» s z L d)
+  (h : Good «w» s z L d)
 include h in
 lemma lower (hz : z ≠ 0) (q : Price ..)
     (off : BoundaryBound w.U B w.β G H.pull s z w.C D «C» Y <| q.pull Sum.inl) :
@@ -135,7 +130,7 @@ lemma upper [Finite «B»] f p
 end Square
 
 variable [NumberField K] [Places K]
-variable {H : Price K Plane} {«w» : Outline H} {s : «S» → Plane}
+  {H : Price K Plane} {«w» : Outline H} {s : «S» → Plane}
   {D «C» Y}
 
 lemma grid_finance (sale : PriceDefect <| H.pull s)

@@ -19,7 +19,7 @@ places therefore forces that pairing to vanish.
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
 open Tensor Arith NumberField OAI.NumberTheory.ExtendedRiemannHypothesis.Price
-open scoped Classical
+  Classical
 /-- The finite places under consideration for the current height estimate. -/
 class Places (K : Type) [Field K] [NumberField K] where
   selected : Finset <| FinPlace K
@@ -28,8 +28,6 @@ abbrev LocalIndex K [Field K] [NumberField K] [p : Places K] :=
 
 variable {K} [Field K] [NumberField K] [p : Places K]
 def place : LocalIndex K → Place K := Sum.elim (·.val.place) Place.inf
-
-section
 variable («u» : LocalIndex K → ℝ)
 /-- Weighted mean on the selected places. -/
 def tax :=
@@ -47,7 +45,6 @@ theorem tax_scale c («u» : LocalIndex K → ℝ) : tax (c * «u» ·) = c * ta
 
 theorem tax_neg_iff : tax «u» < 0 ↔ S t V place t weight * «u» t < 0 := by
   rw [tax, div_lt_iff₀ total_pos, zero_mul]
-end
 
 theorem exit_zero «u» (x : K) : IsIntegral ℤ x → tax «u» < 0 → (Q t V place t abv x ≤ 2 ^ «u» t) → x
     = 0 :=
@@ -106,7 +103,7 @@ def LocalBound (t : LocalIndex K) (v : «X» → K) (a : ℝ)  :=
   | .inr σ => archEu σ v ≤ eK a
 
 namespace LocalBound
-variable {t : LocalIndex K} {a b : ℝ} {v «w» : «X» → K}
+variable {t } {a b : ℝ} {v «w» : «X» → K}
 theorem arch_iff σ :
     LocalBound F .inr σ v a ↔ S x ‖σ.embedding <| v x‖ ^ 2 ≤ eK a ^ 2 := by
   simp only [LocalBound, archEu, finsum_eq_sum_of_fintype, InfinitePlace.norm_embedding_eq]
@@ -186,7 +183,7 @@ theorem pi [DecidableEq Y] {«u» : Y → «X» → K} {b : Y → ℝ}
 end LocalBound
 
 section
-omit [NumberField K] p
+omit [NumberField K] 
 /-- Integral throughout. -/
 def IntegralEntries (v : «X» → K) := Q x IsIntegral ℤ <| v x
 

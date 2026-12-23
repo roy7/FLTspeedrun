@@ -2,14 +2,11 @@
 import OAI.NumberTheory.Beal.ProbeCalculus.ProbeBasic
 noncomputable section
 namespace OAI.NumberTheory.Beal.ProbeCalculus
-open OAI.NumberTheory.Beal.Cone Filter
-open scoped Classical
+open OAI.NumberTheory.Beal.Cone 
 variable {ι «u»} {L : Series «u»} {«W» : World L}
-  {«X» Y : ι → Type}
-  {«C» : ι → Type} [Q i Finite F «C» i] [Q i Nonempty F «C» i]
-variable {I «J» a b c}
-variable {x} [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
-variable [Q i Finite F Y i] [Q i AddCommGroup F Y i]
+  {«X» Y «C» : ι → Type} [Q i Finite F «C» i] [Q i Nonempty F «C» i]
+  {I «J» a b c x} [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
+  [Q i Finite F Y i] [Q i AddCommGroup F Y i]
 namespace Raw
 /-- The context on a free sector-I port and seed, carrying the probe itself. -/
 @[simps]
@@ -55,7 +52,7 @@ theorem port_swap «P» «Q» {Γ : Ctx L «C»} {x : Q i «C» i → «X» i} (
     grind
 
 variable {Γ : Ctx L «C»} {x : Q i «C» i → «X» i}
-variable («P») {«Q» }
+  («P») {«Q» }
 theorem port_mixed : Γ.Typed I x → Γ.Supplies «Q» x → V Γ.prod F Q.port I inc «P»
     (μ i z x i z.1 + z.2.1) + Q.len I =
       V P.port I inc «Q» (k Prod.fst) + P.len I := by
@@ -83,12 +80,10 @@ def inc_le_port (hx : Γ.Typed I x) (hq : Γ.Supplies «Q» x) := Γ.inc_le_inc_
 end Ctx
 
 namespace Probe
-section
 variable («P» : Probe L I «X»)
 /-- Length, the port cost above seed cost. -/
 def len := P.rep.len I
 theorem len_def : P.len = P.rep.len I := rfl
-end
 theorem port_inc_eq_zero {«P» «Q» : Raw L «X»} :
     V Q.port I inc «P» (k Prod.fst) = 0 ↔ «mk» I «P» ≤ «mk» I «Q» := by
   rw [mk_le_mk]
@@ -172,7 +167,6 @@ def Probe.cap («P» : Probe L I «X») (a : Plane)  :=
   P.len - (Probe.tap a : Probe L I «X»).len
 
 namespace Probe
-section
 variable («P» «Q» : Probe L I «X»)
 def defect := («P» ⊔ «Q»).len - Q.len
 def Close (d : Asymptotic «u»)  := P.defect «Q» ≤ d ∧ Q.defect «P» ≤ d
@@ -184,7 +178,6 @@ theorem len_ask_add_tr («P» : Probe L I «X») («Q» : Probe L «J» Y) f : I
 
 theorem len_sup_add_len_inf : («P» ⊔ «Q»).len + («P» ⊓ «Q»).len = P.len + Q.len :=
   len_ask_add_tr «P» «Q» _ le_rfl
-end
 theorem defect_mk I («P» «Q» : Raw L «X») :
     X «mk» I «P» defect G «mk» I «Q» = V Q.port I inc «P» k Prod.fst := by
   rw [defect, sup_comm, ← ask_id, ← mk_ask _ _ _ le_rfl, len_mk, len_mk,
@@ -198,7 +191,7 @@ theorem Ctx.inc_le_defect {«P» «Q» } {Γ : Ctx L «C»} {x : Q i «C» i →
 
 /-! ### Defect and approximation -/
 
-variable {«P» «Q» «R» : Probe L I «X»}
+variable {«P» «Q»  : Probe L I «X»}
 namespace Probe
 theorem defect_nonneg («P» «Q» : Probe L I «X») : Z P.defect «Q» := sub_nonneg.mpr <| len_mono
   le_sup_right
@@ -274,8 +267,6 @@ theorem port_pi {κ } [Fintype κ] {«X» : κ → ι → Type}
         simp
         rfl⟩
 end Raw
-
-variable {«P» «Q» «R» : Probe L I «X»}
 namespace Probe
 theorem len_pi {κ } [Fintype κ] {«X» : κ → ι → Type}
     [R j i Finite <| «X» j i] [R j i AddCommGroup <| «X» j i] («P» : Q j Probe L I <| «X» j) :

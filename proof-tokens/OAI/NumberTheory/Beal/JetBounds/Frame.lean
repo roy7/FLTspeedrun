@@ -6,7 +6,7 @@ import OAI.NumberTheory.Beal.JetBounds.BoundedProbes
 import OAI.NumberTheory.Beal.Jets.Prism
 noncomputable section
 namespace OAI.NumberTheory.Beal.Jets
-open Cone ProbeCalculus Profile Filter NumberField
+open Cone ProbeCalculus Profile  
 /-- A budget: how much energy (relative frequency × profile height),
 how many shifts by p, and what precision (as a power of p). Divisibility
 of this last integer simplifies an exact nilpotence argument. -/
@@ -35,8 +35,6 @@ structure Strip (b : Budget p) where
 namespace Strip
 variable {b : Budget p}
 instance : CoeFun F Strip b k ℝ → ℝ := .«mk» val
-
-section
 variable (g : Strip b)
 /-- Normalized mass. -/
 def area := ∫ r, g r ∂logHaar
@@ -46,7 +44,6 @@ def Flat (D : Band) (t : ℝ)  := Z t ∧ Q r OVal r → g r = D.up 0 t r
 
 /-- Energy bound. -/
 def Low («E» : ℝ)  := Q r OVal r → r * g r ≤ «E»
-end
 
 /-- Energy condition, for all radii in the indicated ratio range. -/
 def Gate (a : Angle) (g₁ g₂ g : Strip b)  :=

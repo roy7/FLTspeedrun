@@ -1,6 +1,6 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Cone.Geometry
-noncomputable section
+
 namespace OAI.NumberTheory.Beal.Cone.Sector
 /-- Sectors with disjoint interiors. -/
 def Apart (I «J» : Sector)  := I.hi ≤ J.lo ∨ J.hi ≤ I.lo
@@ -22,9 +22,6 @@ theorem Split.right_le (h : I.Split «J» K) : K ≤ I :=
   le_iff.mpr mk w h.1.le.trans J.lt.le.trans h.2.1.le h.2.2.le
 theorem Split.apart (h : I.Split «J» K) : J.Apart K := .inl h.2.1.le
 end OAI.NumberTheory.Beal.Cone.Sector
-end
-
-noncomputable section
 
 /-!
 # Splitting sectors
@@ -40,7 +37,7 @@ Further properties of sectors and their partitions. In particular:
 -/
 
 namespace OAI.NumberTheory.Beal.Cone.Sector
-variable {I «J» K I' J' : Sector} {p : Finset Sector}
+variable {I «J» K I' J' : Sector} {p }
 theorem Apart.mono : I.Apart «J» → I' ≤ I → J' ≤ «J» → I'.Apart J' := by
   grind [le_iff, Apart]
 

@@ -6,7 +6,7 @@ import OAI.NumberTheory.Beal.WindowPrice.Standard
 noncomputable section
 namespace OAI.NumberTheory.Beal.Calibration
 open WindowPrice Spectral Real NumberField
-open scoped Kronecker Classical BigOperators
+  Kronecker  BigOperators
 variable {K} [Field K] [NumberField K]
 /-- A calibration snapshot with past data and a current band. The index
 `A` carries the other tensor factors (outside the current level). -/
@@ -35,11 +35,9 @@ namespace State
 variable {q A} («S» : State s q A)
 /-- Current band (target, actual frequencies). -/
 def band  := s.band.scale S.κ S.κ_pos
-section
 variable (j : A × Letter s.m)
 def oldSlots := S.old j.1
 def newSlots := currentSlots s S.band j.2
-end
 
 variable [Fintype A]
 /-- Normalize system costs by the output sector mass times batch size
@@ -51,9 +49,7 @@ def marks  := S.oldMarks + S.newMarks
 
 /-- Exact taps after priming basis and current move. -/
 def taps (a : Act K s.m) : Test K S.P.env := S.P.taps (S.B ⊗ₖ a.mat) ν j S.d j.1 + a.h j.2
-
-section
-variable (a : Act K s.m) (m : ℕ) (H : ℝ)
+variable (a : Act K s.m) (m : ℕ) (H )
 /-- Reserve after priming basis and current move. -/
 def reserve : Test K S.P.env :=
   S.P.taps (S.B ⊗ₖ a.mat) (k H) m
@@ -62,7 +58,6 @@ def reserve : Test K S.P.env :=
 normalization (assuming H above all depths). -/
 def resCost :=
   𝔼 x , S i C H (S.d x + a.h i) * (Module.finrank ℚ K * log m)
-end
 
 /-- Mean number of old markers per packet per leaf. -/
 def h  := 𝔼 x , T w Multiset.card S.old x ℝ
@@ -97,11 +92,9 @@ end State
 end OAI.NumberTheory.Beal.Calibration
 end
 
-noncomputable section
-
 namespace OAI.NumberTheory.Beal.Calibration
-open WindowPrice Spectral Real NumberField
-open scoped Kronecker Classical BigOperators
+open WindowPrice Spectral  
+  Classical BigOperators
 variable {K} [Field K] [NumberField K]
 
 namespace State
@@ -163,27 +156,22 @@ theorem avg_width_le : S.width ≤ g.r 510000 :=
 end Regular
 end State
 end OAI.NumberTheory.Beal.Calibration
-end
 
 noncomputable section
 namespace OAI.NumberTheory.Beal.Calibration
 section
-open WindowPrice Spectral NumberField OAI.NumberTheory.Transcendence.Arith Filter
-open scoped Classical
+open WindowPrice Spectral  OAI.NumberTheory.Transcendence.Arith Filter
 variable {K} [Field K] [NumberField K] {s : Input K}
 namespace State
 variable {q A} [Fintype A] («S» : State s q A)
 /-- System-normalized cost. -/
 def cost («C» : TestPrice K) («T» : Test K S.P.env)  := C.cost «T» / S.denom
-
-section
-variable (U t : ℝ)
+variable (U t )
 /-- Pure move on X only, with both sets of markers. -/
 def pureTest := S.marks + S.taps W .pure s U t
 
 /-- Mixed move with both sets of markers. -/
 def mixTest (v : FinPlace K)  := S.marks + S.taps (.mix s U t v)
-end
 
 /--
 Good snapshot for common cipher depth increment U and flag depth increment
@@ -228,7 +216,7 @@ def Calibrated (s : Input K) («C» : TestPrice K)  :=
       OVal m ∧ «M» ∣ m ∧ S.Good «C» U t small g (r.r <| -500) m
 end
 
-open Matrix NumberField Real Spectral OAI.NumberTheory.Transcendence.Arith
+open Matrix NumberField Real Spectral 
 section
 variable {K} [Field K] [NumberField K] {m : ℕ}
 /-- The last two rows transmit a multiple of y plus a linear combination of the ciphers.

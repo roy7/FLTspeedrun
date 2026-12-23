@@ -3,15 +3,13 @@ import OAI.NumberTheory.Transcendence.Tensor.Price
 import OAI.NumberTheory.Transcendence.Shared.GaussianAbsolute
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Flat
-section
-open MeasureTheory ProbabilityTheory
-open scoped RealInnerProductSpace Classical
+open  ProbabilityTheory
+open scoped RealInnerProductSpace 
 /-- Gaussian mean width in the normalization of EP. -/
 def width («S» : Finset Plane)  :=
   if h : S.Nonempty then Real.sqrt M 2 Real.pi *
     ∫ g, S.sup' h (⟪g, ·⟫) ∂stdGaussian Plane
   else 0
-end
 
 /-!
 # Width geometry for the polygon argument
@@ -27,7 +25,7 @@ existing hull to the new point, tracking which off-line neighbor works.
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open scoped RealInnerProductSpace Classical
+open scoped RealInnerProductSpace 
 namespace Cap
 abbrev «μ» := stdGaussian Plane
 lemma integ x : Integrable (⟪x, ·⟫) «μ» :=

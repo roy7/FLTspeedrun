@@ -12,8 +12,6 @@ namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 open Classical
 variable {K «X» : Type}
 def pulse («k» : Socket K)  := postAt «k» 1 + postAt k.swap (-1)
-
-section
 variable (sock : «X» → Port → Socket K)
 /-- Charges contributed by a row of sockets. -/
 def socketCharge (x : «X»)  := S p pulse G sock x p
@@ -34,7 +32,6 @@ theorem socketCharge_le_iff m :
     simp  [sockets, Multiset.map_bind, Multiset.map_tab, Multiset.sum_bind, Multiset.sum_tab]
     rfl : V m.map F socketCharge sock sum = (sockets .. |>.map pulse).sum), auxLemma]
   grind [Bal, inBal_count, le_antisymm]
-end
 
 variable {c : Codec K} {«w»} {«S» : Signals «X»} {«k»}
 theorem emits_socketCharge {sock }

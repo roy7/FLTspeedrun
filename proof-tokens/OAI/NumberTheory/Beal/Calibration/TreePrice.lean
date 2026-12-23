@@ -3,11 +3,10 @@ import OAI.NumberTheory.Beal.Calibration.TreeDefinitions
 
 noncomputable section
 namespace OAI.NumberTheory.Beal.Calibration.Tree
-open Real NumberField Module Spectral WindowPrice
-open scoped BigOperators Classical
-variable {K : Type} [Field K] [NumberField K]
-variable {s : Input K} {«C» : TestPrice K} {D : ℕ} {g : Rate} {ε : ℝ}
-variable {A «J» : Type} {l : ℕ}
+open Real  Module  WindowPrice
+open scoped BigOperators 
+variable {K } [Field K] [NumberField K]
+  {s } {«C» : TestPrice K} {D g ε A «J» } {l : ℕ}
 namespace Run
 variable (r : Run s «C» D g ε)
 lemma q_pos : OVal r.fam.q := lt_of_lt_of_le F g.n_pos _ r.good.q_lo
@@ -32,10 +31,7 @@ variable [Fintype A] [DecidableEq A] [Fintype «J»]
 
 section Widen
 variable (x : Node K A «J»)
--- Cost on width variants, with or without reserve, minus the
--- capacity budget in the former case.
-section
-variable («w» : A → ℕ)
+variable («w» )
 def basic :=
   let «P» := r.fam.packet «w»
   C.cost (P.markers x.f.slots F g.r 200000 + P.taps x.f.mat x.f.h) / r.denom A
@@ -45,7 +41,6 @@ def net :=
   C.cost (P.markers x.f.slots F g.r 200000 + P.taps x.f.mat x.f.h +
       P.taps x.f.mat (k g.r 500000) (D^2)) / r.denom A -
     𝔼 a, (g.r 500000 - x.f.h a) * (finrank ℚ K * log (D^2 : ))
-end
 
 lemma div_transfer {a b c d : ℝ} : OVal d → a + d * c ≤ b → a / d + c ≤ b / d := by
   intro hd h
@@ -121,8 +116,7 @@ lemma Valid.band_len j : (x.f.reb j).slot.band.len = s.band.len := by
 end
 
 variable [Nonempty A]
-
-variable (a : Move s D)
+  (a : Move s D)
 theorem pred_bridge [IsGalois ℚ K] : r.Valid l x → Fintype.card F Letter s.m *
       B w (r.child l x a).f.pred g.r 200000 F r.gap x =
     r.refPrice x + a.charge G r.snap l x := by

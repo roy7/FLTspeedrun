@@ -9,8 +9,6 @@ import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Bound
 Carry the length bound along with each encoded value. This lets the ordinary
 DSL infer the total cost of a test directly from its constituents.
 -/
-
-noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 namespace Graded
 structure Source σ where

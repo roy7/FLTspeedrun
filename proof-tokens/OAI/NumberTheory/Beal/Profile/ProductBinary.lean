@@ -44,12 +44,12 @@ lemma EnergyLe.dilate {t } : OVal t → EnergyLe I «J» K (ν r f <| t
 end OAI.NumberTheory.Beal.Profile
 
 namespace OAI.NumberTheory.Beal.LocalModel.H
-open OAI.NumberTheory.Beal.LocalModel.G Cone Profile ProbeCalculus MeasureTheory Filter Set
-open scoped Topology ENNReal
+open OAI.NumberTheory.Beal.LocalModel.G Cone Profile ProbeCalculus  Filter Set
+open scoped Topology 
 section
 variable {«B»} [Field «B»] [CharZero «B»] {p}
-  {L : LocalModel «B» p} {I «S»}
-variable {a f}
+  {L : LocalModel «B» p} 
+  {a f}
   {D : Type} [Finite D]
 /-- A finite menu lattice rule. If at each radius satisfying
 all demands under the target at that radius forces `good`,
@@ -97,7 +97,6 @@ structure Demand where
 /-- A demand is eligible at a radius if the target energy strictly
 exceeds the affine energy. This includes the test at zero. -/
 def Demand.eligible (d : Demand) (f : ℝ → ℝ) (r : ℝ)  := r * C d.height F f r < d.score
-section
 variable («W» : World L.series)
 abbrev Val («S» : Shape) := W.Val (S.X <| L.R ·)
 
@@ -107,7 +106,6 @@ def Ready (I : Sector) «S» (f : ℝ → ℝ)
     (d : D → Demand) (b r «k» : ℝ) (x : Val «W» «S»)  :=
   Q j V d j eligible f r →
     OVal V d j score + «k» ∧ W.Has (q L I «S» b V d j height <| V d j score + «k») x
-end
 
 variable [Bose]
 /-- To prove an additive property of a value satisfying profile `f`,
@@ -178,7 +176,7 @@ theorem localize (hf: Radial a f) (d: D → Demand) («W»: World L.series) (I :
 end
 
 section
-open scoped Pointwise
+open  Pointwise
 variable {I «J» K f g h r t «u» v}
 /-- A simultaneous pair of demands, and separating site. -/
 structure Pair (I «J» K : Sector) where
@@ -315,13 +313,13 @@ end
 variable {«B»} [Field «B»] [CharZero «B»] {p}
   {L : LocalModel «B» p} {I «J» «S»}
   [Bose] {«T» «V» D} {«W» : World L.series}
-variable {a b «u» v t f g h s}
+  {a b «u» v t f g h s}
 abbrev scale : «B» → Val «W» «S» → Val «W» «S» := fun c x i «w» => sc L «S» c i <| x i «w»
 abbrev product : Shape.Bilin «S» «T» «V» → Val «W» «S» → Val «W» «T» → Val «W» «V» :=
   fun β x y i «w» => β.f G x i «w» <| y i «w»
 
 variable (β : Shape.Bilin «S» «T» «V»)
-variable {x y}
+  {x y}
 lemma input (hI: I ≤ «J») {j}: Z t → (Local r I temp r j ≤ «u») → W.Has (q L I «S» b «u» t) x →
     W.Has
     (L.query «J» «S» F up b j t) x :=

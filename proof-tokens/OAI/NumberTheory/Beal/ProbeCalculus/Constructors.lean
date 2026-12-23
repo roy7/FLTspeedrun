@@ -6,7 +6,7 @@ open OAI.NumberTheory.Beal.Cone Filter
 variable {ι «u»} {L : Series «u»}
   {«X» Y «Z» : ι → Type}
 section
-variable {b c d b' c' : Q i Body F L.lab i F «X» i}
+variable {b c  b' c' : Q i Body F L.lab i F «X» i}
 /-- Frame upper bound with vanishing error. -/
 def FLE (L : Series «u») (b c : Q i Body F L.lab i <| «X» i)  :=
   Q ε OVal ε → tail i «u» V b i FrameLE F c i ε
@@ -136,8 +136,8 @@ theorem additiveEnv_atom I : AdditiveEnv <| Env.atom I «X» where
 end
 
 variable [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
-variable [Q i Finite F Y i] [Q i AddCommGroup F Y i]
-variable [Q i Finite F «Z» i] [Q i AddCommGroup F «Z» i]
+  [Q i Finite F Y i] [Q i AddCommGroup F Y i]
+  [Q i Finite F «Z» i] [Q i AddCommGroup F «Z» i]
   {b : Q i Body F L.lab i F «X» i}
 theorem good_mono {K «X» } [Finite «X»] [AddCommGroup «X»]
     {b : Body K «X»} {d e } : Good b d → d ≤ e → Good b e :=

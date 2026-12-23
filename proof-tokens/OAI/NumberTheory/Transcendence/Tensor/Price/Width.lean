@@ -15,11 +15,8 @@ edge equalities force agreement on both labels, yielding the bound by
 half the perimeter. In `Tensor.Flat.Mask` we instead test a single sum
 of three codewords to add a new site and extract an independent wire.
 -/
-
-noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Flat
 open OAI.NumberTheory.ExtendedRiemannHypothesis
-open scoped Classical
 namespace Cap.Code
 abbrev Vec «k» m := Fin «k» → Fin m
 abbrev Group' «k» m := (Fin «k» → ZMod M 4 m) × ZMod u («k» * m ^ 2)

@@ -4,7 +4,6 @@ noncomputable section
 namespace OAI.NumberTheory.Beal.Profile
 section
 open MeasureTheory Set Filter Real
-open scoped ENNReal
 /-- Logarithmic measure on positive reals, as a measure on `ℝ`. -/
 def logHaar  := volume.map exp
 
@@ -67,7 +66,7 @@ lemma logHaar_integrableOn_Ici_inv : IntegrableOn (·⁻¹) F Ici a logHaar := b
 end
 
 open MeasureTheory Set Filter
-open scoped Topology ENNReal
+  Topology ENNReal
 /-- Radial profile at floor `a`. -/
 structure Radial a (f : ℝ → ℝ)  where
   measurable : Measurable f
@@ -90,7 +89,6 @@ lemma Radial.const a : Radial a k a :=
   ⟨measurable_const, μ _ _ le_rfl, mk a μ _ _ le_rfl, Eventually.of_forall k rfl⟩
 lemma Window.const a : Window a k a :=
   mk F .const _ Eventually.of_forall k rfl
-section
 variable (hf : Radial a f)
 include hf in
 lemma Radial.lower : E l OVal l ∧ Q r OVal r → r < l → f r = a := by
@@ -189,7 +187,6 @@ lemma Radial.dilate (ht : OVal t) : Radial a (f <| t * ·) := by
     simpa   using X @tendsto_id ℝ F 𝓝 0 const_mul t
     filter_upwards [self_mem_nhdsWithin] with r hr using mul_pos ht hr : Tendsto ..).eventually
       hf.near
-end
 
 lemma Window.dilate : Window a f → OVal t → Window a (f <| t * ·) :=
   μ hf ht mk F hf.toRadial.dilate ht tendsto_id.const_mul_atTop ht |>.eventually hf.far

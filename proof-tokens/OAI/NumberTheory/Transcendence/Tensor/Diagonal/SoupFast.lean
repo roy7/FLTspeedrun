@@ -248,7 +248,7 @@ theorem dense [Fintype «C»] (hq : Q b Digits «w» «S» «k» (q · b))
   }⟩⟩
 
 variable {D} {d : Codec D}
-variable (h : c.Emits «w» «S» «k» q)
+  (h : c.Emits «w» «S» «k» q)
 include h in
 /-- Transfer into a larger coordinate type, possibly state-dependently. -/
 theorem embed (send : σ → «C» → D) (h_inj : Q x Function.Injective <| send x)
@@ -318,14 +318,12 @@ theorem load_eq_sum [Fintype «C»] (q : «C» → ℤ) : load q = S a if q a �
   simp [load, Nat.card_eq_fintype_card, Fintype.card_subtype]
 
 variable [Finite «C»]
-section
 variable (q : «C» → ℤ)
 theorem load_le_card : load q ≤ Nat.card «C» :=
   Nat.card_le_card_of_injective _ Subtype.val_injective
 theorem load_pos_iff : OVal load q ↔ E a q a ≠ 0 := by
   rw [load, Nat.card_pos_iff]
   use fun ⟨.intro mk a h,_⟩ => .intro a h, fun mk a h => .intro ⟨a,h⟩ inferInstance
-end
 
 theorem load_zero : load (0 : «C» → ℤ) = 0 := by
   let := Fintype.ofFinite «C»
@@ -407,10 +405,9 @@ second cut in the tensor diagonal; near-linear costs are not needed.
 -/
 
 variable {σ τ «C»} {«S» : Signals σ}
-variable {«w» «k» l m}
+  {«w» «k» l m}
 namespace Codec.Emits
 variable {c : Codec «C»} {q}
-section
 variable (h : c.Emits «w» «S» «k» q)
 include h in
 theorem pull (f : τ → σ) : c.Emits «w» F S.pull f «k» (q <| f ·) := by
@@ -518,7 +515,6 @@ theorem eval {d } : c.Easy «w» «S» l d → Digits «w» «S»
   intro s; exact r.apply .. ▸ hb ..
   apply Nat.mul_le_mul_right
   simpa
-end
 
 def zeroCost n «k» := «k» * u M B B «k» «k»  2 B W evalCost n «k» «k» 2
 

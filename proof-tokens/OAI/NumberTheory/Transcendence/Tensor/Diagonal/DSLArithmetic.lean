@@ -15,10 +15,9 @@ ripple step on `Int.bit`; raw finite words and signed values are linked too.
 
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
-open scoped Classical
-variable {σ τ α β I : Type}
-variable {«S» : Signals σ} {«w» «k» l m : ℕ}
- {n : ℕ}
+open  Classical
+variable {σ  α  I : Type}
+  {«S» : Signals σ} {«w» «k» l m n }
 
 def lowBits (n : ℕ) (x : σ → ℤ) : Signals σ := Set.range fun i : Fin n => ν s x s |>.testBit i
 
@@ -84,12 +83,9 @@ theorem mask {a } : Low «w» «S» «k» n x → Bit «w» «S» l a → Low «
   apply (V Bit.input w .inr Set.mem_singleton a map₂
     (.input («k»:=0) <| .inl mk G .«mk» i hi rfl) μ b t if b then t else Int.testBit 0 i).congr
   intro s; cases a s <;> rfl
-
-section
-variable (a b c : Bool)
+variable (a b c )
 def carry := a && b || (a || b) && c
 def parity := xor G xor a b c
-end
 
 section
 variable (h : Low «w» «S» «k» n x) (g : Low «w» «S» l n y)
@@ -196,7 +192,6 @@ theorem of_small (h : ∀ i < n+2, Bit «w» «S» «k» ν s x s |>.testBit i)
   rw [testBit_hi F hx s <| by omega, testBit_hi F hx s <| by omega]
 
 def of_low (h : Low «w» «S» «k» B n 2 x) (hx : Q s V x s natAbs ≤ eK n) := of_small (k h.bit) hx
-section
 variable (h : Digits «w» «S» «k» x) (g : Digits «w» «S» l y)
 include h g in
 theorem add n (bd : Q s (x s + y s).natAbs ≤ eK n) :
@@ -237,7 +232,6 @@ theorem le n
     Test «w» «S» u M B n 3 B B «k» l 3 ν s x s
         ≤ y s:= Nat.add_comm «k» l ▸ g.lt h n hy hx |>.not.congr
       k not_lt
-end
 
 variable (t) {z : I → σ → ℤ}
 theorem sum (h : Local i t Digits «w» «S» «k» <| z i) n
@@ -407,7 +401,7 @@ def encNat : α ↪ Fin eK c.len where
 def embedFin (hm : eK c.len ≤ m)  := c.encNat.trans <| Fin.castLEEmb hm
 abbrev order  := LinearOrder.lift' c.encNat c.encNat.injective
 
-variable {c} {x y : σ → α}
+variable {c x y }
 theorem easy_encNat_iff :
     V fin _ Easy «w» «S» «k» (c.encNat <| x ·) ↔ c.Easy «w» «S» «k» x := by
   rw [easy_fin_iff]

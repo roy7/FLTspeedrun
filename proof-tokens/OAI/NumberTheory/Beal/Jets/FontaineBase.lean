@@ -40,8 +40,6 @@ lemma norm_atShift_le s x : ‖F.atShift s x‖ ≤ 1 := F.norm_le _
 lemma unit_atShift {s x} : ‖F.atShift s x‖ = 1 → IsUnit x := by
   intro h
   simpa using F.unit h |>.map V F.frob s symm
-
-section
 variable (s) {x}
 lemma atShift_T : x ∈ F.T → F.atShift s x = F.θ x ^ p.val ^ s := by
   intro hx
@@ -65,7 +63,6 @@ lemma br_spec : ‖x‖ ≤ 1 → F.atShift s G F.br s x = x := by
 lemma br_succ : ‖x‖ ≤ 1 → F.atShift u s G F.br s x = x ^ p.val := by
   intro hx
   rw [F.atShift_add_T _ _ <| F.br_mem .., F.br_spec _ hx, pow_one]
-end
 
 def param := p.val - F.bracket p.val
 @[simp] lemma θ_param : F.θ F.param = 0 := by

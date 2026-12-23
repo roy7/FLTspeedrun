@@ -12,14 +12,12 @@ abbrev ScaledModel.WindowLaws {K } [Field K] [NumberField K]
 
 namespace ScaledModel.Zooming
 open OAI.NumberTheory.Beal.LocalModel.G LocalModel Cone Profile ProbeCalculus MeasureTheory Filter
-open Set
-open OAI.NumberTheory.Transcendence.Arith
-open scoped Topology ENNReal
-variable {K : Type} [Field K] [NumberField K] {v : FinPlace K} {κ : ℝ}
-variable («Z» : ScaledModel v κ)
-variable {I «J» : Sector} {«S» : Shape} {a b : ℝ} {f g : ℝ → ℝ}
-section
-variable (i : Z.I)
+  OAI.NumberTheory.Transcendence.Arith
+open scoped Topology 
+variable {K } [Field K] [NumberField K] {v : FinPlace K} {κ }
+  («Z» : ScaledModel v κ)
+  {I «J» «S» a b f g }
+variable (i )
 /-- Profile in physical frequencies. -/
 abbrev phys (f : ℝ → ℝ) (r : ℝ)  := f <| Z.b i * r
 def radial (hf : Radial a f) i := hf.dilate <| Z.b_pos i
@@ -35,7 +33,6 @@ lemma view {D } :
   rw [ScaledModel.view, win,  Probe.pack_focus _ _ _ D.le]
 
 abbrev «ν» (I : Sector) («S» : Shape)  := Z.lab i |>.μShape I «S» <| Z.b i
-end
 attribute [local instance] Profiles.bose
 variable [Profiles]
 lemma map i : Measure.map (Z.b i * ·) (Z.lab i |>.μShape I «S» 1) = «ν» «Z» i I «S» := by
@@ -137,12 +134,12 @@ end OAI.NumberTheory.Beal
 
 namespace OAI.NumberTheory.Beal.ScaledModel.Zooming
 open OAI.NumberTheory.Beal.LocalModel.G LocalModel Cone Profile ProbeCalculus MeasureTheory Filter
-open Set
-open OAI.NumberTheory.Transcendence.Arith
-open scoped Topology ENNReal
+  Set
+  OAI.NumberTheory.Transcendence.Arith
+open scoped Topology 
 variable {K} [Field K] [NumberField K] {v : FinPlace K} {κ}
-variable («Z» : ScaledModel v κ)
-variable {I «J»} {«S» : Shape} {a b f g}
+  («Z» : ScaledModel v κ)
+  {I «J»} {«S» : Shape} {a b f g}
 section
 lemma phys_dilate i d :
     phys «Z» i (f <| d * ·) = (phys «Z» i f <| d * ·) := by grind
@@ -175,10 +172,6 @@ lemma win_pull_bilin_le (hf : Radial a f) (g : Shape.Bilin ..) (c : Q j S.X _) :
     (Z.win I «V» a f).pull F up a (g.f <| c ·) ≤ Z.win I «T» a f := by
   rw [pull]
   exact Probe.pack_mono <| .of_forall ν i H.raster_pull_bilin_le W radial «Z» hf i g _
-
-variable («Z»)
-
-variable {«Z»}
 lemma win_pull_scale (hf : Radial a f) {c d} : Z.Val c d → (Z.win I «S» a f).pull F up a
     (S.scale <| c ·) =
       Z.win I «S» a ν r max a <| f r - d / r := by
@@ -250,7 +243,7 @@ end
 
 section
 variable {D : Cut} {h «T» «V»}
-variable {«X» : Z.ι → Type} [Q j Finite F «X» j] [Q j Nonempty F «X» j]
+  {«X» : Z.ι → Type} [Q j Finite F «X» j] [Q j Nonempty F «X» j]
     {A : Q j Env F «X» j} {x}
 
 lemma read_win (hx : tail j Z.U V A j Typed I <| x j) :
@@ -264,7 +257,7 @@ lemma read_view (hx : tail j Z.U V A j Typed D.I <| x j) :
         Read _ ν j A (i, j)) := by rw [view, Read.pack_read _ <| eventually_tensor.mp hx]
 attribute [local instance] Profiles.bose
 variable [Profiles]
-variable {«Z»}
+  {«Z»}
 /-- Joint price convexity through pointwise profile interpolation. -/
 lemma interp_view {c m t}: Radial a f → Radial b g → Radial m h → t ∈ Set.Icc 0 1 → (Q r OVal r →
     h r ≤ C 1 t * f r + t * g r) → (tail j Z.U V A j Typed c.I <| x j) → Read.Interp t
@@ -292,8 +285,6 @@ lemma assign (hf : Radial a f) (ha : Z a) {x } : W.Has (Z.win I «S» a f) x →
   intro hx
   rw [World.assigns_atom, ← World.has_tap, ← up_zero]
   exact hx.mono <| V Probe.tap_mono F up_le ha trans <| tap_le_win  hf
-
-section
 variable {«u» v'} (hf : Radial «u» f) (hg : Radial v' g) (hh : Radial a h)
     (hu : a ≤ «u») (hv : a ≤ v') (hI : I ≤ D.I) (hJ : «J» ≤ D.I) (he : EnergyLe I «J» D.J f g h)
     (β : Shape.Bilin «S» «T» «V»)
@@ -335,13 +326,12 @@ lemma has_view_bilin_mixed {x y}: W.Has (Z.win I «S» «u» f) x → W.Has (Z.w
   gcongr
   simp
 end
-end
 
 open Saturation
 variable {«F»} [Finite «F»] [Nonempty «F»] {s q t}
 attribute [local instance] Profiles.bose
 variable [Profiles]
-variable (hs : IsBand s) (hq : ∃ n : ℕ, OVal n ∧ q = v.resPrime.val ^ n)
+  (hs : IsBand s) (hq : ∃ n : ℕ, OVal n ∧ q = v.resPrime.val ^ n)
     (hc : Covers q s) (l : Z.I → «F» → Z.B)
 include hs hq hc
 

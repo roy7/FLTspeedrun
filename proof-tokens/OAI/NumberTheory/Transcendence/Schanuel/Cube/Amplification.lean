@@ -1,8 +1,8 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Transcendence.Schanuel.Cube.Scaffold
 namespace OAI.NumberTheory.Transcendence.Schanuel.Cube
-open Tensor TensorPrice CAT Finset Filter Topology
-open scoped Classical BigOperators
+open Tensor TensorPrice CAT Finset  
+  BigOperators
 namespace Challenge
 variable {K ι} [Field K] [Fintype ι]
 /-- Requirements on coefficient A and coarse grid r. -/

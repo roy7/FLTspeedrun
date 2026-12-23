@@ -4,11 +4,8 @@ import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Defect
 /-!
 # From obstructions on finite sets of sites to the planar height bound
 -/
-
-noncomputable section
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
-open Tensor TensorPrice Filter
-set_option maxHeartbeats 50000
+open Tensor TensorPrice 
 theorem fence_plane {K} [Field K] [NumberField K] [Places K] H
     (h : ∀ {«S»} [Finite «S»] [Nonempty «S»] f, FiniteObstruction K «S» <| H.pull f) :
     FiniteObstruction K Plane H := by

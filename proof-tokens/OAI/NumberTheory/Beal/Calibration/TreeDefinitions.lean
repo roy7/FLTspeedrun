@@ -5,10 +5,9 @@ import OAI.NumberTheory.Beal.Width.Laws
 noncomputable section
 namespace OAI.NumberTheory.Beal.Calibration.Tree
 open Real NumberField
-open scoped BigOperators Classical Kronecker
-variable {K : Type} [Field K] [NumberField K]
-section
-variable {A A' «J» J' : Type}
+  BigOperators  Kronecker
+variable {K } [Field K] [NumberField K]
+variable {A A' «J» J' }
 /-- A matrix, increments in depth and log-scale, residual length
 certificates, and marker rebates. -/
 structure Frame K [Field K] [NumberField K] (A «J» : Type) where
@@ -23,7 +22,7 @@ structure Frame K [Field K] [NumberField K] (A «J» : Type) where
 
 namespace Frame
 variable [Fintype A] [Fintype A'] [DecidableEq A] [DecidableEq A']
-variable (x : Frame K A «J») (y : Frame K A' J')
+  (x : Frame K A «J») (y : Frame K A' J')
 /-- Purely algebraic/archimedean certificate. -/
 structure Sound  where
   unit : IsUnit x.mat
@@ -136,9 +135,7 @@ theorem of_mem_slots {a z } : z ∈ x.slots a → E j z = V x.reb j slot := by
   obtain ⟨j,_,h⟩ := Multiset.mem_sum.mp hz
   use j
   split at h <;> simp_all
-
-section
-variable (top : ℝ)
+variable (top )
 def row (a : A)  :=
   x.h a * S σ x.len σ a +
   S j if a ∈ V x.reb j active then
@@ -150,7 +147,6 @@ def slope (a : A)  :=
   S j if a ∈ V x.reb j active then 2 * (x.reb j).slot.band.len else 0
 
 def pred := 𝔼 a, x.row top a
-end
 theorem row_tensor top a :
     V x.tensor y row top a = x.row top a.1 + y.row top a.2 +
       (x.slope a.1 * y.h a.2 + x.h a.1 * y.slope a.2) := by
@@ -237,7 +233,6 @@ theorem sound_root H «w» : root (K := K) H «w» |>.Sound where
 theorem pred_root top H «w» : (root (K := K) H «w»).pred top = H * M G Module.finrank ℚ K «w» := by
   simp [pred, row, root, Embeddings.card]
 end Frame
-end
 
 /-!
 # One-letter frames
@@ -245,8 +240,6 @@ end
 How to turn an action with its volume certificate (`Act.Vol`) into
 a frame, with optional markers. See `TreeFrame.lean` for context.
 -/
-
-section
 open Spectral Filter
 variable {m}
 /-- Width increment: X packets expand twice, Z packets once. -/
@@ -271,7 +264,7 @@ structure Move (s : Input K) (D : ℕ) where
 
 namespace Move
 variable {s : Input K} {D}
-variable (a : Move s D) (b)
+  (a : Move s D) (b)
 def active (τ : Gal(K/ℚ)) : Finset <| Letter s.m :=
   if a.mark then {.inl <| .inl <| s.slot τ} else ∅
 
@@ -398,7 +391,6 @@ def mix {U t v } : Z t - V s.flag v «w» / 2 → t + V s.flag v «w» / 2 ≤ U
   names ht htu «V» .«mk» _ «V» true 0 Res Act.mix_unit fun _ _
       j _ => Act.mix_h_mem s v ht htu j |>.1
 end Move
-end
 
 open Spectral WindowPrice
 /-- Bounds for data fixed while choosing `g`. -/
@@ -425,8 +417,8 @@ structure Node K [Field K] [NumberField K] A «J» where
   f : Frame K A «J»
   ix : A → ℕ
 
-variable {s : Input K} {«C» : TestPrice K} {D g ε}
-variable {A «J» : Type}
+variable {s : Input K} {«C» D g ε}
+  {A «J» : Type}
 def Node.erase (x : Node K A «J») : Node K A Empty := .«mk» x.f.erase x.ix
 
 section
@@ -444,7 +436,7 @@ def root : Node K Unit Empty where
   f := .root F g.r 11000 <| 2 * V r.fam.leaf F g.n 500000 width
 
 variable (l) [Fintype A] [DecidableEq A] [Fintype «J»]
-variable (x : Node K A «J»)
+  (x : Node K A «J»)
 /-- Test priced at a node. Levels don't enter directly here.
 Slots and widths have already been chosen. -/
 def data: SweepData K r.fam.q A «J»:= .«mk» F r.fam.packet x.ix x.f.mat x.f.h F g.r 200000 x.f.slots
@@ -502,7 +494,6 @@ end Run
 /-! Selection target, without parent-node data. -/
 
 variable [Fintype A] {q} («S» : State s q A)
-section
 variable (a : Move s D)
 def Move.test :=
   (if a.mark then S.marks else S.oldMarks) + S.taps a.act
@@ -512,7 +503,6 @@ def Move.charge :=
   S.b * S i a.act.h i + a.vol.pred +
   if a.mark then 2 * Module.finrank ℚ K * s.band.len * (S.top - 𝔼 x, S.d x - a.t)
   else 0
-end
 
 /-- Snapshot and price certificate. -/
 structure Sharp «C» (D : ℕ) g ε base  extends S.Regular g ε where

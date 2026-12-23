@@ -13,13 +13,12 @@ import OAI.NumberTheory.Transcendence.Arith.Place.Value
 noncomputable section
 
 open NumberField
-open scoped Classical
+  Classical
 namespace OAI.NumberTheory.Transcendence.Arith
-variable {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L]
+variable {K L : Type*} [Field K] [NumberField K] [Field L] 
 namespace PPlace
-variable (p : ℕ) [Fact p.Prime]
-variable {«F» : Type*} [NormedField «F»] [NormedAlgebra ℚ_[p] «F»] [IsUltrametricDist «F»]
-section
+variable (p ) [Fact p.Prime]
+  {«F» } [NormedField «F»] [NormedAlgebra ℚ_[p] «F»] [IsUltrametricDist «F»]
 variable (σ : K →+* «F»)
 lemma exists_place : ∃ v : PPlace K p, v.val.abv = NumberField.place σ := by
   refine exists_abv_eq J Fact.out J
@@ -34,7 +33,6 @@ def ofHom := exists_place p σ |>.choose
 @[simp] lemma abv_ofHom x : (ofHom p σ).val.abv x = ‖σ x‖ := by
   change _ = NumberField.place σ x
   rw [ofHom, exists_place .. |>.choose_spec]
-end
 
 variable {p}
 lemma ofHom_eq_iff (σ : K →+* «F») v : ofHom p σ = v ↔ Q x ‖σ x‖ = v.val.abv x := by
@@ -47,7 +45,6 @@ instance : Nonempty <| PPlace K p := ⟨ofEmb <| Classical.arbitrary _⟩
 end PPlace
 
 namespace FinPlace
-open scoped nonZeroDivisors
 
 open IsDedekindDomain
 lemma abv_of_span_eq_pow (v : FinPlace K) {x } {n : ℕ} : Ideal.span {x} = v.asIdeal ^ n → v.abv x

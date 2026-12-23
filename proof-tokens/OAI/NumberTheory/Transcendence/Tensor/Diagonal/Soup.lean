@@ -49,7 +49,7 @@ def encoderOfCardBound n {«P» : Multiset α → Prop} (h : Q m «P» m → m.c
     grind
 
 variable [Finite α]
-variable (n) {«P» : Multiset α → Prop} (h : Q m «P» m → m.card ≤ n)
+  (n) {«P» : Multiset α → Prop} (h : Q m «P» m → m.card ≤ n)
 include h
 theorem finite_of_cardBound :
     Finite {m // «P» m} := Finite.of_injective _ X encoderOfCardBound n h injective
@@ -84,7 +84,6 @@ structure Soup (s : Scale) where
 namespace Soup
 attribute [instance] row_fin coord_fin coord_ne key_fin
 variable {s} («S» : Soup s)
-section
 variable (m : Multiset S.Row)
 def charges := m.map S.charge |>.sum
 def exponent := m.map S.exp |>.sum
@@ -99,17 +98,12 @@ abbrev Config x := {m // S.Valid x m}
 instance (x ) : Finite <| S.Config x :=
   Multiset.finite_of_cardBound S.cap μ _ h h.size
 def term := T 2 ℝ ^ S.exponent m * S.weights m
-end
-section
-variable (x : s.Input)
+variable (x )
 def val := ∑ᶠ m : S.Config x, S.term m.val
 
 /-- `pinCounts x i` collects coefficients (net signed counts) at exponent `-i`. -/
 def pinCounts (i : ℕ)  :=
   ∑ᶠ m : S.Config x, if S.exponent m.val = -i then S.weights m.val else 0
-end
-
-section
 variable (m : Multiset S.Row)
 open Classical in
 def group («k» : S.Key)  := m.filter (S.key · = «k»)
@@ -122,7 +116,6 @@ of coordinates with nonzero net charge (from the group's rows).
 def sparsity :=
   ∑ᶠ «k», ((if S.group m «k» = 0 then 0 else 1) +
     Nat.card {c // S.charges G S.group m «k» c ≠ 0})
-end
 
 structure SmallA  where
   «cap» : S.cap ≤ s.N * s.B (peak + 10^20)
@@ -171,11 +164,9 @@ abbrev Host (s : Scale) := s.pid → Bool → s.Pin → s.Cables → ℤ
 
 namespace Host
 variable {s} («F» : Host s)
-section
 variable (x : s.Input)
 def pinCounts (i : s.Pin)  := ∑ᶠ c : s.Wiring, ∏ p, «F» p F x p i F c.val p
 def val := S i T 2 ℝ ^ (- T i.1.val ℤ) * F.pinCounts x i
-end
 
 /-- To show `F.val x = 1 + S.val x` (for diagonalization), it suffices to check
 integer pin counts. -/

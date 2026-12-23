@@ -4,16 +4,15 @@ import OAI.NumberTheory.Beal.WindowProtocol.Main
 noncomputable section
 namespace OAI.NumberTheory.Beal.WindowPrice
 open Cone OAI.NumberTheory.Transcendence.Arith Mean
-variable {K : Type} [Field K]
+variable {K } [Field K]
 /-! ## Averaging prices and transferring affine bounds -/
 
 namespace TestPrice
-variable {ι : Type*} (p : Mean ι) (b : ι → TestPrice K)
+variable {ι } (p : Mean ι) (b : ι → TestPrice K)
 def mean : TestPrice K where
   cost t := p ν i b i |>.cost t
 
-variable [pr : Profiles] [NumberField K] {v : FinPlace K} {κ : ℝ} {b}
-include pr
+variable [pr : Profiles] [NumberField K] {v κ } {b}
 variable (h : Q i V b i At v κ)
 include h in
 lemma cost_bdd {«X» } [Finite «X»] [Nonempty «X»] {A : Env «X»} (t : Test K A) :
@@ -86,8 +85,6 @@ def gap s (hk : OVal κ) (g : Factor)  :=
   ∑ v ∈ s, v.place.weight * ((frozen «Z» v₀ g).testPrice.cost t - (thermal «Z» v hk g).cost t)
     - C w (frozen «Z» v₀ g).testPrice.cost t.discount κ F (frozen «Z» v₀ g).testPrice.cost t
 
-include pr
-
 lemma C_cost :
     (frame «Z» v₀).C.cost t = factorMean ν g frozen «Z» v₀ g |>.testPrice.cost t := rfl
 lemma W_cost v (hk : OVal κ) :
@@ -97,7 +94,7 @@ end
 
 variable {«X»} [Finite «X»] [Nonempty «X»] {A : Env «X»}
   {D} [Fintype D] («P» : Mux K A Unit D 1)
-variable [Costs] [Bose] [Profiles] (hs : S.Valid)
+  [Costs] [Bose] [Profiles] (hs : S.Valid)
 /-! ## Single-scale properties -/
 
 lemma stretch g δ :

@@ -6,7 +6,7 @@ import OAI.NumberTheory.Beal.WindowPrice.Factors
 noncomputable section
 namespace OAI.NumberTheory.Beal.WindowPrice.Mux
 open Cone OAI.NumberTheory.Transcendence.Arith ProbeCalculus
-variable {K} [Field K] {«X»} {A : Env «X»} {D : Type} («P» : Mux K A Unit D 1)
+variable {K} [Field K] {«X»} {A : Env «X»} {D } («P» : Mux K A Unit D 1)
 section
 variable [NumberField K]
 section
@@ -150,23 +150,19 @@ end Match
 end
 
 open Filter Topology Sensor
-open scoped Classical
-variable {n : ℕ}
+variable {n }
 abbrev WindowProtocol (D : Type) n := D → Fin u n
 abbrev Fiber n i := WindowProtocol {i' : D // i' ≠ i} n
 
 variable [DecidableEq D]
-section
 variable (i : D)
 def line : Fin u n × Fiber n i ≃ WindowProtocol D n :=
   (Equiv.piSplitAt i k Fin _).symm
 lemma coord f (j : Fin <| u n) : line i (j, f) i = j := by simp [line]
-end
 lemma other i f (j : Fin <| u n) («k» : {«k» : D // «k» ≠ i}) :
     line i (j, f) «k» = f «k» := by simp [line, k.property]
 
 variable [Fintype D]
-section
 variable (s : WindowProtocol D n)
 def gridOffset :=
   u (u n : ) + S i C T (u n : ) ℝ V s i val
@@ -175,17 +171,14 @@ omit [DecidableEq D] in
 lemma lt_gridOffset : (u n : ) < gridOffset s :=
   lt_add_of_lt_of_nonneg F lt_add_one _ <| Finset.sum_nonneg μ i _ sub_nonneg.mpr
       <| Nat.cast_le.mpr (s i).isLt.le
-end
 
 variable (g : Factor)
-section
 variable (s : WindowProtocol D n)
 def ratioProd : Factor :=
   ⟨∏ i, ratio F P.base i ^ V s i val, Finset.prod_pos μ _ _ pow_pos F ratio_pos _ _⟩
 
 /-- Scale of solo on sheet s. -/
 def factor := g * P.ratioProd s
-end
 lemma factor_line i f (j : Fin <| u n) :
     X P.factor g G line i (j, f) val =
       X P.factor g G line i (0, f) val * ratio F P.base i ^ j.val := by

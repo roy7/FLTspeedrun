@@ -12,17 +12,13 @@ also `splitPower` usage in `Tensor/Flat/Laws`).
 Price width and one bit of column bound per factor pay for the
 summation along each fiber; weights are consistent by histogram.
 -/
-
-noncomputable section
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
 open Tensor TensorPrice
-open scoped Classical
-set_option maxHeartbeats 50000
 variable {K «S» «X» Y : Type} [Field K] [Fintype «X»] [Fintype Y]
 /-- Price bound, required only on nonzero tensors. -/
 def AtMost (p : Price K «S») (x : Obj K «S») (b : ℝ)  := x ≠ 0 → p x ≤ b
 
-variable {p : Price K «S»} {x : Obj K «S»} {b b'}
+variable {p : Price K «S»} {x b b'}
   {I} [Finite I] {L : Layout «S» «X»} {g : I → «S»}
 
 lemma AtMost.mono (h : AtMost p x b) (le : b ≤ b') : AtMost p x b' := ν hx h hx |>.trans le

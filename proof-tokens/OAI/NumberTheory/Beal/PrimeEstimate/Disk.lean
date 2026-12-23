@@ -16,8 +16,6 @@ one-sided bound, saving the contribution of any one nearby zero, by an induction
 divide off the zero; the disk norm / value-at-center ratio drops by a factor ≥2.
 When there are no zeros nearby, just use Borel–Carathéodory on a log.
 -/
-
-noncomputable section
 open Complex Metric
 namespace OAI.NumberTheory.Beal.PrimeEstimate
 variable {f : ℂ → ℂ} {c «R» L}

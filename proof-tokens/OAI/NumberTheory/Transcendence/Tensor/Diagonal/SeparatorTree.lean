@@ -7,8 +7,6 @@ import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Map
 Certify a directed tree by breadth-first distances with port-number
 tie-breaking. Certify sums with subtree totals. Tools for local separator labels.
 -/
-
-noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 namespace Separator
 open Function
@@ -39,7 +37,7 @@ def Test (e : Env <| Label «M») (root : Bool)  :=
 
 def Valid («G»: Map «V») (root : «V» → Bool) (p : «V» → Label «M») := Q v Test G G.env p v <| root v
 
-variable {«G» : Map «V»} {root : «V» → Bool} {p : «V» → Label «M»}
+variable {«G» root } {p : «V» → Label «M»}
 inductive Path («G» : Map «V») (root : «V» → Bool) : «V» → ℕ → Prop
   | nil x : root x = true → Path «G» root x 0
   | step {x y n } : G.Adj x y → Path «G» root y n → Path «G» root x u n
@@ -172,7 +170,7 @@ theorem exists_valid [Finite «V»] (hm : Nat.card «V» ≤ «M») (hg : G.Prec
   use ν v (mk _ bound v, slot v), ν v ⟨lip v, ν e mk G zero v e hs v |>.1 e, hs v |>.2⟩
 
 section
-variable («G» : Map «V») (p : «V» → Label «M»)
+variable («G» p )
 def subpay (s : «V» → ℕ) (v : «V») (i : Port)  :=
   if child «G» p v i then s (G.flip (v, i)).1 else 0
 def Totals (wt s : «V» → ℕ)  :=
@@ -236,7 +234,7 @@ end
 /-! ## Names by intervals -/
 
 section
-variable («G» : Map «V»)
+variable («G» )
 def start (p : «V» → Label «M») (s : «V» → ℕ) (v : «V») (i : Port)  :=
   1 + S j if j < i then subpay «G» p s v j else 0
 def Prefix (root : «V» → Bool) (p : «V» → Label «M») (s n : «V» → ℕ)  :=
@@ -245,7 +243,6 @@ def Prefix (root : «V» → Bool) (p : «V» → Label «M») (s n : «V» → 
 end
 
 variable {n}
-section
 variable (hn : Prefix «G» root p s n)
 include hn in
 theorem Prefix.unique (hp : Valid «G» root p)
@@ -294,7 +291,6 @@ theorem Prefix.window (ht : Totals «G» p (k 1) s)
     rw [hn v |>.2 i hc, start]
     omega
     all_goals rw [hn v |>.2 i hc, start]; omega
-end
 
 theorem Prefix.numbering [Fintype «V»] (hn : Prefix «G» root p s n)
     (hp : Valid «G» root p) (ht : Totals «G» p (k 1) s) (hr : ∃! x, root x = true) :
@@ -331,8 +327,7 @@ theorem row_card «M» t «u» «X» (hX: 2 ≤ «X») (h : «M» ≤ «X») (ht
 variable {t «u»}
 def read (e : Env <| Row «M» t «u») (i : Port)  :=
   if sends (e.nbr i).1.1 (e.nbr i).2 then (e.nbr i).1.2.1.val else 0
-section
-variable (e : Env <| Row «M» t «u») (r : Bool)
+variable (e : Env <| Row «M» t «u») (r )
 def Check («w» : ℕ)  :=
   Test F e.map Prod.fst r ∧ e.self.2.1.val = «w» + S i read e i
 def CountCheck («w» : ℕ)  :=
@@ -345,9 +340,6 @@ def NameCheck :=
   (r = true → e.self.2.2.val = 0) ∧
   Q i sends (e.nbr i).1.1 (e.nbr i).2 →
     (e.nbr i).1.2.2.val = e.self.2.2.val + (1 + S j if j < i then read e j else 0)
-end
-
-section
 variable (c : «V» → Row «M» t «u»)
 theorem checked (h : Q v Check G G.env c v F root v <| wt v) :
     Valid «G» root (c · |>.1) ∧
@@ -356,7 +348,6 @@ theorem checked (h : Q v Check G G.env c v F root v <| wt v) :
 theorem checkedPrefix (h : Q v NameCheck G G.env c v <| root v) :
     Prefix «G» root (c · |>.1) (ν v (c v).2.1.val) ν v (c v).2.2.val :=
   (h · |>.2)
-end
 
 theorem count [Fintype «V»] (c : «V» → Row «M» t «u») (hr : ∃! x, root x = true)
     (h : Q v CountCheck G G.env c v F root v <| wt v) v : (c v).2.2.val = S «u» wt «u» := by

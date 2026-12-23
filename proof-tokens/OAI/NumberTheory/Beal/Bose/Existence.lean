@@ -6,10 +6,10 @@ noncomputable section
 
 namespace OAI.NumberTheory.Beal.LocalModel.BoseImpl
 section
-open Cone ProbeCalculus Profile Filter
+open Cone ProbeCalculus  Filter
 variable {«B»} [Field «B»] [CharZero «B»] {p}
-open Seed Real Topology
-variable [Costs] (L : LocalModel «B» p) (I : Sector) {m : ℕ} {h s : ℝ}
+open Seed Real 
+variable [Costs] (L : LocalModel «B» p) (I ) {m : ℕ} {h s }
 /-- Elementary branch fee: Vandermonde. -/
 theorem testPrice_vandermonde [NeZero m] (hh : OVal h) (hs : OVal s) {f : Q i Fin m → L.R i}
     (hf : tail i F U «B» Pairwise μ j «k» L.av (L.lift i G f i j - L.lift i G f i «k») = 1) :
@@ -134,9 +134,9 @@ end
 
 section
 open Set Filter Real
-open scoped Topology
+  Topology
 open MeasureTheory
-open scoped ENNReal
+  ENNReal
 variable {«Z» l} {«ν» : «Z» → Measure ℝ} {ρ : Measure ℝ} {f : ℝ → ℝ}
 theorem cell (hf : Integrable f) (hρ : ρ ≤ volume)
     {a b ε } : a ≤ b → Z ε → (Local x G Ioc a b dist F f x F f a ≤ ε) → dist (∫ x in a..b, f x ∂ρ)
@@ -228,8 +228,8 @@ theorem weak_of_Ioc :
   linarith [err hi, err hρ]
 end
 
-open Cone ProbeCalculus Profile Filter Real MeasureTheory
-open scoped Topology
+open Cone  Profile Filter Real MeasureTheory
+  Topology
 variable {«B»} [Field «B»] [CharZero «B»] {p}
   [Costs] (L : LocalModel «B» p) (I : Sector)
 def «F» x := L.pot I x 1

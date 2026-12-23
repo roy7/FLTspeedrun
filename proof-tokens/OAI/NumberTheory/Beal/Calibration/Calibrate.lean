@@ -33,15 +33,12 @@ section
 def ans (a : Act K s.m) (x : «X»)  := a.mat *ᵥ r.sig x
 def fwd := Act.pure s r.U r.t
 def bwd := Act.neg s r.U r.t r.T
-
-section
 variable [Finite «X»] [Nonempty «X»]
-variable (a : Act K s.m)
+  (a )
 def taps (h : Letter s.m → ℝ) (m : ℕ) : Read L k A :=
   Finset.univ.sup ν i Read.tapMod r.c F h i m (r.ans a · i)
 def path : Read L k A := r.taps a (r.d + a.h ·) 0
 def endpt (m : ℕ) : Read L k A := r.path a ⊔ r.taps a (k r.H) m
-end
 
 def price (a : Act K s.m) (m : ℕ)  :=
   S i r.c.J.mass * M C r.H B r.d F a.h i (finrank ℚ K * log m)
@@ -135,9 +132,7 @@ lemma sees_taps {a t m } :
       Q i W.HasTapMod r.c F t i m μ «k» «w» r.ans a G x «k» «w» i := by
   simp [taps, sees_finset_sup, sees_tapMod <| r.typed_ans .., ha]
 end
-
-section
-variable (i : Letter s.m)
+variable (i )
 /-- Midpoint heights for m. -/
 def hi := r.d + C r.H B r.d F r.fwd.h i / 2
 
@@ -158,7 +153,6 @@ def testPrice :=
   r.c.J.mass * M C r.H r.d (finrank ℚ K * log r.M) -
   B M r.c.J.mass M C r.H B r.d F r.fwd.h i (finrank ℚ K
       * log r.m) M r.c.J.mass M C r.U F r.fwd.h i M G finrank ℚ K w log r.mult i / 2
-end
 
 /-- Row form of the polar estimate, with an interpolation witness to
 permit summing over the rows. -/
@@ -256,9 +250,8 @@ end Row
 end OAI.NumberTheory.Beal.Calibration.PolarAux
 
 namespace OAI.NumberTheory.Beal.Calibration
-section
-open ProbeCalculus Cone WindowPrice Spectral PolarAux
-  Real Module OAI.NumberTheory.Transcendence.Arith
+open ProbeCalculus Cone WindowPrice  PolarAux
+    OAI.NumberTheory.Transcendence.Arith
 variable {K} [Field K] [NumberField K]
   {v : FinPlace K} {κ}
 /-- Aggregating interpolations with upgrade allowances. -/
@@ -314,8 +307,6 @@ lemma polar_lab s (L : ScaledModel v κ) [L.WindowLaws] : Polar s L.testPrice :=
   rw [map_add, map_add, Asymptotic.const_mul, Asymptotic.const_mul,
     L.const_testPrice, L.const_testPrice, L.const_testPrice, endpt, endpt, Test.read_add, path]
   exact aggregate (r · |>.polar) _
-
-end
 
 /-- Combine the archimedean moves, width, sweep, polar and taper estimates by selection. -/
 theorem calibrate {K } [Field K] [NumberField K] [IsGalois ℚ K]

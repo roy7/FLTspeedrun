@@ -1,6 +1,6 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Mean.Basic
-noncomputable section
+
 namespace OAI.NumberTheory.Beal.Mean
 section
 variable {«X»}
@@ -107,8 +107,6 @@ We can arrange that means on compact spaces work like regular probabilities for
 taking a descending limit of continuous functions. Used to do the monotone
 convergence step with rear prices.
 -/
-
-section
 variable {«X»} [TopologicalSpace «X»]
 def Regular (m : Mean «X») :=
   ∀ g : ℝ → «X» → ℝ, (Q t Continuous <| g t) → Antitone g →
@@ -177,9 +175,6 @@ theorem exists_regular (m : Mean «X») :
       apply hr.not_ge
       simpa only [n.sub,n.const,sub_nonneg] using hn _ mem
     exact eventually_ge_atTop t |>.mono μ s hs lt_of_le_of_lt W n.mono F bg s F bg t F a hs ht
-end
-
-section Barrier
 variable {I : Type} (U : Ultrafilter I) {«X» : I → Type}
 abbrev Space («B» : Q i «X» i → ℝ) := {x : Q i «X» i // E c tail i U «B» i F x i ≤ c}
 theorem barrier (m: Q i Mean <| «X» i) («B»: Q i «X» i → ℝ): (Q i Bdd <| «B» i) →
@@ -236,7 +231,6 @@ theorem barrier (m: Q i Mean <| «X» i) («B»: Q i «X» i → ℝ): (Q i Bdd 
   have hle := hM _ hh
   rw [M.sub, M.const] at hle
   linarith
-end Barrier
 
 variable {«J» «P» : Type} {Y : «P» → «J» → Type}
 /-- A refinement of the index filter, sample sequences and means for a family of

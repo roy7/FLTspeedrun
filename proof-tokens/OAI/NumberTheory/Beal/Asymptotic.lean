@@ -39,7 +39,7 @@ theorem mk_surjective : Function.Surjective <| «mk» «u» := vanishing «u» |
 def const  := «mk» «u» |>.comp <| LinearMap.pi k .id
 theorem mk_const a : «mk» «u» (k a) = const «u» a := rfl
 
-variable {«u»} {f g : ι → ℝ} {a b : ℝ}
+variable {«u» f g } {a b : ℝ}
 theorem mk_eq : «mk» «u» f = «mk» «u» g ↔ Tendsto (ν i f i - g i) «u» F 𝓝 0 :=
   Submodule.Quotient.eq ..
 theorem mk_eq_const : «mk» «u» f = const «u» a ↔ Tendsto f «u» F 𝓝 a := by

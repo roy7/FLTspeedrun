@@ -88,8 +88,6 @@ def trunc {t } (h : t ≤ s) : «W» p s «R» →+* «W» p t «R» :=
   ofDesc (ν x «mk» (x.slot <| Fin.castLE h ·)) ofFull k rfl
 @[simp] theorem slot_zero j : (0 : «W» p s «R»).slot j = 0 := by
   rw [← map_zero ofFull, slot_ofFull, WittVector.zero_coeff]
-
-section
 variable {«F» } [FunLike «F» ..] [RingHomClass «F» «R» «S»] (f : «F»)
 @[simp] theorem slot_map (x : «W» p ..) (j : Fin s) : X map f x slot j = f F x.slot j := rfl
 theorem base_apply [NeZero s] (x : «W» p s «R») : base x = x.slot 0 := rfl
@@ -100,7 +98,6 @@ theorem base_apply [NeZero s] (x : «W» p s «R») : base x = x.slot 0 := rfl
 @[simp] theorem map_teich x :
     map (p := p) (s := s) f F teich x = teich F f x := by
   ext; simp_all [apply_ite]
-end
 
 open WittVector MvPolynomial
 

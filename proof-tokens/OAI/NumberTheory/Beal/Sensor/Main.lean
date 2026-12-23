@@ -18,8 +18,7 @@ theorem tap_le_id {Y a t } (h : a ≤ t) {L : ScaledModel v κ} (f : «X» → Y
         F (World.sees_tap.mp hx).2.map _ <| by simp [h]
 
 variable [Profiles]
-
-variable [Fintype D] [Costs]
+  [Fintype D] [Costs]
 theorem read_bounded s : E «M» ∀ L : ScaledModel v κ, (P.read L δ s).cost ≤ const L.U «M» := by
   have auxLemma i j :
     tail t atTop ∀ L : ScaledModel v κ, P.slot L δ i j ≤ Read.tap F up t k id
@@ -86,7 +85,7 @@ theorem body_pull {Y } [Finite Y] b (f : Y → «X») :
   induction b using induct <;> simp_all [body_ask]
 
 variable [Nonempty «X»] {ι} {«u» : Ultrafilter ι} (L : Series «u») (A)
-variable (b : TapList «X»)
+  (b : TapList «X»)
 theorem realizes : b.read L A |>.Realizes ν «k» body _ b := by
   induction b using induct with
   | zero => simpa   using Read.realizes_bot ..
@@ -104,16 +103,14 @@ theorem read_raise {t } : Z t → (b.raise t).read .. = X b.read L A raise t := 
 end OAI.NumberTheory.Beal.WindowPrice.TapList
 
 namespace OAI.NumberTheory.Beal.WindowPrice.Mux.Schedule.Run
-open Cone Sensor ProbeCalculus Profile OAI.NumberTheory.Transcendence.Arith Asymptotic Filter
-open scoped Classical
+open Cone Sensor ProbeCalculus Profile  Asymptotic Filter
 variable {K} [Field K] [NumberField K] {«X»} {A : Env «X»}
-  {«J» D N} {«P» : Mux K A «J» D N} {v : FinPlace K} {κ L}
+  {«J» D N} {«P» : Mux K A «J» D N} {v κ L}
   {«S» : Schedule «P» v κ} {«T»} («R» : S.Run «T» L)
 
 /-! ## Realizing the base reading by the taps in the rig. -/
 
 section BaseReading
-section Realize
 variable {ι} {«u» : Ultrafilter ι} {«C» : Series «u»}
 theorem realize_pi {α } [Fintype α] {«X» : α → ι → Type}
     [R j «k» Finite <| «X» j «k»] [R j «k» Nonempty <| «X» j «k»] {A : R j «k» Env _}
@@ -121,7 +118,6 @@ theorem realize_pi {α } [Fintype α] {«X» : α → ι → Type}
     Read.pi p |>.Realizes ν «k» S j (b ..).comap (· j) := Read.realizes_finset_sup
 
     μ j _ h j |>.comap <| .of_forall fun _ _ _ _ hr => hr j
-end Realize
 
 variable [Fintype «J»] [Fintype D]
 abbrev hardware «k» := P.rig R.e S.h «T» R.live <| R.b «k»
@@ -156,7 +152,7 @@ open NumberField
 def Codes (L : ScaledModel v κ) «k» (x : L.B) (y : L.R «k»)  :=
   x ∈ V L.lab «k».1 «S» «k».2 ∧ L.red «k» x = y
 section
-variable {«k» } {x x' } {y y' } (h : Codes L «k» x y) (h' : Codes L «k» x' y')
+variable {«k» x x' } {y y' } (h : Codes L «k» x y) (h' : Codes L «k» x' y')
 include h h'
 theorem Codes.add : Codes L «k» B x x' <| y + y' :=
   mk G add_mem h.1 h'.1 L.lab «k».1 |>.red_add h.1 h'.1 |>.trans <| congrArg₂ _ h.2 h'.2
@@ -173,12 +169,10 @@ theorem codes_sum {«k» } {ι : Type} {x : ι → L.B} {y : ι → L.R «k»}
 /-! ## Sensor polynomials -/
 
 variable [Fintype «J»] [Fintype D]
-section
-variable (i : D)
+variable (i )
 def sensed m : P.Assign F R.b m → L.B := R.hardware m |>.signal R.σ F R.z m i
 def lifted «k» : R.Data «k» → L.B :=
   R.hardware «k».1 |>.signal R.σ (μ j t R.phase j t «k».1) i
-end
 
 theorem lift i :
     tail «k» L.U Q x R.lifted i «k» x ∈ V L.lab «k».1 «S» «k».2 ∧ L.red «k» W R.lifted i «k» x
@@ -266,10 +260,8 @@ end Send
 /-! ## Accounting for pages in the sensor transmission. -/
 
 section PageCost
-open MeasureTheory
-variable [Finite «X»] [Nonempty «X»] [Fintype D]
-
-variable [Fintype «J»]
+variable   
+  [Fintype «J»]
 
 /-- Page floor cost. -/
 def pageBill (_R : S.Run «T» L) := S s const L.U w A.drift up G S.raiseBy «T» s

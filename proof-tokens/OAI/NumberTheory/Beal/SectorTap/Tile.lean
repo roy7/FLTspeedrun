@@ -20,7 +20,6 @@ instance [Finite «J»] [Finite «S»] (r : «J» → ℝ) : Finite <| Box «S»
   infer_instance
 
 variable [Field K] [Finite «S»] {r : «J» → ℝ}
-section
 variable (b : Module.Basis «S» ℤ <| 𝓞 K)
 /-- Decode each row of a box in an integral basis. -/
 def Box.val (x : Box «S» r) (j : «J»)  :=
@@ -52,7 +51,6 @@ theorem Box.exists_flip j :
   rfl
   change (g x).val .. = _
   simp [val, g, h]
-end
 
 theorem card_Icc {a b : ℤ} : a ≤ b → Nat.card G Set.Icc a b = u C b T a ℝ := by
   intro h
@@ -351,9 +349,9 @@ theorem fee_bound {n H D «R» ℓ «w» v x y } : Z n → Z H → Z D → Z «R
     _ = _ := by rw [«fee», mul_assoc <| H*n]
 
 variable {K «J» «S»} [Field K] [Finite «J»] [Finite «S»]
-  {A : Env «X»} {c : Cut} {H D «R» ℓ} {r : «J» → ℝ}
+  {A } {c : Cut} {H D «R» ℓ} {r : «J» → ℝ}
   {f : «X» → «J» → 𝓞 K}
-variable (L : Series «u»)
+  (L : Series «u»)
 theorem exists_one b
     {I «T»}: I ≤ c.I→«T» ≤ I→c.J ≤ «T»→T.lo=I.lo ∨ T.hi=I.hi→I.hi-I.lo
         ≤ D→Z H→Z «R»→Z ℓ→A.Typed I f→(Q j Z r j)→(Q j r j+ℓ ≤ «R»+2*ℓ) →
@@ -436,7 +434,7 @@ open Cone SectorTap NumberField Filter Real
 variable {ι} {«u» : Ultrafilter ι}
   {K «S» : Type} [Field K] [NumberField K] [Finite «S»]
   {«X»} [Finite «X»] [Nonempty «X»] {A : Env «X»}
-  {c : Cut} {d «R» ℓ f}
+  {c d «R» ℓ f}
 -- Cost estimate before choosing the slack parameter.
 theorem tile_bound L (b : Module.Basis «S» ℤ _)
     (hd : Z d) (hR : Z «R») (hℓ : Z ℓ) (hf : A.Typed c.I f)

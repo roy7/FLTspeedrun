@@ -7,7 +7,7 @@ namespace OAI.NumberTheory.Beal.PowerPrice
 open Gauss Cone Degree OAI.NumberTheory.Transcendence.Arith Finset Asymptotic Filter Real
 variable {«S»} [Fintype «S»]
 
-  {A «B» : Type} [Field A] [Field «B»] {ι : «S» → Type} [Q s Fintype F ι s]
+  {A «B» } [Field A] [Field «B»] {ι : «S» → Type} [Q s Fintype F ι s]
 namespace Rig
 variable {«X»} [Finite «X»] («R» : Rig A «X» ι)
   (p : PriceAt «B») (e z s) (a b : «S» → ℕ → ℝ)
@@ -32,10 +32,10 @@ lemma restore (h : ∀ t ≠ s , b t = a t)
 end Rig
 
 variable [PenaltyTheory]
-variable {K} [Field K] [NumberField K]
+  {K} [Field K] [NumberField K]
   {e : K →+* A} {«P» : System e} («Z» : Zoom «P»)
   {«X» : ℕ → Type} («R» : Q n Rig A F «X» n ι) [Q n Finite F «X» n] [Q n Nonempty F «X» n]
-variable («Q»)
+  («Q»)
 
 theorem payable [CharZero A] [IsAlgClosed A] (v : FinPlace K) (h : P.Valid)
     I (ht : Q n «R» n |>.Typed I)

@@ -3,14 +3,12 @@ import OAI.NumberTheory.Beal.ProbeCalculus.ProbeValuation
 noncomputable section
 namespace OAI.NumberTheory.Beal.ProbeCalculus
 open OAI.NumberTheory.Beal.Cone Filter
-open scoped Classical
-variable {ι : Type} {«u»} {L : Series «u»} {«W» : World L}
-  {«X» Y : ι → Type}
-  {A : Q i Env F «X» i} {«B»}
-  {«C» : ι → Type} [Q i Finite F «C» i] [Q i Nonempty F «C» i]
-  {I «J»} {a b c : Plane} {s t : ι → Plane}
-  {x x' : W.Val «X»} {y} [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
-section
+  Classical
+variable {ι } {«u»} {L : Series «u»} {«W» : World L}
+  {«X»  : ι → Type}
+  {A : Q i Env F «X» i} 
+  {«C» I «J»} {a b  : Plane} {s t }
+  {x  : W.Val «X»}  [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
 namespace Raw
 variable {b : Q i Body F L.lab i F «X» i}
 /-- Seedless port context. -/
@@ -120,7 +118,6 @@ omit [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
 theorem assigns_shift_iff (hx : W.Assigns A x) : V W.shift a Assigns A x ↔ W.At (-a) x :=
   assigns_shift (s := Function.const _ a).trans <| and_iff_right hx.loc
 end World
-end
 
 /-! ### Shift identities -/
 
@@ -137,9 +134,9 @@ theorem eq_shiftSeq (h : ∀ («W» : World L) (x : W.Val «X»),
   rw [has_shiftSeq,h]
 
 section
-variable {a b : ι → Plane}
+variable {a  : ι → Plane}
 section
-variable («P» : Probe L I «X»)
+variable («P» )
 @[simp] theorem shiftSeq_zero : P.shiftSeq 0 = «P» := by
   obtain ⟨«P»,rfl⟩ := mk_surjective «P»
   rw [← mk_shift, Raw.shift_zero]
@@ -169,7 +166,7 @@ theorem defect_sub_defect («P» «Q»: Probe L I «X»): P.defect «Q» - Q.def
 end
 
 section
-variable («P» : Probe L I «X»)
+variable («P» )
 @[simp] theorem shift_zero : P.shift 0 = «P» := shiftSeq_zero «P»
 theorem shift_shift a b : V P.shift a shift b = P.shift B a b :=
   shiftSeq_shiftSeq ..
@@ -180,7 +177,7 @@ theorem len_shift a :
   simp  [shift, defect_shiftSeq, defect_sub_defect, len_tap_zero, sub_zero]
 end
 
-variable («P» «Q» : Probe L I «X»)
+variable («P» «Q» )
 @[simp] theorem defect_shift a :
     V P.shift a defect F Q.shift a = P.defect «Q» := defect_shiftSeq ..
 variable {«P» «Q»} in
@@ -245,7 +242,7 @@ theorem displacement_le («P» «Q» : Probe L I «X») s :
   refine defect_triangle _ _ _ |>.trans
     <| add_le_add (defect_shiftSeq ..).le <| defect_triangle _ _ _
 
-variable («P» : Probe L I «X»)
+variable («P» )
 theorem shiftSeq_mono {a b }
     (h : tail i «u» Local r I temp r F a i ≤ temp r F b i) : P.shiftSeq a ≤ P.shiftSeq b := by
   have hd := displacement_le F P.shiftSeq b F tapSeq b <| a-b

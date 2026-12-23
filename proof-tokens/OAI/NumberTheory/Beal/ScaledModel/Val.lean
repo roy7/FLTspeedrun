@@ -1,9 +1,9 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.ScaledModel
-noncomputable section
+
 namespace OAI.NumberTheory.Beal.ScaledModel
-open OAI.NumberTheory.Transcendence.Arith NumberField Filter
-open scoped Topology
+open OAI.NumberTheory.Transcendence.Arith  Filter
+  Topology
 variable {K} [Field K] [NumberField K] {v : FinPlace K} {κ}
   («Z» : ScaledModel v κ)
 /-- Zoomed valuation of a sequence lifted from the labs (depending on outer index). -/

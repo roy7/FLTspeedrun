@@ -20,8 +20,6 @@ Let the width parameter be `w`, and write `W = 2*w` for the patch width.
 Here we set this up and check all the local bounds. Global (bundle) estimates
 are handled separately.
 -/
-
-section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Grammar
 open CutDeck
@@ -77,7 +75,7 @@ theorem rate_pos : OVal p.rate := Nat.mul_pos (by decide) p.apos
 theorem ML : 2*p.M < p.L := Nat.lt_of_succ_le <| le_max_right ..
 theorem lpos : OVal p.L := Nat.zero_le _ |>.trans_lt p.ML
 theorem LH : p.L ≤ p.H := Nat.le_mul_of_pos_left _ <| Nat.mul_pos (by decide) p.bpos
-variable («w» : ℕ) (e : ℤ)
+variable («w» ) (e : ℤ)
 def low :=
   if 2*e ≤ -p.L * patchBits «w» then 1 else 0
 def high :=
@@ -170,7 +168,6 @@ end
 /-! ## Single-window bounds -/
 
 variable {b} {U : CutDeck b D p.rate p.K} {«w» «Z» n}
-section
 variable (d : U.Desc)
 /-- Estimate on the volume coming from one part. -/
 def allowance («w» : ℕ) (e : ℤ)  :=
@@ -208,7 +205,6 @@ theorem mass_le (g : d.W.V → ℕ) {«k» } (h : Q v g v ≤ «k») :
   apply (Finset.sum_le_sum μ v _ Nat.pow_le_pow_right p.qpos <| h v).trans
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_eq_nat_card, d.card]
   exact Nat.mul_le_mul_right _ d.small
-end
 
 theorem cooled_bounds (h : Ready U «w» «Z» n) d
     (hf : OVal d.terms ∨ E v OVal U.heat F d.row v) :
@@ -241,8 +237,6 @@ theorem cooled_bounds (h : Ready U «w» «Z» n) d
     rw [Desc.mass, Knit.mass, ← d.tab_row, Multiset.map_tab]
     exact Finset.single_le_sum (f := (p.q ^ g ·)) (μ _ _ Nat.zero_le _) hv : 4*p.a *
         X cooled p d mass p.q ≤ d.mass p.q + 4*p.a*p.K*d.terms).trans <| by unfold allowance; omega
-
-section
 variable (d : U.Desc) (hd)
   (t : Patch.Piece d.k) (ht : t.Bounds p.K p.M p.L p.H F patchBits «w»)
 
@@ -306,7 +300,6 @@ theorem fresh_bounds : p.AltBounds «w» <| fresh p d hd t ht where
       Nat.mul_le_mul_left _ d.small).trans
     apply le_of_eq
     unfold damage; ring
-end
 
 /-! ## Catalog assembly -/
 

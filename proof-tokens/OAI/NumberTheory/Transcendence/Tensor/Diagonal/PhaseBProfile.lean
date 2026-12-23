@@ -30,8 +30,6 @@ these zeros).
 
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Recut
-open Classical
-set_option exponentiation.threshold 6000
 /-! ## Canonical serialization of sparse vectors -/
 
 namespace Sparse
@@ -243,7 +241,6 @@ sorted (and have nonzero amounts). These checks are private to one job.
 -/
 
 abbrev Vec := Fin F block s → Option A.Row
-section
 variable (j : A.Job)
 def Sorted :=
   letI := A.publicCodec.order
@@ -257,7 +254,6 @@ def Pure («k» : A.Key) (v : A.Vec)  := Local r F contents v A.key r = «k»
 def Pass (v : A.Vec)  :=
   A.Sorted j ∧ A.Ordered v ∧ A.Pure j.key v ∧
     A.publicSum F contents v = A.summary j
-end
 
 abbrev State j := {v // A.Pass j v}
 def emit j (v : A.State j) := contents v.val
@@ -383,7 +379,6 @@ def recutIndex := peak - gap / 2
 def volume := s.N * s.B recutIndex
 
 variable {s}
-section
 variable (n : Index s)
 /-- Terminals for a job of this length. -/
 def terminals := u n.val * tape s
@@ -393,7 +388,6 @@ def terminal : Slots n × Fin F tape s ≃ Terminals n :=
   by
   apply Fintype.equivOfCardEq
   rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin, Fintype.card_fin]; rfl
-end
 
 namespace Starter
 variable (A : Starter s)

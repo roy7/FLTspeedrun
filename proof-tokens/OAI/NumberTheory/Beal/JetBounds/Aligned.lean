@@ -3,16 +3,15 @@ import OAI.NumberTheory.Transcendence.Arith.Local.Basic
 import OAI.NumberTheory.Beal.JetBounds.Curved
 noncomputable section
 namespace OAI.NumberTheory.Beal.Jets
-open ProbeCalculus Cone Filter NumberField ProbeCalculus.BProbe
-variable {ι : Type} {«u» : Ultrafilter ι} {L : Series «u»}
-variable {p : Nat.Primes} {K : Type} [Field K]
+open ProbeCalculus  Filter NumberField ProbeCalculus.BProbe
+variable {ι } {«u» : Ultrafilter ι} {L : Series «u»}
+  {p : Nat.Primes} {K : Type} [Field K]
 section
 /-! ## Reduction -/
 
 variable {I}
 section Reduction
 variable {m n : ℕ}
-section
 variable (h : m ∣ n)
 /-- Residue ring reduction. -/
 def reduce : ModO K n →+* ModO K m := by
@@ -30,11 +29,9 @@ def down (_ : ι) : ModO K n →+ ModO K m := reduce h |>.toAddMonoidHom
     down h i G modO n x = modO m x := reduce_modO h x
 theorem surj_down : ∀ᶠ (i : ι) in «u», Function.Surjective <| down (K := K) h i :=
   Eventually.of_forall k surj_reduce h
-end
 
 variable {t}
-
-variable [NumberField K]
+  [NumberField K]
 /-- Tapping through multiplication. -/
 theorem tap_mul [NeZero m] [NeZero n] (ht : Z t) (hd : m ∣ n) c : n = c*m → V tap t pull
     (k .mulLeft <| modO n c) =
@@ -65,7 +62,7 @@ end Reduction
 /-! ## Teichmüller term -/
 
 section
-variable (p : Nat.Primes)
+variable (p )
 def threshold (m : ℕ)  := Real.log p.val / p.val ^ m
 end
 theorem threshold_pos p m : OVal threshold p m :=
@@ -73,10 +70,9 @@ theorem threshold_pos p m : OVal threshold p m :=
 @[simp] theorem threshold_zero p : threshold p 0 = Real.log p.val := by
   simp [threshold]
 
-variable [NumberField K] {b : Budget p} {«P» : Prism p K} {g : Strip b}
+variable [NumberField K] {b } {«P» : Prism p K} {g : Strip b}
 namespace Frame
 variable («T» : Frame L «P» b) (I)
-section
 variable (m d : ℕ)
 theorem teich_p_pow g :
     T.C.star (P.teich m p.val^d) G T.F I g =
@@ -97,9 +93,8 @@ theorem teich_p_pow g :
 
 theorem kill_teich_p_pow (hl : g.Low <| d * threshold p m) :
     T.C.star (P.teich m p.val^d) G T.F I g = ⊥ := by rw [teich_p_pow, Strip.tilt_eq_bot hl, F_bot]
-end
 
-variable {m : ℕ}
+variable {m }
 section
 variable (hl : g.Low <| threshold p m)
 include hl
@@ -160,8 +155,6 @@ theorem lit_xi_pow (hd : Period p D) (hf : g.Flat D t) (hl : g.Low <| threshold 
     Nat.cast_pow, ← map_natCast P.of, T.lit_star, he]
   apply tap_mul hf.1
   rw [h, pow_add]
-
-section
 variable (hm : m ≤ b.shifts)
 include hm
 theorem loss_xi g :
@@ -193,7 +186,6 @@ theorem full g : T.C.Full F P.xi m b.n <| T.F I g :=
   by
   use T.stable_F I g, T.nilp I hm g
   rw [T.loss_xi I hm, cap_F]
-end
 
 /-! ## Each branch contributes -/
 
@@ -202,8 +194,8 @@ end
 
 namespace Frame
 variable [NumberField K] {b} {«P» : Prism p K}
-variable («T» : Frame L «P» b) (I)
-variable {m j s f g t}
+  («T» : Frame L «P» b) (I)
+  {m j s f g t}
 /-! ## Blocks -/
 
 /-- Frame probe for a whole shifted ξ to depth j. -/
@@ -391,10 +383,9 @@ theorem jet_unit (hs : s.1 ≤ b.shifts) (hj : j ≤ 2) {a } (ha : ‖P.ev s a�
   simp [T.cap_jet I hs hj, Prism.w, ha]
 end Frame
 
-variable [NumberField K] {b : Budget p} {«P» : Prism p K}
-variable («T» : Frame L «P» b) (I)
-variable {m j : ℕ} {s} {f g : Strip b} {t}
-variable {D α}
+variable [NumberField K] {b } {«P» : Prism p K}
+  («T» : Frame L «P» b) (I)
+  { j : ℕ}  {f g : Strip b} {t D α}
 namespace Strip
 open Profile MeasureTheory
 /-- Supported on the band with at least the given energy there. -/

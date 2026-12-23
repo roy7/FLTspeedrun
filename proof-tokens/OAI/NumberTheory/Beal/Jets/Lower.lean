@@ -2,11 +2,10 @@
 import OAI.NumberTheory.Beal.Jets.Main
 noncomputable section
 namespace OAI.NumberTheory.Beal.Jets
-open OAI.NumberTheory.Transcendence.Arith Cone ProbeCalculus Filter NumberField Build
+open OAI.NumberTheory.Transcendence.Arith  ProbeCalculus Filter  Build
 namespace Build
-variable {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
-variable {v : FinPlace K} {κ : ℝ}
-local notation "p" => v.resPrime.val
+variable {K } [Field K] [NumberField K] [IsGalois ℚ K]
+  {v : FinPlace K} {κ }
 def reindex (v : FinPlace K)  :=
   Equiv.ofBijective _ mk F emb_inj v emb_surj v
 
@@ -17,15 +16,14 @@ def ghost (s : Slot v.resPrime K) I (g : Strip b)  :=
       (listen «Z» b s.1 F V reindex v symm s.2 · |>.toAddMonoidHom)
   else ⊥
 
-variable {«Z» hκ b}
-variable {s : Slot v.resPrime K}
+variable {«Z» hκ b s }
 local notation "L" => ghost «Z» hκ b
 lemma ghost_tracks (hs : s.1 ≤ b.shifts) I : Tracks <| L s I := by
   unfold ghost
   simpa only [dite_eq_left hs] using high «Z» hκ b hs |>.tracks I |>.pull _
 
 variable {«P» : Prism v.resPrime K} {«C» : Coeff Z.U P.R G «X» «Z» b}
-variable (hκ)
+  (hκ)
 def assemble (hC : Placed «Z» b «C») : Frame Z.series «P» b where
   «X» := «X» «Z» b
   literal := lit «Z» b

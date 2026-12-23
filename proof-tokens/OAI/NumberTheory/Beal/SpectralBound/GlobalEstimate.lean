@@ -5,8 +5,7 @@ import OAI.NumberTheory.Beal.SpectralBound.PrimeErrors
 import OAI.NumberTheory.Beal.Calibration.Fee
 noncomputable section
 namespace OAI.NumberTheory.Beal.Calibration.State
-open WindowPrice Spectral NumberField OAI.NumberTheory.Transcendence.Arith
-open scoped Classical
+open WindowPrice Spectral  OAI.NumberTheory.Transcendence.Arith
 variable {K} [Field K] [NumberField K] {s : Input K} {q A}
   [Fintype A] («S» : State s q A)
 
@@ -16,16 +15,13 @@ def signals (t : ℝ) : NeutralSubstitution.Signals K S.P.env <| A × Fin q wher
   y j x i := S.X j x <| .inr i
   typed _ := S.P.typed _
   t j := S.d j.1 + t
-
-section
-variable (U : ℝ)
+variable (U )
 def lockTest :=
   S j S i S.ask (ν x cipherVal s G S.X j x i) B F S.d j.1 U +
   S j S i S.ask (S.Z j · i) F S.d j.1
 
 /-- Test with markers, cipher and Z. -/
 def neutralTest := S.marks + S.lockTest U
-end
 
 /-- With exact flag taps on X. -/
 def flagTest (U t : ℝ) (v : FinPlace K)  :=
@@ -73,8 +69,6 @@ theorem archivePlus_pure m H : S.archivePlus m H |>.Pure :=
 theorem fee_archivePlus m H : X S.archivePlus m H «fee» = S.oldMarks.fee := by
   rw [archivePlus, archive, map_add, map_add, S.taps_taps _ |>.«fee»,
     S.reserve_taps _ _ _ |>.«fee», add_zero, add_zero]
-
-section Splice
 open Cone
 /-- Take X-side from the first assignment and Z-side from the second. -/
 def splice (x y : S.P.Assign) : S.P.Assign
@@ -103,7 +97,6 @@ theorem splice_rel {I x x' y y' } : S.P.env.rel I x x' → S.P.env.rel I y y' �
 theorem swapZ_isIso : S.P.env.prod S.P.env |>.IsIso F S.P.env.prod S.P.env S.swapZ := by
   rw [Env.isIso_iff]
   constructor <;> exact fun _ _ _ h => mk G S.splice_rel h.1 h.2 S.splice_rel h.2 h.1
-end Splice
 end OAI.NumberTheory.Beal.Calibration.State
 
 namespace OAI.NumberTheory.Beal.SpectralBound
@@ -157,15 +150,13 @@ structure Ready (z : Scene s) («S» : State s q A) m H  where
   far_le : 2 / s.band.lo ≤ S.top
 
 variable [Fintype A]
-section
-variable («S» : State s q A) (l : ℝ)
+variable («S» : State s q A) (l )
 /-- Either marker budget or a slight overestimate, allowing the band enlargement. -/
 def capAt :=
   2 * B s.band.len M 3 S.P.angle.η * l *
     B M w Fintype.card Letter s.m S.h G Module.finrank ℚ K
 
 def shallow := S.marks.scale <| l / S.top
-end
 
 /-- Exact comparison record on a snapshot. -/
 structure Record (z : Scene s) («S» : State s q A) m H
@@ -202,24 +193,20 @@ def Source (s : Input K) («C» : TestPrice K)  :=
 end
 
 section
-open WindowPrice Spectral Calibration Weighted
-  NumberField Real OAI.NumberTheory.Transcendence.Arith Filter
-variable {K : Type} [Field K] [NumberField K] {s : Input K}
-
-section
+open  Spectral Calibration Weighted
+  NumberField Real  
+variable {K } [Field K] [NumberField K] {s : Input K}
 variable (z : Scene s)
 def Scene.t_pos := s.band.width_pos.trans z.width_lt
 theorem Scene.U_pos : OVal z.U := z.t_pos.trans z.t_lt
-end
 
-variable {z : Scene s} {q : ℕ} {A : Type} {«S» : State s q A} {m : ℕ} {H : ℝ}
+variable {z q } {A } {«S» : State s q A} {m H }
 theorem Ready.top_pos (h : Ready z «S» m H) : OVal S.top := z.low_pos.trans_le h.low_le
 theorem Ready.denom_pos [Fintype A] [Nonempty A] (h : Ready z «S» m H) : OVal S.denom :=
   S.denom_pos h.q_pos
 
 variable (s)
-section
-variable (v : FinPlace K)
+variable (v )
 /-- Local contribution to target spectral inequality. -/
 def summand :=
   V s.flag v psi s.band + 2 * s.band.width * s.δ v - V s.flag v «w» * s.S v
@@ -228,7 +215,6 @@ def summand :=
 def charge :=
   Module.finrank ℚ K * summand s v -
     2 * s.band.width * log w v.abv discr K
-end
 
 def targetL  :=
   Module.finrank ℚ K * wsum F summand s +
@@ -246,11 +232,10 @@ theorem bound_iff : s.Bound ↔ targetL s ≤ targetR s := by
 end
 
 section
-open Calibration Spectral Cone ProbeCalculus
+open  Spectral  
   NumberField OAI.NumberTheory.Transcendence.Arith Filter
 variable {K} [Field K] [NumberField K] (s : Input K)
-section
-variable (v : FinPlace K)
+variable (v )
 def LeafReady (l loss : ℝ)  :=
   ∀ {κ} (L : ScaledModel v κ) hk I,
     Nonempty <| L.LeafPack hk s I l loss
@@ -259,7 +244,6 @@ def HasOverlap (t U loss : ℝ) («M» : ℕ)  :=
   ∀ {κ} (L : ScaledModel v κ) hk
     m [NeZero m] (_ : «M» ∣ m) c d (_ : Z d),
     Nonempty <| L.FlagOverlap hk s c d t U loss m
-end
 
 structure Prepared {s : Input K} (z : Scene s)  where
   leaf v : v ∈ z.small → LeafReady s v z.low F z.loss v
@@ -297,9 +281,8 @@ theorem exists_prepared [IsGalois ℚ K] [JetAPI K] : ∃ z : Scene s, Prepared 
   exact fun v hv κ L hk m _ dvd => hp v hv L hk m <| Finset.dvd_prod_of_mem q hv |>.trans dvd
 end
 
-open WindowPrice Calibration Spectral Weighted
+open  Calibration Spectral Weighted
   NumberField Real OAI.NumberTheory.Transcendence.Arith Filter
-open scoped Classical
 variable {K} [Field K] [NumberField K] {s : Input K}
   {q A} [Fintype A] (z : Scene s) («S» : State s q A)
 

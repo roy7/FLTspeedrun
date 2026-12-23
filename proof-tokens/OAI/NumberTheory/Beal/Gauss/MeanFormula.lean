@@ -4,8 +4,8 @@ import OAI.NumberTheory.Beal.Gauss.Descent
 noncomputable section
 namespace OAI.NumberTheory.Beal.Gauss
 open Cone OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.Transcendence.Arith
-open OAI.NumberTheory.Transcendence.Tensor Filter Topology
-open scoped BigOperators
+  OAI.NumberTheory.Transcendence.Tensor Filter Topology
+  BigOperators
 variable {A «B» K : Type} [Field A] [Field «B»] [Field K] [NumberField K]
   {H : ColdPrice A} {a : Arena A «B»} {i : K →+* A}
 
@@ -38,7 +38,6 @@ def Test.prod (r q : Test i) : Test i :=
 namespace Box
 section
 omit [NumberField K]
-section
 variable (b : Box H a) (r : Test i)
 def loss (s : b.Ω)  :=
   H.real r.L r.T - (b.lab s).price.real r.L (a.emb ∘ r.T)
@@ -46,7 +45,6 @@ theorem nonneg s : Z b.loss r s :=
   sub_nonneg.mpr <| b.upper s r.L r.int
 theorem continuous_loss : Continuous <| b.loss r :=
   continuous_const.sub <| b.continuous_price ..
-end
 theorem loss_prod (b : Box H a) (r q : Test i) s :
     b.loss F r.prod q s = b.loss r s + b.loss q s := by
   have ne (r : Test i) : a.emb ∘ r.T ≠ 0

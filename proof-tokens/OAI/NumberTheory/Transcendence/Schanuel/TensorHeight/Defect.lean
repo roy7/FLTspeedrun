@@ -4,13 +4,10 @@ import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Expansion
 /-!
 # Price defects from local approximations
 -/
-
-noncomputable section
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
 open Tensor TensorPrice
-open scoped Classical
-set_option maxHeartbeats 50000
-variable {K «S» «X» Y} [Field K] [NumberField K] [Places K] [Fintype «X»] [Fintype Y]
+  Classical
+variable {K «S» «X» Y} [Field K] [NumberField K] [Places K] [Fintype «X»] 
 /-- One tile paying a discounted bill. -/
 structure PriceDefect (p : Price K «S») where
   tile : Obj K «S»

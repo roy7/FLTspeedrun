@@ -17,8 +17,8 @@ individual inputs through other profiles, for comparison.
 
 noncomputable section
 namespace OAI.NumberTheory.Beal.WindowPrice.Mux.Schedule.Run
-open Cone Sensor ProbeCalculus Profile OAI.NumberTheory.Transcendence.Arith Asymptotic Filter
-open scoped Classical
+open Cone Sensor ProbeCalculus Profile   
+  Classical
 variable {K} [Field K] [NumberField K] {«X»} {A : Env «X»}
   {«J» D N} {«P» : Mux K A «J» D N} {v κ L}
   {«S» : Schedule «P» v κ} {«T»} («R» : S.Run «T» L)
@@ -50,7 +50,7 @@ def gauge : S.Run «T» L → D → L.I → L.B :=
   names _R i «k» L.lab «k» |>.lab.scl <| P.floorScore S.h «T» i / L.b «k»
 def phase i (t : P.Term i) («k» : L.I)  := R.z «k» i t / R.gauge i «k»
 section
-variable (i : D)
+variable (i )
 def sigCoeff (j : Fin N) «k»  := L.red «k» <| R.phase i (j.castSucc, none) «k».1
 
 /-- Signal on one page. -/
@@ -199,8 +199,6 @@ end Phase
 
 open World
 /-! ## Relating page readings to hearing the combined signal through the cap. -/
-
-section
 variable {«W» : World L.series} {I} {p : Probe L.series I L.R}
     {x y}
 
@@ -218,20 +216,17 @@ theorem has_of_sum {ι : Type} [Fintype ι] j {f : ι → W.Val L.R} (hs : W.Has
     (hf : ∀ i ≠ j, W.Has p <| f i) : W.Has p <| f j := by
   rw [← Finset.add_sum_erase _ _ <| Finset.mem_univ j] at hs
   exact (has_add_right <| has_sum μ i hi hf i (Finset.mem_erase.mp hi).1).mp hs
-end
 
 /-! ## Pages -/
 
 section
 variable («W» : World L.series)
-section
-variable (x : W.Val k «J» → «X») (i : D)
+variable (x : W.Val k «J» → «X») (i )
 def sIn (j : Fin N) : W.Val L.R :=
   μ «k» «w» R.sig i «k» <| x «k» «w» <| P.page i j
 def sOut (j : Fin N) : W.Val L.R :=
   μ «k» «w» R.sigCoeff i j «k» * R.sIn «W» x i j «k» «w»
 def sMix : W.Val L.R := μ «k» «w» R.sigMix i «k» <| x «k» «w»
-end
 
 variable {«W» x}
 theorem sMix_eq i : R.sMix «W» x i = S j R.sOut «W» x i j := by
@@ -291,17 +286,15 @@ end
 
 section Noises
 variable («W» : World L.series)
-section
 variable (x : W.Val R.Random)
 def nIn («u» : P.Noise) : W.Val L.R := μ «k» «w» R.noise «k» <| x «k» «w» «u»
 def nOut i (a : P.Piece i) (j : Fin <| u N) : W.Val L.R :=
   μ «k» «w» R.noiseCoeff i j a «k» * R.nIn «W» x ⟨i,j,a⟩ «k» «w»
 def nBlock i (a : P.Piece i)  := S j R.nOut «W» x i a j
 def nMix (i : D)  := S a R.nBlock «W» x i a
-end
 
 variable {«W» x}
-variable [Fintype D]
+  [Fintype D]
 theorem sees_noiseBase :
     W.Sees R.noiseBase x ↔
       Q «u» (W.shift <| -up W P.level S.h «T» «u»).Assigns F R.atom «u» μ «k» «w» x «k» «w» «u»:= by

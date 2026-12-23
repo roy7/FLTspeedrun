@@ -46,7 +46,7 @@ end
 
 variable {L : Series «u»}
   {«X» Y : ι → Type}
-variable {A «B»}
+  {A «B»}
   {«C» : ι → Type} [Q i Finite F «C» i] [Q i Nonempty F «C» i]
   {D : ι → Type} [Q i Finite F D i] [Q i Nonempty F D i]
   {«E» : ι → Type} [Q i Finite F «E» i] [Q i Nonempty F «E» i]
@@ -177,8 +177,7 @@ end Raw
 end
 
 variable {Γ : Ctx L «C»} {Δ : Ctx L D} {Θ : Ctx L «E»}
-variable {I s t}
-variable {f e}
+  {I s t f e}
   {x : Q i «C» i → «X» i} {y : Q i «C» i → Y i}
 namespace Ctx
 /-! ### Extension and isomorphism -/
@@ -215,7 +214,7 @@ theorem Iso.ext : Γ.Ext Δ (e ·) :=
 end
 
 section
-variable (Γ : Ctx L «C») (Δ : Ctx L D)
+variable (Γ Δ )
 theorem prod_ext_left : Γ.Ext F Γ.prod Δ k Prod.fst :=
   ⟨Eventually.of_forall k Env.local_fst, Eventually.of_forall k .intro _ rfl⟩
 theorem prod_ext_right : Δ.Ext F Γ.prod Δ k Prod.snd :=

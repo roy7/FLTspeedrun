@@ -62,8 +62,6 @@ lemma admissible_shift {p : FlexPrice Plane v} (hp : Admissible H p)
   apply hp.2 t ht ..
   rw [Layout.supp_map]
   exact fun _ receipt _ hx he => Finset.mem_image.mpr receipt _ F hL hx he
-
-section
 variable (H : ColdPrice K)
 /-- Wire prices are attained in full. -/
 def WireTight (p : FlexPrice Plane v)  :=
@@ -73,7 +71,6 @@ def WireTight (p : FlexPrice Plane v)  :=
 lemma val_wire a b «X» [Finite «X»] [Nonempty «X»] :
     H.val W Layout.wire a b «X» G wire «X» K = ↑ M G dist a b w Real.log Nat.card «X» := by
   rw [H.val_wire, Flat.Cap.width_pair]
-end
 
 namespace Setting
 open Schanuel.ThermalPrice

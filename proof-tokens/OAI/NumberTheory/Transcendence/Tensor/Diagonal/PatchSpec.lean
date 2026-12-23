@@ -54,7 +54,7 @@ theorem LocalRule.abs_prod_wt [Fintype «V»] {r : «V» → LocalRule}
   simp
 
 namespace Map
-variable («G» : Map «V») (r) (leg : I → Dart «V») (x : I → ℕ × ℕ)
+variable («G» : Map «V») (r leg ) (x : I → ℕ × ℕ)
 structure Matched (m : Dart «V» → ℕ × ℕ)  where
   flip d : d ∉ Set.range leg → m F G.flip d = V m d swap
   leg i : m F leg i = x i

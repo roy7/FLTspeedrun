@@ -4,11 +4,8 @@ import OAI.NumberTheory.Beal.Spectral
 /-!
 Basic lemmas on spectral input data (`OAI.NumberTheory.Beal.Spectral`).
 -/
-
-noncomputable section
 namespace OAI.NumberTheory.Beal.Spectral
-open Real NumberField OAI.NumberTheory.Transcendence.Arith Filter Function
-open scoped Matrix
+open Real  OAI.NumberTheory.Transcendence.Arith Filter Function
 variable {K : Type} [Field K] [NumberField K]
 namespace Flag
 variable («F» : Flag)
@@ -22,8 +19,6 @@ theorem map_slope [Field «R»] [Field «S»] (f : «R» →+* «S») z :
     f F F.slope z = F.slope (f <| z ·) := by
   rw [slope, map_div₀, map_cross, map_pivot, slope]
 end Map
-
-section Coords
 variable {«R»} [CommRing «R»] (a : «R»)
 theorem det_cast : T F F.α 0 «R» * F.β 1 - F.α 1 * F.β 0 = 1 := by
   have h := F.det
@@ -47,7 +42,6 @@ theorem pivot_smul z : F.pivot (a • z) = a * F.pivot z := by
 theorem cross_smul z : F.cross (a • z) = a * F.cross z := by
   simp  [cross, Pi.smul_apply, smul_eq_mul]
   ring
-end Coords
 
 theorem fits_iff v (z : Fin 2 → K) :
     F.Fits v z ↔ F.FitsLocal (v.embedding <| z ·) := by
@@ -92,8 +86,6 @@ theorem abv_int_mul_le (v : FinPlace K) x (i : ℤ) : v.abv M x i ≤ v.abv x :=
   simp
   exact mul_le_of_le_one_right F v.abv.nonneg _
     <| v.isNonarchimedean.apply_intCast_le_one Res map_zero_le F map_one v.abv v.abv.map_neg
-
-section
 variable («F» : Flag) (v : FinPlace K)
 theorem abv_pivot_le z :
     v.abv F F.pivot z ≤ max w v.abv z 0 w v.abv z 1 := by
@@ -108,7 +100,6 @@ theorem abv_cross_le z :
   apply v.isNonarchimedean .. |>.trans
   rw [v.abv.map_neg, mul_comm _ <| z 0, mul_comm ..]
   exact max_le_max Res abv_int_mul_le <| abv_int_mul_le ..
-end
 
 variable {«F» : Flag} {v : FinPlace K} {z}
 theorem vBound_iff {p : Nat.Primes} {«E» } [Norm «E»] {x : «E»} {e } :

@@ -8,7 +8,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.Beal.LocalModel.H
 open Cone Profile ProbeCalculus «G» Filter MeasureTheory OAI.NumberTheory.ABC.Witt
-variable {«B»} [Field «B»] [CharZero «B»] {«p» : Nat.Primes}
+variable {«B»} [Field «B»] [CharZero «B»] {«p» }
   {«L» : LocalModel «B» «p»} {I a d f} [Bose]
   {Ω : World L.series}
 omit [Bose] in
@@ -95,7 +95,7 @@ end OAI.NumberTheory.Beal.LocalModel.H
 
 namespace OAI.NumberTheory.Beal.LocalModel.Saturation
 open Cone Profile ProbeCalculus «G» H Filter Set MeasureTheory
-open scoped Topology
+  Topology
 variable {«B»} [Field «B»] [CharZero «B»] {«p»}
   {«L» : LocalModel «B» «p»} {«F» : Type} [Finite «F»] {q : ℕ}
 structure Labels («L» : LocalModel «B» «p») q (l : «F» → «B»)  where

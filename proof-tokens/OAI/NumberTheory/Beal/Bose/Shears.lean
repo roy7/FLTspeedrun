@@ -13,8 +13,6 @@ variable {«B»} [Field «B»] [CharZero «B»] {p}
   (L : LocalModel «B» p)
 /-- Inner laboratory series. -/
 abbrev series : Series <| U «B» := ⟨k L.lab⟩
-
-section
 variable («S» : Shape)
 /-- Leg of weighted power queries, for a state in arena coordinates. -/
 def powerLeg {«X» } [Finite «X»] («u» : «B») (x : S.D → «X» → «B»)  :=
@@ -28,7 +26,6 @@ def queryLeg (s : ℝ) i  :=
 /-- The device also includes the tap at floor `a`. -/
 def queryBody (a c : Plane) (s : ℝ) i  :=
   Body.tap L.lab a id + (L.queryLeg «S» s i).atSite c
-end
 
 /-- Query from `a` to `c`. Use with `0 ≤ s`. -/
 def query I («S» : Shape) (a c : Plane) (s : ℝ)  := Probe.ofBody L.series I <| L.queryBody «S» a c s
@@ -46,9 +43,8 @@ namespace OAI.NumberTheory.Beal.LocalModel.BoseImpl
 open Cone ProbeCalculus Profile Filter
 variable {«B»} [Field «B»] [CharZero «B»] {p}
 section
-variable {L : LocalModel «B» p} {i «u» v}
-variable {«E» «F»} [Finite «E»]
-  («S» «T» «V» : Shape)
+variable {L : LocalModel «B» p} {i «u» v «E» «F»} [Finite «E»]
+  («S» «T»  : Shape)
 /-- Chosen lift coordinatewise. -/
 def select (x : S.X <| L.R i) : S.X <| L.S i :=
   S.coord.symm (⟨L.lift i <| S.coord x ·, L.lift_mem _⟩)
@@ -111,8 +107,6 @@ theorem component_le («u» : «B») (x : «E» → S.X F L.S i) d :
     Leg.power L.lab (ν e obs «S» «u» F x e d) ≤ weighted «S» «u» x:= Finset.single_le_sum
         (f:= ν d Leg.power L.lab ν e obs «S» «u» F x e d)
     (μ _ _ Leg.nonneg _) <| Finset.mem_univ d
-
-section witness
 variable {«M» : Leg L.lab «E»} (hM : M.Closed)
 def eval (e : «E»)  :=
   Pi.evalRingHom (k «B») e |>.comp hM.subring.subtype
@@ -135,7 +129,6 @@ theorem presents_of_le (hu : L.av «u» ≤ 1) {x : «E» → S.X F L.S i} : wei
       <| Leg.mem_power ν e int_obs «S» hu ..
   use S.coord.symm f, ν e S.ext ν d by
     simp [f, eval, obs]
-end witness
 
 theorem weighted_sub_le (hu : L.av «u» ≤ 1) (x y : «E» → S.X F L.S i) :
     weighted «S» «u» (ν e x e - y e) ≤ weighted «S» «u» x + weighted «S» «u» y := by
@@ -177,7 +170,7 @@ theorem le_weighted_unary {g : Shape.Unary m n ..}
   simpa  [obs, ← pow_mul, hj, hw] using component_le «T» («u» ^ n) (ν e g.f _) j
 end
 
-variable {L : LocalModel «B» p} {i : ι «B»} {«u» s}
+variable {L : LocalModel «B» p} {i «u» s}
   {a c} {«S» : Shape} {I}
 section
 variable (L : LocalModel «B» p)
@@ -185,12 +178,10 @@ theorem int_scl (hs : Z s) : L.av F L.lab.scl s ≤ 1 :=
   L.lab.scl_mem_int.mpr hs
 theorem av_scl s : L.av F L.lab.scl s = Real.exp (-s) := L.lab.av_scl s
 end
-
-section
-open Real Filter Topology
+open Real  Topology
 variable {«E» «F»} [Finite «E»]
 section
-variable (L : LocalModel «B» p)
+variable (L )
 def «fee» («S» : Shape) (a c : Plane) (i : ι «B»)  :=
   Nat.card S.D * boseCost G dist a c (-log F L.threshold i)
 theorem tends_fee «S» a c :
@@ -263,7 +254,6 @@ theorem good [Costs] (hs : Z s) {ε } (he : «fee» L «S» a c i ≤ ε) :
     refine add_le_add le_rfl <| Leg.atSite_mono J _
     exact (closed_weighted .. |>.add <| closed_weighted ..).add_le
       Res Leg.le_add_left <| weighted_sub_le «S» localVal ..
-end
 
 variable [Costs]
 theorem valid_query : Z s → Valid L.series (L.queryBody «S» a c s) := by

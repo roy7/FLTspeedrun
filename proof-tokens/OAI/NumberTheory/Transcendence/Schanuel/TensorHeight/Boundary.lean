@@ -14,7 +14,6 @@ Contrast also `Tensor/Flat/Compact` on probes.
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
 open TensorPrice Filter Topology
-set_option maxHeartbeats 50000
 variable {K «S»} [Field K]
 
 lemma separate {p q : Price ..} base : p.pay base = q.pay base → OVal p.pay base → p ≠ q → ∃ y z :

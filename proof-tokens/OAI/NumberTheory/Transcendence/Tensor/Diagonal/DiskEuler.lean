@@ -19,8 +19,7 @@ with prescribed boundary traces.
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Map.Euler
 open Function Module
-open scoped Classical
-section Prefix
+  Classical
 variable {n}
 theorem cycle_induction [NeZero n] {«P» : Fin n → Prop} (base : «P» 0)
     (step : Q i «P» i → «P» u i) i : «P» i := by
@@ -76,7 +75,6 @@ theorem area_formula [NeZero n] (x y c : Fin n → ℚ) : (Q i c u i - c i = x i
   obtain _|n := n
   exact NeZero.ne 0 rfl |>.elim
   simpa [hy] using area_aux x y c ν i by simpa  using hc i.castSucc
-end Prefix
 
 variable {«V»}
 def rot : Equiv.Perm <| Dart «V» := Equiv.refl «V» |>.prodCongr <| Equiv.addRight 1
@@ -174,7 +172,6 @@ theorem D_injective [NeZero b] : Injective n.D := by
 
 def single {α : Type} (a i : α) : ℚ :=
   if i = a then 1 else 0
-section
 variable (d : Dart «V»)
 theorem sum_single_port v : S p single d (v,p) = single d.1 v := by
   obtain ⟨«w»,q⟩ := d
@@ -197,7 +194,6 @@ def spike : n.A := by
   simp [single, n.g.involutive.injective.eq_iff,
     n.g.involutive.eq_iff]
   split_ifs <;> rfl
-end
 
 theorem B_spike d : n.B F n.spike d = single d.1 - single (n.g.flip d).1 := by
   ext
@@ -385,7 +381,6 @@ structure Check key mark (l l' : Label «M» b)  where
   carry : mark = none → l'.1 = l.1 ∧ l'.2.2 = l.2.2
 
 include r in theorem finite : _root_.Finite D := Finite.of_injective _ r.inj
-section
 variable (d)
 def step := if r.mark d = none then r.perm d else d
 def orbit (d : D)  := Set.range (r.step^[·] d)
@@ -494,7 +489,6 @@ theorem unique l (h : Q d Check F r.key d F r.mark d F l d <| l <| r.perm d) :
       <| by rw [← h d |>.carry m |>.2, ← hs d |>.carry m |>.2,eq]
 
 theorem at_root : (r.label d).1 = r.key d ↔ r.root d = d := r.inj.eq_iff
-end
 
 variable [NeZero b]
 def Ordered  := R d i r.mark d = some i → (r.label <| r.perm d).2.2 = some u i

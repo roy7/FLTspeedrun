@@ -4,8 +4,7 @@ import OAI.NumberTheory.Beal.JetBounds.JetLaws
 import OAI.NumberTheory.Beal.NeutralSubstitution.Auxiliary
 noncomputable section
 namespace OAI.NumberTheory.Beal.NeutralSubstitution
-section
-open NumberField OAI.NumberTheory.Transcendence.Arith Cone WindowPrice
+open NumberField  Cone WindowPrice
 /-- A family of signal pairs with depths, for neutral substitution. -/
 structure Signals K [Field K] [NumberField K] {«X» } (A : Env «X») («J» : Type) where
   cut : Cut
@@ -39,10 +38,7 @@ def flagTaps («F» : Spectral.Flag)  :=
 
 lemma only_taps d : Y.taps d |>.Taps := by simp [Test.Taps, taps]
 end Signals
-end
-
-section
-open NumberField OAI.NumberTheory.Transcendence.Arith Cone WindowPrice ProbeCalculus Filter
+open  OAI.NumberTheory.Transcendence.Arith Cone WindowPrice  Filter
 variable {K} [Field K] [NumberField K]
 def Supply (s : Spectral.Input K) {«X» «J» } [Finite «X»] [Nonempty «X»] [Fintype «J»]
     {A : Env «X»} (Y : Signals K A «J») («T» : Test K A) {κ : ℝ} (hk : OVal κ)
@@ -67,13 +63,11 @@ def Rule («P» : System K) (s : Spectral.Input K)  :=
     ∑ v ∈ H, v.place.weight *
       (P.C.cost B «T» F Y.taps 0 - X P.W v κ cost B «T» F Y.taps 0) ≤
     P.C.cost B «T» F Y.taps s.band.width - P.C.cost B «T» F Y.taps 0 + κ * T.fee
-end
 
 open Real NumberField OAI.NumberTheory.Transcendence.Arith Filter
-open scoped Classical
+  Classical
 variable {K : Type} [Field K] [NumberField K]
 section
-open Spectral Gauge
 /-- Scale if the prime occurs as denominator. -/
 def cooling (I : Band) (δ : ℝ) (p : Nat.Primes)  := 2 / M I.lo δ * cap F log p.val p.val
 
@@ -155,8 +149,6 @@ lemma cooling_plan (hpnt : PrimeEstimate.Result) I (hδ : OVal δ)
 end
 
 /-! ### Auxiliary signals -/
-
-section
 open Cone WindowPrice Spectral
 /-- Clearing denominators. -/
 structure Cleared (x : Row K) where
@@ -184,8 +176,7 @@ lemma rowWin_value j σ χ τ hτ a :
   simp [rowWin, Cleared.eqn, mul_assoc]
   exact_mod_cast Y.rowWin j σ χ τ hτ |>.ne
 
-variable {s : Input K} {φ «S»}
-  {d p m} (a : Aux s φ «S» d p m) (hd) {κ : ℝ}
+variable {s : Input K} {φ «S» d p m} (a : Aux s φ «S» d p m) (hd) {κ : ℝ}
 
 def auxWin (hd : Z d) (i : Fin m) («k» : Fin 2) (j : «J») (σ : Gal(K/ℚ))  :=
   Y.rowWin j σ G a.χ i «k» M V a.D i hi d <| mul_nonneg (a.D i).hi_pos.le hd
@@ -204,7 +195,6 @@ lemma star_discount hκ :
   simp [star, Test.win, auxWin, rowWin, h]
 
 variable (s φ «S» p m)
-open scoped Topology
 /-- For fixed number of bands and frequency ratio, this fee tends to zero. -/
 lemma star_fee [Finite «X»] [Nonempty «X»] (hκ: OVal κ) z {ε}: OVal ε →
     E «B» ∀ a: Aux s φ «S» d p m,
@@ -270,15 +260,14 @@ lemma star_fee [Finite «X»] [Nonempty «X»] (hκ: OVal κ) z {ε}: OVal ε �
     _ ≤ «B»⁻¹ := by simp; gcongr; grind) <| by positivity
     _ = «M» / «B» := by ring
 end Signals
-end
 
 /-! ### Selection and cost balance -/
 
-open Cone Spectral WindowPrice
-open scoped Topology
-variable {«X» : Type} [Finite «X»] [Nonempty «X»] {A : Env «X»}
-  {«J» : Type} [Fintype «J»] (Y : Signals K A «J»)
-  (s : Input K) (φ : FinPlace K → Gal(K/ℚ)) («S» : Finset F FinPlace K)
+open Cone  
+  Topology
+variable {«X» } [Finite «X»] [Nonempty «X»] {A : Env «X»}
+  {«J» } [Fintype «J»] (Y : Signals K A «J»)
+  (s φ ) («S» )
 
 /-- The choice of a family of bands can accommodate a number of
 requirements simultaneously. -/
@@ -303,8 +292,6 @@ lemma selection (hpnt : PrimeEstimate.Result) (hS : ∀ v ∉ «S», V s.flag v 
   refine ⟨p, hp, m, a, hB' a (ν i le_max_right .. |>.trans <| hlo i) hz,
     ⟨{ «P» with cost := ν «V» P.cost «V» |>.trans J }⟩⟩
   nlinarith
-
-section
 variable {ι : Type} (n : ι → ℝ)
 /-- Error factor including the cooling expense coefficient `C`. -/
 def charge («S» H : Finset ι) («C» : ℝ)  := 2 + ∑ v ∈ «S», n v + ∑ v ∈ H, n v + «C»

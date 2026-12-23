@@ -3,16 +3,15 @@ import OAI.NumberTheory.Beal.Calibration.SweepSetup
 
 noncomputable section
 
-open NumberField Real Module Matrix
-open scoped BigOperators
+open NumberField  Module 
+  BigOperators
 namespace OAI.NumberTheory.Beal.Calibration
-open WindowPrice
 variable {K} [Field K] [NumberField K] {q A «J»}
 namespace SweepData
 variable [Fintype A] [DecidableEq A] [Fintype «J»]
   {s : SweepData K q A «J»} {g}
 section
-variable (s : SweepData K q A «J»)
+variable (s )
 def leafTerm (a : A)  := s.base * s.vol a
 def bandTerm (a : A)  :=
   ∑ j ∈ s.labels a, 2 * V s.band j len * C s.top F V s.reb j f a

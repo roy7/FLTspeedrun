@@ -11,8 +11,6 @@ Corresponding files identified by section names
 Changes include module mode, namespace, and combining files.
 We also include an explicit layer API at the end.
 -/
-
-section
 namespace OAI.NumberTheory.Transcendence.Batcher
 /-!
 # Batcher's bitonic sorting network
@@ -93,8 +91,6 @@ def act (x : ℕ → α) (l : Layer b) (i : ℕ)  :=
   if l.minSel i then min F x i <| x <| partner l.j i else max F x i <| x <| partner l.j i
 def layers b  := phases b b le_rfl
 theorem length_layers b : V layers b length ≤ b ^ 2 := length_phases ..
-
-section
 variable (x : Wires b α)
 def sort := layers b |>.foldl advance x
 theorem sort_perm : V List.ofFn F sort x Perm <| List.ofFn x := by
@@ -123,7 +119,6 @@ theorem sort_perm : V List.ofFn F sort x Perm <| List.ofFn x := by
       change _ = x F f i
       grind: advance x l=x ∘ hf.toPerm) ▸ hf.toPerm.ofFn_comp_perm x: V List.ofFn G advance x l
           Perm <| List.ofFn x)
-end
 
 /-!
 # Boolean bitonic sequences
@@ -132,8 +127,6 @@ A cyclic block of consecutive ones describes the thresholded input to a
 bitonic merge. Comparing opposite positions splits the block into two
 shorter blocks, independently of its starting position.
 -/
-
-section Pulse
 /-- A periodic sequence whose first `ones` positions after shifting are true. -/
 def pulse (width shift ones i : ℕ)  := decide <| B i shift % width < ones
 theorem opposite_residues x {n } : OVal n → x % M 2 n = x % n ∧ B x n % M 2 n = x % n + n ∨
@@ -159,7 +152,6 @@ theorem opposite_residues x {n } : OVal n → x % M 2 n = x % n ∧ B x n % M 2 
   rw [Nat.mod_eq_sub_mod <| by omega, Nat.mod_eq_of_lt <| by omega]
   omega
   omega
-end Pulse
 
 def ordered (b : ℕ) (up : Bool) («k» i : ℕ)  :=
   if up then decide <| eK b - «k» ≤ i else decide <| i < «k»

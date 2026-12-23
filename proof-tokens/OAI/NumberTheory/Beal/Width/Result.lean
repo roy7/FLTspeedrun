@@ -5,8 +5,8 @@ import OAI.NumberTheory.Beal.Angle.Small
 import OAI.NumberTheory.Beal.ProbeCalculus.ResidueBound
 noncomputable section
 namespace OAI.NumberTheory.Beal.Width
-open ProbeCalculus Cone NumberField OAI.NumberTheory.Transcendence.Arith WindowPrice
-variable {K : Type} [Field K] [NumberField K]
+open ProbeCalculus Cone   WindowPrice
+variable {K } [Field K] [NumberField K]
 namespace Setup
 variable {D} («P» : Setup K D)
 def solo := P.packet fun _ : Unit => P.S.leaf
@@ -77,7 +77,7 @@ theorem reserve [Profiles] («C» : WindowPrice.System K) («P» : Packet K q A)
 /-! ### Slices -/
 
 namespace Slices
-open scoped Kronecker
+open  Kronecker
 variable {«J»} [Fintype «J»]
   («P» : Packet K q (A × «J»))
 def assemble : (Q j P.slice j |>.Assign) ≃ P.Assign where
@@ -127,7 +127,7 @@ end Slices
 
 /-! ### Effective bounds for the family -/
 
-open Real Filter NumberField Module
+open Real   Module
 variable {g : Rate}
 /-- We can absorb the two losses by deducting this absolute amount from
 the output height in all price lower bounds. -/

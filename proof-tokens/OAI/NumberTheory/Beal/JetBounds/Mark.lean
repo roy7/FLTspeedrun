@@ -3,14 +3,14 @@ import OAI.NumberTheory.Beal.JetBounds.Optimization
 import OAI.NumberTheory.Beal.JetBounds.Cover
 noncomputable section
 namespace OAI.NumberTheory.Beal.Jets
-open ProbeCalculus Cone Filter NumberField ProbeCalculus.BProbe
+open ProbeCalculus  Filter NumberField ProbeCalculus.BProbe
 variable {ι} {«u» : Ultrafilter ι} {L : Series «u»}
 open OAI.NumberTheory.Transcendence.Arith Spectral
 variable {K} [Field K] [NumberField K]
   {v : FinPlace K} {«P» : Prism v.resPrime K} {s : Input K}
   {b : Budget v.resPrime}
 section
-variable (s : Input K) (v : FinPlace K) (τ : Gal(K/ℚ))
+variable (s ) (v : FinPlace K) (τ )
 /-- Hot and cold coefficients in the row of the slot. -/
 def hot := s.flag v |>.pivot <| s.L <| s.slot τ
 def cold := s.flag v |>.cross <| s.L <| s.slot τ
@@ -155,8 +155,6 @@ instance ample_neBot p : ample p |>.NeBot :=
     obtain ⟨⟨«E», m, n⟩, h⟩ := mem_atTop_sets.mp h
     obtain ⟨b, hb⟩ := exists_budget ..
     use b, h _ hb
-
-variable {I}
 abbrev Budget.alphabet {p } (b : Budget p) (K : Type) [Field K] := ModO K <| p.val ^ b.n
 
 /-! ## One band per place
@@ -168,15 +166,12 @@ can incur contact loss. -/
 namespace Marker
 def group (s : Input K) (i : s.Rows)  :=
   Finset.univ.filter (s.slot · = i)
-
-section
-variable (s : Input K) («P» : Prism v.resPrime K)
+variable (s ) («P» : Prism v.resPrime K)
 def collisions (i : s.Rows)  :=
   letI : LinearOrder Gal(K/ℚ) := IsWellOrder.linearOrder WellOrderingRel
   P.contacts G group s i <| branch v 0
 
 def loss := s.band.width * S i collisions s «P» i
-end
 theorem loss_nonneg s («P» : Prism v.resPrime K) : Z loss s «P» := by
   let : LinearOrder Gal(K/ℚ) := IsWellOrder.linearOrder WellOrderingRel
   exact mul_nonneg s.band.width_pos.le

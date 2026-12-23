@@ -7,7 +7,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.Beal.Cone.Proof
 open Body OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.Transcendence.Tensor
-open scoped Classical
+  Classical
 section
 variable {L «X» t} {b₀ b₁ bm : Body L «X»}
 abbrev mix (t : ℝ) (a : Plane × Plane) := C 1 t • a.1 + t • a.2
@@ -91,9 +91,8 @@ end
 
 variable {L «X» Y «Z»}
 section
-section
 variable {b c : Body L «X»}
-variable {t «u»}
+  {t «u»}
 /-- Feed through a tensor `A`: if a family available from body `c` gets converted
 to body `b` upon contraction with `A`, the price of using `b` instead of `c` is
 at most the price of `A`. -/
@@ -141,7 +140,6 @@ theorem frame_sum {I } s {b c : I → Body L «X»} {d : I → ℝ}
     simpa [Finset.sum_insert hi] using (h i <| by simp).add <| ih μ j hj by
       apply h j
       simp [hj]
-end
 
 section
 variable {I}
@@ -253,8 +251,6 @@ theorem Holds.sep : Holds b c → c.Sep → b.Sep := μ h hc h.eq ▸ hc.add_lef
 theorem Holds.union {«T» } (h : Holds b <| taps L «S» f) («k» : Holds b <| taps L «T» f) :
     Holds b <| taps L («S» ∪ «T») f := by
   rw [taps_union]; rwa [Holds,← add_assoc,h.eq]
-
-section
 variable {g g' : «X» → «Z»}
 /-- On-site interchange under side information. -/
 theorem Holds.swap (h : Holds b <| taps L «S» f)
@@ -270,7 +266,6 @@ theorem Holds.swap_tap (h : Holds b <| tap L p f)
     (he : R x y f x = f y → (g x = g y ↔ g' x = g' y)) : b + tap L p g = b + tap L p g' := by
   rw [← taps_singleton] at h
   simpa using h.swap he
-end
 
 theorem taps_congr {g: «X» → «Z»} (he: R x y f x = f y ↔ g x = g y) : taps L «S» f = taps L «S» g :=
   le_antisymm (taps_mono _ Finset.Subset.rfl μ x y he .. |>.mpr)
@@ -287,10 +282,8 @@ theorem taps_insert p «S» (f : «X» → Y) :
     taps L G insert p «S» f = tap L p f + taps L «S» f := by
   rw [← Finset.singleton_union,taps_union,taps_singleton]
 end
-
-open Filter Topology
 variable [Finite «X»] [Nonempty «X»] {b : Body L «X»}
-variable {a}
+  {a}
 section
 variable [Finite Y] [AddCommGroup Y] {c : Body L Y}
 abbrev mixed (b : Body L «X») (c : Body L Y) (f : «X» → Y) (p : Plane)  :=
@@ -408,9 +401,7 @@ theorem ord_taps_image (hb : b.Sep)
   rw [e] at h ⊢
   exact ord_taps_le hb hs h «T»
 end
-
-section
-variable {«M» : Type*} [AddCommMonoid «M»] (price : «M» → ℝ) (b) {ι } [Fintype ι] {v : ι → «M»}
+variable {«M» } [AddCommMonoid «M»] (price : «M» → ℝ) (b) {ι } [Fintype ι] {v : ι → «M»}
 /-- Add several increments successively. The hypothesis allows an extra summand
 during each increase (e.g., already includes earlier increments). -/
 theorem price_add_sum {d : ι → ℝ}
@@ -427,7 +418,6 @@ theorem price_add_sum {d : ι → ℝ}
 theorem price_free_sum (h : R i c price B B b c F v i ≤ price B b c) :
     price (b + S i v i) ≤ price b := by
   simpa using price_add_sum price b  (d := Function.const _ 0) μ i c by simpa using h ..
-end
 
 theorem taps_le_sum [Finite «X»] {ι : Type} [Fintype ι] {«Z» : ι → Type} {f : «X» → Y}
     (g : Q i «X» → «Z» i) (h : R x y (Q i g i x = g i y) → f x = f y) «S» :
@@ -491,8 +481,8 @@ theorem free_rear {f } (hr : Z r) (hb : b.Sep) (h : Holds b <| X view L F R.back
 end
 
 variable [Finite Y] [Nonempty Y] {«R» : Rows «X»} {R' : Rows Y}
-  {e : «X» ≃ Y} {r : ℝ}
-variable (he : R.env.IsIso R'.env e) (b : Body L Y)
+  {e } {r : ℝ}
+  (he : R.env.IsIso R'.env e) (b : Body L Y)
 include he in
 omit [Nonempty Y] in
 theorem le_iso : Z r → X b.backed R' r ord ≤

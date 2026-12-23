@@ -153,7 +153,7 @@ structure CostGate (D : Type) where
 
 namespace CostGate
 variable {D}
-variable («C» : CostGate D) (j : ℤ) (cost : D → ℤ)
+  («C» : CostGate D) (j ) (cost : D → ℤ)
 def Accept := Q d cost d + C.slope d * j ≤ C.limit d
 def exponent := j + cost C.τ
 end CostGate

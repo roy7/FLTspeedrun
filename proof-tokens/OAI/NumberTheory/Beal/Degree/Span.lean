@@ -10,11 +10,9 @@ variable {n}
   {«R» «S» : Type} [CommSemiring «R»] [CommSemiring «S»]
 namespace Homog
 variable {d}
-section
 variable (m : WeakComposition n d)
 def idx := Finsupp.equivFunOnFinite.symm m.val
 @[simp] theorem idx_apply j : idx m j = m.val j := rfl
-end
 theorem idx_inj : Function.Injective <| idx (n := n) (d := d) :=
   Finsupp.equivFunOnFinite.symm.injective.comp Subtype.val_injective
 
@@ -47,8 +45,6 @@ theorem expansion m :
   have hi : lin A i |>.IsHomogeneous 1 :=
     IsHomogeneous.sum _ _ _ μ _ _ isHomogeneous_C_mul_X ..
   simpa   using hi.pow _ : mon d F lin A m |>.IsHomogeneous d).coeff_eq_zero e]
-
-section
 variable (φ : «R» →+* «S»)
 theorem eval_mat x m :
     mon d (A.map φ *ᵥ x) m = S l φ (mat d A m l) * mon d x l := by
@@ -62,7 +58,6 @@ theorem mat_mul : mat d M A «B» = mat d A * mat d «B» := by
 theorem mat_map : X mat d A map φ = mat d F A.map φ := by
   ext
   simp [mat, ← coeff_map, mon, lin, Matrix.mulVec, dotProduct]
-end
 
 theorem action x : mat d A *ᵥ mon d x = mon d (A *ᵥ x) :=
   funext ν m eval_mat d A F RingHom.id «R» .. |>.symm
@@ -113,9 +108,8 @@ end
 open Matrix Real
 variable {K : Type} [Field K] {v : AbsoluteValue K ℝ}
   {I : Type} {n} {«S» : Subring K}
-section
 open Finset
-open scoped Classical
+  Classical
 /-! ## Coefficient extraction using a binary tree of interpolation nodes -/
 
 def Spread (v : AbsoluteValue K ℝ) (q : ℝ) (s : Finset K)  :=
@@ -299,7 +293,6 @@ theorem av_multinomial [CharZero K] (hv : IsNonarchimedean v) (hp : p.Prime) (hl
   rw [auxLemma' hv hp hl (Nat.multinomial_pos ..).ne']
   simpa  [exp_nat_mul, exp_log hvp] using exp_le_exp.mpr <| mul_le_mul_of_nonpos_right
     (auxLemma hp s f ht) <| log_nonpos hvp.le hl.le
-end
 
 /-- Tuples of isometries with entries in the stage ring. -/
 def Mixes (v : AbsoluteValue K ℝ) («S» : Subring K) («G» : I → GL F Fin n K)  :=
@@ -322,8 +315,6 @@ theorem rep_iso [Fintype I] [DecidableEq I] (O : Subring K) (ho : Q x x ∈ O �
   use h «G» (hg · |>.1), h _ (hg · |>.2)
 
 /-! ## Rank-one perturbations and matrix units -/
-
-section
 open Finset MvPolynomial
 
 lemma rank1 (hv : IsNonarchimedean v) (hs : Local x «S» v x ≤ 1)
@@ -427,7 +418,6 @@ lemma rank1 (hv : IsNonarchimedean v) (hs : Local x «S» v x ≤ 1)
   simp [h]
   simp [h]
   exact Finset.sum_eq_zero μ _ _ mul_zero _
-end
 
 /-- The weighted rank-one variations on every block isolate any prescribed
 matrix entry. The two auxiliary interpolation grids and one perturbation

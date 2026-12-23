@@ -3,8 +3,8 @@ import OAI.NumberTheory.Beal.JetBounds.Strip
 noncomputable section
 namespace OAI.NumberTheory.Beal
 section
-open ProbeCalculus Cone Filter
-variable {ι : Type} {«u» : Ultrafilter ι} {L : Series «u»} {I}
+open ProbeCalculus  Filter
+variable {ι «u» } {L : Series «u»} {I}
   {«X» : ι → Type} [Q i CommRing F «X» i] [Q i Finite F «X» i]
   {«P» «Q» : BProbe L I «X»}
   {κ} {s : Finset κ}
@@ -27,7 +27,7 @@ end ProbeCalculus.BProbe
 namespace Jets.Coeff
 open ProbeCalculus.BProbe
 variable {«R»} [CommRing «R»] («C» : Coeff «u» «R» «X»)
-variable {a b}
+  {a b}
 
 omit [Q i Finite _] in
 theorem act_apply a i x : C.act a i x = C.rep a i * x := rfl
@@ -202,7 +202,7 @@ structure Full x n («P» : BProbe L I «X»)  where
 
 namespace Full
 variable {«C» x n} (h : C.Full x n «P»)
-variable {i j}
+  {i j}
 include h
 theorem loss_pow_eq : i ≤ n → C.loss (x^i) «P» = i * C.loss x «P» := by
   intro hi
@@ -261,12 +261,12 @@ end Full
 end Jets.Coeff
 end
 
-open ProbeCalculus Cone Profile Filter NumberField
-variable {ι : Type} {«u» : Ultrafilter ι} {L : Series «u»} {I : Sector}
+open ProbeCalculus Cone   
+variable {ι } {«u» : Ultrafilter ι} {L : Series «u»} {I }
 namespace ProbeCalculus.BProbe
 variable {«X» Y «Z» : ι → Type} [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
-variable [Q i Finite F Y i] [Q i AddCommGroup F Y i]
-variable [Q i Finite F «Z» i] [Q i Nonempty F «Z» i]
+  [Q i Finite F Y i] [Q i AddCommGroup F Y i]
+  [Q i Finite F «Z» i] [Q i Nonempty F «Z» i]
 /-- Reading a bounded probe on an atomic alphabet. -/
 def read : BProbe L I «X» → (Q i «Z» i → «X» i) → Read L (Env.atom I <| «Z» ·) :=
   ν «P» P.raw.read
@@ -310,11 +310,11 @@ end ProbeCalculus.BProbe
 
 namespace Jets
 open ProbeCalculus.BProbe
-variable {p : Nat.Primes} {b : Budget p}
-  {D : Band} {t «E» : ℝ} {f g «k» : Strip b}
+variable {p } {b : Budget p}
+   {t «E» f g «k» }
 namespace Curved
 variable {«X» Y : ι → Type} [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
-variable [Q i Finite F Y i] [Q i AddCommGroup F Y i]
+  [Q i Finite F Y i] [Q i AddCommGroup F Y i]
   {«P» : Strip b → BProbe L I «X»}
 theorem pull (h : Curved «P») (e : Q i Y i →+ «X» i) : Curved ν g «P» g |>.pull e := by
   intro t f g «k» hc «Z» _ _ z
@@ -347,7 +347,7 @@ theorem cost_sat {«Z» : ι → Type} [Q i Finite <| «Z» i] [Q i Nonempty <| 
       grind
 end Curved
 
-variable {K : Type} [Field K] [NumberField K]
+variable {K } [Field K] [NumberField K]
   {«P» : Prism p K} («T» : Frame L «P» b)
 theorem cap_tap_prime K [Field K] [NumberField K] (p : Nat.Primes) m : Z t → (tap t :
     BProbe L I k ModO K <| p.val ^ m).«cap» =

@@ -2,10 +2,10 @@
 import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Extension
 import OAI.NumberTheory.Transcendence.Tensor.WireGeometry.Comparison
 import OAI.NumberTheory.Transcendence.Schanuel.CAT.Basic
-noncomputable section
+
 namespace OAI.NumberTheory.Transcendence.Schanuel.Cube.Geodesic
-open Tensor Tensor.WireGeometry TensorPrice Set Filter Topology
-open scoped Classical unitInterval
+open Tensor Tensor.WireGeometry TensorPrice Set Filter 
+  Classical unitInterval
 variable {K «S» «T»} [Field K]
 lemma pull_id (p : Price K «S») : p.pull id = p := by
   ext; rw [Price.pull_apply, Obj.map_id]

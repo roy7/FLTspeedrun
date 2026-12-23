@@ -42,7 +42,6 @@ variable {N}
 /-- Truncated geometric law (terminal slot gets entire tail). -/
 def prob («B» : Band) j  :=
   ratio «B» ^ j.val * if j = Fin.last N then 1 else 1 - ratio «B»
-section
 variable («B») (j : Fin <| u N)
 theorem prob_pos : OVal prob «B» j := by
   apply mul_pos <| pow_pos F ratio_pos «B» _
@@ -51,7 +50,6 @@ theorem prob_pos : OVal prob «B» j := by
 theorem prob_zero «B» : prob «B» T 0 F Fin B N 2 = 1 - ratio «B» := by simp [prob]
 theorem prob_succ : prob «B» j.succ = ratio «B» * prob «B» j := by
   simp [prob, pow_succ',  Fin.succ_last, mul_assoc]
-end
 
 theorem sum_prob «B» N : ∑ j : Fin <| u N, prob «B» j = 1 := by
   induction N with
@@ -77,8 +75,7 @@ structure Curve N where
 
 namespace Curve
 variable {N} (c : Curve N)
-section
-variable (r : ℝ)
+variable (r )
 /-- Full sensor profile. -/
 def full := max 0 <| c.H - c.Q / r
 
@@ -93,14 +90,13 @@ def «cap» := min F c.full r <| c.lid r
 
 /-- Residual profile (part above the cap). -/
 def resid := c.full r - c.cap r
-end
 structure Valid  where
   «Q» : OVal c.Q
   level j : Z c.level j
   slope j : Z c.slope j
 end Curve
 
-open Profile MeasureTheory
+open Profile 
 /-!
 # Profiles for peeling the sensor noise
 
@@ -247,11 +243,11 @@ structure Port N where
   slope : Fin N → ℝ
 
 namespace Port
-variable {N : ℕ} (p : Port N) (c : Curve N)
+variable {N } (p : Port N) (c : Curve N)
 def line (j : Fin N) (r : ℝ)  := p.level j + p.slope j / r
 
 section
-variable (lower : Bool) (j : Fin N)
+variable (lower : Bool) (j )
 open Classical in
 /-- Part of the cap profile dedicated to this slot. Either the whole
 cap (for upper bounds), or restricted to frequencies where we have to
@@ -267,7 +263,7 @@ structure Valid  where
   level j : Z p.level j
   slope j : Z p.slope j
 
-variable (lower : Bool) (j : Fin N) {r : ℝ}
+variable (lower j ) {r }
 theorem channel_eq_cap (h : ∀ «k» ≠ j, c.cap r ≤ p.line «k» r) : p.channel c lower j r = c.cap r :=
   ite_eq_left k h
 
@@ -291,7 +287,7 @@ theorem depth_zero (hr : OVal r) (h : c.cap r ≤ p.line j r) :
 end
 
 variable {p}
-variable (hp : p.Valid)
+  (hp : p.Valid)
 include hp
 theorem Valid.radial_depth (hc : c.Valid) : Radial 0 <| p.depth c lower j :=
   radial_listen F hp.level j F hp.slope j <| p.radial_channel lower j hc
@@ -360,15 +356,12 @@ structure Mux K [Field K] {«X» } (A : Env «X») («J» D : Type) (N : ℕ) wh
 namespace Mux
 variable {K} [Field K] {«X»} {A : Env «X»} {«J» D N}
   («P» : Mux K A «J» D N)
-
-section
-variable (i : D)
+variable (i )
 /-- Band for the given slot. -/
 def band (j : Fin N)  := Sensor.bandAt F P.base i j.val
 
 /-- Fee factor for a sensor. -/
 def weight := (P.win i).cut.I.mass / V P.base i lo
-end
 
 /-- Multiply vertical coordinates by `g`, frequencies by `d`. -/
 @[implicit_reducible]
@@ -378,7 +371,7 @@ def scale (g d : ℝ) (hd : 0 < d)  :=
     base := fun i => P.base i |>.scale d hd
     top := fun i j => g * P.top i j }
 
-variable (g d : ℝ) (hd : OVal d)
+variable (g d : ℝ) (hd )
 @[simp] theorem off_scale : (P.scale g d hd).off = P.off := rfl
 @[simp] theorem tap_scale s : (P.scale g d hd).tap s = (P.tap s).scale g := rfl
 @[simp] theorem win_scale : (P.scale g d hd).win = P.win := rfl

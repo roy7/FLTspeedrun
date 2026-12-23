@@ -6,11 +6,10 @@ noncomputable section
 namespace OAI.NumberTheory.Beal.Degree
 section
 open Real Matrix
-section hinge
-variable {K n : Type} [Field K] [Fintype n] [DecidableEq n]
-variable {v : AbsoluteValue K ℝ}
-variable {A : GL n K} {d e}
-variable (hv : IsNonarchimedean v) (hs : Sing v A d)
+variable {K n } [Field K] [Fintype n] [DecidableEq n]
+  {v : AbsoluteValue K ℝ}
+  {A : GL n K} {d e}
+  (hv : IsNonarchimedean v) (hs : Sing v A d)
 include hv hs in
 /--
 The diagonal of a triangular representative is majorized (in log-price) by the
@@ -88,11 +87,8 @@ theorem mid_energy r m : Sing v M F dia r A d → (Q i sp v F m i = sp v F r i /
     _ ≤ _ := by
       rw [Finset.sum_comm]
       exact Finset.sum_le_sum μ j _ le_trans (Finset.sum_le_sum μ i _ by grind) <| high _
-end hinge
-
-section SAT
 variable {«J» K : Type} [Fintype «J»] [Field K]
-variable {D : «J» → Type} [Q j Fintype F D j] [Q j DecidableEq F D j]
+  {D : «J» → Type} [Q j Fintype F D j] [Q j DecidableEq F D j]
 /--
 Sublevel sets of a matrix price. Left multiplication adds the sum
 of entry bounds to the threshold. Row scalings preserve the sublevel
@@ -218,11 +214,10 @@ theorem det_bound [Q j Nonempty <| D j]
   have atZero  := ge_of_tendsto ((by fun_prop : Continuous bound).tendsto 0 |>.mono_left
     nhdsWithin_le_nhds : Tendsto bound (𝓝[>] 0) _) <| eventually_nhdsWithin_of_forall pos
   grind [le_sub_iff_add_le, sub_eq_add_neg, Finset.sum_neg_distrib, mul_zero, zero_add, neg_sub]
-end SAT
 end
 
 open Cone Real Matrix OAI.NumberTheory.ExtendedRiemannHypothesis
-open OAI.NumberTheory.Transcendence.Tensor
+  OAI.NumberTheory.Transcendence.Tensor
 structure Stage (L : PriceModel) («X» «J» : Type) where
   c : Fam L.K «X»
   h : «J» → Plane
@@ -248,12 +243,10 @@ namespace Stage
 variable [Fintype «J»] («S» : Stage L «X» «J»)
 section basic
 variable [Q j Finite F D j]
-section
 variable (f : Lines L «X» D)
 abbrev fam :=
   S.c.tmul <| Fam.tpi ν j Fam.atom F S.h j μ «k» x f j x «k»
 def val := L.price.val V S.fam f lay V S.fam f total
-end
 variable [Finite «X»] {f : Lines L «X» D}
 theorem val_scale (f g : Lines L «X» D) (a : «J» → L.K) (ha : Q j a j ≠ 0)
     (he : ∀ j x «k», g j x «k» = a j * f j x «k») : S.val g = S.val f + ↑(S j log w L.av a j) := by
@@ -313,7 +306,7 @@ end basic
 
 section proj
 variable [Finite «X»] [Q j Finite F D j]
-variable {A : Type} [Fintype A] [DecidableEq A] [Nonempty A]
+  {A : Type} [Fintype A] [DecidableEq A] [Nonempty A]
 /-- Find a high-priced block among those indexed by the per-line labels. -/
 theorem proj {s : Finset Plane} (hs : s.Nonempty) (hc : S.c.lay.supp ⊆ s) (hh : Q j S.h j ∈ s)
     (label : Q j D j → A) f :

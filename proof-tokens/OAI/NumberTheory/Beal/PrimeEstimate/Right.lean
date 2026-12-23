@@ -5,7 +5,6 @@ import OAI.NumberTheory.Beal.PrimeEstimate.Laplace
 
 noncomputable section
 open Complex Filter ArithmeticFunction Chebyshev
-open scoped ArithmeticFunction.Moebius
 namespace OAI.NumberTheory.Beal.PrimeEstimate
 variable {s : ℂ}
 def A (x : ℝ) : ℝ := ⌊Real.exp x⌋₊
@@ -58,7 +57,6 @@ lemma F_ne : «F» s ≠ 0 := by
 end
 
 def «W» s := LSeries (Λ ·) s
-section
 variable (hs : 1 < s.re)
 include hs in
 lemma W_eq : «W» s = 1/C s 1 - logDeriv «F» s := by
@@ -94,7 +92,6 @@ lemma D_lap : D s = s * lap error s := by
   unfold error
   rw [D_eq hs,W_lap hs,lap_sub_exp growth_psi hs]
   grind [sub_one_ne]
-end
 
 lemma D_diff : OVal s.re → «F» s ≠ 0 → DifferentiableAt ℂ D s := by
   intro hs hne

@@ -7,11 +7,10 @@ namespace OAI.NumberTheory.Beal.ProbeCalculus
 open Cone Filter
 variable {ι «u»} {L : Series «u»} {«W» : World L}
   {«X» Y «Z» : ι → Type} [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
-variable [Q i Finite F Y i] [Q i AddCommGroup F Y i]
-variable [Q i Finite F «Z» i] [Q i AddCommGroup F «Z» i]
-variable {I a}
-  {«P» : Probe L I «X»} {«Q»}
-  {x y} {f : Q i «X» i →+ Y i}
+  [Q i Finite F Y i] [Q i AddCommGroup F Y i]
+  [Q i Finite F «Z» i] [Q i AddCommGroup F «Z» i]
+  {I a}
+  {«P» : Probe L I «X»} {«Q» x y} {f : Q i «X» i →+ Y i}
 lemma World.Has.post_tapSeq {s} (hx: W.Has (Probe.tapSeq s: Probe L I «X») x) (g: Q i «X» i → Y i) :
     W.Has (Probe.tapSeq s : Probe L I Y) μ i ω g i <| x i ω := by
   rw [World.has_tapSeq] at hx ⊢

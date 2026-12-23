@@ -1,6 +1,6 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Transcendence.Tensor.Price.Sums
-noncomputable section
+
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
 open Tensor
 variable {«S» «X» Y : Type} [Fintype «X»] [Fintype Y]

@@ -25,8 +25,6 @@ This is a variant of the linked-processor universal simulation in the
 stabilizer-rank reference. We go directly by local checking of trace
 data (no general machine model).
 -/
-
-noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 namespace Scale
 open Codec

@@ -12,21 +12,17 @@ We use the normalization in which every rational place has total weight one.
 namespace OAI.NumberTheory.Transcendence.Arith.Gauge
 section
 open Real Filter
-open scoped Classical
+  Classical
 variable {K} [Field K] [NumberField K]
 /-- A cost paid at infinity only. -/
 def arch (v : Place K) (c : ℝ)  := if v.IsInf then c else 0
-section
 variable {v : Place K}
 lemma arch_eq (h : v.IsInf) c : arch v c = c := ite_eq_left h
 lemma arch_eq_zero (h : ¬v.IsInf) c : arch v c = 0 := ite_eq_right h
-end
-section
 variable (f : Place K → ℝ)
 def mean := ∑ᶠ v, v.weight * f v
 theorem mean_place : mean f = ∑ᶠ v, v.weight * f v := rfl
 def Light := Function.HasFiniteSupport f
-end
 structure HasMean (f : Place K → ℝ) m  where
   light : Light f
   eq : mean f = m
@@ -42,8 +38,6 @@ omit [NumberField K] in
 theorem Light.eventually : tail v cofinite f v = 0 := hf
 theorem Light.hasMean : HasMean f <| mean f := .«mk» hf rfl
 end
-
-section
 variable (hf : HasMean f a) (hg : HasMean g b)
 include hf hg in
 theorem HasMean.le (h : Q v f v ≤ g v) : a ≤ b := by
@@ -75,7 +69,6 @@ theorem HasMean.sub :
     HasMean (ν v f v - g v) <| a - b :=
   hf.add ⟨hg.light.eventually.mono k neg_eq_zero.mpr, by rw [(by
     simp  [mean, mul_neg, finsum_neg_distrib] : mean (-g ·) = -mean g), hg.eq]⟩
-end
 theorem HasMean.const_mul c (hf : HasMean f a) : HasMean (c * f ·) <| c * a := by
   use hf.light.hasFiniteSupport.mul_right _
   rw [← hf.eq, mean, mean, mul_finsum]
@@ -95,13 +88,12 @@ simultaneous approximation in the integral basis.
 
 open Real
 open Module (Basis finrank)
-open scoped Classical
+open  Classical
 open Filter NumberField
 variable {K} [Field K] [NumberField K]
 theorem finrank_pos : T 0 ℝ < finrank ℚ K := Nat.cast_pos.mpr Module.finrank_pos
 
 open mixedEmbedding MeasureTheory
-open scoped NNReal ENNReal
 
 theorem exists_small_scalar {«R» } : Light «R» → (Q v ¬ v.IsInf → E a v.abv a = exp F «R» v) →
     (|log <| discr K| / finrank ℚ K + 1 < mean «R») → ∃ a : K, a ≠ 0 ∧ Q v v.abv a ≤ exp F «R» v :=
@@ -164,7 +156,7 @@ theorem exists_small_scalar {«R» } : Light «R» → (Q v ¬ v.IsInf → E a v
   exact hI x hx «w»
 
 section
-variable (K) [Field K] [NumberField K]
+variable (K)  
 /-- The prescribed integral basis gives an explicit error term for counting. -/
 def spanLoss :=
   log <| ⨆ «w» : InfinitePlace K, S i «w» G integralBasis K i

@@ -8,9 +8,8 @@ import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Signs
 
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
-open Tensor TensorPrice Arith NumberField
-open scoped Classical
-set_option maxHeartbeats 50000
+open Tensor TensorPrice  NumberField
+  Classical
 variable {K «S» «X» Y : Type} [Field K] [NumberField K] [Places K] [Fintype «X»] [Fintype Y]
 /-- Overhead for polynomially many terms. -/
 def charge (d n : ℕ)  := d * bits F Fin u n
@@ -49,8 +48,8 @@ theorem fits_scaled {v : «X» → K} a g :
   rw [Real.rpow_neg <| by norm_num, inv_pow, inv_mul_le_iff₀ <| by positivity, two_add,
     mul_pow, mul_comm _]
 
-variable {L : Layout «S» «X»} {«M»} {v : «X» → K} {z : Y → K}
-  {«W» : WeightTest K «S»}
+variable {L : Layout «S» «X»} {«M» v } {z : Y → K}
+  {«W» }
 theorem liquid_power [Fintype «S»] [Nonempty «X»] : L.Res v «M» z → E d ∀ n a b «W»,
       Z b →
       (∀ r s j, Obj.Res r s → «W» r j → s ≠ 0 → «W» s j) →
@@ -130,7 +129,6 @@ structure WeightedPrices K «S» [Field K] (I : Type «u») where
   nonneg : Q i Z slope i
 
 variable {I : Type «u»}
-section
 variable («P» : WeightedPrices K «S» I)
 /-- Price cut: allowable given a bill at each price. -/
 def WeightedPrices.within (b : I → ℝ) : WeightTest K «S» :=
@@ -145,10 +143,9 @@ def PowerBound (x : Obj K «S») (a : ℝ) (b : I → ℝ)  :=
     Obj.Res X Raw.of L v obj x ∧
     E d Q n LocalExpansion F L.pow n G tpow v n M n a G charge d n
       <| P.within (n * b ·)
-end
 
 namespace PowerBound
-variable {«P» : WeightedPrices K «S» I} {x y : Obj K «S»} {a a'} {b b' : I → ℝ}
+variable {«P» : WeightedPrices K «S» I} {x y a a'} {b b' }
 lemma mono : PowerBound «P» x a b → a ≤ a' → (Q i b i ≤ b' i) → PowerBound «P» x a' b' := by
   intro h _ hb hx
   obtain ⟨«X», tX, L, v, rel, d, g⟩ := h hx

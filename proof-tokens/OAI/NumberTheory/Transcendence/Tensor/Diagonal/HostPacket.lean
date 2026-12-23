@@ -127,14 +127,12 @@ def tag (h : s.Header) : Seat s → Option s.Header
 
 /-- The ordinary packets. -/
 def ordinary : Plan s → Block F qh s F Packet s := μ «u» j «u» <| some j
-section
 variable (v : Plans s)
 def queue := flatten s _ <| ordinary ∘ v
 def weight («u» : Plan s)  := ∏ a, («u» a).body.wt.val
 def weights := ∏ p, weight F v p
-end
 section
-variable (x : s.Input) (i : s.Pin)
+variable (x ) (i : s.Pin)
 def Permitted (v : Plans s)  :=
   R p a Allowed x G tag W header x i p a <| v p a
 structure Admissible x i (v : Plans s)  where
@@ -197,8 +195,6 @@ theorem sum_letters h «u» (d : Addr s) :
   rw [letters, allot s |>.injective.extend_apply]
   rw [Fintype.sum_option, Fintype.sum_prod_type]
   rfl
-
-section
 variable (x i) (v : Plans s)
 theorem balance_box b : balance x i v F .inl b = S p S a notesAmt (v p a).body.notes b := by
   simp only [balance, cargo, sum_letters, Fintype.sum_sum_type]
@@ -239,12 +235,11 @@ theorem admissible_iff : Admissible x i v ↔ Monotone F queue v ∧ Fits W carg
   simp only [Sum.forall, balance_box]
   use ν h receipt h.sorted h.box permitted_iff .. |>.mp h.permitted, fun receipt hs hb hq => .«mk»
     (permitted_iff .. |>.mpr hq) hs hb
-end
 
 /-! ## Complexity -/
 
 variable {σ «w» «k»} {«S» : Signals σ}
-variable {h «u»}
+  {h «u»}
 theorem easy_letters: s.headerCodec.Easy «w» «S» «k» h → V planCodec s Easy «w» «S» «k» «u» →
     X blockCodec _ F letterCodec s Easy «w» «S» u «k» ν a letters F h a <| «u» a :=
   by

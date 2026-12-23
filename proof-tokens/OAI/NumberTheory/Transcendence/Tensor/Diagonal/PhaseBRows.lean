@@ -14,16 +14,14 @@ variable (A : Starter s)
 abbrev Field (n : Index s) := A.Key × (Slots n → A.Packet)
 abbrev Guess n := A.Field n × A.Vec
 
-variable (n : Index s)
+variable (n )
 abbrev codec : Codec <| A.Guess n :=
   (A.data.key.prod <| .pi k A.packetCodec).prod <| .pi k A.data.row.option
-section
 variable (g : A.Guess n)
 def job : A.Job := receipt g.1.1 n g.1.2
 def lab : Terminals n → Bool := A.bits <| A.job n g
 def wt :=
   if A.Pass G A.job n g g.2 then A.weights <| contents g.2 else 0
-end
 theorem slots_card : Nat.card F Slots n ≤ packetLimit s := by
   rw [Nat.card_fin]; exact n.isLt
 
@@ -182,7 +180,6 @@ theorem obtain_stage : HasCompression → E «T» Q s «T» ≤ s.T → ∀ A : 
 variable {A : Starter s} («E» : Stage A)
 abbrev kit n := E.C.kit n
 abbrev gate := E.C.costGate
-section
 variable (p : A.Profile)
 def bundle :=
   bundleValue (fun j : p => E.kit j.val.index) E.gate
@@ -215,7 +212,6 @@ def exponent v :=
 def term (v : Jobs.Choices E.State p)  :=
   2 ^ E.exponent p v *
     T (∏ j : p, V E.kit j.val.index weight V v j rows : ) ℝ
-end
 
 theorem bounds {x } {p } (h : A.Allowed x p)
     {v } (hv : E.Accept p v) :
@@ -263,12 +259,10 @@ namespace Stage
 variable {A : Starter s} («E» : Stage A)
 abbrev Tile := Σ n, V E.kit n «R»
 abbrev ColorSpace := Σ n, V E.kit n K
-section
 variable (t : E.Tile)
 def tileBit := E.kit t.1 |>.bit t.2
 def label := E.kit t.1 |>.terminal t.2 |>.map V terminal _ symm
 def slot := E.label t |>.elim 0 Prod.fst
-end
 def position t := E.label t |>.map Prod.snd
 theorem slot_position t i b :
     E.slot t = i ∧ E.position t = some b ↔
@@ -330,7 +324,6 @@ theorem faithful : Jobs.Faithful A.worker E.tag E.emit where
 /-! ## Reading fields off terminal records  -/
 
 variable {n}
-section
 variable {x : Terminals n → Bool}
 theorem each {«V» : Type} [Finite «V»] f
     (h : E.kit n |>.Valid x <| Multiset.tab f) (i : Slots n) b :
@@ -357,7 +350,6 @@ theorem position_sum {m }
   intro a ha
   rw [Knit.exposes_tab.mp h.exposes a _
     <| E.slot_position .. |>.mp mk rfl Finset.mem_filter.mp ha |>.2]
-end
 
 /-- Read sums of anchor quantities, e.g., number of slots, hot exponent,
 or net charge at any coordinate. -/
@@ -385,15 +377,13 @@ abbrev Token s := Index s × Query s
 def addressEmb (n : Index s) : Slots n ↪ Index s := Fin.castLEEmb n.isLt
 def address t := addressEmb _ <| E.slot t
 def vote (z a : Bool) : ℤ := if z = a then 1 else 0
-section
-variable (r : E.Row)
+variable (r )
 def ballot (q : Query s)  :=
   (if E.position F E.tile r = some q.1 then vote q.2 <| E.tileBit <| E.tile r else 0) -
   if E.Anchor <| E.tile r then vote q.2 <| A.word F E.key r F E.packet r q.1 else 0
 
 def token (q : Token s)  :=
   if q.1 = E.address F E.tile r then E.ballot r q.2 else 0
-end
 
 def TokensPass m := Q q Jobs.total (E.token · q) m ≤ 0
 theorem tokens_iff (j : A.Job) {x : Terminals j.index → Bool} {m }
@@ -451,7 +441,6 @@ abbrev roots := Jobs.total (E.root <| E.tile ·)
 abbrev Balanced := Bal <| E.socket ∘ E.tile
 
 variable {«V» : Type} [Fintype «V»]
-section
 variable (g) (f : «V» → V E.kit n «R»)
 theorem bal_iff (he : Q a E.tile F g a = mk n f a) :
     E.Balanced F Multiset.tab g ↔ Bal V E.kit n sock F Multiset.tab f := by
@@ -472,7 +461,6 @@ theorem roots_eq (he : Q a E.tile F g a = mk n f a) :
   rw [Multiset.map_tab, Multiset.sum_tab]
   simp  [he]
   simp_all [root]
-end
 
 theorem structural j v :
     E.Balanced G E.emit j v ∧ E.roots G E.emit j v = 1 := by

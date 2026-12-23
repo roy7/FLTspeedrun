@@ -17,8 +17,6 @@ This file is also where we pay for unions over all data and configurations.
 Finally we give the schedule for iterating, verify all asymptotic
 inequalities, and assemble the compressor.
 -/
-
-section
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Grammar
 namespace Step
@@ -267,7 +265,7 @@ structure Stage r where
       (if r = 0 then k True else ν v -s.D ≤ v)
 attribute [instance] Stage.finite
 namespace Plan
-variable {p m z t s «S»} {e : ℕ} (π : p.Plan m z t s e)
+variable {p m z t s «S» e } (π : p.Plan m z t s e)
 include π
 
 theorem finish («u» : p.Stage m z t s «S» s.T) : Nonempty <| Compression s z t «S» := by

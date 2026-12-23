@@ -13,9 +13,9 @@ bracket estimate.
 
 noncomputable section
 namespace OAI.NumberTheory.Beal.WindowPrice.Mux
-open Cone Sensor OAI.NumberTheory.Transcendence.Arith MeasureTheory Profile Asymptotic Filter
-open Topology
-open scoped Classical
+open Cone Sensor  MeasureTheory Profile Asymptotic Filter
+  Topology
+  Classical
 variable {K} [Field K] [NumberField K] {«X»} {A : Env «X»}
   {«J» D N} {«P» : Mux K A «J» D N}
 
@@ -105,7 +105,7 @@ theorem tends_adjustment : Tendsto S.adjustment atTop <| 𝓝 <| P.correction v 
   exact tendsto_finsetSum _ μ a _ S.path .. |>.tends_reduction _ |>.const_mul a.val.mass
 
 variable [Bose] {«T» L}
-variable [Fintype «J»]
+  [Fintype «J»]
 
 variable {«S»} in
 theorem Run.final_bound [Finite «X»] [Nonempty «X»] («R» : S.Run «T» L) (h : R.Bracket) {ε } :

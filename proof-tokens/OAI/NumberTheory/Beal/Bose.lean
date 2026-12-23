@@ -6,7 +6,7 @@ import OAI.NumberTheory.Beal.Profile.Covers
 noncomputable section
 namespace OAI.NumberTheory.Beal
 open Cone ProbeCalculus Profile Filter MeasureTheory
-open scoped ENNReal Topology
+  ENNReal Topology
 namespace Seed
 /-- Binary entropy of the bit revealing the duplicate. -/
 def bitFee (q : ℕ)  := Real.negMulLog q⁻¹ + Real.negMulLog (1 - (q : ℝ)⁻¹)
@@ -19,7 +19,7 @@ def loss (p : Nat.Primes) (h b s : ℝ)  :=
 end Seed
 
 namespace BoseDist
-open scoped Classical
+open  Classical
 variable («F» : ℝ → ℝ)
 /-- For a convex C¹ function, the Stieltjes function given by its derivative.
 We will use this in the height coordinate at score 1. -/
@@ -33,13 +33,11 @@ end BoseDist
 
 variable {«B»} [Field «B»] [CharZero «B»] {p}
 namespace LocalModel
-section
 variable (L : LocalModel «B» p)
 /-- Radial Bose measure in a sector, at zoom parameter `b`. -/
 def «μ» (I : Sector) : ℝ → Measure ℝ := BoseDist.zoom (L.pot I · 1)
 theorem μ_def I : L.μ I = BoseDist.zoom (L.pot I · 1) := by
   rw [«μ»]
-end
 
 /-- Query laws. -/
 structure QueryLaws (L : LocalModel «B» p)  where

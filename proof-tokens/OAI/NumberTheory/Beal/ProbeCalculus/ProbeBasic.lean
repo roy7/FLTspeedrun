@@ -2,13 +2,13 @@
 import OAI.NumberTheory.Beal.ProbeCalculus.SaturationSupplies
 noncomputable section
 namespace OAI.NumberTheory.Beal.ProbeCalculus
-open OAI.NumberTheory.Beal.Cone Filter
-open scoped Classical
+open OAI.NumberTheory.Beal.Cone 
+  Classical
 variable {ι «u»} {L : Series «u»} {«W» : World L}
   {«X» Y : ι → Type}
-variable {I «J» a b s}
+  {I «J» a b s}
   {x x' : W.Val «X»} {y : W.Val Y} [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
-variable [Q i Finite F Y i] [Q i AddCommGroup F Y i]
+  [Q i Finite F Y i] [Q i AddCommGroup F Y i]
 structure Probe (L : Series «u») I («X» : ι → Type)
     [Q i Finite <| «X» i] [Q i AddCommGroup <| «X» i] where
   ofPred ::
@@ -31,13 +31,10 @@ instance : PartialOrder <| Probe L I «X» where
   le_refl _ _ _ h := h
   le_trans _ _ _ h «k» «W» x := h «W» x ∘ «k» «W» x
   le_antisymm _ _ h «k» := ext μ «W» x mk G «k» «W» x h «W» x
-
-section
-variable («P» : Probe L I «X»)
+variable («P» )
 def rep := P.repr.choose
 @[simp] theorem mk_rep: «mk» I P.rep
     = «P»:= ext μ «W» x iff_of_eq X congrFun G congrFun P.repr.choose_spec «W» x symm
-end
 
 theorem mk_surjective : Function.Surjective («mk» I : Raw L «X» → _) := (⟨_,mk_rep ·⟩)
 end Probe
@@ -98,8 +95,7 @@ theorem Probe.mk_le_mk {«P» «Q» } :
 namespace Probe
 def tapSeq (s : ι → Plane) : Probe L I «X» := «mk» I <| Raw.tap s
 def tap (a : Plane) : Probe L I «X» := tapSeq k a
-section
-variable («P» : Probe L I «X»)
+variable («P» )
 def res «J»  := «mk» «J» P.rep
 def pi {κ } [Finite κ] {Y : κ → ι → Type}
     [R j i Finite <| Y j i] [R j i AddCommGroup <| Y j i]
@@ -113,7 +109,6 @@ def ofBody (L : Series «u») I {«X» } [Q i Finite <| «X» i] [Q i AddCommGro
 
 def shiftSeq (s : ι → Plane)  := «mk» I <| P.rep.shift s
 def shift (a : Plane)  := P.shiftSeq k a
-end
 theorem mk_tap s : «mk» I F Raw.tap s = (tapSeq s : Probe L I «X») := rfl
 theorem mk_ofBody {b : Q i Body _ <| «X» i} (h : Valid L b) :
     «mk» I F Raw.ofBody h = ofBody L I b := by rw [ofBody, dite_eq_left h]
@@ -202,13 +197,11 @@ abbrev tr («P» : Raw L «X») (I : Sector) («Q» : Raw L Y) (f : Q i «X» i 
 end Raw
 
 namespace Probe
-section
-variable («P» : Probe L I «X») («Q» : Probe L «J» Y) (f : Q i «X» i →+ Y i)
+variable («P» ) («Q» : Probe L «J» Y) (f )
 def ask :=
   «mk» I <| P.rep.ask Q.rep f
 def tr :=
   «mk» «J» <| P.rep.tr I Q.rep f
-end
 def pull : Probe L I Y → Plane → (Q i «X» i →+ Y i) → Probe L I «X» := μ «P» a tap a |>.ask «P»
 def transfer («Q» : Probe L I Y) (f : Q i «X» i →+ Y i) («P» : Probe L I «X»)  := P.tr «Q» f
 end Probe
@@ -225,7 +218,7 @@ theorem World.Typed.send (hx : W.Typed I x) (f : Q i «X» i →+ Y i) : W.Typed
 namespace World
 section
 variable {«P» : Raw L «X»} {«Q» : Raw L Y} {f}
-variable (h : I ≤ «J»)
+  (h : I ≤ «J»)
 include h
 theorem has_mk_ask :
     W.Has G Probe.mk I G P.ask «Q» f x ↔
@@ -262,7 +255,7 @@ theorem has_mk_tr :
       ht.1.pair hx.1.pair hz.1 hf
 end
 
-variable {«P» : Probe L I «X»} {«Q» : Probe L «J» Y}
+variable  {«Q» : Probe L «J» Y}
 section
 variable {f } (h : I ≤ «J»)
 include h

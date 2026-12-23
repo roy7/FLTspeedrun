@@ -7,13 +7,10 @@ import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Mask
 We can insert sites and bound the extended price by the
 average cost for two ways of moving the sites back.
 -/
-
-noncomputable section
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorPrice
 open Tensor
-open scoped Classical
-open Filter Topology
-open scoped Pointwise
+open  
+  Pointwise
 variable {K «S» S' I : Type} [Field K]
 lemma AsymptoticSpan.unmap {x i f }
     {Y : Set <| Obj K S'} {«Z» : Set <| Obj K «S»} : AsymptoticSpan G Obj.map i x Y →

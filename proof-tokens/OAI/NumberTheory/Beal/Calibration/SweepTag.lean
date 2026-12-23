@@ -4,13 +4,11 @@ import OAI.NumberTheory.Beal.JetBounds.MarkerReadings
 import OAI.NumberTheory.Beal.Packet.Bounds
 
 noncomputable section
-open NumberField Real Module Matrix
-open scoped BigOperators
 namespace OAI.NumberTheory.Beal.Calibration
-open Cone ProbeCalculus
+open  ProbeCalculus
 variable {K} [Field K] [NumberField K] {q A «J»}
 namespace SweepData
-open OAI.NumberTheory.Transcendence.Arith Sweep WindowPrice
+open OAI.NumberTheory.Transcendence.Arith  WindowPrice
 variable [Fintype A] [DecidableEq A] [Fintype «J»]
   {s : SweepData K q A «J»} {g}
   {v : FinPlace K} {κ} {L : ScaledModel v κ}

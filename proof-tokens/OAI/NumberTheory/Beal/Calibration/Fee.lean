@@ -2,11 +2,11 @@
 import OAI.NumberTheory.Beal.Calibration.Polar
 import OAI.NumberTheory.Beal.Rate.Tactic
 
-noncomputable section
+
 
 namespace OAI.NumberTheory.Beal
-open WindowPrice Spectral Real NumberField
-open scoped Classical BigOperators
+open WindowPrice Spectral Real 
+open scoped Classical 
 theorem WindowPrice.psi_mono_Ioo : MonotoneOn psi <| Set.Ioo 0 1 := by
   have h x (hx : x ∈ Set.Ioo 0 1) : HasDerivAt psi (-log x / C 1 x^2 / 2) x
   have h1  := sub_pos.mpr hx.2
@@ -123,7 +123,7 @@ end Calibration.State.Regular
 end OAI.NumberTheory.Beal
 
 namespace OAI.NumberTheory.Beal.Calibration.State
-open WindowPrice Spectral Real NumberField Filter
+open  Spectral Real  Filter
 variable {K} [Field K] [NumberField K] (s : Input K)
 theorem eventually_old_fee :
     tail g atTop ∀ {q A } [Fintype A] [Nonempty A]

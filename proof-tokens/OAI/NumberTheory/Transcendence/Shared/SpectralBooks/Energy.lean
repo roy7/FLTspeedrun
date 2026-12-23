@@ -17,11 +17,9 @@ product over modes gives the sum of Boltzmann weights over finite states.
 -/
 
 open Finset Filter Real
-open scoped Topology
+  Topology
 /-- Energy of a state with occupied modes `s`. -/
 def fermionEnergy (s : Finset ℕ)  := ∑ i ∈ s, T u M 2 i ℝ
-
-section
 variable (H : ℝ)
 /-- All the states of energy at most the real threshold `H`. -/
 def fermionStates : Finset <| Finset ℕ := Fermion.states ⌊H⌋
@@ -34,7 +32,6 @@ theorem Fermion.states_eq_fermionStates «B» : states «B» = fermionStates «B
 
 /-- The cumulative state count `D(H)` of the crossing construction. -/
 def fermionCount := fermionStates H |>.card
-end
 theorem fermionCount_pos {H } (hH : Z H) : OVal fermionCount H :=
   Finset.card_pos.mpr ⟨∅, mem_fermionStates.mpr <| by simpa [fermionEnergy] ⟩
 
@@ -180,8 +177,6 @@ Removing the empty state changes the logarithm of a count of at least two by
 at most one bit. The logarithm of the cubic overhead in a quadratic energy
 cutoff is sublinear in the scaling parameter.
 -/
-
-section
 variable {H : ℕ → ℕ}
 /-- Removing the empty state preserves the positive exponential growth rate. -/
 theorem tendsto_label_log_of_states {t } (ht : OVal t)
@@ -230,7 +225,6 @@ theorem overhead {q } (hq : OVal q)
   rw [logb_div (by positivity) <| by positivity, logb_pow, logb_pow]
   push_cast
   ring
-end
 
 -- Fermion/FermionScales
 /-! # Logarithmic dimensions of the shifted fermionic crossing

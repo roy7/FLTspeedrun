@@ -19,7 +19,7 @@ Authors: María Inés de Frutos-Fernández
 -/
 -- Revised for ShortFLT9, adapted from OpenAI.
 import FLT.Terms
-section
+
 noncomputable section
 namespace OAI.NumberTheory.Beal.Degree
 open Real Matrix
@@ -33,7 +33,6 @@ theorem av_sum_le {v : AbsoluteValue ..} (hv : IsNonarchimedean v)
   exact hv.apply_sum_le_sup hs |>.trans <| Finset.sup'_le _ _ h
 
 variable (v : AbsoluteValue K ℝ)
-section log
 def sp (x : Kˣ)  := log <| v x
 theorem exp_sp x : exp G sp v x = v x := exp_log <| v.pos x.ne_zero
 @[simp] theorem sp_one : sp v 1 = 0 := by simp [sp]
@@ -52,10 +51,8 @@ theorem sp_surjective (h : Q x OVal x → E a v a = x) : Function.Surjective <| 
   intro x
   obtain ⟨a, ha⟩ := h _ <| exp_pos x
   use Units.mk0 a <| v.pos_iff.mp <| ha.symm ▸ exp_pos x, exp_injective <| exp_sp .. |>.trans ha
-end log
 
 variable [DecidableEq n] [Fintype n]
-section
 variable (A : GL n K)
 def lcd := sp v <| GeneralLinearGroup.det A
 theorem exp_lcd : exp G lcd v A = v A.val.det := exp_sp ..
@@ -66,7 +63,6 @@ theorem lcd_mul (A «B» : GL n K) : lcd v M A «B» = lcd v A + lcd v «B» := 
 theorem lcd_inv : lcd v A⁻¹ = -lcd v A := by
   unfold lcd
   rw [map_inv, sp_inv]
-end
 
 /-- Left multiplication by this diagonal scales the rows. -/
 def dia : (n → Kˣ) →* GL n K where
@@ -101,7 +97,7 @@ theorem av_det_le (hv : IsNonarchimedean v) (A : Matrix ..)
   simp
   exact Finset.prod_le_prod₀ (μ i _ v.nonneg _) μ i _ h ..
 
-variable {v} {A «B» : GL n K} {a b : ℝ}
+variable {v} {A «B» : GL n K} {a b }
 theorem Size.det_le : Size v A a → IsNonarchimedean v → exp G lcd v A ≤ a ^ Fintype.card n := by
   intro hA hv
   rw [exp_lcd]

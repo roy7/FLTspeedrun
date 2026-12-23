@@ -3,14 +3,13 @@ import OAI.NumberTheory.Beal.ProbeCalculus.Constructors
 noncomputable section
 namespace OAI.NumberTheory.Beal.ProbeCalculus
 open OAI.NumberTheory.Beal.Cone Filter
-variable {ι : Type} {«u»} {L : Series «u»}
+variable {ι «u»} {L : Series «u»}
   {«X» Y : ι → Type}
   {«C» : ι → Type} [Q i Finite F «C» i] [Q i Nonempty F «C» i]
   {D : ι → Type} [Q i Finite F D i] [Q i Nonempty F D i]
 section
 variable {Γ : Ctx L «C»} {Δ : Ctx L D}
-variable {s t}
-variable {f e}
+  {s t f e}
   {x x' : Q i «C» i → «X» i} {y}
 /-- Swap the last two factors. -/
 def swap3 (A «B» «C» : Type) : (A × «B») × «C» ≃ (A × «C») × «B» where
@@ -20,10 +19,10 @@ def swap3 (A «B» «C» : Type) : (A × «B») × «C» ≃ (A × «C») × «B
   right_inv _ := rfl
 
 variable [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
-variable [Q i Finite F Y i] [Q i AddCommGroup F Y i]
+  [Q i Finite F Y i] [Q i AddCommGroup F Y i]
   {«P» : Raw L «X»} {«Q» : Raw L Y}
 section
-variable («P» : Raw L «X»)
+variable («P» )
 theorem Raw.shift_zero : P.shift 0 = «P» := by simp [shift]
 theorem Raw.shift_shift s t : V P.shift s shift t = P.shift B s t := by
   simp
@@ -273,7 +272,7 @@ end Ctx
 end
 
 variable {Γ : Ctx L «C»}
-variable {s}
+  {s}
   {x : Q i «C» i → «X» i} {y : Q i «C» i → Y i}
 
 theorem ray_growth (g : ℝ → ℝ) (h : Q t Z t → 2 * g t ≤ g B t t) (hz : g 0 ≤ 0)
@@ -321,7 +320,7 @@ theorem ray_bound {«F» : (ι → ℝ) → Asymptotic «u»}
   filter_upwards [eventually_ge_atTop _] with t ht; linarith [«k» t ht]
 
 variable [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
-variable [Q i Finite F Y i] [Q i AddCommGroup F Y i]
+  [Q i Finite F Y i] [Q i AddCommGroup F Y i]
 theorem Ctx.price_mid (Γ₀ Γ₁ Γm : Ctx L «C») : Γ₀.A = Γm.A → Γ₁.A = Γm.A → (tail i «u» Body.Slide
     cap 1 2 F Γ₀.b i F Γ₁.b i <| Γm.b i) → Γm.price + Γm.price ≤ Γ₀.price + Γ₁.price :=
   by
@@ -478,10 +477,8 @@ theorem Ctx.price_pi {κ : Type} [Fintype κ] {«C» : κ → ι → Type}
   have h : tail i «u» Q j Γ j |>.b i |>.Sep :=
     eventually_all.mpr (Γ · |>.sep)
   exact Asymptotic.mk_congr <| h.mono k Costs.cost_pi _
-
-section
 variable {b : Q i Body F L.lab i F «X» i}
-variable (h : Valid L b)
+  (h : Valid L b)
 theorem Raw.seed_price_ofBody : (Raw.ofBody h).seed.price = 0 := by
   apply Asymptotic.mk_congr
   filter_upwards [weak h |>.const (Y := k Unit) 0] with i hi
@@ -502,7 +499,6 @@ theorem Ctx.inc_ofBody (Γ : Ctx ..) (h : Valid L b) (x : Q i «C» i → «X» 
 theorem Ctx.supplies_ofBody :
     Γ.Supplies F Raw.ofBody h x ↔ Γ.Free ν i b i |>.comap <| x i := by
   simp only [Supplies, inc_ofBody, Free, sub_eq_zero, Body.comap_comap, Function.comp_def]
-end
 
 theorem Ctx.inc_tap (Γ : Ctx ..) s (x : Q i «C» i → «X» i) :
     Γ.inc F Raw.tap s x =
@@ -549,8 +545,6 @@ theorem Ctx.supplies_prod {«P» «Q» } :
   intro h D _ _ Δ f e
   rw [inc_prod ..,
       h.1.ext e |>.inc, h.1.ext e |>.inc_att _ μ i d y .., h.2.ext e |>.inc, add_zero]
-
-section
 variable {κ} [Fintype κ] {«X» : κ → ι → Type}
     [R j i Finite G «X» j i] [R j i AddCommGroup G «X» j i]
 

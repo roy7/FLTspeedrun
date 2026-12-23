@@ -2,8 +2,8 @@
 import OAI.NumberTheory.Beal.Segre.Mesh
 noncomputable section
 namespace OAI.NumberTheory.Beal.Segre
-open Real Set Filter
-open scoped Topology
+open  Set Filter
+  Topology
 namespace Mesh
 structure Small (g : Angle) (D : Band) (d : ℝ)  where
   pos : OVal d

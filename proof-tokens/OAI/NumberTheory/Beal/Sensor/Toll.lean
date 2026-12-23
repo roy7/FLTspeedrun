@@ -86,7 +86,7 @@ The only error, the seed shortfall, vanishes under zoom.
 -/
 
 namespace OAI.NumberTheory.Beal.ScaledModel
-open OAI.NumberTheory.Transcendence.Arith Cone ProbeCalculus Profile Asymptotic Filter Topology
+open OAI.NumberTheory.Transcendence.Arith Cone ProbeCalculus  Asymptotic  
 variable {K} [Field K] [NumberField K] {v : FinPlace K} {κ}
     (L : ScaledModel v κ) [Bose]
 

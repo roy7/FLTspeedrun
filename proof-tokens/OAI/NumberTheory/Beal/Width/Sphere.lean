@@ -5,13 +5,10 @@ The lattice point estimate uses Mathlib's tendsto_card_div_pow_atTop_volume'.
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.ABC.LogRootDiscriminant
 noncomputable section
-set_option autoImplicit false
 namespace OAI.NumberTheory.Beal.Width
 open NumberField Module Matrix Filter MeasureTheory Real
-open scoped Topology Pointwise Kronecker
+  Pointwise Kronecker
 /-! ### Integer vectors counted for a real matrix -/
-
-section Ellipsoid
 variable {ι : Type} [Fintype ι]
 theorem count_convex {s } (hk : IsCompact s) (hc : Convex ℝ s)
     (hz : 0 ∈ s) {L } : Z L → L < volume.real s → tail t atTop ∃ «S» : Finset <| ι → ℤ,
@@ -81,13 +78,12 @@ theorem count_ellipsoid {«M» } (hM : M.det ≠ 0)
   apply pow_le_pow_left₀ <| norm_nonneg _
   rw [← he, map_smul, norm_smul, Real.norm_of_nonneg ht.le]
   exact mul_le_mul_of_nonneg_left F mem_closedBall_zero_iff.mp hx ht.le
-end Ellipsoid
 
 /-! ### Real domain coordinates on algebraic integers -/
 
 variable (K : Type) [Field K] [NumberField K]
 local notation "ΣK" => K →+* ℂ
-open scoped ComplexConjugate
+open  ComplexConjugate
 def fold (z : ℂ)  := z.re + z.im
 theorem sum_fold x y :
     ∑ σ : ΣK, fold F σ x * fold F σ y =
@@ -165,7 +161,7 @@ def radius (ε : ℝ) (n : ℕ)  := exp B F sphereTerm K ε * √ M 2 n
 
 /-! ### Conclusion -/
 
-open scoped BigOperators
+open  BigOperators
 /-- Mean square size, over coordinate and embedding. -/
 def ms {K : Type} [Field K] [NumberField K] {n } (x : Fin n → 𝓞 K)  :=
   𝔼 i, 𝔼 σ : K →+* ℂ, ‖σ <| x i‖ ^ 2

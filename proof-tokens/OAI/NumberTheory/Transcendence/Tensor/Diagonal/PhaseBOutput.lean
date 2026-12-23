@@ -32,18 +32,14 @@ theorem total_at {«X» «C» : Type} (q : «X» → «C» → ℤ) m c :
 
 namespace Stage
 variable {s} {A : Starter s} («E» : Stage A)
-section
-variable (r : E.Row)
+variable (r )
 def post :=
   if E.Anchor <| E.tile r then postAt (E.packet r).1 (E.packet r).2.val else 0
 def unitCharge : ℤ :=
   if E.Anchor <| E.tile r then 1 else 0
-end
-section
 variable (t : E.Tile)
 def «fee» := E.kit t.1 |>.charge t.2
 def score := E.kit t.1 |>.wt t.2
-end
 def mix r d a := E.fee F E.tile r d + a * E.post r A.hot
 abbrev aggregate := Jobs.aggregate E.emit
 
@@ -216,7 +212,7 @@ budget, but they interact simply with the local fields.
 
 open Codec
 section
-variable (s : Scale)
+variable (s )
 abbrev «w» := s.B 30000
 
 end

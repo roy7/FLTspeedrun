@@ -2,11 +2,10 @@
 import OAI.NumberTheory.Beal.ProbeCalculus.Push
 noncomputable section
 namespace OAI.NumberTheory.Beal.ProbeCalculus.Probe
-open Cone Filter
 variable {ι «u»} {L : Series «u»} {I}
   {«X» Y : ι → Type} [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
-variable [Q i Finite F Y i] [Q i AddCommGroup F Y i]
-  {a b} {«P» : Probe L I «X»} {«F» «G»}
+  [Q i Finite F Y i] [Q i AddCommGroup F Y i]
+  {a b} {«P» : Probe L I «X»} 
   (f : Q i «X» i →+ Y i)
 /-- A probe free on all floor-tapped assignments in the kernel descends
 along a surjection. The quotient is its pushforward. -/
@@ -23,7 +22,7 @@ theorem pull_push_of_kernel : (Q i Function.Surjective <| f i) → tap a ≤ «P
 end OAI.NumberTheory.Beal.ProbeCalculus.Probe
 
 namespace OAI.NumberTheory.Beal.ProbeCalculus
-open Cone Filter
+open Cone 
 /-- Probe with bounded length above floor zero. -/
 @[ext]
 structure BProbe {ι «u» } L I («X» : ι → Type)
@@ -33,12 +32,12 @@ structure BProbe {ι «u» } L I («X» : ι → Type)
   bd : E r raw.len ≤ Asymptotic.const «u» r
 
 namespace BProbe
-variable {ι : Type} {«u» : Ultrafilter ι} {L : Series «u»}
-  {I «J» K : Sector} {«X» Y «Z» : ι → Type} [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
-variable [Q i Finite F Y i] [Q i AddCommGroup F Y i]
-variable [Q i Finite F «Z» i] [Q i AddCommGroup F «Z» i]
-  {«P» «Q» «R» : BProbe L I «X»} {«F» «G» : BProbe L I Y}
-  {«W» : World L} {x : W.Val «X»} {y : W.Val Y}
+variable {ι «u» } {L : Series «u»}
+  {I «J» K } {«X» Y «Z» : ι → Type} [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
+  [Q i Finite F Y i] [Q i AddCommGroup F Y i]
+  [Q i Finite F «Z» i] [Q i AddCommGroup F «Z» i]
+  {«P» «Q»  : BProbe L I «X»} {«F» «G» : BProbe L I Y}
+  {«W» : World L} {x } 
   {κ : Type*} {s : Finset κ}
 /-! ## Lattice -/
 
@@ -181,8 +180,6 @@ theorem cap_finset_sup_le s (p : κ → BProbe L I «X») :
     V s.sup p «cap» ≤ ∑ i ∈ s, V p i «cap» := by simpa using defect_finset_sup s p k ⊥
 
 /-! ## Pull -/
-
-section Pull
 variable (f : Q i «X» i →+ Y i)
 
 def pull («F» : BProbe L I Y) (f : Q i «X» i →+ Y i) : BProbe L I «X» :=
@@ -232,7 +229,6 @@ theorem has_pull :
     W.Has V F.pull f raw x ↔
       W.Has (Probe.tap 0 : Probe L I «X») x ∧
       W.Has F.raw μ i «w» f i <| x i «w» := World.has_pull
-end Pull
 
 /-- Capacity of a tuple with independent probes on its coordinates. -/
 theorem cap_tuple {α } [Fintype α] («Q» : α → BProbe L I «X») :
@@ -309,8 +305,6 @@ theorem ceil_finset_sup {p : κ → BProbe L I «X»} : Z t → (Local i s V p i
 theorem Ceil.pull (h : F.Ceil t) (ht : Z t) (f : Q i «X» i →+ Y i) : F.pull f |>.Ceil t :=
   Probe.le_iff.mpr names _ _ hx has_pull.mpr mk w hx.mono Probe.tap_mono
       (by simp_all) tap_map hx _ |>.mono h
-
-section Tap
 variable {A} [Finite A] [AddCommGroup A]
 theorem len_up t :
     (Probe.tap <| up t : Probe L I k A).len =
@@ -331,7 +325,6 @@ theorem cap_tap : Z t → (tap t : BProbe L I k A).«cap» = t * Real.log F Nat.
   intro h
   apply scale_inj «u» I
   simp_all [scale_cap, raw_tap, len_up]
-end Tap
 
 /-! ## Cooling down to the floor -/
 

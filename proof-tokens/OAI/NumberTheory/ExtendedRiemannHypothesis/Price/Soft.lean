@@ -22,8 +22,6 @@ Highlights:
   `Fintype.prod_sum` for ordinary products and sums.
 * `continuous_soft`: continuity in the entries at fixed width.
 -/
-
-section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 open Function
 /-! ## Exponential -/
@@ -45,7 +43,7 @@ lemma expBot_strictMono : StrictMono expBot := by
 
 def expBot_injective := expBot_strictMono.injective
 
-variable {x y : WithBot ℝ}
+variable {x y }
 @[simp] lemma expBot_le_expBot : expBot x ≤ expBot y ↔ x ≤ y := expBot_strictMono.le_iff_le
 @[simp] lemma expBot_eq_expBot : expBot x = expBot y ↔ x = y := expBot_injective.eq_iff
 @[simp] lemma expBot_nonneg x : Z expBot x := expBot_le_expBot.mpr <| bot_le

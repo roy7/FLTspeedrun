@@ -1,11 +1,11 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Packet
 import OAI.NumberTheory.Transcendence.Arith.Adelic.Defs
-noncomputable section
-open NumberField
-open scoped BigOperators
+
+open 
+  BigOperators
 namespace OAI.NumberTheory.Beal
-open Cone WindowPrice
+open  WindowPrice
 lemma expect_pi_eval {ι : Type*} [Fintype ι] {«X» : ι → Type*}
     [Q i Fintype <| «X» i] [Q i Nonempty <| «X» i] [Fintype <| Q i «X» i] i (f : «X» i → ℝ) :
     𝔼 x : Q i «X» i, f F x i = 𝔼 y, f y := by

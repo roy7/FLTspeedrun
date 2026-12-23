@@ -8,7 +8,7 @@ Consequences of the general `real_between`.
 -/
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price
-open OAI.NumberTheory.Transcendence.Tensor Filter Topology
+open OAI.NumberTheory.Transcendence.Tensor  
 variable {K «M» «X»} [Field K] [Finite «X»] {v : AbsoluteValue K ℝ}
   (p : PlanePrice v)
 

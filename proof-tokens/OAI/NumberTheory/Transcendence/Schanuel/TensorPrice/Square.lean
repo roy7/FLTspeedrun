@@ -15,8 +15,8 @@ tables are integral, so the argument works in any characteristic-zero field.
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorPrice
 open Tensor Tensor.WireGeometry Tensor.Diagonal Tensor.Diagonal.Crossing
-open scoped Classical Pointwise
-open Filter Topology
+  Pointwise
+open Filter 
 namespace Square
 abbrev «S» := Fin 4
 

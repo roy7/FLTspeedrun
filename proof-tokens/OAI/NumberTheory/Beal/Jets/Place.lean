@@ -4,7 +4,7 @@ import OAI.NumberTheory.Beal.ScaledModel.Padic
 import OAI.NumberTheory.Beal.Jets.WittGerm
 noncomputable section
 namespace OAI.NumberTheory.Beal.Jets.Build
-open OAI.NumberTheory.Transcendence.Arith NumberField Filter OAI.NumberTheory.ABC.Witt
+open OAI.NumberTheory.Transcendence.Arith  Filter OAI.NumberTheory.ABC.Witt
 variable {«K»} [Field «K»] [NumberField «K»]
   {v : FinPlace «K»} {κ}
   («Z» : ScaledModel v κ) (b : Budget v.resPrime) {«P» : Prism v.resPrime «K»}

@@ -12,9 +12,6 @@ Warning: a pure factor with integral values need not be pure over
 the subring; the view may not have all combinations. Use purity over
 the intended scalar type.
 -/
-
-section
-open OAI.NumberTheory.Transcendence.Tensor
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.View
 variable {«S» «X» Y K} {«V» : View «S» «X»} {«W» : View «S» Y}
 /-! ## Extending a local function -/

@@ -27,13 +27,11 @@ fixed sites (`S`) and moving sites (`M`).
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Joint
 open OAI.NumberTheory.Transcendence.Tensor Real
 open Layout (atom)
-open scoped Classical
+open  Classical
 variable {«S» K A «B» «R» Y} [Field K] {«W» : Finset «S» → ℝ} {v : AbsoluteValue K ℝ}
   (p : Price «W» v)
-variable [Fintype A] [Fintype «B»] [Finite «R»] [Finite Y]
-  {«T» : A × Y → K} {U}
-
-variable {«X»} [Finite «X»]
+  [Fintype A]  [Finite «R»] [Finite Y]
+  {«T» : A × Y → K} {U «X»} [Finite «X»]
 section
 variable (L : Layout ..) (a b) («V» : «X» × «R» × «R» → K)
 lemma val_flipWire :

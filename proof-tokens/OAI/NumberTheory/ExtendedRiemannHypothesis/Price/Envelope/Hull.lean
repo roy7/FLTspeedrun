@@ -6,8 +6,6 @@ variable {A «B» : Type*} [AddCommMonoid A] [AddCommMonoid «B»]
 def offers (f : A → ℝ) (x : A)  :=
   {r | ∃ (I : Type) (_ : Fintype I) (y : I → A), S i y i = x ∧
     r = S i f F y i}
-
-section
 variable (f) (x : A)
 /-- Greatest subadditive minorant of a nonnegative function,
 with value zero at zero. -/
@@ -19,7 +17,6 @@ lemma single_mem_offers : f x ∈ offers f x :=
   simp
   simp
 lemma offers_nonempty : offers f x |>.Nonempty := mk _ single_mem_offers ..
-end
 
 variable {f : A → ℝ} {g} (hf : Q x Z f x)
 include hf

@@ -1,10 +1,8 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Calibration.SweepDefinitions
 noncomputable section
-open NumberField Real Module Matrix
-open scoped BigOperators
+open  Real  
 namespace OAI.NumberTheory.Beal.Calibration
-open WindowPrice
 variable {K} [Field K] [NumberField K] {q A «J»}
 namespace SweepData
 variable (s : SweepData K q A «J»)
@@ -15,16 +13,13 @@ section
 variable [DecidableEq A] [Fintype «J»]
 theorem mem_labels {a j } : j ∈ s.labels a ↔ a ∈ V s.reb j active := by simp [labels]
 end
-
-section
-variable (a : A)
+variable (a )
 /-- Clipped depths for tested rows. -/
 def depth := max s.base <| s.h a
 
 /-- Clipped depths for each rebate, i.e., through which the slot should count as overlap. -/
 def level (j : «J»)  := max s.base <| s.reb j |>.f a
 def vol := S σ s.len σ a
-end
 def band (j : «J»)  := s.reb j |>.slot.band
 theorem base_le_depth a : s.base ≤ s.depth a := le_max_left ..
 theorem base_le_level a j : s.base ≤ s.level a j := le_max_left ..
@@ -41,16 +36,13 @@ variable [DecidableEq A] [Fintype «J»]
 def markerCost  :=
   2 * q * s.P.angle.ω * S a ∑ j ∈ s.labels a,
     V s.P.angle.leaf F s.band j len * C s.top s.base
-
-section
-variable (H : ℝ)
+variable (H )
 /-- Reward by supplying fresh jets jointly through `H`. -/
 def reward := q * s.P.angle.ω * S a ∑ j ∈ s.labels a, 2 * V s.band j len * C H s.base
 
 /-- Cost to raise all fresh jets from rebated to full depth. -/
 def padding :=
   q * s.P.angle.ω * S a ∑ j ∈ s.labels a, 2 * V s.band j len * C H G s.level a j
-end
 
 namespace Valid
 variable {g} {s : SweepData K q A «J»} (hs : s.Valid g)

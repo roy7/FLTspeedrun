@@ -4,7 +4,7 @@ import OAI.NumberTheory.ABC.LogRootDiscriminant
 import OAI.NumberTheory.Beal.Angle
 noncomputable section
 open NumberField
-open scoped Matrix BigOperators
+  Matrix BigOperators
 namespace OAI.NumberTheory.Beal
 open WindowPrice Cone
 namespace Angle
@@ -64,7 +64,6 @@ end Leaf
 
 namespace Stage
 variable («S» : Stage K q)
-section
 variable (x y : Fin q → 𝓞 K)
 /-- Twisted cyclic convolution. -/
 def mul («k» : Fin q)  :=
@@ -73,7 +72,6 @@ def mul («k» : Fin q)  :=
 
 /-- Bilinear gate. -/
 def gate : Fin q → 𝓞 K := S.mul (S.M *ᵥ x) <| S.M *ᵥ y
-end
 
 /-- Size tolerance `c` for this gate and alphabet. -/
 structure Tame [NumberField K] («R» : Leaf K q) c  where
@@ -88,7 +86,7 @@ abbrev Assign := Q a Bool → V P.leaf a α
 /-- Independent variables. -/
 def env [Finite A] : Env P.Assign := .pi ν a .pi ν b .atom F P.angle.side b _
 section
-variable (a : A)
+variable (a )
 def sig (b : Bool) (i : Fin q) (x : P.Assign)  := P.leaf a |>.sig G x a b i
 
 /-- Output. -/
@@ -111,11 +109,8 @@ end
 
 theorem typed_row [Fintype A] «u» i : P.env.Typed P.angle.all <| P.row «u» i :=
   P.typed _
-
-section
 variable [NumberField K] [Fintype A]
-section
-variable (a : A) (s : Slot K)
+variable (a ) (s : Slot K)
 def markerWin (b : Bool) (i : Fin q)  :=
   Win.marker _ (ν x s.σ⁻¹ • P.sig ..)
     <| P.typed_sig a b i |>.post _
@@ -123,19 +118,16 @@ def markerWin (b : Bool) (i : Fin q)  :=
 /-- Mark one slot on both leaves. -/
 def marker (h : ℝ)  :=
   S b S i Test.win (P.markerWin a s b i) F P.angle.leaf s.band h
-end
 
 /-- Mark slots on the packet leaves. -/
 def markers (s : A → Multiset F Slot K) (h : ℝ)  :=
   S a (s a |>.map (P.marker a · h)).sum
-section
-variable («u» : A → 𝓞 K)
+variable («u» )
 def rowTap (i : Fin q) (m : ℕ) : Tap K P.env :=
   .«mk» P.angle.cut _ G P.typed_row «u» i m
 
 /-- Tap all batch coordinates of the row, exactly or modulo `m`. -/
 def tap (h : ℝ) (m  := 0)  := S i Test.tap W P.rowTap «u» i m h
-end
 
 /-- Array of taps after taking linear combinations. -/
 def taps («B» : Matrix A A <| 𝓞 K) (h : A → ℝ) (m  := 0)  := S a P.tap F «B» a F h a m

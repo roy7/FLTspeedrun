@@ -12,7 +12,7 @@ to bound the polarization of two chords. No completeness or properness is used.
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Schanuel.CAT
 open Tensor.WireGeometry
-open scoped unitInterval
+  unitInterval
 /-- The hull carries the original wire laws together with CAT(0) comparison. -/
 class Space «X» [MetricSpace «X»]  where
   wires : WireLaws T dist F Distance «X»
@@ -21,13 +21,11 @@ class Space «X» [MetricSpace «X»]  where
       C 1 t * t * dist a b ^ 2
 
 variable {«X»} [MetricSpace «X»] [Space «X»]
-section
 variable (a b : «X»)
 /-- Constant speed geodesic parametrization. -/
 def chord (t : I)  := Space.segment a b t |>.choose
 theorem between t : Between dist a b W chord a b t t :=
   (Space.segment ..).choose_spec.1
-end
 theorem cn a b t (z : «X») :
     dist z W chord a b t ^ 2 ≤
       C 1 t * dist z a ^ 2 + t * dist z b ^ 2 - C 1 t * t * dist a b ^ 2 :=

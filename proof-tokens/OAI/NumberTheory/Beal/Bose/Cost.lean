@@ -1,6 +1,6 @@
 -- Omitted unused declarations for ShortFLT, adapted from OpenAI.
 import FLT.Terms
-section
+
 namespace OAI.NumberTheory.Beal
 noncomputable section
 open Real Filter Topology

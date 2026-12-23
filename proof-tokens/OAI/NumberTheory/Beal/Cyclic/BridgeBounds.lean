@@ -4,8 +4,8 @@ import OAI.NumberTheory.Beal.WeightedSum
 noncomputable section
 namespace OAI.NumberTheory.Beal.Cyclic.Bridge
 open Spectral Weighted NumberField OAI.NumberTheory.Transcendence.Arith
-open Filter Topology Real Shape
-open scoped ComplexConjugate Matrix BigOperators
+  Filter  Real Shape
+  ComplexConjugate  BigOperators
 variable {K : Type} [Field K] [NumberField K]
 section
 def size (σ : K →+* ℂ) (y : Fin 2 → K)  := «Q» (σ <| y ·)
@@ -37,7 +37,7 @@ lemma ht_smul {a : K} (ha : a ≠ 0) {y : Fin 2 → K} : y ≠ 0 → ht (a • y
   simp only [he, Finset.expect_add_distrib, ← Finset.mul_expect]
   ring
 
-open scoped nonZeroDivisors
+open  nonZeroDivisors
 /-- For rational fourth powers, all the possible conjugates have the same norm. -/
 structure Framed (y : Fin 2 → K) (L : ℝ)  where
   ne_zero : y ≠ 0
@@ -49,13 +49,10 @@ variable {ι : Type} [Fintype ι]
 def lift (x : Fin 2 → 𝓞 K) : Fin 2 → K := (x ·)
 def orbit (v : ι → Fin 2 → 𝓞 K) (i : ι)  :=
   ∀ τ : Gal(K/ℚ), E j Q «k» v j «k» = τ G v i «k»
-
-section
 variable (σ : K →+* ℂ)
 def outer (y : Fin 2 → K) (r t : Fin 2)  := conj w σ y r * σ F y t
 def gram (v : ι → Fin 2 → 𝓞 K)  :=
   1 + Matrix.of μ r t S j outer σ w lift v j r t
-end
 abbrev «J» := Bool × Bool × Bool
 def rows («w» z : K) (j : «J») :=
   let a := bif j.2.2 then «w»*z else z
@@ -213,8 +210,6 @@ theorem stable_le band (narrow : band.hi ≤ 2 * band.lo) «F»
   gcongr
 end
 
-section
-
 lemma budget_lower {q } hq :
     2 * X freq q hq len + 4 * theta G freq q hq ≤ budget q := by
   simp [freq, Band.len, theta, budget]
@@ -290,7 +285,7 @@ lemma exp_factor {H σ } : 8 ≤ H → Z σ → exp (-σ / 2) * B cap H 2 σ ≤
   rw [neg_div, exp_neg, inv_mul_le_iff₀ <| exp_pos _]
   linear_combination σ / 4 * (by linarith : 4 ≤ H) + H / 2 * add_one_le_exp _
 
-open scoped Classical
+open  Classical
 
 lemma small_bound {q H «W» } : 1 < q → 8 ≤ H → «W» ≤ sqrt q * H + 2 * C q 1 → 2 * C 1 cap 1 F sqrt q
     * «W» ≤ C q 1 * H :=
@@ -372,7 +367,6 @@ theorem bound [IsGalois ℚ K] [IsTotallyComplex K]
   apply mul_le_mul_of_nonneg_left _ hq'.le
   linear_combination hh + budget_lower hq + le_max_right 0 (log L + budget q)
 end Admissible
-end
 
 def lp (v : FinPlace K) := log v.resPrime.val
 

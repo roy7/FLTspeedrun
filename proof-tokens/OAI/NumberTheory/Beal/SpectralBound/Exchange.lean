@@ -12,8 +12,7 @@ See `OAI.NumberTheory.Beal.WindowPrice.Standard`.
 
 namespace OAI.NumberTheory.Beal.SpectralBound
 section
-open ProbeCalculus WindowPrice Cone Filter Profile
-section
+open ProbeCalculus WindowPrice Cone  Profile
 variable {ι «u»} {L : Series «u»}
   {«X» : ι → Type} [Q i Finite F «X» i] [Q i Nonempty F «X» i] {A : Q i Env F «X» i}
 def Afford («R» «B» : Read L A) (d : ℝ)  := R.UB «B» <| Asymptotic.const «u» d
@@ -67,9 +66,6 @@ theorem base (hg : tail i «u» V A i Typed I <| g i)
   by
   grind [Afford, Probe.defect_tap_right, Probe.read_ub_bot]
 end Afford
-end
-
-open NumberField OAI.NumberTheory.Transcendence.Arith MeasureTheory
 /-- Saving a profile's integral on a window. -/
 theorem Afford.win {K } [Field K] [NumberField K] {v κ }
     {L : ScaledModel v κ} [L.WindowLaws] {«X» } [Finite «X»] [Nonempty «X»] {A : Env «X»}
@@ -90,9 +86,8 @@ theorem Afford.win {K } [Field K] [NumberField K] {v κ }
     ← map_sub, mul_assoc,  mul_sub]
 end
 
-open Calibration Spectral ProbeCalculus WindowPrice Cone Profile
+open Calibration Spectral ProbeCalculus WindowPrice Cone 
   NumberField OAI.NumberTheory.Transcendence.Arith
-open scoped Classical BigOperators
 variable {K} [Field K] [NumberField K] {s : Input K} {q A} [Fintype A]
   {«S» : State s q A} {v : FinPlace K}
 section
@@ -102,7 +97,7 @@ theorem Scene.flagH_mem (z : Scene s) i : flagH s z.U z.t v i ∈ Set.Icc 0 z.U 
 open Matrix
 variable {κ} {L : ScaledModel v κ} {«W» : World L.series}
 section
-variable («W» : World L.series)
+variable («W» )
 def Tapped (c : Cut) (d : ℝ) (m : ℕ) {«J» : Type}
     (x : W.Val k «J» → 𝓞 K)  := Q i W.HasTapMod c d m μ n «w» x n «w» i
 def Flagged (z : Scene s) (c : Cut) (d : ℝ)
@@ -111,7 +106,7 @@ def Flagged (z : Scene s) (c : Cut) (d : ℝ)
     μ n «w» (cipherFlag s v *ᵥ x n «w») i
 end
 
-variable {z : Scene s} {c d} {m : ℕ}
+variable {z c d} {m : ℕ}
 section
 variable {x y : W.Val (k Coord s.m → 𝓞 K)}
 theorem Tapped.left (h : Tapped «W» c d m <| x+y) (hy : Tapped «W» c d m y) : Tapped «W» c d m x :=
@@ -159,8 +154,6 @@ theorem tapped_iff [Finite «J»] {x : W.Val k «J» → 𝓞 K} (ht : W.Typed c
   rw [World.has_mask_pi c.le]
   exact forall_congr' ν i World.hasTapMod_iff_mod
     (ht.map μ _ a a i) <| hf.map μ _ a a i
-
-section
 variable {x y hk}
 /-- Portal probe on y, from flagging x+y, feeding x, tapping y basally. -/
 theorem Flagged.flagOverlap («P» : L.FlagOverlap hk s c d z.t z.U F z.loss v m) : (Flagged «W» z c d
@@ -180,14 +173,13 @@ theorem Flagged.flagOverlap («P» : L.FlagOverlap hk s c d z.t z.U F z.loss v m
     first | apply hf 0 |>.congr | apply hf 1 |>.congr
     exact .of_forall ν n funext ν «w» rfl
 end
-end
 
 namespace Eval
 variable {L : ScaledModel v S.κ} {«W» : World L.series}
   {x y : W.Val (k S.P.Assign)} {z : Scene s} {m H}
 
 section
-variable («W» : World L.series) (j : A × Fin q) (x : W.Val k S.P.Assign)
+variable («W» j ) (x : W.Val k S.P.Assign)
 def «X» :
     W.Val k Coord s.m → 𝓞 K := μ n «w» S.X j <| x n «w»
 def «Z» :
@@ -303,7 +295,6 @@ variable {L : ScaledModel v S.κ} {«W» : World L.series}
 /-- Probe on reduced coordinate tuples, on the middle sector. -/
 abbrev Middle (L : ScaledModel v S.κ) (m : ℕ) [NeZero m] :=
   Probe L.series S.P.angle.mid k Coord s.m → ModO K m
-section
 variable («Q» : Middle L m)
 def peek (f : S.P.Assign → Coord s.m → 𝓞 K) : Read L.series k S.P.env :=
   Q.focus S.P.angle.all 0 |>.read μ _ x residue m <| f x
@@ -338,7 +329,6 @@ theorem peek_upgrade (hle : «Q» ≤ Probe.tap F up H) {d gain }
   rw [Probe.defect_focus _ _ _ S.P.angle.mid_le, Probe.defect_of_ge hle, map_sub, ← auxLemma]
   unfold Probe.cap at *
   grind
-end
 
 abbrev Doors (z : Scene s) (L : ScaledModel v S.κ) (m : ℕ) [NeZero m] :=
   ∀ j : A × Fin q, L.FlagOverlap S.κ_pos s S.P.angle.cut F S.d j.1 z.t z.U F z.loss v m

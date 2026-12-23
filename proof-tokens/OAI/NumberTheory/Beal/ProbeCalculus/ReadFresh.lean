@@ -3,12 +3,11 @@ import OAI.NumberTheory.Beal.ProbeCalculus.ReadLogic
 noncomputable section
 namespace OAI.NumberTheory.Beal.ProbeCalculus
 open OAI.NumberTheory.Beal.Cone Filter
-variable {ι : Type} {«u»} {L : Series «u»} {«W»}
-  {«X» Y «Z» : ι → Type}
+variable {ι «u»} {L : Series «u»} 
+  {«X» Y  : ι → Type}
   {A : Q i Env F «X» i} {«B» : Q i Env F Y i}
-variable {t}
-  {D : ι → Type} [Q i Finite F D i] [Q i Nonempty F D i]
-  {H : ι → Type} [Q i Finite F H i] [Q i Nonempty F H i]
+  {D } [Q i Finite F D i] [Q i Nonempty F D i]
+  {H } [Q i Finite F H i] [Q i Nonempty F H i]
   {Γ : Ctx L D} {Δ : Ctx L H}
 abbrev grid (x : Q i D i → «X» i) (y : Q i H i → Y i) i (z : D i × H i) := (x i z.1, y i z.2)
 theorem Ctx.Assigns.prod {x y}: Γ.Assigns A x → Δ.Assigns «B» y → V Γ.prod Δ Assigns
@@ -20,10 +19,9 @@ theorem Ctx.Assigns.prod {x y}: Γ.Assigns A x → Δ.Assigns «B» y → V Γ.p
   exact fun _ _ _ h => mk F hx h.1 hy h.2
 
 variable [Q i Finite F «X» i] [Q i Nonempty F «X» i]
-  {«R» «S» «T» : Read L A} {d e}
-variable {x}
-variable [Q i Finite F Y i] [Q i Nonempty F Y i]
-variable {y}
+  {«R» «S»  : Read L A} {d e x}
+  [Q i Finite F Y i] [Q i Nonempty F Y i]
+  {y}
 namespace Read
 abbrev left («B» : Q i Env <| Y i) («R» : Read L A) : Read L ν i A i |>.prod <| «B» i :=
   R.comap k Prod.fst
@@ -85,7 +83,7 @@ end Read
 
 section Pi
 variable {κ} [Fintype κ] {«X» : κ → ι → Type}
-variable [R j i Finite G «X» j i] [R j i Nonempty G «X» j i]
+  [R j i Finite G «X» j i] [R j i Nonempty G «X» j i]
   {A : R j i Env G «X» j i}
 abbrev ProbeRequest.pi (p : Q j ProbeRequest L <| «X» j) : ProbeRequest L ν i Q j «X» j i :=
   ⟨_, Raw.pi (p · |>.«P»), names i x j p j |>.f i <| x j⟩
@@ -126,7 +124,7 @@ end Pi
 
 namespace Ctx
 variable {«R» : Read L (ν i V A i prod F «B» i)} {«S» : Read L A} {«T» : Read L «B»}
-variable (hx : Γ.Assigns A x) (hy : Δ.Assigns «B» y)
+  (hx : Γ.Assigns A x) (hy : Δ.Assigns «B» y)
 include hx hy
 theorem eval_unlock
     (U: Read ..): S.left «B» ≤ «R» ⊔ U.right A → Γ.eval «S» x ≤ V Γ.prod Δ eval «R» G grid x y := by

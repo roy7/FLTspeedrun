@@ -1,9 +1,9 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Profile.Existence
 import OAI.NumberTheory.Beal.SectorTap.Basic
-noncomputable section
+
 namespace OAI.NumberTheory.Beal.ScaledModel
-open NumberField OAI.NumberTheory.Transcendence.Arith Cone ProbeCalculus Profile
+open  OAI.NumberTheory.Transcendence.Arith  ProbeCalculus Profile
 variable {K} [Field K] [NumberField K] {v : FinPlace K} {κ} (L : ScaledModel v κ)
 /-- The value `x` realizes profile `f` in world `W` across cut `c` at floor zero.
 It is typed on the input sector and admits a tap at zero. -/
@@ -17,10 +17,8 @@ end OAI.NumberTheory.Beal.ScaledModel
 namespace OAI.NumberTheory.Beal
 open NumberField OAI.NumberTheory.Transcendence.Arith Cone ProbeCalculus Profile
 variable {K} [Field K] [NumberField K] {v : FinPlace K} {κ} (L : ScaledModel v κ)
-open Filter
 namespace ScaledModel.RealizesProfile
-variable {L} {«W» : World L.series} {c : Cut}
-variable {x y f g}
+variable {L «W» } {c x y f g}
 theorem congr (hx : L.RealizesProfile «W» c f x) (h : tail j L.U x j = y j) :
     L.RealizesProfile «W» c f y :=
   receipt F hx.typed.congr h F hx.floor.congr h hx.has.congr <| h.mono μ _ hj by grind
@@ -48,7 +46,6 @@ theorem sum {ι s } {x : ι → W.Val _} : (Local i s L.RealizesProfile «W» c 
   Finset.sum_induction _ _ (μ _ _ RealizesProfile.add) zero
 
 variable [WindowLaws L]
-section
 variable (hx : L.RealizesProfile «W» c f x) (hf : Radial 0 f)
 include hx hf in
 theorem mono (hg : Radial 0 g)
@@ -112,7 +109,6 @@ theorem smul_boost (hg : Radial 0 g)
   have hd := L.val_glob ha |>.nonneg
   refine hx.mono hf F hg.tilt hd μ r hr max_le F hf.le hr <| sub_le_iff_le_add.mpr J
   exact le_or_gt .. |>.elim (ν hn hn.trans <| add_nonneg F hf.le hr <| by positivity) <| h ha r hr
-end
 
 /-- Boost over the existing profile, without introducing new positive support. -/
 theorem boost (hg: Radial 0 g) {d}: Z d → E h Radial 0 h ∧ Q r OVal r → h r

@@ -5,10 +5,9 @@ import OAI.NumberTheory.Beal.Calibration.SweepNoise
 import OAI.NumberTheory.Beal.Calibration.SweepDither
 import OAI.NumberTheory.Beal.Calibration.SweepBookkeeping
 import OAI.NumberTheory.Beal.Packet.Laws
-section
+
 namespace OAI.NumberTheory.Beal.Calibration
 open Filter SweepData WindowPrice ProbeCalculus
-open scoped Topology
 /-- Price the noisy test in a warm lab at an auxiliary prime. This bound
 is uniform in the temperature, so the single-place fee vanishes at zero. -/
 theorem sweepUpper K [Field K] [NumberField K] [IsGalois ℚ K]

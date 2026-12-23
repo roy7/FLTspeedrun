@@ -2,11 +2,11 @@
 import OAI.NumberTheory.Beal.Packet
 import OAI.NumberTheory.Beal.ProbeCalculus.Tuples
 
-noncomputable section
+
 namespace OAI.NumberTheory.Beal.Packet
-open NumberField Cone ProbeCalculus
+open  Cone ProbeCalculus
 variable {ι} {«u» : Ultrafilter ι} (L)
-variable {K} [Field K] {q A} [Fintype A]
+  {K} [Field K] {q A} [Fintype A]
 theorem cost_tap_id («P» : Packet K q A) {h } : Z h → (Read.tap F up h k id :
     Read L k P.env).cost =
       Asymptotic.const «u»

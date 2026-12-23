@@ -1,13 +1,12 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Gauss.System
 import OAI.NumberTheory.Beal.Mean.Refine
-noncomputable section
+
 /-!
 ## Monomials
 -/
 
 namespace OAI.NumberTheory.Beal.Gauss
-section
 variable {«ν» A «B» : Type}
 /-- Pairing of an exponent vector with weights or log radii. -/
 def wt (d : «ν» →₀ ℕ) : («ν» → ℝ) →ₗ[ℝ] ℝ where
@@ -41,10 +40,9 @@ theorem expand {«P» } {D : Finset _}
   rw [eval₂_eq, Finset.sum_subset h _, ← Finset.sum_attach]
   exact Finset.sum_congr rfl μ _ _ mul_comm ..
   grind
-end
 
 section
-open Cone OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.Transcendence.Tensor
+open  OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.Transcendence.Tensor
 variable {A «B» : Type} [Field A] [Field «B»]
   {«ν» «X» : Type}
 def coeff («P» : «X» → MvPolynomial «ν» A) (d : «ν» →₀ ℕ) : «X» → A := ν x «P» x |>.coeff d
@@ -92,8 +90,8 @@ end
 A Gauss system satisfying the product formula inequality for constant tensors.
 -/
 
-open Cone OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.Transcendence.Tensor
-  OAI.NumberTheory.Transcendence.Arith
+open Cone  OAI.NumberTheory.Transcendence.Tensor
+  
 variable {A «B» K : Type} [Field A] [Field «B»] [Field K] [NumberField K]
 /-- ℓ¹ archimedean bound for an ordinary tensor. -/
 def Arch {«X» : Type} [Fintype «X»] i («T» : «X» → A) («M» : (K →+* ℂ) → ℝ) :=
@@ -105,7 +103,7 @@ def Dominates (a : Arena A «B») (p : PriceAt «B») (b : Arena A «B») (q : P
     (Q x IsIntegral ℤ <| «T» x) →
     q.price.real L (b.emb ∘ «T») ≤ p.price.real L (a.emb ∘ «T»)
 
-open scoped BigOperators
+open  BigOperators
 structure Core {i : K →+* A} («S» : System i)  where
   cold_good : Good S.arena S.cold
   good {v t} (s : S.Ω v t) : Good S.arena <| S.lab s

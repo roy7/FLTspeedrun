@@ -10,7 +10,7 @@ For batches take products first and sum only over prescribed assignment words.
 -/
 
 namespace OAI.NumberTheory.Beal.Gauss.Trial
-open Cone OAI.NumberTheory.ExtendedRiemannHypothesis
+open Cone 
 variable {A «B» «ν» «X»} [Field A] [Field «B»]
     («T» : Trial A «ν» «X»)
 
@@ -27,7 +27,6 @@ theorem listen_sep : T.listen «R» r |>.Separates := names _ _ h T.sep _ _ (h �
 def tape  := X Fam.view _ G T.listen «R» r tmul T.gears
 
 variable {n}
-section
 variable (s : Finset <| Fin n → «X»)
 def batchTape := T.tape «R» r |>.batch s
 theorem tape_ne [Nonempty «X»] : X T.tape «R» r total ≠ 0 := by
@@ -58,7 +57,6 @@ theorem batchTape_int i : (T.batchTape «R» r s).total i ∈ intPoly .. := by
   intro «w» _
   change ∏ j, (T.tape ..).coeff _ F i j ∈ _
   exact intPoly .. |>.prod_mem μ _ _ T.tape_coeff_int ..
-end
 
 variable [Finite «ν»] (a) (p : PriceAt «B») («w»)
 
@@ -86,12 +84,10 @@ theorem batchTape_ord (s : Finset <| Fin n → «X») :
 end OAI.NumberTheory.Beal.Gauss.Trial
 end
 
-noncomputable section
-
 namespace OAI.NumberTheory.Beal.Gauss.Trial
 open Cone
-open scoped BigOperators
-variable {A K «ν» «X» : Type} [Field A] [Field K] {«T» : Trial A «ν» «X»}
+  BigOperators
+variable {A K «ν» «X» } [Field A] [Field K] {«T» : Trial A «ν» «X»}
     {i : K →+* A} {n} {s : Finset (Fin n → «X»)}
     [Fintype «X»] [Nonempty «X»]
 
@@ -163,7 +159,6 @@ theorem Arch.batch {«J» } [Fintype «J»] {sign : «J» → «ν» → Bool} {
   apply le_of_eq
   ring
 end OAI.NumberTheory.Beal.Gauss.Trial
-end
 
 noncomputable section
 /-!

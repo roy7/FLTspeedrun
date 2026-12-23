@@ -68,7 +68,6 @@ end
 section
 open Filter Topology Matrix
 variable {A : Type} [Field A] {v : AbsoluteValue A ℝ}
-section
 variable {D : Type} [Fintype D] [DecidableEq D]
 
 theorem matrix {«S» : Set _} {r : D → ℝ} (hr : Q d OVal r d)
@@ -126,7 +125,6 @@ theorem matrix {«S» : Set _} {r : D → ℝ} (hr : Q d OVal r d)
   rw [auxLemma hd, map_mul] at hle
   exact div_lt_iff₀' ht0 |>.mp hm |>.not_ge
     <| X mul_le_mul_of_nonneg_right hpos.le F v.nonneg _ trans hle
-end
 
 open OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.Transcendence.Tensor
 variable {«ν» I «X»} {«u» : Filter I} {x} {«w» : «ν» → ℝ}
@@ -182,8 +180,8 @@ theorem Orthogonal.interpolate [Finite «X»] [u.NeBot]
 end
 
 section
-open Filter Topology Cone OAI.NumberTheory.ExtendedRiemannHypothesis
-  OAI.NumberTheory.Transcendence.Tensor
+open Filter   OAI.NumberTheory.ExtendedRiemannHypothesis
+  
 variable {«ν» A «B»} [Field A] [Field «B»]
 /-- Compose a ring model with passage to fractions. -/
 theorem model_fraction {I «R» : Type} [CommRing «R»] [IsDomain «R»]
@@ -269,14 +267,10 @@ end
 
 abbrev Vars := ℝ × ℕ
 def radius : Vars → ℝ := ν j -j.1
-
-section
 variable [Algebra G MvPolynomial Vars A «B»]
 def arena : Arena A «B» :=
   ⟨algebraMap G MvPolynomial Vars A «B» |>.comp «C»,
    μ s n algebraMap G MvPolynomial Vars A «B» <| «X» (s,n)⟩
-
-section
 variable [Finite «ν»]
 def label («w» : «ν» → ℝ) (j : «ν») : Vars := («w» j, Arena.num «ν» j)
 
@@ -287,7 +281,6 @@ theorem arena_eval «w» («P» : MvPolynomial «ν» A) :
     simp [arena]
     simp [arena,Arena.x,label]: arena.eval «w» =
         (algebraMap ..).comp V rename F label «w» toRingHom)]; rfl
-end
 
 variable [IsFractionRing G MvPolynomial Vars A «B»]
 theorem extending : Extending T arena G Arena A «B» := by
@@ -377,12 +370,10 @@ theorem extending : Extending T arena G Arena A «B» := by
     congr 1
     ext
     simp  [Function.comp_apply, a, arena_eval, hi, eval_rename]
-end
 
 end
 
-open Cone OAI.NumberTheory.Transcendence.Arith Filter Topology
-open scoped BigOperators
+open Cone  Filter Topology
 variable {K A «ν» «X»} [Field K] [NumberField K] [Field A]
     {i : K →+* A} {«S» : System i} [Fintype «X»] [Nonempty «X»] {«T» : Trial A «ν» «X»}
 

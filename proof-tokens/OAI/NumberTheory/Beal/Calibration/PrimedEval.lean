@@ -1,11 +1,10 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Calibration.Polar
-noncomputable section
+
 namespace OAI.NumberTheory.Beal.Calibration
 open WindowPrice Spectral Matrix NumberField OAI.NumberTheory.Transcendence.Arith
-open scoped Kronecker Classical BigOperators
+  Kronecker  BigOperators
 variable {K} [Field K] [NumberField K]
-section Forms
 variable (s : Input K) {«M»} [AddCommGroup «M»]
 def cipherVal [Module F 𝓞 K «M»] (x : Coord s.m → «M») (i : XCoord s.m)  :=
   x F .inl i - S j s.L i j • x F .inr j
@@ -23,12 +22,11 @@ theorem cipherFlag_mulVec v x :
     ← sub_eq_add_neg]
   refine congrArg _ <| funext ν i J
   simp [mulVec, dotProduct, flagVal]
-end Forms
 
 namespace State
 variable {s : Input K} {q A} [Fintype A] («S» : State s q A)
 section
-variable (j : A × Fin q) (x : S.P.Assign)
+variable (j : A × Fin q) (x )
 /-- Vector of primed outputs. -/
 def primed (i : Letter s.m)  :=
   S x' S.B j.1 x' * S.P.out (x', i) j.2 x
@@ -68,8 +66,6 @@ theorem taps_eq a :
 theorem reserve_eq a m H :
     S.reserve a m H = S j S i S.ask (S.resp a j · i) H m :=
   S.packet_taps_eq ..
-
-section
 variable (j x)
 theorem resp_idle : S.resp .idle j x = S.primed j x := one_mulVec _
 theorem resp_xOnly «M» h :
@@ -93,7 +89,6 @@ theorem resp_mix U t v :
   simp  [resp, Act.mix, fromBlocks_mulVec, zero_mulVec, one_mulVec, zero_add]
   rw [← mulVec_add, cipherFlag_mulVec]
   rfl
-end
 
 /-- Convert from system-normalized price. -/
 theorem sum_j_denom (f : A → ℝ) : ∑ j : A × Fin q, S.P.angle.ω * f j.1 = S.denom * 𝔼 x, f x := by
@@ -110,17 +105,13 @@ theorem denom_mul_resCost a m H :
   simp only [Finset.mul_sum]
 end State
 end OAI.NumberTheory.Beal.Calibration
-end
-
-noncomputable section
 
 namespace OAI.NumberTheory.Beal.Calibration.State
-open WindowPrice ProbeCalculus Spectral Matrix NumberField OAI.NumberTheory.Transcendence.Arith
-open scoped Classical
+open WindowPrice ProbeCalculus Spectral   OAI.NumberTheory.Transcendence.Arith
 variable {K} [Field K] [NumberField K]
   {s : Input K} {q A} [Fintype A] {«S» : State s q A}
   {v : FinPlace K} {κ} {L : ScaledModel v κ} {«W» : World L.series}
-variable {x m a H}
+  {x m a H}
 theorem sees_ask {f } :
     W.Sees (S.ask f H m |>.read L) x ↔ W.Assigns (k S.P.env) x ∧
       W.HasTapMod S.P.angle.cut H m μ i «w» f <| x i «w» := by

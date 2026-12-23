@@ -75,7 +75,7 @@ theorem signed_family {«X» «T» : Type} [Fintype «X»] [Fintype «T»] (φ :
   simp  [m, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, pow_add]
   nlinarith only [show OVal eK b by positivity, one_le_pow₀ (n := d) <| show 1 ≤ 2 by decide]
 
-variable {«w» s : ℕ}
+variable {«w» s }
 theorem spanned_of_decomp {τ b d l} {«T»: Type} [Fintype «T»] (piece: «T» → Bdy «w» s → ℤ): (Q x τ x
     = S t piece t x) → (R t x |piece t x| ≤ eK b) → (∀ t x y, piece t W splice l x y * piece t
     W splice l y x =
@@ -112,8 +112,6 @@ This is the elementary polygon triangulation idea (see also the
 November release's `PlanarPatchTriangulation`); no explicit
 triangulation is needed.
 -/
-
-section
 variable (chord : ℕ → ℕ → Prop)
 def Noncrossing :=
   ∀ a i b j, a < i → i < b → b < j → chord a b → chord i j → False
@@ -121,9 +119,8 @@ def Noncrossing :=
 /-- The chord (a,b) can coexist with all selected chords. -/
 def Allowed (a b : ℕ)  :=
   R i j chord i j → ¬ (a < i ∧ i < b ∧ b < j) ∧ ¬ (i < a ∧ a < j ∧ j < b)
-end
 
-variable {chord : ℕ → ℕ → Prop} {a b : ℕ}
+variable {chord a b }
 
 /-- Boundary list over [a,b). -/
 def interval (s a b : ℕ) : List <| Fin s := List.ofFn id |>.take b |>.drop a
@@ -249,7 +246,6 @@ def «Local» (i : ℕ) (f : X.el → α)  := ∀ «S» x y, f W X.mix «S» x y
 def SeparableAt («S» : Slice) (g : X.el → ℤ)  :=
   R x y g W X.mix «S» x y * g W X.mix «S» y x = g x * g y
 def Separable (g : X.el → ℤ)  := Q «S» SeparableAt «S» g
-section
 variable {i } {f : X.el → α}
 lemma Local.post (hf : «Local» i f) (p : α → β) :
     «Local» i (p <| f ·) := by
@@ -259,7 +255,6 @@ lemma Local.pair {g : X.el → β} : «Local» i f → «Local» i g → «Local
   by
   intro hf hg «S» x y
   beta_reduce; rw [hf,hg]; split <;> rfl
-end
 lemma Local.separable {i } {g : X.el → ℤ} : «Local» i g → Separable g := by
   intro h «S» x y
   rw [h,h]; split; rfl; exact mul_comm ..
@@ -275,7 +270,7 @@ lemma Separable.mul {g t : X.el → ℤ} : Separable g → Separable t → Separ
   le : src ≤ tgt
   lt : tgt < N
 
-variable {N : ℕ}
+variable {N }
 def Edge.code (e : Edge N) : Fin N × Fin N := (mk _ e.le.trans_lt e.lt, .«mk» _ e.lt)
 theorem Edge.inj : Function.Injective <| @Edge.code N := by
   intro
@@ -456,8 +451,8 @@ structure Small «C»  where
 
 def energy := P.web.cost potential
 
-variable {«P»} {«C» : ℕ}
-variable (h : P.Small «C»)
+variable {«P» «C» }
+  (h : P.Small «C»)
 include h
 theorem Small.sum_bound q x :
     |P.part q x| ≤ eK  M M 2 «C»  «w» := by

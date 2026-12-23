@@ -5,9 +5,9 @@ noncomputable section
 
 namespace OAI.NumberTheory.Transcendence.Tensor.Layout
 section
-variable {«S» S' S'' «X» Y «Z» I K : Type}
-variable {A : I → Type}
-variable (L : Layout «S» «X») («M» : Layout «S» Y) (N : Layout «S» «Z») (D : Q i Layout «S» F A i)
+variable {«S» S' S'' «X» Y «Z» I K }
+  {A : I → Type}
+  (L : Layout «S» «X») («M» : Layout «S» Y) (N : Layout «S» «Z») (D : Q i Layout «S» F A i)
 /-! ## Supports -/
 
 theorem supp_atom (s : «S») «X» : X atom s «X» supp ⊆ {s} := by
@@ -105,7 +105,7 @@ theorem at_atom (s : «S») (f : «X» → Y) : atom s «X» |>.At s f := names 
 section
 variable {L «M» N D}
 section
-variable {s } {f }
+variable {s f }
 theorem At.local_atom (h : L.At s f) : L.Local G atom s Y f :=
   (by
     constructor
@@ -120,7 +120,6 @@ theorem At.then_apply (hf : L.At s f) (g : Y → «Z») :
 end
 theorem Local.prod {f g } : L.Local «M» f → L.Local N g → L.Local F M.prod N ν x (f x, g x) :=
   fun hf hg s _ _ e => mk G hf s e hg s e
-section
 variable {f }
 theorem local_pi (h : Q i L.Local F D i (f · i)) : L.Local F pi D f :=
   fun s _ _ e i => h i s e
@@ -145,7 +144,6 @@ theorem Local.rel_iff (h : L.Local «M» f) (hf : Function.Injective f) s x y :
   apply h t
   simpa [et] using hz t
   grind [L.symm]
-end
 
 theorem Local.symm {e : «X» ≃ Y} : L.Local «M» e → M.Local L e.symm := by
   intro h
@@ -218,9 +216,9 @@ contraction (summing out variables of a product layout). These give a
 calculus of restrictions on finite formats.
 -/
 
-variable {«S» S' «X» Y «Z» X' Y' I K K' : Type}
-variable {L : Layout «S» «X»} {«M» : Layout «S» Y} {N : Layout «S» «Z»}
-variable {«T» T' : «X» → K} {U : Y → K} {«V» : «Z» → K}
+variable {«S» S' «X» Y «Z» X' Y' I K K' }
+  {L : Layout «S» «X»} {«M» : Layout «S» Y} {N : Layout «S» «Z»}
+  {«T» T' : «X» → K} {U «V» }
 section Monoid
 variable [CommMonoid K]
 theorem Pure.congr (h : L.Pure «T») (e : Q x «T» x = T' x) : L.Pure T' := funext e ▸ h

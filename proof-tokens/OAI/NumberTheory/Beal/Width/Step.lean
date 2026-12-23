@@ -48,7 +48,7 @@ theorem exists_site g {s t h}: Z s → Z t → 2 * h ≤ s + t → E a (Local r 
   linarith  [hh, widen_compensates g hs, widen_compensates g ht]
 
 section
-variable {ι : Type} {«u» : Ultrafilter ι} {L : Series «u»} {«X» Y : Type}
+variable {ι } {«u» : Ultrafilter ι} {L : Series «u»} {«X» Y }
 /-- Side value tapped at widened height. -/
 structure Side («W» : World L) (g : Angle) b (s : ℝ) (x : W.Val k «X»)  where
   nonneg : Z s
@@ -56,8 +56,8 @@ structure Side («W» : World L) (g : Angle) b (s : ℝ) (x : W.Val k «X»)  wh
   high : W.At F up G widen g s x
 
 namespace Side
-variable {«W» : World L} {g : Angle} {b : Bool} {s t h : ℝ}
-  {x : W.Val (k «X»)} {y : W.Val (k Y)}
+variable {«W» : World L} {g b } {s t h }
+  {x : W.Val (k «X»)} {y }
 
 section
 variable (hx : Side «W» g b s x)
@@ -78,8 +78,6 @@ theorem combine (hx : Side «W» g false s x) (hy : Side «W» g true t y)
   rw [← Probe.focus_tap _ g.mid_le] at site
   exact X site.change_focus g.mid_le G hx.floor.map₂ hy.floor f mono
     <| Probe.mask_mono g.mid_le <| by simpa
-
-open NumberField
 theorem combine_exact (hx : Side «W» g false s x) (hy : Side «W» g true t y)
     (hh : 2 * h ≤ s + t) {K } [Field K] (f : «X» → Y → 𝓞 K) :
     W.HasTapMod g.cut h 0 μ i «w» f G x i «w» <| y i «w» where
@@ -94,7 +92,7 @@ theorem up_mid {a b c } : a + b = 2 * c → up c = C 1 cap T 1 ℝ  2 • up a +
   grind
 
 namespace Pure
-variable (L) (g : Angle) (n : ℕ) («F» : Type) [Field «F»] [Finite «F»]
+variable (L g ) (n «F» ) [Field «F»] [Finite «F»]
 abbrev Reading := Read L k Segre.env g n «F»
 
 section
@@ -109,8 +107,8 @@ def pair («k» : Fin C M 2 n  1 → ℝ)  :=
   Finset.univ.sup ν r (Probe.mask (I := g.all) g.mid 0 <| up <| «k» r).read μ _ x Segre.coeff x r
 end
 
-variable {L g n «F»} {x : W.Val (k Bool × Fin n → «F»)}
-  {h : Fin n → ℝ} {«k» : Fin C M 2 n  1 → ℝ}
+variable {L g n «F» x }
+  {h «k» }
 
 section
 variable (hx : W.Assigns (k Segre.env g ..) x)
@@ -347,7 +345,7 @@ namespace Run
 variable {K} [Field K] [NumberField K] {D}
   {«P» : Setup K D} {A} [Fintype A] [DecidableEq A] (r : Run «P» A)
   {v : FinPlace K} (L : ScaledModel v 0) {«W» : World L.series}
-variable {x}
+  {x}
 section
 variable {r L}
 
@@ -477,8 +475,6 @@ theorem iso : r.large.env.IsIso r.sepEnv r.separate := by
   use ν h ⟨names a b hr congrArg Prod.fst <| h a b hr,
     fun a i j hr => congrArg (·.2 i j.2) <| h a j.1 hr⟩
   exact fun h a b hr => Prod.ext W h.1 a b hr <| funext ν i funext ν j h.2 a i (b, j) hr
-
-section
 variable (hx : W.Assigns (k r.large.env) x)
 include hx in
 def assigns_digits a i :=
@@ -502,7 +498,6 @@ theorem sees_independent «T» :
     and_iff_right hx, World.sees_prod]
   simp only [World.sees_pi]
   rfl
-end
 
 /-! ### Left, middle, right -/
 

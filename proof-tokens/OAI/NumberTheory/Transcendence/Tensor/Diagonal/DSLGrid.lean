@@ -11,7 +11,7 @@ the two copies, and each other cell tests a two-column projection.
 
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
-open scoped Classical
+open  Classical
 structure RealizationLoom {α : Type} {b } (lab : α → Fin b → Bool) (wt : α → ℤ) n m where
   le : b ≤ u m
   Word : Type
@@ -54,8 +54,6 @@ def grid n m : Map <| «V» n m := by
 @[simp] theorem flip : X grid n m flip = turn := rfl
 
 /-! ### Disk calculation by sweeping rows  -/
-
-section
 open Map
 
 theorem row_sweep («u» r d l : Fin _ → Plane) : (Q j «u» j + r j + d j + l j = 0) → (∀ j :
@@ -129,7 +127,6 @@ theorem disk hb : grid n m |>.Disk <| List.ofFn fun «k» : Fin b => (start hb �
   obtain ⟨«k»,he⟩ := List.mem_ofFn.mp he
   have hj' : Fin.castLE hb «k» = j := congrArg (·.1.2) he
   grind
-end
 
 def terminal b (v : «V» n m) : Option <| Fin b :=
   if h : v.1 = 0 ∧ v.2.val < b then some ⟨v.2,h.2⟩ else none

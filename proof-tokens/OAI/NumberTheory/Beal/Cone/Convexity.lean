@@ -4,11 +4,11 @@ import OAI.NumberTheory.Beal.Cone.Environment
 noncomputable section
 namespace OAI.NumberTheory.Beal.Cone.Body
 open OAI.NumberTheory.ExtendedRiemannHypothesis
-open scoped Classical
+  Classical
 variable {L} {«X» Y «Z» : Type} [Finite «X»]
-  {b c : Body L «X»} {«V» : View Plane «X»} {f : «X» → Y}
+  {b  : Body L «X»} {«V» : View Plane «X»} {f : «X» → Y}
 section
-variable (b : Body L «X»)
+variable (b )
 /-- `b` carries taps jointly determining `f`. -/
 def Encodes (f : «X» → Y)  :=
   E «V» b + view L «V» ≤ b ∧
@@ -16,7 +16,6 @@ def Encodes (f : «X» → Y)  :=
 
 def Sep := b.Encodes id
 end
-section
 variable {g : «X» → «Z»}
 theorem Encodes.mono : b.Encodes f → (R x x' f x = f x' → g x = g x') → b.Encodes g :=
   by
@@ -38,7 +37,6 @@ theorem Encodes.pair : b.Encodes f → b.Encodes g → b.Encodes ν x (f x, g x)
   refine ⟨«V» ⊔ «W», J, names x y r Prod.ext (hV x y (r · |>.1)) <| hW x y (r · |>.2)⟩
   rw [view_sup, ← add_assoc]
   exact add_le_add hb le_rfl |>.trans hc
-end
 
 theorem Encodes.map (h : b.Encodes f) p : b.map p |>.Encodes f := by
   obtain ⟨«V»,hb,hV⟩ := h
@@ -61,7 +59,6 @@ theorem encodes_pi {I : Type} [Finite I] {Y : I → Type} {f : «X» → Q i Y i
 
 theorem Sep.add_right (h : b.Sep) c : b+c |>.Sep := Encodes.add_right h c
 theorem Sep.add_left (h : b.Sep) c : c+b |>.Sep := Encodes.add_left h c
-section
 variable [Finite Y]
 theorem Sep.encodes_comap (h : b.Sep) (r : Y → «X») : b.comap r |>.Encodes r :=
   (by
@@ -77,7 +74,6 @@ theorem Sep.shift (h : b.Sep) a : b.shift a |>.Sep := h.map _
 theorem Sep.prod {c : Body L Y} (h : b.Sep) («k» : c.Sep) :
     b.comap Prod.fst + c.comap Prod.snd |>.Sep :=
   h.encodes_comap Prod.fst |>.add_right _ |>.pair <| k.encodes_comap Prod.snd |>.add_left _
-end
 
 theorem sep_pi {I } [Fintype I] {Y : I → Type} [Q i Finite <| Y i]
     {b : Q i Body L _} (h : Q i b i |>.Sep) :
@@ -100,7 +96,7 @@ end OAI.NumberTheory.Beal.Cone.Body
 namespace OAI.NumberTheory.Beal.Cone
 section
 open OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.Transcendence.Tensor Filter
-open scoped Classical
+  Classical
 variable {L «X» Y}
 /-! ### Backs -/
 
@@ -113,8 +109,6 @@ def Sector.rearSide (sign s : ℝ) : Finset Plane :=
 
 def Sector.rear (I : Sector)  :=
   insert (up <| -1) <| Sector.rearSide 1 I.hi ∪ Sector.rearSide (-1) (-I.lo)
-
-section
 variable («R» : Rows «X»)
 /-- The rear taps at scale `r`. -/
 def Rows.backs (r : ℝ)  :=
@@ -132,7 +126,6 @@ def Rows.base :=
 
 /-- Translation cost. -/
 def Rows.drift (a : Plane)  := S i V R.tag i dot a * Real.log w Nat.card R.α i
-end
 def Env.drift (A : Env «X») (a : Plane)  := A.rows.drift a
 
 namespace Body
@@ -165,8 +158,6 @@ theorem FrameLE.trans {b c e : Body L «X»} {d d' } : b.FrameLE c d → c.Frame
   intro h «k» Y _ _ f s hs
   rw [add_comm d, ← add_assoc]
   exact h f s hs |>.trans <| add_le_add W «k» f s hs le_rfl
-
-section
 variable {b c : Body L «X»}
 theorem FrameLE.mono {d d' } : b.FrameLE c d → d ≤ d' → b.FrameLE c d' :=
   fun h hle Y _ _ f s hs => h f s hs |>.trans <| add_le_add le_rfl hle
@@ -187,7 +178,6 @@ theorem FrameLE.comap {d } (h : b.FrameLE c d) (f : Y → «X») :
     b.comap f |>.FrameLE F c.comap f d := by
   intro «Z» _ _ g s hs
   simpa   using h _ s hs
-end
 
 /-- A formal interpolation. `Slide t b₀ b₁ bm` implies
 `price(bm) ≤ (1-t) price(b₀) + t price(b₁)` when `0 ≤ t ≤ 1`.
@@ -231,7 +221,7 @@ end Body
 end
 
 open OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.Transcendence.Tensor
-open scoped Classical
+  Classical
 variable {K «X» I}
 theorem Fam.Sim.tpi [Fintype I] [CommRing K] {«R» } {t «u» : I → Fam K «X»}
     (h : Q i t i |>.Sim «R» <| «u» i) : Fam.tpi t |>.Sim «R» <| Fam.tpi «u» := by
@@ -320,7 +310,7 @@ theorem total_batch_ne t {s } (j : Fin n → V.Space × t.idx) :
   rw [ite_eq_right hi, zero_mul]
 
 variable {K'} [CommSemiring K']
-variable (t) (φ : K →+* K')
+  (t) (φ : K →+* K')
 theorem total_view_tmul_map (j : V.Space × t.idx) :
     (view .. |>.tmul <| t.mapCoeff φ).total j =
       φ (view .. |>.tmul t |>.total j) := by
@@ -336,11 +326,8 @@ end Fam
 end OAI.NumberTheory.Beal.Cone
 end
 
-noncomputable section
-
 namespace OAI.NumberTheory.Beal.Cone
-open Body OAI.NumberTheory.ExtendedRiemannHypothesis Filter
-open scoped Classical Topology
+open Body  Filter
 /-- The only abstract law is convexity along slides. The other ordinary
 pricing laws follow directly from the price model. -/
 class Costs  where

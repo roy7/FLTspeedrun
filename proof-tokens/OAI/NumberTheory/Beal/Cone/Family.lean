@@ -4,7 +4,7 @@ import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Expansion
 noncomputable section
 namespace OAI.NumberTheory.Beal.Cone
 open OAI.NumberTheory.Transcendence.Tensor OAI.NumberTheory.ExtendedRiemannHypothesis
-open scoped Classical
+  Classical
 /-- A family of placed tensors, indexed by assignments `X`,
 sharing a single layout. -/
 structure Fam (K «X» : Type) where
@@ -15,7 +15,6 @@ structure Fam (K «X» : Type) where
 attribute [instance] Fam.finite
 namespace Fam
 variable {K K' «X» Y I}
-section
 variable (t : Fam K «X»)
 /-- Pull back in assignments. -/
 abbrev comap (f : Y → «X») : Fam K Y := .«mk» t.idx t.lay (t.coeff <| f ·)
@@ -25,7 +24,6 @@ abbrev map (f : Plane → Plane) : Fam K «X» := .«mk» t.idx F t.lay.map f t.
 
 /-- Change coefficients. -/
 abbrev mapCoeff (f : K → K') : Fam K' «X» := .«mk» t.idx t.lay μ x i f <| t.coeff x i
-end
 abbrev unit K «X» [One K] : Fam K «X» := receipt Unit Res .subsingle μ _ _ 1
 
 /-- Place a list of observations, indexed by `I`, at a single site. -/

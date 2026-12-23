@@ -9,7 +9,7 @@ deriving CommRing
 
 namespace Red
 variable {«R»} [CommRing «R»]
-variable («k»)
+  («k»)
 def «mk» : «R» →+* Red «k» «R» := Ideal.Quotient.mk _
 lemma surj : Function.Surjective <| «mk» «k» («R» := «R») := Ideal.Quotient.mk_surjective
 
@@ -49,8 +49,6 @@ lemma cast_p_pow : T (p^n : ) W «W» p n «R» = 0 := by
   ext j
   rw [Nat.cast_pow, slot_p_pow hp, slot_zero, ite_eq_right j.isLt.ne]
 end
-
-section
 variable (h : n ≤ u m)
 lemma ker_late :
     RingHom.ker w V map F Red.mk p comp trunc h ≤
@@ -82,7 +80,6 @@ lemma late_trunc h (x : «W» p u m «R») :
 lemma late_teich (x : «R») :
     late  h F teich G Red.mk p x = Red.mk _ (x ^ p^m) := by
   simpa using late_trunc (p := p) h <| teich x
-end
 
 /-- The kernel dropping to length n over R/p lies in a Teichmüller ideal,
 if a sufficiently high p-th root divides p. -/

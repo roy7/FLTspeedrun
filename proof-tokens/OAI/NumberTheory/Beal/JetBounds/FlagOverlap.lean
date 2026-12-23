@@ -1,17 +1,16 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.JetBounds.OverlapDescent
-noncomputable section
+
 namespace OAI.NumberTheory.Beal.Jets
 namespace FlagOverlap
-open ProbeCalculus Cone Filter NumberField ProbeCalculus.BProbe
-open ScaledModel (overlapCoords)
+open ProbeCalculus Cone  NumberField ProbeCalculus.BProbe
 variable {c : Cut} {d}
 /-! ## Supply above the basal height -/
 
 section
-variable {ι} {«u» : Ultrafilter ι} {L : Series «u»} {«W» : World L}
+variable {ι «u» } {L : Series «u»} {«W» : World L}
   {«X» Y : ι → Type} [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
-variable [Q i Finite F Y i] [Q i AddCommGroup F Y i]
+  [Q i Finite F Y i] [Q i AddCommGroup F Y i]
   {«P» «Q»} {«G» : BProbe L c.J Y} {x : W.Val «X»}
 def Gets («W» : World L) (c : Cut) (d : ℝ) («P» : BProbe L c.J «X») (x : W.Val «X»)  :=
   W.Has G V P.raw.shift F up d focus c.I 0 x
@@ -69,13 +68,12 @@ theorem gets_lower {n m } [NeZero m] [NeZero n]
     <| funext ν i funext ν «w» lower_modO ..
 end
 
-open OAI.NumberTheory.Transcendence.Arith Profile
+open OAI.NumberTheory.Transcendence.Arith 
 variable {K} [Field K] [NumberField K]
   {v : FinPlace K} {κ} {L : ScaledModel v κ} {«W»}
   {«P» : Prism v.resPrime K} {b}
   {«T» : Frame L.series «P» b}
-variable {s}
-variable {A U x}
+  {s A U x}
 /-! ## Taps -/
 
 theorem by_taps : Z d → Z U → V s.flag v «w» /2 ≤ A → (Q i W.HasTapMod c d 0 <| x i) →
@@ -123,12 +121,12 @@ theorem by_marker [Profiles] (h : Ready «T») : Z d → Z U → G (Strip.rect b
   simp [Strip.cool_apply, hd, hs.of_mem, hr, add_sub_cancel_left]
 end FlagOverlap
 
-open ProbeCalculus Cone Filter NumberField ProbeCalculus.BProbe
-  OAI.NumberTheory.Transcendence.Arith Profile
+open ProbeCalculus Cone Filter  ProbeCalculus.BProbe
+  OAI.NumberTheory.Transcendence.Arith 
 variable {K} [Field K] [NumberField K]
-  {v : FinPlace K} {κ} {L : ScaledModel v κ} {«W»}
+  {v : FinPlace K} {κ} {L : ScaledModel v κ} 
   {«P» : Prism v.resPrime K} {b}
-  {«T» : Frame L.series «P» b} {x}
+  {«T» : Frame L.series «P» b} 
 section
 variable [Profiles] {s}
 set_option maxHeartbeats 800000 in
@@ -156,8 +154,7 @@ theorem Ready.leafPack [IsGalois ℚ K] {g : Strip b} {t }
     _) <| Finset.mem_univ τ).2
 end
 
-variable [Profiles] {s}
-open ScaledModel (overlapCoords)
+variable [Profiles] 
 open FlagOverlap
 theorem flagOverlap [IsGalois ℚ K] (lower : Lower K)
     s (v : FinPlace K) A : V s.flag v «w» /2 ≤ A → E loss Z loss ∧

@@ -3,12 +3,12 @@ import OAI.NumberTheory.Beal.JetBounds.Cover
 noncomputable section
 namespace OAI.NumberTheory.Beal
 open ProbeCalculus Cone Filter NumberField ProbeCalculus.BProbe
-variable {ι : Type} {«u» : Ultrafilter ι} {L : Series «u»}
-variable {p} {K : Type} [Field K]
-variable {I t}
+variable {ι } {«u» : Ultrafilter ι} {L : Series «u»}
+  {p} {K : Type} [Field K]
+  {I t}
 namespace ProbeCalculus.BProbe
 variable {«X» Y : ι → Type} [Q i AddCommGroup F «X» i] [Q i Finite F «X» i]
-variable [Q i AddCommGroup F Y i] [Q i Finite F Y i]
+  [Q i AddCommGroup F Y i] [Q i Finite F Y i]
 theorem exists_descend {«P» } (hp : P.Ceil t)
     f (hf : Q i Function.Surjective <| f i)
     (d : Q i «X» i →+ «X» i) : P.pull d = ⊥ → (R i x f i x = 0 → E z d i z = x) → ∃ «Q» :
@@ -42,7 +42,7 @@ theorem down_ker {m n } (h : m ∣ n) (i : ι) x : down h i x = 0 → E z mulBy 
 
 variable [NumberField K]
 namespace Frame
-variable {b} {«P» : Prism p K} {«T» : Frame L «P» b} {A}
+variable {b} {«P» : Prism p K} {«T» : Frame L «P» b} 
 theorem lit_mulBy (A : BProbe L I T.X) a :
     V A.pull T.lit pull F mulBy a = X T.C.star F P.of a A pull T.lit := T.lit_star .. |>.symm
 end Frame
@@ -58,8 +58,8 @@ end Jets
 
 namespace ProbeCalculus.BProbe
 variable {«X» Y : ι → Type} [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
-variable [Q i Finite F Y i] [Q i Nonempty F Y i]
-variable (g : Q i Y i → «X» i)
+  [Q i Finite F Y i] [Q i Nonempty F Y i]
+  (g : Q i Y i → «X» i)
 theorem read_finset_sup {α } («S» : Finset α) (p : α → BProbe L I «X») :
     V S.sup p read g = S.sup ν i p i |>.read g :=
   through_sup (read · g) (μ _ _ Probe.read_sup etype ..) F read_bot g ..
@@ -80,14 +80,14 @@ end ProbeCalculus.BProbe
 end OAI.NumberTheory.Beal
 
 namespace OAI.NumberTheory.Beal.Jets
-open ProbeCalculus Cone Filter NumberField ProbeCalculus.BProbe
+open ProbeCalculus Cone  NumberField ProbeCalculus.BProbe
 section
 section
 variable {p}
 /-! ## Rectangles -/
 
 variable {κ D «B» t «u» H}
-variable {b : Budget p} {g : Strip b}
+  {b : Budget p} {g : Strip b}
 theorem Strip.Flat.cool (hf : g.Flat D t) {d } (hd : Z d) :
     g.cool d |>.Flat D <| max C t d 0 := by
   use le_max_right ..
@@ -109,15 +109,12 @@ structure Chart (b : Budget p) (κ : ℝ) («B» : Band) (H : ℝ)  where
 
 namespace Chart
 variable («C» : Chart b κ «B» H)
-section
-variable («C» : Chart b κ «B» H)
 def rel (D : Band)  := D.scale _ <| inv_pos.mpr C.pos
 theorem mem {r } : r ∈ C.rel D ↔ κ*r ∈ D := by rw [rel, Band.mem_scale, div_inv_eq_mul, mul_comm]
 theorem rel_mono : Monotone C.rel := fun _ _ h _ hr => C.mem.mpr <| h <| C.mem.mp hr
 
 @[simp] theorem len : V C.rel D len = D.len := Band.len_scale ..
 def rect (D : Band) (t : ℝ)  := Strip.rect b F C.rel D t
-end
 variable (hd : D ≤ «B») (ht : Z t) (ht' : t ≤ H)
 include hd ht ht' in
 theorem flat : C.rect D t |>.Flat F C.rel D t :=
@@ -150,11 +147,11 @@ end
 open OAI.NumberTheory.Transcendence.Arith
 namespace Sweep
 variable {K} [Field K] [NumberField K]
-variable {v : FinPlace K} {κ} {L : ScaledModel v κ} {«W»}
-variable {«P» : Prism v.resPrime K} {b}
-variable («T» : Frame L.series «P» b) {y}
-variable {«B» H} («C» : Chart b κ «B» H) (c : Cut)
-variable {i t d}
+  {v : FinPlace K} {κ} {L : ScaledModel v κ} 
+  {«P» : Prism v.resPrime K} {b}
+  («T» : Frame L.series «P» b) 
+  {«B» H} («C» : Chart b κ «B» H) (c : Cut)
+  {i t d}
 def jet (i : OAI.NumberTheory.Beal.Slot K) (t : ℝ)  :=
   T.jet c.J (0,emb v i.σ) 2 <| C.rect i.band t
 
@@ -169,13 +166,11 @@ theorem «cap» (hi : i.band ≤ «B») (ht : Z t) (ht' : t ≤ H) :
 variable {s : Finset F OAI.NumberTheory.Beal.Slot K}
 def cooled (s : Finset <| OAI.NumberTheory.Beal.Slot K) (d : ℝ)  :=
   s.sup ν i jet «T» «C» c i H |>.cool d
-
-section
 variable (hu : v.abv F discr K = 1)
-variable (inB : Local i s i.band ≤ «B»)
-variable (apart : (s : Set F OAI.NumberTheory.Beal.Slot K).Pairwise μ i j i.σ = j.σ →
+  (inB : Local i s i.band ≤ «B»)
+  (apart : (s : Set F OAI.NumberTheory.Beal.Slot K).Pairwise μ i j i.σ = j.σ →
   Disjoint T i.band F Set ℝ T j.band F Set ℝ)
-variable (hd : Z d) (hd' : d ≤ H)
+  (hd : Z d) (hd' : d ≤ H)
 include hu inB apart hd hd'
 
 theorem joint (y : ScaledModel.sweepTile v → 𝓞 K) (hy : Q z modO _ F y z = z) :
@@ -205,7 +200,6 @@ theorem joint (y : ScaledModel.sweepTile v → 𝓞 K) (hy : Q z modO _ F y z = 
   simp only [mul_assoc]
   exact Finset.sup_le μ i hi cool_le _ _ |>.trans <|
     T.jet_le_block _ _ _ _ |>.trans <| T.block_mono _ _ _ <| C.mono G inB i hi C.height le_rfl
-end
 
 def pack [Profiles] («C» : Chart b κ «B» H) c (h : Ready «T»)
     (hu : v.abv F discr K = 1) : L.SweepPack c «B» H where
@@ -226,7 +220,7 @@ def pack [Profiles] («C» : Chart b κ «B» H) c (h : Ready «T»)
 end Sweep
 
 variable {K} [Field K] [NumberField K]
-variable {v : FinPlace K} {κ}
+  {v : FinPlace K} {κ}
 theorem sweep [Profiles] (lower : Lower K) (L : ScaledModel v κ) (hk : OVal κ)
     (hu : v.abv F discr K = 1) c («B» : Band) (simple : B.hi ≤ v.resPrime.val * B.lo)
     H (pos : OVal H) : Nonempty <| L.SweepPack c «B» H := by
@@ -235,7 +229,7 @@ theorem sweep [Profiles] (lower : Lower K) (L : ScaledModel v κ) (hk : OVal κ)
   exact ⟨Sweep.pack «T» ⟨hk, simple, pos.le, room⟩ c h hu⟩
 end
 
-open OAI.NumberTheory.Transcendence.Arith Profile
+open OAI.NumberTheory.Transcendence.Arith 
 -- Kept abstract to help kernel replay performance.
 theorem Coeff.star_merge {ι «u» L «R» } [CommRing «R»] {«X» : ι → Type} [Q i CommRing <| «X» i]
     [Q i Finite <| «X» i]
@@ -246,9 +240,9 @@ theorem Coeff.star_merge {ι «u» L «R» } [CommRing «R»] {«X» : ι → Ty
   rw [hm, C.star_sup, hx, hy, bot_sup_eq]
 
 variable {K} [Field K] [NumberField K]
-variable {v : FinPlace K} {κ} {L : ScaledModel v κ} {«W»}
-variable {«P» : Prism v.resPrime K} {b}
-variable {«T» : Frame L.series «P» b} {x y}
+  {v : FinPlace K} {κ} {L : ScaledModel v κ} {«W»}
+  {«P» : Prism v.resPrime K} {b}
+  {«T» : Frame L.series «P» b} {x y}
 structure Taper («T» : Frame L.series «P» b) (a : Angle) D H N  where
   ready : Ready «T»
   «C» : Chart b κ D H
@@ -258,8 +252,8 @@ structure Taper («T» : Frame L.series «P» b) (a : Angle) D H N  where
 
 namespace Taper
 variable {a D H N}
-variable («S» : Taper «T» a D H N)
-variable (τ) {t «u»}
+  («S» : Taper «T» a D H N)
+  (τ) {t «u»}
 abbrev Fits (H t «u» : ℝ) := Z «u» ∧ «u» ≤ t ∧ t ≤ H
 def layer j t := T.jet a.mid (0,emb v τ) j <| S.C.rect D t
 

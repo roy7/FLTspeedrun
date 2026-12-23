@@ -1,9 +1,8 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Basic
-noncomputable section
+
 namespace OAI.NumberTheory.Transcendence.Schanuel.Cube
-open Tensor TensorPrice Filter Topology
-open scoped Classical BigOperators
+open Tensor TensorPrice  Topology
 variable {K «S»} [Field K]
 /--
 Coarse data for amplification. Boundary sites mapped to the plane,

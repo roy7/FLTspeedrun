@@ -13,7 +13,7 @@ import OAI.NumberTheory.Transcendence.Arith.Adelic.Defs
 noncomputable section
 
 open NumberField
-open scoped Classical BigOperators
+  Classical BigOperators
 namespace OAI.NumberTheory.Transcendence.Arith
 variable {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L]
 namespace Place
@@ -57,9 +57,8 @@ lemma product_formula x : ∑ᶠ v : Place K, v.weight * Real.log F v.abv x = 0 
 end Place
 
 open Function
-section
 variable {α β «M» : Type*} [DecidableEq β] [AddCommMonoid «M»]
-variable (p : α → β) {f : α → «M»}
+  (p : α → β) {f : α → «M»}
 lemma finsum_fiber (hf : HasFiniteSupport f) :
     ∑ᶠ b, ∑ᶠ a, (if p a = b then f a else 0) = ∑ᶠ a, f a := by
   rw [finsum_eq_sum f hf, ← finsum_sum_filter p]
@@ -72,7 +71,6 @@ lemma finsum_fiber (hf : HasFiniteSupport f) :
   intro h0
   apply h
   simp [h0]
-end
 
 namespace Emb
 

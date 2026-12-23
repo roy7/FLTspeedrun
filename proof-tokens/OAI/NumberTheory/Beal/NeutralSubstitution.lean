@@ -1,13 +1,11 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.NeutralSubstitution.Gap
 
-noncomputable section
+
 namespace OAI.NumberTheory.Beal.NeutralSubstitution
-open Real NumberField OAI.NumberTheory.Transcendence.Arith Filter
-open Cone ProbeCalculus WindowPrice Profile Spectral
-open scoped Classical
+open   OAI.NumberTheory.Transcendence.Arith Filter
+  Cone  WindowPrice  Spectral
 variable {K} [Field K] [NumberField K]
-open scoped Topology
 
 def remove_error c {x y } (hc : OVal c)
     (h : ∀ ε : ℝ, OVal ε → x ≤ y + ε * c) := le_of_forall_pos_le_add μ _ ha by

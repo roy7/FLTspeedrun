@@ -1,6 +1,6 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.WindowPrice.Standard
-noncomputable section
+
 namespace OAI.NumberTheory.Beal.WindowPrice
 open Cone OAI.NumberTheory.Transcendence.Arith
 /-- Affine simulation by labs at a given place and temperature. -/
@@ -95,7 +95,7 @@ lemma assemble (h : ∀ {«X» } [Finite «X»] [Nonempty «X»] {A : Env «X»}
     names hk _ _ h _ |>.pf hk⟩
 
 variable {«X» Y} [Finite «X»] [Nonempty «X»] [Finite Y] [Nonempty Y] {A : Env «X»} {«E» : Env Y}
-variable (t : Test K A)
+  (t : Test K A)
 omit [NumberField K] [Finite «X»] [Nonempty «X»] in
 lemma discount_zero : t.discount 0 = t := by
   induction t using Test.induct <;> simp_all
@@ -132,11 +132,10 @@ end Frame
 end OAI.NumberTheory.Beal.WindowPrice
 
 namespace OAI.NumberTheory.Beal
-open NumberField OAI.NumberTheory.Transcendence.Arith Cone ProbeCalculus Profile
-variable {K : Type} [Field K] [NumberField K] {v : FinPlace K} {κ : ℝ} (L : ScaledModel v κ)
+open  OAI.NumberTheory.Transcendence.Arith Cone ProbeCalculus 
+variable {K } [Field K] [NumberField K] {v : FinPlace K} {κ } (L : ScaledModel v κ)
 namespace WindowPrice
-open Filter
-variable {«X» : Type} {A : Env «X»}
+variable {«X» } {A : Env «X»}
 namespace TestPrice.At
 variable [Finite «X»] [Nonempty «X»] {b : TestPrice K} (hb : b.At v κ)
 include hb
@@ -144,8 +143,6 @@ theorem cost_congr {t t' : Test K A} (h : ∀ L : ScaledModel v κ, t.read L = t
     b.cost t = b.cost t' := hb.eq F .cost t F .cost t' ν L L.testPrice_congr <| h L
 
 variable [pr : Profiles]
-include pr
-section
 variable {t t' : Test K A}
 theorem cost_le (h : ∀ L : ScaledModel v κ, t.read L ≤ t'.read L) :
     b.cost t ≤ b.cost t' := hb.le F .cost t F .cost t' ν L L.testPrice_le <| h L
@@ -165,7 +162,6 @@ theorem cost_mono : t ≤ t' → b.cost t ≤ b.cost t' := by
   obtain ⟨x, rfl⟩ := exists_add_of_le h
   apply hb.cost_le
   simp
-end
 
 theorem cost_interp {t₀ t₁ t : Test K A} {s } : s ∈ Set.Icc 0 1 → (∀ L :
     ScaledModel v κ, Read.Interp s F t₀.read L F t₁.read L <| t.read L) → b.cost t ≤

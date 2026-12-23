@@ -4,10 +4,10 @@ import OAI.NumberTheory.Beal.Calibration.TaperThermal
 import OAI.NumberTheory.Beal.Calibration.Fee
 import OAI.NumberTheory.Beal.Calibration.MoveCosts
 import OAI.NumberTheory.Beal.Calibration.TreeValidity
-noncomputable section
+
 namespace OAI.NumberTheory.Beal.Calibration
 open Spectral WindowPrice NumberField Filter
-open scoped BigOperators
+  BigOperators
 variable {K} [Field K] [NumberField K]
 /-- Marker-attachment inequality. Here the unmarked+reserve test and the marked test
 both keep any *old* markers; only today's markers are toggled. -/
@@ -26,13 +26,11 @@ def Taper (s : Input K)
         - g.r (-10000)
       ≤ cost B S.marks F S.taps a / S.denom
 end OAI.NumberTheory.Beal.Calibration
-end
 
 noncomputable section
 
 namespace OAI.NumberTheory.Beal.Calibration
-open NumberField Filter OAI.NumberTheory.Transcendence.Arith Spectral WindowPrice
-open scoped BigOperators
+open NumberField   Spectral WindowPrice
 variable {K} [Field K] [NumberField K] [IsGalois ℚ K] [Profiles] [JetAPI K]
   (O : WindowPrice.System K)
 
@@ -90,8 +88,8 @@ theorem taper s : Taper s O.C.cost := by
 end OAI.NumberTheory.Beal.Calibration
 
 namespace OAI.NumberTheory.Beal.Calibration.Tree
-open Real NumberField Module Spectral WindowPrice
-open scoped BigOperators Classical
+open Real  Module Spectral WindowPrice
+open scoped BigOperators 
 variable {K} [Field K] [NumberField K]
   {s : Input K} {«C»} {D : ℕ} {g : Rate} {ε}
 section
@@ -106,11 +104,9 @@ def Selection (s : Input K) («C» : TestPrice K)  :=
 variable {U t}
 def gap (s : Input K) (t : ℝ) (v : FinPlace K)  :=
   finrank ℚ K * B M M 2 s.band.len t M V s.flag v «w» F s.S v
-
-section Algebra
 variable {q} [Fintype A] {«S» : State s q A} {base}
 section
-variable («S» : State s q A)
+variable («S» )
 /-- Rebate-adjusted cost of new markers. -/
 def markers (t : ℝ)  :=
   2 * finrank ℚ K * s.band.len * (S.top - 𝔼 x, S.d x - t)
@@ -158,8 +154,6 @@ theorem pureBare (h : Sharp «S» «C» D g ε base)
   rw [pure_charge _ «V» hp] at hh
   change S.cost «C» F S.taps Res .pure ≤ _ at hh
   linear_combination hh + hl + hg
-
-end Algebra
 
 theorem multiple {«P» : ℕ → Prop} {m } : OVal m → (tail d atTop «P» d) → ∃ D : ℕ, m ∣ D ∧ 1 < D ∧ 1
     ≤ log D ∧ «P» D :=
@@ -315,7 +309,7 @@ lemma band_apart : (band s g l).hi ≤ (band s g t).lo := by
 end Estimates
 
 variable {r : Run s «C» D g ε} {x : Node K A «J»}
-variable [Fintype A] [DecidableEq A] [Fintype «J»] [IsGalois ℚ K]
+  [Fintype A] [DecidableEq A] [Fintype «J»] [IsGalois ℚ K]
 lemma Valid.count : r.Valid l x → Fintype.card «J» ≤ g.n 12000 := by
   intro hx
   obtain ⟨tag,h,hi⟩ := hx.tags

@@ -4,14 +4,14 @@ import OAI.NumberTheory.Beal.Sensor.Main
 import OAI.NumberTheory.Beal.WindowProtocol.Transmit
 noncomputable section
 namespace OAI.NumberTheory.Beal.Gauss.Zoom
-open Cone WindowPrice OAI.NumberTheory.Transcendence.Arith Asymptotic Filter Topology
-open scoped BigOperators
+open Cone WindowPrice OAI.NumberTheory.Transcendence.Arith Asymptotic Filter 
+  BigOperators
 variable {K} [Field K] [NumberField K]
-variable {«F»} [Field «F»] [CharZero «F»] [IsAlgClosed «F»]
+  {«F»} [Field «F»] [CharZero «F»] [IsAlgClosed «F»]
   {e : K →+* «F»} {«S» : System e} («Z» : Zoom «S»)
   {«X»} [Finite «X»] [Nonempty «X»] {A : Env «X»}
   {«J» D} [Fintype «J»] [Fintype D] {N} («P» : Mux K A «J» D N)
-variable {v κ h} [Costs] [Bose] [Profiles]
+  {v κ h} [Costs] [Bose] [Profiles]
 lemma net e (L : ScaledModel v κ) (a : Arena «F» L.B)
     (he : a.emb.comp e = L.emb) (ha : Q «k» a.Generic V L.lab «k» toPriceAt)
     b (hb : ∃ g > 0, Q «k» L.b «k» = g * b «k») (hh : OVal h) δ :

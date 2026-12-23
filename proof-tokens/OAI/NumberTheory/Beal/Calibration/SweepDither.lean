@@ -3,16 +3,15 @@ import OAI.NumberTheory.Beal.Calibration.SweepProtocol
 import OAI.NumberTheory.Beal.Packet.Full
 
 noncomputable section
-open NumberField Real Module Matrix
-open scoped BigOperators
+open NumberField   Matrix
 namespace OAI.NumberTheory.Beal.Calibration
 open Cone ProbeCalculus
-variable {K : Type} [Field K] [NumberField K] {q : ℕ} {A «J» : Type}
+variable {K } [Field K] [NumberField K] {q A «J» }
 namespace SweepData
 variable [Fintype A] [DecidableEq A] [Fintype «J»]
-variable {ι : Type} {«u» : Ultrafilter ι} {L : Series «u»} {«W» : World L}
-variable {s : SweepData K q A «J»}
-variable (n) (t : s.Tags L)
+  {ι } {«u» : Ultrafilter ι} {L : Series «u»} {«W» : World L}
+  {s : SweepData K q A «J»}
+  (n) (t : s.Tags L)
 namespace Tags
 def initial  :=
   s.noisy .. ⊔ (t.markers ⊔ s.basal L).prod W s.noiseTap n L s.base
@@ -26,8 +25,7 @@ def encoded (d : A → «J» → ℝ) : s.OnNoise n L :=
 def winnings (H : ℝ) : s.OnNoise n L :=
   Read.pi ν p s.atomTap .. ⊔ t.single n H p.2
 
-variable {n t} {g : Rate} {c e H : ℝ}
-variable {y : W.Val (k s.Assign n)} {z : W.Val (k Fin q × A → n.α)}
+variable {n t g } {c e H y } {z }
 open ProbeCalculus.World
 theorem sees_encoded d (hz : W.Assigns (k s.noise n) z) :
     W.Sees G t.encoded n d z ↔ R i a Local j F s.labels a W.HasResidue G t.probe j G d a j μ «k»

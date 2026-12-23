@@ -5,7 +5,7 @@ import OAI.NumberTheory.Beal.Rate.Tactic
 noncomputable section
 namespace OAI.NumberTheory.Beal.Width
 open NumberField Module OAI.NumberTheory.Transcendence.Arith Real Filter Matrix
-open scoped BigOperators
+  BigOperators
 section
 open IsDedekindDomain
 /-- Prime ideal factorization of the expansion step. -/
@@ -24,7 +24,7 @@ variable {K} [Field K] [NumberField K] {D}
 namespace Low
 variable (L : Low K D)
 section
-variable (i : L.ι)
+variable (i )
 abbrev prime := L.v i |>.asIdeal
 abbrev «k» := «Res» <| L.v i
 end
@@ -80,7 +80,6 @@ end
 
 instance (i ) b : Finite <| L.Prefix i b :=
   Ideal.finiteQuotientOfFreeOfNeBot _ <| pow_ne_zero _ V L.v i ne_bot
-section
 variable (i b)
 def clip : 𝓞 K →+* L.Prefix i b := Ideal.Quotient.mk _
 theorem clip_zero {i b x } : L.clip i b x = 0 ↔ x ∈ L.prime i ^ u b :=
@@ -116,7 +115,6 @@ theorem insertLast_inj : Function.Injective <| L.insertLast i b := by
   obtain ⟨x, rfl⟩ := Res.red_surjective _ y
   rw [insertLast_red]
   exact L.clip_shift_zero .. |>.mp
-end
 
 /-! ### Low signal -/
 
@@ -281,9 +279,7 @@ theorem signal_le {«R» } (hR : Z «R») (hR' : «C» + «B» ≤ «R») n x :
 end
 
 /-! ### Gate size -/
-
-section
-variable {«R» : ℝ} (hR : 1 ≤ «R») (hq : T P.q ℝ ≤ «R»)
+variable {«R» } (hR : 1 ≤ «R») (hq : T P.q ℝ ≤ «R»)
 include hR hq
 omit hR in
 theorem sum_le {f : Fin P.q → 𝓞 K} {σ «u» } : Z «u» → (Q i ‖embO σ <| f i‖ ≤ «u») → ‖embO σ
@@ -325,7 +321,6 @@ theorem tame {«B» ε «C» c } (hB : Z «B») (hlo : ∀ z : P.L.Digits P.q, S
   positivity
   simp
   positivity
-end
 end Setup
 
 /-- Static constraints are achievable, independently of angle. -/

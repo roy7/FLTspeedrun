@@ -6,8 +6,8 @@ noncomputable section
 namespace OAI.NumberTheory.Beal.Jets
 open NumberField
 namespace Fontaine
-variable {p : Nat.Primes} («F» : Fontaine p)
-variable {K} [Field K] [NumberField K] [IsGalois ℚ K]
+variable {p } («F» : Fontaine p)
+  {K} [Field K] [NumberField K] [IsGalois ℚ K]
 def eta (s : ℕ)  := F.factor K s |>.choose
 
 variable (K) in
@@ -67,14 +67,14 @@ lemma contact_unram (hd : ‖(discr K : ℂ_[p])‖ = 1)
 
 /-! ## First-order formula -/
 
-open DualNumber TrivSqZeroExt
+open  TrivSqZeroExt
 omit [NumberField K] [IsGalois ℚ K] in
 def dualEv : ℕ → Branch p K → F.R K →+* DualNumber ℂ_[p] :=
   μ s σ Over.pair F F.dual.comp V F.frob s toRingHom
     <| algebraMap ℂ_[p] _ |>.comp <| restriction σ
 
 section
-omit [NumberField K] [IsGalois ℚ K]
+omit [NumberField K] 
 variable (s σ)
 lemma dualEv_incl x :
     F.dualEv s σ G F.incl K x = F.dual G F.frob s x := Over.pair_l ..

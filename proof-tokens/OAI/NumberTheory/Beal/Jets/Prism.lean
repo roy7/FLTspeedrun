@@ -1,7 +1,7 @@
 import OAI.NumberTheory.Primes
 -- Revised for ShortFLT9, adapted from OpenAI.
 import FLT.Terms
-section
+
 noncomputable section
 open NumberField
 namespace OAI.NumberTheory.Beal.Jets
@@ -127,7 +127,7 @@ lemma common_teich {ι } s (f : ι → Slot ..) (n : ℕ) c
   refine pow_dvd_pow_of_dvd (Finset.prod_dvd_prod_of_dvd _ _ μ i hi J) _
   rw [← P.ker, map_sub, et, sub_self]
 
-open scoped Classical
+open  Classical
 /-- Product of all shifted branch parameters at that shift except one. -/
 def coeta (i : Slot p «E»)  := ∏ τ ∈ Finset.univ.erase i.2, P.eta (i.1, τ)
 lemma coeta_mul i : P.coeta i * P.eta i = P.xi i.1 := by

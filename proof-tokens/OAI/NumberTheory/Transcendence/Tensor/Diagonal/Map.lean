@@ -53,7 +53,7 @@ def Reach := Relation.ReflTransGen G.Adj
 def Preconn := R x y G.Reach x y
 theorem adj_flip d : G.Adj d.1 (G.flip d).1 := mk d.2 rfl
 
-variable {«G»} {x y z : «V»}
+variable {«G» x y z }
 theorem Adj.reach : G.Adj x y → G.Reach x y := .«tail» .refl
 theorem reach_flip («G» : Map «V») d : G.Reach d.1 (G.flip d).1 := G.adj_flip d |>.reach
 theorem Adj.symm : G.Adj x y → G.Adj y x := by
@@ -87,7 +87,7 @@ theorem Reach.const (f : «V» → α) (hc : Q d f d.1 = f (G.flip d).1) : f x =
   grind
 end
 section
-variable («G» : Map «V»)
+variable («G» )
 def induce (p : «V» → Prop) : Map <| Subtype p := by
   classical
   let f : Dart F Subtype p → Dart _ :=
@@ -152,7 +152,6 @@ These results are proved separately.
 -/
 
 namespace Map
-variable {«V» : Type}
 abbrev Plane := ℚ × ℚ
 def wedge (x y : Plane)  := x.1 * y.2 - x.2 * y.1
 
@@ -160,20 +159,15 @@ def wedge (x y : Plane)  := x.1 * y.2 - x.2 * y.1
 def area : List Plane → ℚ
   | [] => 0
   | p :: l => area l + wedge p l.sum
-
-section
 variable («u» : Dart «V» → Plane)
 def vertexArea (v : «V»)  := area [«u» (v,0), «u» (v,1), «u» (v,2), «u» (v,3)]
 def totalArea := ∑ᶠ v, vertexArea «u» v
-end
 
 /-- Flow with given exposed darts (elsewhere, stubs have zero). -/
 structure Flow {A : Type} [AddCommGroup A]
     («G» : Map «V») (boundary : List _) («u» : Dart «V» → A)  where
   sum v : S p «u» (v,p) = 0
   neg d : d ∉ boundary → «u» F G.flip d = - «u» d
-
-section
 variable («G» : Map «V»)
 /-- Disk identity (used with boundary a duplicate-free list of stubs). -/
 def Disk boundary  :=
@@ -189,7 +183,6 @@ suffice to test that a flow pairs trivially with everything). -/
 def Limited («k» : ℕ)  :=
   ∃ test: (Dart «V» → ℚ) →ₗ[ℚ] Fin «k» → ℚ,Q «u» G.Flow [] «u» → test («u» · |>.1) = 0 →
       totalArea «u» = 0
-end
 
 /-- A connected disk with numbered terminals, using port zero at each. -/
 structure Panel («G» : Map «V») {b } (terminal : «V» → Option _)  where
@@ -238,8 +231,8 @@ bounded-patch scale and the intermediate (cutting-across-slabs) scale.
 
 open Function
 namespace Map
-variable {I «V» : Type}
-variable («G» : Map «V»)
+variable 
+  («G» : Map «V»)
 open Classical in
 /-- Arcs of a simple cluster graph on clusters in `s`. -/
 def arcs (p : «V» → I) (s : Finset I)  :=

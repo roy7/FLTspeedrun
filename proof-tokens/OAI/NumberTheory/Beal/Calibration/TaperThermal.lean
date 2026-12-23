@@ -63,15 +63,12 @@ section
 open ProbeCalculus Cone
 variable {v : FinPlace K} {κ} {L : ScaledModel v κ} {«W» : World L.series}
   {q a D H N} [NeZero N] («J» : L.TaperPack a D H N)
-
-section
 variable (i : Fin q)
 /-- The taper jet in slot τ at batch coordinate i. -/
 def piece τ := J.jet τ W top₁ a H i <| top₂ a H i
 /-- Combine all slots and add floor d. -/
 def crop d :=
   Finset.univ.sup' Finset.univ_nonempty G piece «J» i ⊔ Probe.tap F up d
-end
 
 theorem piece_le (h : OVal H) (i : Fin q) τ : piece «J» i τ ≤ Probe.tap F up H := by
   obtain ⟨h₁,h₂,h₃⟩ := tops a h i
@@ -121,19 +118,17 @@ theorem has_crop (i : Fin q) : W.HasTapMod a.cut d 0 x → (Q τ W.HasResidue
   use μ τ _ hx' τ, hx.hasResidue_exact le_rfl
 end
 
-open ProbeCalculus Cone WindowPrice
-open scoped BigOperators
-variable {s : Input K} {q} {A : Type} [Fintype A]
+open ProbeCalculus  WindowPrice
+  BigOperators
+variable {s : Input K} {q A } [Fintype A]
   («S» : State s q A)
 
 section
 variable {v : FinPlace K} {κ} (L : ScaledModel v κ)
-open scoped Matrix
+open  Matrix
 /-- Packet carrying slot τ at index x. -/
 def packet (s : Input K) : A → Gal(K/ℚ) → A × Letter s.m := μ x τ (x, .inl <| .inl <| s.slot τ)
-
-section
-variable (j : A × Fin q) (τ : Gal(K/ℚ)) (b : Bool)
+variable (j : A × Fin q) (τ b )
 /-- Signal after transformation at the gate input. -/
 def signal (z : S.P.Assign)  :=
   let i := packet s j.1 τ
@@ -143,7 +138,6 @@ def tintWin :=
   Win.marker _ (ν z τ⁻¹ • signal ..)
     <| S.P.typed_proj W packet s j.1 τ b |>.post
       ν x τ⁻¹ • (S.P.stage.M *ᵥ V S.P.leaf _ sig x) j.2
-end
 
 /-- Read all transformed leaves through the ramp. -/
 def tint (H : ℝ)  :=
@@ -151,8 +145,7 @@ def tint (H : ℝ)  :=
       S.P.angle.leaf S.band G ramp H j.2 0
 
 variable {L «W» z}
-
-variable (L) [L.WindowLaws]
+  (L) [L.WindowLaws]
 
 /-- Leaf charge to upgrade from today's markers. -/
 theorem tint_ub [IsGalois ℚ K] H :
@@ -187,12 +180,10 @@ theorem tint_ub [IsGalois ℚ K] H :
 end
 
 section
-variable {v : FinPlace K} {κ : ℝ} {L : ScaledModel v κ}
-  {H : ℝ} {N : ℕ} [NeZero N] («J» : L.TaperPack S.P.angle S.band H N)
-
-section
+variable {v : FinPlace K} {κ } {L : ScaledModel v κ}
+  {H N } [NeZero N] («J» : L.TaperPack S.P.angle S.band H N)
 variable {«W» : World L.series} {z}
-variable (h : OVal H) (hδ : T v.resPrime.val F 𝓞 K ∣ S.P.stage.δ)
+  (h : OVal H) (hδ : T v.resPrime.val F 𝓞 K ∣ S.P.stage.δ)
   (ht : W.Sees W tint «S» L H z)
 include h hδ ht
 
@@ -254,7 +245,6 @@ theorem harvest j {y } (hv : Aux s v y) {d }
                 W.HasResidue (localVal' |>.focus S.P.angle.all 0)
         μ n «w» S.X j G z n «w» <| .inl <| localVal)
   simpa   using hp.sub hx
-end
 
 end
 
@@ -265,8 +255,7 @@ def gain (H t : ℝ)  :=
     waste S.P.angle s.band G Module.finrank ℚ K H S.top q
 
 variable [Nonempty A]
-
-variable [IsGalois ℚ K] [JetAPI K] {y U t}
+  [IsGalois ℚ K] [JetAPI K] {y U t}
 
 theorem thermal (L : ScaledModel v <| H * S.κ) [L.WindowLaws]
     (h : OVal H) (hq : OVal q) (hm : Z S.top) (hv : Aux s v y)

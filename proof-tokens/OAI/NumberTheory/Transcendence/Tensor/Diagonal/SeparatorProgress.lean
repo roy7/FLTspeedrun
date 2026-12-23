@@ -23,8 +23,6 @@ decreases geometrically to a floor.
 Here we prove the requisite estimates for one round. To keep everything
 integral the `load` definition is scaled by Q throughout.
 -/
-
-noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 namespace Separator
 open Finset
@@ -56,7 +54,7 @@ def vol (p : «V» → I) (i : I)  := S v if p v = i then 1 else 0
 def wt («G» : Map «V») (p : «V» → I) (i j : I)  :=
   S d if p d.1 = i ∧ i ≠ j ∧ p (G.flip d).1 = j then 1 else 0
 
-variable {«G» : Map «V»} {n p : «V» → I}
+variable {«G» } {n p : «V» → I}
 theorem vol_card (p : «V» → I) i : vol p i = Nat.card {v // p v = i} := by
   simp [vol, Nat.card_eq_fintype_card, Fintype.card_subtype]
 
@@ -81,7 +79,7 @@ structure Step «G» (p : «V» → I) «Q» (f : I → I)  where
   heavy : Q i f i ≠ i → load «G» p «Q» i < 1024 * «Q» * wt «G» p i F f i
   light : R i j f i = i → f j = j → 1024 * «Q» * wt «G» p i j ≤ load «G» p «Q» i
 
-variable {f : I → I} {«Q»}
+variable {f «Q»}
 theorem Step.led : Step «G» p «Q» f → Led «G» n p → Led «G» n (f <| p ·) := by
   intro h hp
   have toCenter i x : E y (G.induce ν v f F p v = i).Reach x y ∧ p y = i

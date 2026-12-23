@@ -5,7 +5,7 @@ import OAI.NumberTheory.Beal.Degree.Transfer
 noncomputable section
 namespace OAI.NumberTheory.Beal.Degree
 open OAI.Combinatorics Real Filter Cone
-open scoped Topology BigOperators
+  Topology BigOperators
 variable {«B»} [Field «B»] [CharZero «B»] {p}
 /-- Bounds needed on zoom and metric exponent. -/
 def Rate {Ω : Type} («u» : Ultrafilter Ω) (L : Ω → LocalModel «B» p) (b : Ω → ℝ)  :=
@@ -104,9 +104,8 @@ class PenaltyTheory  where
       Asymptotic.const «u» F «G» (0, C h d*S.mass/s)
 
 section
-open Topology Profile MeasureTheory Segre ProbeCalculus
-variable {Ω} («u» : Ultrafilter Ω) (L : Ω → LocalModel «B» p) (b)
-    («S») (d h : ℝ) [Costs]
+open  Profile MeasureTheory Segre ProbeCalculus
+variable {Ω} («u» : Ultrafilter Ω) (L : Ω → LocalModel «B» p) (b «S») (d h : ℝ) [Costs]
 
 omit [Costs] in
 theorem roof_eq s r : roof (k h) s r = max C h cap F s () r 0 := by
@@ -218,15 +217,11 @@ theorem symmetry {q}: L.threshold «k» ≤ exp (-q) → (scene L «k» «S» d 
   exact congrFun (g i |>.injective <| funext (he · a' ha i hi)) s
 
 variable [Fintype «J»]
-section
 variable («M» : «J» → Leg L.lab (I → L.R «k»))
 def front :=
   tap L.lab d id + S j V «M» j atSite F h j
 def cost :=
   front L «k» d h «M» |>.cost <| .pi ν i Env.atom F «S» i _
-end
-
-open Filter Topology
 variable [Costs]
 theorem tendsto «M» :
     Tendsto (ν r (scene L «k» «S» d h r |>.body «M»).ord - r * (rows L «k» «S»).base)

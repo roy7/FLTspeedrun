@@ -2,11 +2,11 @@
 import OAI.NumberTheory.Beal.SpectralBound.Exchange
 noncomputable section
 namespace OAI.NumberTheory.Beal.SpectralBound
-open Calibration Spectral ProbeCalculus WindowPrice Cone Profile
-open NumberField OAI.NumberTheory.Transcendence.Arith
-open scoped Classical BigOperators
-variable {K : Type} [Field K] [NumberField K] {s : Input K} {q : ℕ} {A : Type} [Fintype A]
-variable {«S» : State s q A} {v : FinPlace K}
+open Calibration Spectral ProbeCalculus WindowPrice  Profile
+  OAI.NumberTheory.Transcendence.Arith
+  Classical BigOperators
+variable {K } [Field K] [NumberField K] {s : Input K} {q A } [Fintype A]
+  {«S» : State s q A} {v : FinPlace K}
 namespace Cell
 variable (L : ScaledModel v S.κ) (l : ℝ) (j : A × Fin q) (b)
 /-- One leaf window. -/
@@ -56,7 +56,7 @@ theorem win_full (hl : Z l) i o (hlen : o.band.len = s.band.len) :
 
 namespace Plan
 variable {L l z m H d coupon}
-variable (h : Plan L l d coupon) (hl : Z l) (hr : Ready z «S» m H)
+  (h : Plan L l d coupon) (hl : Z l) (hr : Ready z «S» m H)
 include h hl hr
 
 theorem bound [Nonempty A] :
@@ -105,7 +105,7 @@ end Plan
 end Cell
 
 open Cell
-variable {z : Scene s} {m : ℕ} {H : ℝ} [IsGalois ℚ K] (L : ScaledModel v S.κ) [L.WindowLaws]
+variable {z m } {H } [IsGalois ℚ K] (L : ScaledModel v S.κ) [L.WindowLaws]
 section Far
 variable [JetAPI K]
 
@@ -135,9 +135,6 @@ theorem far_lab [Nonempty A]: v ∉ z.small → Ready z «S» m H →
   simpa only [State.rebate, mul_zero, sub_zero] using
     hLocal.bound (Echo.depth_pos ..).le hr
 end Far
-
-section Near
-open MeasureTheory
 
 theorem near_lab [Nonempty A] : Prepared z → v ∈ z.small → Ready z «S» m H → S.cost L.testPrice
     G shallow «S» z.low ≤ capAt «S» z.low - 4*z.loss v :=

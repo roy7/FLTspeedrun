@@ -15,9 +15,6 @@ product states*. For the modular wire comparison cf. the Wire Templates
 lemma and its use in OpenAI, *Robust Euclidean Tensor Costs and Coefficient
 Lower Bounds for Arithmetic Circuits*.
 -/
-
-section
-noncomputable section
 open Filter
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 namespace Crossing

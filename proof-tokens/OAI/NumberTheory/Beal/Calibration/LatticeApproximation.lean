@@ -1,9 +1,9 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import FLT.Terms
-noncomputable section
+
 namespace OAI.NumberTheory.Beal.ArchApprox
-open NumberField Module Filter
-open scoped ComplexConjugate Topology
+open NumberField  Filter
+  ComplexConjugate Topology
 variable {K} [Field K] [NumberField K]
 /-- Round the real lattice coordinates termwise after scaling by `n`. -/
 lemma approximate (v : (K →+* ℂ) → ℂ) (hv : Q σ v F star σ = conj F v σ) :

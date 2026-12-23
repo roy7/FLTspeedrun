@@ -2,7 +2,7 @@
 import OAI.Combinatorics.WeakComposition
 noncomputable section
 open Real Finset
-open scoped BigOperators
+  BigOperators
 namespace OAI.NumberTheory.Beal.PowerPrice
 open OAI.Combinatorics
 def pen (r b : ℝ) («k» : ℕ)  := «k» * max 0 (log «k» - log M b r - 1) / M 2 b

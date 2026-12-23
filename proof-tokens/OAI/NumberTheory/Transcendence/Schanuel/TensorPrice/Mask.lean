@@ -6,12 +6,12 @@ import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Signs
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorPrice
 open Tensor
-open scoped Classical
+  Classical
 open Filter Topology
-open scoped Pointwise
+  Pointwise
 section
-variable {K «S» S' I «X» : Type} [Field K]
-variable {Y «J» : Type}
+variable {K «S» S' I «X» } [Field K]
+  {Y «J» }
 section
 variable [Finite I] [Finite «J»] [Finite «X»] [Finite Y]
 namespace Raw
@@ -194,7 +194,6 @@ variable [Finite I] [Finite «X»] [Fintype «J»] [Nonempty «J»]
 
 namespace Price
 variable (p : Price K «S»)
-section
 variable (L) (t : «J» → «X» → K) (g : I → «S»)
 lemma sum_hit : L.supp ⊆ Set.range g → ((Raw.of L
     <| S j t j).obj ≠ 0) → E j X Raw.of L F t j obj ≠ 0 ∧
@@ -248,7 +247,6 @@ lemma summation : L.supp ⊆ Set.range g → E j p (Raw.of L
     _
   obtain ⟨_,_,b⟩ := p.sum_hit L t g h z
   exact .intro _ b
-end
 
 lemma add_le L (t «u»: «X» → K) (g: I → «S») : L.supp ⊆ Set.range g → p X Raw.of L B t «u» obj ≤ max
     F p X Raw.of L t obj F p X Raw.of L «u» obj + p.width g :=
@@ -409,8 +407,6 @@ lemma width_star [Fintype I] (g : I → «S») a : p.width g ≤ S i p.d a F g i
   have h := p.ship r _ (by simp) g (k a) _ b
   rw [p.colocate, zero_add, bits_two, mul_one, ← Raw.map_obj, Raw.map_label] at h
   exact h.trans_eq <| Finset.sum_congr rfl μ _ _ by rw [d,d,Raw.edge_symm]
-
-section
 variable (D : «S» → «S» → ℝ)
 lemma bound x :
     ∃ («M» : ℝ) (s : Finset «S»), ∀ p : Price K «S»,
@@ -442,7 +438,6 @@ lemma compact : IsCompact {p : Price K «S» | R a b p.d a b ≤ D a b} := by
   intro x
   obtain ⟨_,_,h⟩ := bound D x
   exact mk _ μ p hp h p fun a _ b _ => hp ..
-end
 
 lemma ultralimit {A : Type*} (D : «S» → «S» → ℝ) (f : A → Price K «S») (l : Ultrafilter A)
     (h : R a b tail i T l F Filter A V f i d a b ≤ D a b) :

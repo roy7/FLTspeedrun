@@ -4,7 +4,7 @@ import OAI.NumberTheory.Beal.Angle
 import OAI.NumberTheory.Beal.Profile.ProductBinary
 noncomputable section
 namespace OAI.NumberTheory.Beal.Segre
-open Cone Profile MeasureTheory Set
+open  Profile MeasureTheory Set
 /-- Data for the profile comparison. The input and output roofs share the
 same heights `h`; the input score on each line is `s`, and the output
 score is twice the input score, discounted by `e`. -/
@@ -45,9 +45,7 @@ lemma radial_residual {«w» } (hw : Radial 0 «w») : Radial 0 <| M.residual «
 
 lemma residual_mid «w» r : M.F r ≤ C 1 cap 1 2*«w» r + 1/2*M.residual «w» r := by
   linarith [show 2*M.F r - «w» r ≤ M.residual .. from le_max_right ..]
-
-section
-variable (j : M.J)
+variable (j )
 /-- Integrated exposure before multiplying by sector mass. -/
 def exposure := ∫ r, load M.h M.s j r ∂logHaar
 lemma exposure_nonneg j : Z M.exposure j :=
@@ -58,7 +56,6 @@ def gain  := S j M.e j * M.exposure j
 
 /-- Energy error of one line. -/
 def gap (r : ℝ)  := r*M.G r - (r*M.h j - M.s j)
-end
 lemma gap_nonneg j {r } : Z r → Z M.gap j r := by
   intro hr
   unfold gap

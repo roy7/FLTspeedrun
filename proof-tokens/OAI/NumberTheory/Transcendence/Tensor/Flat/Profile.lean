@@ -10,12 +10,9 @@ already gives the needed summation estimate. Tightness prescribes the
 price of wires, and the cap argument will determine the width of every
 nonempty set from these prices.
 -/
-
-section
-noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Flat
 open OAI.NumberTheory.ExtendedRiemannHypothesis
-open scoped Classical
+  Classical
 abbrev sh (s : Finset Plane) I := Layout.shared (fun x : s => x.val) I
 lemma log_two : OVal Real.log 2 := by
   apply Real.log_pos
@@ -38,8 +35,6 @@ lemma val_sh {K } [Field K] {«W» } («P» : Price «W» <| trivAV K) {s }
   simp [sh, P.val_shared]
 
 /-! ### Dropping labels -/
-
-section
 variable {K : Type} [CommSemiring K] {s t I} [Fintype I]
   {a b}
 

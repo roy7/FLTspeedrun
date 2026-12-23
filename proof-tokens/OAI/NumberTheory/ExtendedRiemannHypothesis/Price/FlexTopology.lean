@@ -1,7 +1,7 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Soft
 import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Tensor
-noncomputable section
+
 /-!
 # Sum rules and labels
 
@@ -12,9 +12,8 @@ equalities that work for thermal as well as cold prices.
 -/
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.Price
-section
 open OAI.NumberTheory.Transcendence.Tensor
-open scoped Classical
+  Classical
 variable {«S» K «X» Y I : Type} [Field K] {«W» : Finset «S» → ℝ} {v : AbsoluteValue K ℝ}
     [Finite «X»] [Finite Y] [Fintype I] («P» : Price «W» v) {L : Layout «S» «X»} {s : Finset «S»}
 
@@ -146,7 +145,6 @@ lemma val_le_of_entry_le {«T» b } (h : Q x logBot w v «T» x ≤ b) :
   apply P.val_sum_le hs hL
   intro x
   simpa [«E», P.val_smul, P.val_delta] using h x
-end
 
 open OAI.NumberTheory.Transcendence.Tensor Filter Topology
 variable {A : Type} [Field A] {I : Type*} {«F» : I → Type} [Q i Field F «F» i]
@@ -412,7 +410,7 @@ used just as an index set of placed tensors.
 -/
 
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.FlexPrice
-open OAI.NumberTheory.Transcendence Tensor Schanuel.TensorPrice Set Topology
+open OAI.NumberTheory.Transcendence  Schanuel.TensorPrice  Topology
 variable {«S» K «X»} [Field K] {v : AbsoluteValue K ℝ}
 /-- A flexible price viewed as a function on placed tensors. -/
 def pointwise («P» : FlexPrice «S» v) («T» : Raw K «S»)  := P.val T.lay T.val
@@ -424,8 +422,6 @@ lemma isEmbedding_pointwise : IsEmbedding <| pointwise («S» := «S») (v := v)
   suffices @f = @g by cases this; rfl
   funext «X» _ L «T»
   exact congrFun h <| .of ..
-
-section
 variable [Finite «X»] (L) («T» : «X» → K)
 @[fun_prop]
 lemma continuous_val :
@@ -439,7 +435,6 @@ lemma continuous_real :
   simp; exact continuous_const
   exact WithBot.continuousOn_unbotD 0 |>.comp_continuous
     Res continuous_val ν «P» mt P.val_eq_bot.1 h
-end
 
 open Filter
 lemma isClosedEmbedding_pointwise : IsClosedEmbedding <| pointwise («S» := «S») (v := v) := by

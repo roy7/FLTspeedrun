@@ -4,16 +4,14 @@ import OAI.NumberTheory.Beal.Sensor.Bracket
 import OAI.NumberTheory.Beal.PowerPrice.Loss
 noncomputable section
 namespace OAI.NumberTheory.Beal.WindowPrice.Mux
-open Cone Gauss OAI.NumberTheory.Transcendence.Arith Filter Topology Asymptotic
-open scoped BigOperators
+open Cone Gauss OAI.NumberTheory.Transcendence.Arith Filter  
 variable {K «X» «J» D} [Field K] [NumberField K] [Finite «X»] [Nonempty «X»]
   [Fintype «J»] [Fintype D] {A : Env «X»} {N} («P» : Mux K A «J» D N)
-variable {«F»} [Field «F»] [CharZero «F»] [IsAlgClosed «F»]
+  {«F»} [Field «F»] [CharZero «F»] [IsAlgClosed «F»]
 /-! ## Scaling the cold and thermal quotes -/
 
 variable {v : FinPlace K} {κ}
-variable (h δ β live)
-section
+  (h δ β live)
 variable (e) (L : ScaledModel v κ) (a : Arena «F» L.B)
 lemma bid_scale [Costs] {g } hg (b : L.I → ℝ) «T» :
     P.bid h δ β live e G L.scale g hg F a.scale g b «T» =
@@ -32,7 +30,6 @@ lemma bid_scale [Costs] {g } hg (b : L.I → ℝ) «T» :
     rw [div_mul_eq_div_div_swap, mul_div_cancel₀ _ hg.ne'] : g • PowerPrice.wt _ _ =
       PowerPrice.wt (P.scale .. |>.score M g h «T» δ β) F L.b i)]
   rfl
-end
 
 variable {e : K →+* «F»} {«S» : Gauss.System e} («Z» : Zoom «S»)
 def frozen («T» : ℝ)  :=

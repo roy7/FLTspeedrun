@@ -11,10 +11,9 @@ import OAI.NumberTheory.Beal.Profile.Raster
 noncomputable section
 namespace OAI.NumberTheory.Beal.LocalModel.G
 open Cone Profile ProbeCalculus MeasureTheory Filter Set
-open scoped Topology ENNReal
+  ENNReal
 variable {«B»} [Field «B»] [CharZero «B»] {p}
-  {L : LocalModel «B» p} {I «J» : Sector} {«S»}
-  {a b h s t «k»} {f g j : ℝ → ℝ}
+  {L : LocalModel «B» p} {I «J» : Sector} {«S» a b h s t «k»} {f g j : ℝ → ℝ}
 def bend (h «k» : ℝ) (f : ℝ → ℝ) : ℝ → ℝ := ν r max h <| f r - «k» / r
 def line (a b s : ℝ)  := bend a s k b
 lemma radial_line : OVal s → Radial a W line a b s := .hinge _ _
@@ -81,7 +80,6 @@ lemma cost_of_ge (h : Q r OVal r → g r ≤ f r) : cost «μ» f g = ∫ r, f r
   by
   apply integral_congr «μ»
   grind
-section
 variable (hf : Radial a f)
 include hf
 lemma cost_base : cost «μ» f (k a) = ∫ r, f r - a ∂«μ» :=
@@ -95,7 +93,6 @@ lemma cost_int_of_le (hg : Radial b g) (hab : a ≤ b) :
   filter_upwards [Spectrum.positive ] with r hr
   rw [Real.norm_of_nonneg <| le_max_right ..]
   exact max_le G sub_le_sub_left w hab.trans hg.le hr _ <| sub_nonneg.mpr <| hf.le hr
-end
 
 variable (hf : Radial a f) (hg : Radial a g)
 include hf hg

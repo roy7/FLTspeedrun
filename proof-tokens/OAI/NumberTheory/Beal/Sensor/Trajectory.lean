@@ -14,14 +14,12 @@ namespace OAI.NumberTheory.Beal.Sensor
 open MeasureTheory Profile Set Filter Topology
 section
 variable («B» : Band)
-section
-variable (n : ℕ)
+variable (n )
 /-- Slope per unit large step. -/
 def rate := X bandAt «B» n lo / C 1 F ratio «B»
 
 /-- Varying part of the leading coefficient of the costs. -/
 def lead (r : ℝ)  := rate «B» n / r - n
-end
 theorem rate_pos n : OVal rate «B» n := div_pos (bandAt ..).pos <| sub_pos.mpr <| ratio_lt _
 theorem lo_succ n : X bandAt «B» u n lo = X bandAt «B» n hi := by
   rw [bandAt_lo, bandAt_hi, pow_succ, div_mul_eq_div_div_swap, show B.lo / ratio «B» = B.hi by
@@ -37,7 +35,7 @@ theorem lead_succ n r : lead «B» u n r - lead «B» n r = X bandAt «B» n hi 
   ring
   grind [lead, add_div]
 
-variable {N : ℕ}
+variable {N }
 /-- Region of activity (up to endpoints). -/
 def region j  :=
   if j = Fin.last N then Ici X bandAt «B» j.val lo else bandAt «B» j.val
@@ -124,7 +122,7 @@ structure Trajectory (N : ℕ) where
   last : top F Fin.last N = 0
 
 namespace Trajectory
-variable {N : ℕ} (z : Trajectory N)
+variable {N } (z : Trajectory N)
 /-- Noise curve on one sector piece. -/
 def curve (γ : Fin u N → ℝ) («T» : ℝ) : Curve N where
   H := z.h*«T»^2
@@ -194,7 +192,7 @@ theorem line_gap d «T» j r :
 theorem full «T» r : X z.curve γ «T» full r = max 0 M C 1 cap z.B.lo r (z.h*«T»^2) := by
   grind [curve, Curve.full]
 
-variable {r : ℝ}
+variable {r }
 theorem cap_zero {«T»}: X z.curve γ «T» Valid → OVal r → r ≤ z.B.lo → X z.curve γ «T» «cap» r
     = 0:= by
   intro hc hr hb
@@ -244,7 +242,7 @@ target windows in the limit. On exterior pieces the channels require no
 signal depth.
 -/
 
-variable (lower : Bool) (j : Fin N)
+variable (lower j )
 theorem div_bound {r } (hb : z.B.lo ≤ r) x : x / r ≤ |x| / z.B.lo :=
   div_le_div₀ F abs_nonneg _ F le_abs_self _ z.B.pos hb
 def cheap {r «T» d } (hc : z.curve γ «T» |>.Valid)

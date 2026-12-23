@@ -10,13 +10,10 @@ Authors: Michael Stoll
 import OAI.NumberTheory.Beal.WindowPrice.Recession
 import OAI.NumberTheory.Beal.Segre.Thermal
 import OAI.NumberTheory.Transcendence.Arith.Place.Below
-noncomputable section
-set_option autoImplicit false
+
 namespace OAI.NumberTheory.Beal.Segre
-open NumberField OAI.NumberTheory.Transcendence.Arith Cone ProbeCalculus Degree WindowPrice Filter
-open Real
+open  OAI.NumberTheory.Transcendence.Arith Cone ProbeCalculus Degree WindowPrice 
 variable (K) [Field K] [NumberField K]
-section
 variable («F») [Field «F»] [Finite «F»]
 
 lemma standard {ι } {«u» : Ultrafilter ι} L g n t :
@@ -79,7 +76,6 @@ lemma test p [Fact p.Prime] [CharP «F» p] g n t :
   simp
   simp_rw [hr]
   exact standard ..
-end
 
 variable {K} in
 /-- Finite-field Segre saturation for any lab whose bill agrees with

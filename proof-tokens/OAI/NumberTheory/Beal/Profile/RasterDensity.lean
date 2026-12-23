@@ -1,12 +1,12 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Profile.RasterExpression
-noncomputable section
+
 namespace OAI.NumberTheory.Beal.LocalModel.G
 open Cone Profile ProbeCalculus MeasureTheory Filter Set
-open scoped Topology ENNReal
+open scoped Topology 
 variable {«B»} [Field «B»] [CharZero «B»] {«p»}
   {«L» : LocalModel «B» «p»} {I «J» «S»}
-  {a b h «k» s t : ℝ} {f g : ℝ → ℝ} {c}
+  {a b h «k» s t : ℝ} {f g c}
   {«P» «R» : L.Screen I «S»}
 section
 local notation "K" => q «L» I «S»
@@ -270,7 +270,6 @@ lemma Cert.pull {a' } (ha : a ≤ a') {d } (hd : Score «L» d t) :
 end
 
 local notation "L" => L.μShape I «S» 1
-section
 variable («μ») [Spectrum «μ»] {ε}
 section
 variable (hf : Radial a f) («p» : (ℝ → ℝ) → Prop)
@@ -400,7 +399,6 @@ lemma exists_lsc : Radial a f → OVal ε → E g Radial a g ∧ LowerSemicontin
   apply Spectrum.positive.mono
   intro r hr hlo
   rw [show g r = a from ite_eq_right hlo, he r hr <| not_lt.mp hlo |>.trans_lt hl', sub_self]
-end
 
 lemma radial_tent (hs : OVal s) : Radial a <| line a b s ⊓ line a h (-s) := by
   apply radial_line hs |>.of_le

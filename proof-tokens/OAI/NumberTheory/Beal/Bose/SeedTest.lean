@@ -10,7 +10,7 @@ variable {«B»} [Field «B»] [CharZero «B»] {p}
 section
 variable {L : LocalModel «B» p} {I : Sector} {h s t}
   {«X» Y : ι «B» → Type} [Q i Finite F «X» i] [Q i Nonempty F «X» i]
-variable [Q i Finite F Y i] [Q i Nonempty F Y i]
+  [Q i Finite F Y i] [Q i Nonempty F Y i]
   {f g : Q i «X» i → L.R i} {r}
 theorem request_congr (he : tail i F U «B» Q z f i z = g i z) :
     request L I f h s = request L I g h s :=
@@ -112,7 +112,7 @@ theorem testPrice_noise (hs: OVal s) (ht: OVal t) (g : Q i «X» i × Y i → L.
 end
 
 section
-open Real Topology
+open  Topology
 variable [Costs] (L : LocalModel «B» p) {h s : ℝ}
   {«G» : ι «B» → Type} [Q i Finite F «G» i] [Q i AddCommGroup F «G» i]
   {m : ℕ}
@@ -120,8 +120,8 @@ section Lower
 open BoseSlice Finset
 variable (I) (f : Q i «G» i →+ L.R i)
   {x : Q i Fin m → L.R i}
-variable (hx : tail i F U «B» Q j x i j ∈ Set.range F f i)
-variable (hsep : tail i F U «B» Pairwise μ j «k» L.av (L.lift i G x i j - L.lift i G x i «k») = 1)
+  (hx : tail i F U «B» Q j x i j ∈ Set.range F f i)
+  (hsep : tail i F U «B» Pairwise μ j «k» L.av (L.lift i G x i j - L.lift i G x i «k») = 1)
 include hx hsep
 theorem testPrice_lower : OVal m → OVal h → OVal s → boseCost M I.mass h s - boseCost M I.mass h
     M m s ≤ testPrice L I (f ·) h s :=
@@ -232,11 +232,9 @@ variable (L : LocalModel «B» p) (I : Sector) {h s : ℝ}
   (emb : A →+* «B»)
 section Slot
 variable [Costs] (n)
-section
 variable (i) (z : Fin <| q p n)
 abbrev teichLabel := L.red i <| emb <| teich A z
 abbrev slotLabel := L.red i <| emb <| slot A z
-end
 
 /-! ## Revealing the duplicate label -/
 
@@ -244,8 +242,6 @@ section Bit
 variable {m : ℕ} [NeZero m]
 def bit (z : Fin m)  := decide <| z = 0
 def feeB (m : ℕ) (b : Bool)  := -log (if b then m⁻¹ else 1 - (m : ℝ)⁻¹)
-
-section
 omit [Costs]
 
 theorem fee_bound : 1 < m → Z h → (Read.tap F up h k bit :
@@ -277,7 +273,6 @@ theorem fee_bound : 1 < m → Z h → (Read.tap F up h k bit :
   exact ha.weaken <| Asymptotic.const_le.mpr <| mul_le_mul_of_nonneg_right
     G mul_le_of_le_one_left hh I.mass_le_one <| add_nonneg G negMulLog_nonneg h₀ hm'
     <| negMulLog_nonneg F sub_nonneg.mpr hm' <| sub_le_self _ h₀
-end
 end Bit
 
 /-- Gap bound for the slot with a duplicate unit. -/
@@ -367,8 +362,6 @@ theorem tends_slot : OVal h → OVal s → Tendsto (ν n testPrice L I
 end Slot
 
 /-! ## Passing from one slot to the product seed -/
-
-variable {b}
 omit [CharZero A] [IsAlgClosed A] in
 theorem eventually_root {x } : IsOfFinOrder x → tail i F U «B» emb x ∈ L.S i := by
   intro hx

@@ -19,10 +19,8 @@ while ensuring correctness of multiplicities.
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 open Classical
-open scoped BigOperators
 namespace Jobs
 variable {Key Row Job : Type*}
-section grouping
 /-- Multiset fiber at a tag. -/
 def fiber (tag : Row → Key) : Multiset Row →+ Key → Multiset Row where
   toFun s «k» := s.filter (tag · = «k»)
@@ -42,8 +40,6 @@ variable (tag : Row → Key)
 theorem fiber_apply s «k» : fiber tag s «k» = s.filter (tag · = «k») := rfl
 theorem mem_fiber {r s «k» } :
     r ∈ fiber tag s «k» ↔ r ∈ s ∧ tag r = «k» := Multiset.mem_filter
-
-end grouping
 
 /-!
 In applications `Key` may group jobs individually (unique key per job).

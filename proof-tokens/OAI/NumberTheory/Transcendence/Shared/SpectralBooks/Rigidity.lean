@@ -17,9 +17,7 @@ The shifted crossing supplies a lower bound on the larger of the two placement c
 On each cut use the derivative to measure the gain from a small displacement,
 then balance these two gains with a single shift.
 -/
-
-noncomputable section
-open Filter Topology
+open  Topology
 variable {«E»} [NormedAddCommGroup «E»] [NormedSpace ℝ «E»]
 /-- The limiting cost inequality for two shifted crossing factorizations, with arbitrary
 centers on the two cuts. Each displayed cost accounts for one half of its symmetric placement. -/

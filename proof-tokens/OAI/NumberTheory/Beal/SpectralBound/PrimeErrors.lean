@@ -4,8 +4,8 @@ import OAI.NumberTheory.Beal.Calibration.Polar
 import OAI.NumberTheory.Beal.PrimeEstimate.ErrorTerm
 noncomputable section
 namespace OAI.NumberTheory.Beal
-open Real MeasureTheory Profile OAI.NumberTheory.Transcendence.Arith Filter
-open scoped Classical
+open Real MeasureTheory Profile  Filter
+  Classical
 theorem Angle.mem_leaf_of_double (a : Angle) {D r } : 2*r ∈ D → r ∈ a.leaf D := by
   intro h
   rw [Band.mem_iff, leaf_lo, leaf_hi]
@@ -16,7 +16,7 @@ namespace Echo
 def depth (D : Band) (p : Nat.Primes)  := 2 / D.lo * cap F log p.val p.val
 
 section
-variable (D : Band) (κ : ℝ) («E» : Band) (p : Nat.Primes)
+variable (D : Band) (κ ) («E» : Band) (p : Nat.Primes)
 /-- Profile saved for a matched old marker on band E, from a
 current marker on band κ D. -/
 def profile (r : ℝ)  :=
@@ -48,8 +48,6 @@ theorem le_depth r : profile D κ «E» p r ≤ depth D p := by
   rw [depth, div_mul_div_comm, div_le_div_iff₀ G pos_of_mul_pos_right F E.mem_pos h.1 zero_lt_two.le
     <| mul_pos D.pos hp]
   linear_combination log p.val * (le_div_iff₀ <| by positivity).mp h.2.1
-
-section
 variable (a : Angle)
 theorem le_old r : profile D κ «E» p r ≤ V a.leaf «E» up 0 G depth D p r := by
   by_cases h : r ∈ a.leaf «E»
@@ -66,7 +64,6 @@ theorem le_new r :
   apply h ∘ a.mem_leaf_of_double
   rw [Band.mem_scale]
   grind
-end
 
 theorem low {r } : OVal r → r * profile D κ «E» p r ≤ κ * log p.val := by
   intro hr
@@ -143,7 +140,7 @@ theorem eventually_clear : PrimeEstimate.Result → ∃ c > 0, tail «u» atTop 
       trans he
 
 variable {«u» «w» ε} (D)
-variable (h : Clear «u» ε)
+  (h : Clear «u» ε)
 include h
 theorem Clear.sum_depth (hle : «u» ≤ «w») :
     ∑ p ∈ primes «u» «w», depth D p ≤ 2 / D.lo * B C «w» «u»  ε := by
@@ -186,7 +183,7 @@ end Echo
 
 namespace Calibration.State
 open Spectral
-open scoped BigOperators
+  BigOperators
 variable {K} [Field K] [NumberField K] {s : Input K}
   {q A} [Fintype A] («S» : State s q A)
 

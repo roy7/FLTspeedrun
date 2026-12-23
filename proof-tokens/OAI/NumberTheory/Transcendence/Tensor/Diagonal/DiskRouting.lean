@@ -14,8 +14,6 @@ We maximize the orbit of a dart under local switches. Connectivity forces
 the resulting tour to visit every dart. Integrating along that tour gives
 the routing and its area formula.
 -/
-
-noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal.Map
 variable {«V»} {«G» : Map «V»}
 theorem list_sum_pair {α } (l : List α) x y :

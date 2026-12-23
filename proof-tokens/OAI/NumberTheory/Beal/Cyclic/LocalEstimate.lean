@@ -1,6 +1,6 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Cyclic.Directions
-noncomputable section
+
 namespace OAI.NumberTheory.Beal
 variable {p : ℕ} [Fact p.Prime]
 /-- Slope estimate from the jet Wronskian. -/
@@ -107,7 +107,7 @@ theorem witness_inactive {q m } (hq : 1 < q) : Root «w» → z ^ 2 ≠ 1 → W 
   grind
 
 open Real
-variable {b} {x «M» : PadicAlgCl p} {«F»}
+variable {b x «M» } {«F»}
 namespace TargetRow
 variable (h : TargetRow «w» x b «F» «M»)
 include h in

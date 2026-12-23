@@ -5,7 +5,7 @@ noncomputable section
 
 namespace OAI.NumberTheory.Beal.LocalModel.BoseImpl
 open Set Filter Real
-open scoped Topology
+  Topology
 section
 variable {«F» «G» : ℝ → ℝ} {x : ℝ}
 theorem diff_of_sum (hF : ConvexOn ℝ univ «F») (hG : ConvexOn ℝ univ «G»)
@@ -173,7 +173,6 @@ open BoseDist Profile MeasureTheory
 open scoped ENNReal
 variable {«F»} {b s : ℝ}
 namespace Radial
-section
 variable (h : Radial «F»)
 include h in
 theorem cdf_eq x : cdf «F» x = deriv «F» x := by
@@ -294,7 +293,6 @@ theorem integral_hinge a : OVal b → OVal s → ∫ r, max C a cap s r 0 ∂ zo
   rw [zoom, ite_eq_left hb, integral_map (by fun_prop) <| by fun_prop]
   simp_rw [(hinge_id a · <| div_pos hs hb)]
   rw [integral_const_mul, auxLemma h]
-end
 
 /-- Radial measure in the negative log frequency coordinate. For positive b. -/
 def «ν» («F» : ℝ → ℝ) (b : ℝ)  := cdf «F» |>.measure.map (log <| · / b)

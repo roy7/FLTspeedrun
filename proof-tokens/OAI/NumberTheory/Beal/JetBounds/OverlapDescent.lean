@@ -3,15 +3,15 @@ import OAI.NumberTheory.Beal.JetBounds.Mark
 import OAI.NumberTheory.Beal.JetBounds.Taper
 noncomputable section
 namespace OAI.NumberTheory.Beal.Jets
-open ProbeCalculus Cone Filter NumberField ProbeCalculus.BProbe
-variable {ι : Type} {«u» : Ultrafilter ι} {L : Series «u»}
+open ProbeCalculus  Filter NumberField ProbeCalculus.BProbe
+variable {ι } {«u» : Ultrafilter ι} {L : Series «u»}
 open OAI.NumberTheory.Transcendence.Arith Spectral
-variable {K : Type} [Field K] [NumberField K]
-variable {v : FinPlace K} {«P» : Prism v.resPrime K} {s : Input K}
-variable {b : Budget v.resPrime}
+variable {K } [Field K] [NumberField K]
+  {v : FinPlace K} {«P» : Prism v.resPrime K} {s : Input K}
+  {b : Budget v.resPrime}
 section
 variable (c : Clearing s v «P»)
-variable («T» : Frame L «P» b) (I)
+  («T» : Frame L «P» b) (I)
 namespace Frame
 def envelope (g : Strip b)  :=
   T.C.star c.a <| T.joint I 2 Finset.univ (ν σ (0,σ)) g
@@ -23,13 +23,13 @@ end
 
 section
 variable {Y : ι → Type} [Q i AddCommGroup F Y i] [Q i Finite F Y i]
-variable {I : Sector}
+  {I }
 /-! ## Linear combinations with coefficients -/
 
 namespace Coeff
-variable {«X» : ι → Type} [Q i CommRing F «X» i]
-variable {«R»} [CommRing «R»] («C» : Coeff «u» «R» «X»)
-variable (f g : Q i Y i →+ «X» i)
+variable {«X» } [Q i CommRing F «X» i]
+  {«R»} [CommRing «R»] («C» : Coeff «u» «R» «X»)
+  (f g : Q i Y i →+ «X» i)
 /-- Linear combination. -/
 def row (x y : «R») i  := X C.act x i comp F f i + X C.act y i comp F g i
 
@@ -82,15 +82,15 @@ def requests I (s : Input K) (D : Band) (U : ℝ)  :=
   Finset.univ.sup ν τ (T.jet I W branch v 0 τ 2 <| Strip.rect b D U).pull
       <| T.C.row α β F P.of W hot s v τ <| P.of <| cold s v τ
 
-variable {D : Band} {A U H «B» : ℝ} (c : Clearing s v «P»)
+variable {D A U H «B» } (c : Clearing s v «P»)
 /-- Common argument. -/
 def common := T.C.row α β c.z <| c.t₀ + P.xi 0 * c.t₁
 
 /-- Supply frame probes on a form up to height t. -/
 def Covers («G» : BProbe L I Y) (t : ℝ)  := ∀ «Q» : BProbe .., Q.Ceil t → Q.pull α ≤ «G»
 
-variable {α β} {«G» : BProbe L I Y}
-variable («R» : Design b D F s.flag v A U c.Z H «B»)
+variable {α β «G» }
+  («R» : Design b D F s.flag v A U c.Z H «B»)
 /-- Extra first-layer request on β. -/
 def extra (β : Q i Y i →+ T.X i)  := T.block I 0 1 R.extra |>.pull β
 
@@ -173,7 +173,7 @@ end Frame
 
 /-! ## Net band price -/
 
-variable (s : Input K) (v : FinPlace K)
+variable (s ) (v : FinPlace K)
 /-- Price of the slot requests after flag taps, for one frequency band. -/
 def remainder (A U : ℝ) (D : Band)  :=
   Module.finrank ℚ K * (2*C U A*D.len - V s.flag v psi D - 2 * s.δ v * D.width)
@@ -210,7 +210,7 @@ def flag (f : Fin 2 → ℤ) : Coord s b →+ b.alphabet K where
   map_add' x y := by simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib]
 
 section
-variable (s) (b : Budget v.resPrime)
+variable (s b )
 abbrev alpha : Coord s b →+ b.alphabet K := flag V s.flag v α
 abbrev beta : Coord s b →+ b.alphabet K := flag V s.flag v β
 end
@@ -376,8 +376,6 @@ end
 
 def mulAll : ℕ → ι → Coord s b →+ Coord s b :=
   μ n i AddMonoidHom.pi ν «k» mulBy n i |>.comp <| Pi.evalAddMonoidHom _ «k»
-
-variable («T» : Frame L «P» b)
 
 /-- Descend to precision fixed from U. -/
 theorem descend (hu : Z U)

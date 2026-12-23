@@ -2,11 +2,10 @@
 import OAI.NumberTheory.Beal.Profile.RasterDensity
 noncomputable section
 namespace OAI.NumberTheory.Beal.LocalModel.G
-open Cone Profile ProbeCalculus MeasureTheory Filter Set
-open scoped Topology ENNReal
+open Cone Profile ProbeCalculus  Filter 
 variable {«B»} [Field «B»] [CharZero «B»] {«p»}
   {L : LocalModel «B» «p»} {I «J» «S»}
-  {a h «k» t : ℝ} {f g : ℝ → ℝ} {c}
+  {a h «k»  : ℝ} {f g : ℝ → ℝ} {c}
   {«P» «R» : L.Screen I «S»}
 local notation "p" => Asymptotic.const (U «B»)
 local notation "K" => L.μShape I «S» 1

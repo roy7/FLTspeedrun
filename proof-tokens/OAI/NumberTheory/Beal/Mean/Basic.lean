@@ -1,6 +1,6 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import FLT.Terms
-noncomputable section
+
 namespace OAI.NumberTheory.Beal
 /-- A mean on bounded functions. Only use positivity on bounded functions. -/
 structure Mean «X» where
@@ -64,7 +64,7 @@ lemma mono {f g } (hf : Bdd f) (hg : Bdd g) (h : Q x f x ≤ g x) : m f ≤ m g 
   simp_all
 
 section
-variable {f } {c } (hf : Bdd f)
+variable {f c } (hf : Bdd f)
 include hf
 lemma le_const (h : Q x f x ≤ c) : m f ≤ c :=
   by

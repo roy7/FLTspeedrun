@@ -1,15 +1,14 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.ProbeCalculus.SaturationWorld
-noncomputable section
+
 namespace OAI.NumberTheory.Beal.ProbeCalculus
 open OAI.NumberTheory.Beal.Cone Filter
-open scoped Classical
 variable {ι «u»} {L : Series «u»}
   {«X» Y «Z» : ι → Type}
   {A : Q i Env F «X» i} {«B» : Q i Env F Y i}
   {«C» : ι → Type} [Q i Finite F «C» i] [Q i Nonempty F «C» i]
-variable {I «J»}
-  {«W» : World L} {a b : Plane} {s t}
+  {I «J»}
+  {«W» : World L} {a b s t}
   {x x' : W.Val «X»} {y : W.Val Y}
 open Saturation
 namespace World
@@ -109,7 +108,7 @@ theorem Known.mul [Q i Mul <| «X» i] : W.Known «k» x → W.Known «k» x' �
   μ hx hx' hx.map₂ hx' _
 theorem shiftSeq_local : V W.shiftSeq s «Local» A x ↔ W.Local A x := Iff.rfl
 section
-variable («W» : World L)
+variable («W» )
 @[simp] theorem shiftSeq_zero : W.shiftSeq 0 = «W» := by simp [shiftSeq]
 @[simp] theorem shift_zero : W.shift 0 = «W» := W.shiftSeq_zero
 theorem shiftSeq_shiftSeq s t :
@@ -216,7 +215,7 @@ end
 /-! ### Assignments and temperature -/
 
 section
-variable («W» : World L)
+variable («W» )
 theorem shiftSeq_ctx s c :
     V W.shiftSeq s ctx c = V W.ctx c shift s := Ctx.shift_shift .. |>.symm
 theorem at_const a (f : Q i «X» i) : W.At a μ i _ f i :=
@@ -288,9 +287,7 @@ theorem Adm.exists_at : W.Adm x → ∃ t : ι → ℝ, W.AtSeq (up <| t ·) x :
   exact X lift_at hc w ht.map c.eval x congr <| r.mono k funext
 
 /-! ### Supply and witnesses -/
-
-section
-variable {b b' : Q i Body F L.lab i F «X» i}
+variable {b  : Q i Body F L.lab i F «X» i}
 theorem free_comap {f : Q i Y i → «X» i} :
     W.Free (ν i b i |>.comap <| f i) y ↔
       W.Adm y ∧ W.Free b μ i «w» f i <| y i «w» := by
@@ -301,12 +298,10 @@ theorem free_sum {κ : Type} [Fintype κ] {b : κ → Q i Body ..} :
     W.Free (S j b j ·) x ↔ W.Adm x ∧ Q j W.Free F b j x := by
   simp only [Free, Body.comap_sum, Ctx.free_sum, Finset.mem_univ, forall_true_left, eventually_all]
   use ν h ⟨h.1, (⟨h.1,h.2 ·⟩)⟩, ν h ⟨h.1, (h.2 · |>.2)⟩
-end
 
 variable [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
-variable [Q i Finite F Y i] [Q i AddCommGroup F Y i]
-variable {«P» «Q»}
-section
+  [Q i Finite F Y i] [Q i AddCommGroup F Y i]
+  {«P» «Q»}
 variable (h : W.Supplies «P» x)
 include h in
 theorem Supplies.congr (he : tail i «u» x i = x' i) : W.Supplies «P» x' :=
@@ -345,7 +340,6 @@ include h in
 theorem Supplies.eval {c } : W.root ≤ c → c.Recovers x → V W.ctx c Supplies «P»
     F c.eval x :=
   μ hc r lift_supplies hc |>.mp <| h.congr <| r.mono μ _ hi funext hi |>.symm
-end
 
 /-- Saturation: supply is equivalent to occurrence, with an actual seed value as witness. -/
 theorem supplies_iff :

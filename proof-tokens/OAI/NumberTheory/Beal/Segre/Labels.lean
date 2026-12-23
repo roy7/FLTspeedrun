@@ -1,15 +1,15 @@
 import OAI.NumberTheory.Primes
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.LocalModel
-noncomputable section
+
 namespace OAI.NumberTheory.Beal.Segre
-open Filter Polynomial
+open  Polynomial
 abbrev Modp (p : Nat.Primes) («R» : Type) [CommRing «R»] := «R» ⧸ Ideal.span {T p.val «R»}
 abbrev modp p {«R» } [CommRing «R»] : «R» →+* Modp p «R» := Ideal.Quotient.mk _
 lemma map_int_eval {A «R» : Type} [CommRing A] [CommRing «R»] (f : A →+* «R») x (g : ℤ[X]) :
     f G aeval x g = aeval F f x g := aeval_algHom_apply f.toIntAlgHom .. |>.symm
 
-variable {«B» : Type} [Field «B»] [CharZero «B»] {p} (L : LocalModel «B» p)
+variable {«B» } [Field «B»] [CharZero «B»] {p} (L : LocalModel «B» p)
   («F» : Type) [Field «F»] [Finite «F»]
 lemma small (z : L.O) : modp p z = 0 → L.av z < 1 := by
   intro hz

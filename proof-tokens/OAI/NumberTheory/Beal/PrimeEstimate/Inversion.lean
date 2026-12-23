@@ -8,7 +8,6 @@ open MeasureTheory FourierTransform Convolution Complex Filter Set
 open scoped Real
 namespace OAI.NumberTheory.Beal.PrimeEstimate
 def kernel (s : ℂ)  := D s / s ^ 2
-section
 variable (x : ℝ)
 def integrand (s : ℂ)  := exp M C s 1 x * kernel s
 lemma error_ii a b : IntervalIntegrable error volume a b :=
@@ -17,7 +16,6 @@ lemma error_ii a b : IntervalIntegrable error volume a b :=
   simp
 
 def smooth := ∫ t in 0..x, error t
-end
 
 variable {σ : ℝ}
 def weight (f : ℝ → ℝ) (σ : ℝ) : ℝ → ℂ := V Ioi 0 indicator ν x f x * exp (-σ*x)
@@ -53,8 +51,6 @@ lemma lap_one {s } : OVal s.re → lap (k 1) s = 1/s := by
   simp only [lap, ofReal_one,one_mul]
   rw [integral_exp_mul_complex_Ioi <| by simp_all,
     ofReal_zero,mul_zero,exp_zero,neg_div_neg_eq]
-
-section
 variable (h : 1 < σ) (h₂ : σ ≤ 2)
 include h h₂ in
 lemma kernel_right v : ‖kernel ⟨σ,v⟩‖ ≤ 20/C σ 1 / (1+v^2) := by
@@ -94,7 +90,6 @@ lemma integrand_int x : Integrable (integrand x ⟨σ,·⟩) :=
     (line_cont σ |>.sub continuous_const |>.mul continuous_const |>.cexp.mul
       <| kernel_cont h).aestronglyMeasurable
     <| Eventually.of_forall k integrand_norm .. |>.le
-end
 
 lemma inversion {x } : OVal x → 1 < σ → σ ≤ 2 → (Real.exp (-x) * smooth x : ) =
       |(2*π)⁻¹| • ∫ v , integrand x mk σ v := by

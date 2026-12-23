@@ -1,6 +1,6 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import FLT.Terms
-noncomputable section
+
 namespace OAI.NumberTheory.Transcendence.Tensor.Tropical
 variable {A : Type*} [CommMonoid A] [SemilatticeSup A]
 class SupDistrib A [CommMonoid A] [SemilatticeSup A]  where
@@ -19,16 +19,13 @@ structure IsPrice («R» : A → A → Prop) (v : A → ℝ)  where
   mono {x y} : «R» x y → v x ≤ v y
   mul x y : v M x y = v x + v y
   sup x y : v (x ⊔ y) = max F v x F v y
-
-section
 variable («R» : A → A → Prop)
 def IsPowerUnit («u» : A)  := Q x E n «R» x <| «u» ^ n
 
 /-- Catalytic preorder. -/
 def catalytic (x y : A)  := E c «R» M x c <| y * c
-end
 
-variable {«R» : A → A → Prop} {«u» x y z a b : A}
+variable {«R» : A → A → Prop} {«u» x y  a b : A}
 namespace Compatible
 variable (hR : Compatible «R»)
 include hR
@@ -258,8 +255,7 @@ lemma bracket (hu : IsPowerUnit «R» «u») x : E m «R» («u» ^ m) x ∧ «R
     grind
 
 include hn
-
-include hu
+  hu
 
 lemma normalize : E v IsPrice «R» v ∧ v «u» = 1 := by
   have auxLemma x : ∃ p : ℝ, ∀ n : ℕ, OVal n → ∀ m : ℕ,

@@ -3,12 +3,10 @@ import OAI.NumberTheory.Beal.Calibration.SweepSetup
 import OAI.NumberTheory.Beal.Residue.Norm
 import OAI.NumberTheory.Beal.Rate.Tactic
 
-noncomputable section
 
-open NumberField Real Module Matrix
-open scoped BigOperators
+
+open NumberField Real  
 namespace OAI.NumberTheory.Beal.Calibration
-open WindowPrice
 variable {K : Type} [Field K] [NumberField K]
 open OAI.NumberTheory.Transcendence.Arith Filter
 namespace Sweep

@@ -9,8 +9,8 @@ noncomputable section
 namespace OAI.NumberTheory.Beal.ProbeCalculus
 open Cone Filter NumberField
 open OAI.SetTheory (not_countableInterFilter_iff_exists_tendsto_atTop)
-variable {ι : Type} {«u» : Ultrafilter ι} {L : Series «u»}
-variable {K} [Field K]
+variable {ι } {«u» : Ultrafilter ι} {L : Series «u»}
+  {K} [Field K]
 /-- Supply predicate for a residue or exact sector tap: all finite additive
 images killing the modulus have the corresponding mask. Includes typing
 and tap at zero. Modulus zero denotes an exact tap. -/
@@ -66,9 +66,9 @@ end Read
 end OAI.NumberTheory.Beal.ProbeCalculus
 
 namespace OAI.NumberTheory.Beal.ProbeCalculus.World
-open Cone Filter NumberField
+open Cone  NumberField
 variable {ι} {«u» : Ultrafilter ι} {L : Series «u»} {«W» : World L}
-variable {K} [Field K]
+  {K} [Field K]
   {c d e} {m n : ℕ}
   {x y : W.Val (k 𝓞 K)}
 theorem hasTapMod_const («W» : World L) c d m (x : ι → 𝓞 K) :
@@ -232,10 +232,7 @@ theorem Has.change_focus {«G» } [Q i Finite <| «G» i] [Q i AddCommGroup <| �
   apply has_sup.mpr ⟨hx, has_tap.mpr mk hx.typed hb⟩ |>.mono
   rw [Probe.focus_le_iff h le_sup_right, Probe.res_sup _ _ h, Probe.res_focus _ _ h]
   exact le_sup_left
-
-section
-variable [NumberField K] {«X»} [Finite «X»] [Nonempty «X»] {A}
-  {z} {f : «X» → 𝓞 K}
+variable [NumberField K] {«X»} [Finite «X»] [Nonempty «X»] {A z} {f : «X» → 𝓞 K}
 theorem sees_tapMod_ne_zero [NeZero m] (hf : A.Typed c.I f) :
     W.Sees (Read.tapMod (A := A) c d m f) z ↔
       W.Assigns (k A) z ∧ W.HasTapMod c d m μ i «w» f <| z i «w» := by

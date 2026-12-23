@@ -2,17 +2,15 @@
 import OAI.NumberTheory.Beal.Calibration.SweepInstantiate
 import OAI.NumberTheory.Beal.SectorTap.Sweep
 
-noncomputable section
-open NumberField Real Module Matrix
-open scoped BigOperators
+
+open NumberField Real  
 namespace OAI.NumberTheory.Beal.Calibration
-open Cone ProbeCalculus
-variable {K : Type} [Field K] [NumberField K] {q A «J»}
+open  ProbeCalculus
+variable {K } [Field K] [NumberField K] {q A «J»}
 namespace SweepData
-open OAI.NumberTheory.Transcendence.Arith Sweep SectorTap Filter
+open  Sweep SectorTap 
 variable [Fintype A] [DecidableEq A] [Fintype «J»]
-  {s : SweepData K q A «J»} {g}
-  {ι} {«u» : Ultrafilter ι} [Fact (¬ CountableInterFilter u.toFilter)]
+  {s : SweepData K q A «J»} {g ι} {«u» : Ultrafilter ι} [Fact (¬ CountableInterFilter u.toFilter)]
   (L : Series «u») {v}
 def residual (hs : s.Valid g) :
     Residual s.B s.depth (ν a 2 * V s.P.leaf a width) s.len := .«mk» s.rank s.lo hs.diag (fun σ a

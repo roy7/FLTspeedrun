@@ -6,7 +6,7 @@ namespace OAI.NumberTheory.Beal.Jets
 open Filter MeasureTheory Spectral Profile
 def density (f : Flag) («u» : ℝ)  := min f.w <| min C cap M 2 f.c «u» f.w <| f.d / «u»
 
-variable {p : Nat.Primes} {D : Band}
+variable {p D }
 structure Design (b : Budget p) D (f : Flag) A U «Z» H «B» where
   /-- Hot profile. -/
   g : Strip b
@@ -30,7 +30,7 @@ structure Design (b : Budget p) D (f : Flag) A U «Z» H «B» where
     2*C U A*D.len + 2*«Z» * D.width - f.psi D
 
 namespace Strip
-open scoped Classical
+open  Classical
 variable {b : Budget p} {g h : Strip b} {t : ℝ}
 theorem On.le (hg : g.On D) (hle : Local r D g r ≤ h r) : g ≤ h :=
   ν r if hr : r ∈ D then hle r hr else V hg hr trans_le <| h.nonneg _

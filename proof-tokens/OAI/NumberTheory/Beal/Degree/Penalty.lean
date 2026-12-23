@@ -2,10 +2,10 @@
 import OAI.NumberTheory.Beal.Degree.ExposedDeterminant
 noncomputable section
 namespace OAI.NumberTheory.Beal.Degree
-open OAI.Combinatorics
-open Filter Cone Real
+open 
+  Filter Cone Real
 variable {«B»} [Field «B»] [CharZero «B»] {p}
-variable (L : LocalModel «B» p)
+  (L : LocalModel «B» p)
 abbrev model (s : ℝ) i (v : Unit → L.R i) : «B» :=
   L.lab.scl s * L.lift i F v ()
 theorem model_av {s } (hs : Z s) i v : L.lab.av (model L s i v) ≤ 1 :=

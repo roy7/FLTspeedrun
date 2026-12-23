@@ -84,14 +84,12 @@ end
 section
 open OAI.NumberTheory.Transcendence.Arith Cone ProbeCalculus Profile ScaledModel Degree Filter
   MeasureTheory Real
-open scoped Topology
-variable {K : Type} [Field K] [NumberField K] {v : FinPlace K} {κ : ℝ}
+variable {K } [Field K] [NumberField K] {v : FinPlace K} {κ }
   («Z» : ScaledModel v κ) (g : Angle) (n : ℕ) (D : Band) (t)
 /-! ## Discounted monomials in the convolution legs -/
 
 section
 variable {n}
-section
 variable (L : PriceModel) {«X» : Type}
 
 lemma scaled_coeff (x : Bool × Fin n → «X» → L.K) («u» : L.K) j :
@@ -127,7 +125,6 @@ lemma bonus_at_line [Finite «X»] (x : Bool × Fin n → «X» → L.K)
   rw [map_mul, map_pow, L.av_scl, L.av_scl, L.av_scl, ← exp_nat_mul, ← exp_add, he]
   apply le_of_eq
   ring
-end
 
 /-- Exact convolution lift for the multi-input space. -/
 def convLift n z : ℕ → (Bool × Fin n → Z.R z) → Z.B :=
@@ -166,7 +163,6 @@ def trial («M» : Mesh)  :=
   fresh «Z» g n M.G ⊔ outputs g n (Z.win g.all .id 0 M.F)
 
 variable («M» : Mesh) [Z.WindowLaws]
-section roof
 variable {I} {«X» : Z.ι → Type} [Q z Finite F «X» z] [Q z Nonempty F «X» z]
     {A}
 
@@ -191,7 +187,6 @@ lemma realizes_roof [Bose] {s } (hs : Q j OVal s j)
   exact Read.realizes_finset_sup μ j _ realizes_hinge  F hs j
       (.of_forall ν i Z.lab i |>.lab.av_scl _)
       <| .of_forall ν z mk F hx z ν «w» hy .. |>.1
-end roof
 
 variable [Bose]
 
@@ -402,10 +397,10 @@ end Mesh
 
 end
 
-open OAI.NumberTheory.Transcendence.Arith Cone ProbeCalculus Profile ScaledModel Degree Filter Real
+open OAI.NumberTheory.Transcendence.Arith Cone ProbeCalculus Profile ScaledModel Degree  Real
 variable {K} [Field K] [NumberField K] {v : FinPlace K} {κ}
   («Z» : ScaledModel v κ) [Z.WindowLaws] (g : Angle) (n : ℕ) (D «E» : Band) {t}
-variable («F») [Field «F»] [Finite «F»]
+  («F») [Field «F»] [Finite «F»]
 local instance {p «R» } [CommRing «R»] [Finite «R»] : Finite <| Modp p «R» :=
   Finite.of_surjective _ Ideal.Quotient.mk_surjective
 abbrev low := Q r OVal r → r * C W D.up 0 t r 0 ≤ κ * log v.resPrime.val

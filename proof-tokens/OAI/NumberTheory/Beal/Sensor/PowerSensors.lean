@@ -19,13 +19,11 @@ noncomputable section
 namespace OAI.NumberTheory.Beal.WindowPrice.TapList
 open Cone OAI.NumberTheory.ExtendedRiemannHypothesis
 variable {«X» Y «Z»}
-section
 variable (f : Y → «X»)
 def pull : TapList «X» →+ TapList Y :=
   Multiset.mapAddMonoidHom ν t { t with f := t.f ∘ f }
 @[simp] theorem pull_ask (g : «X» → «Z») h :
     (ask g h).pull f = ask (g ∘ f) h := by simp [pull, ask]
-end
 def shift (a : ℝ) : TapList «X» →+ TapList «X» :=
   Multiset.mapAddMonoidHom ν t { t with h := t.h + a }
 @[simp] theorem shift_ask a (f : «X» → Y) h :
@@ -62,7 +60,7 @@ For reading on the subsector `J` of `I`, use the partition containing
 -/
 
 namespace OAI.NumberTheory.Beal.Cut
-open scoped Classical
+open  Classical
 open Cone
 def cell (a b : ℝ) : Finset Sector :=
   if h : a < b then {.«mk» a b h} else ∅
@@ -104,12 +102,10 @@ end OAI.NumberTheory.Beal.Cut
 
 namespace OAI.NumberTheory.Beal.WindowPrice.Mux
 open Cone Sensor NumberField
-open scoped Classical
+  Classical
 variable {K} [Field K] {«X»} {A : Env «X»} {«J» D N}
   («P» : Mux K A «J» D N)
-
-section
-variable (i : D)
+variable (i )
 /-- The sector for each sensor. -/
 def sector := P.win i |>.cut.I
 
@@ -119,7 +115,6 @@ abbrev Piece := ↥(P.win i).cut.parts
 /-- One signal and one noise per piece (signal shared across pieces), in
 each slot (including terminal). -/
 abbrev Term := Fin u N × Option F P.Piece i
-end
 
 /-- Noise variables, across all sensors. -/
 abbrev Noise  := Σ i , Fin u N × P.Piece i
@@ -168,9 +163,7 @@ section Rig
 variable [Fintype «J»] [Fintype D]
 def rigEnv b : Env <| P.Assign b :=
   (Env.pi k A).prod <| Env.pi ν «u» Env.atom «u».2.2.val _
-
-section
-variable (h «T» : ℝ) (live : Bool)
+variable (h «T» ) (live : Bool)
 /-- Taps for shifted sheets and noise symbols, plus base at zero. -/
 def rigTap b : TapList <| P.Assign b :=
   TapList.ask id 0 +
@@ -191,7 +184,6 @@ def rig b : PowerPrice.Rig «F» F P.Assign b P.Term := ⟨P.rigEnv b,
         rintro i ⟨j, _|a⟩ x
         exact he _
         exact he _ |>.mul <| Seed.value_integral ..⟩
-end
 
 theorem rig_typed h «T» live b : P.rig e h «T» live b |>.Typed P.sector := by
   rintro i ⟨j, _|a⟩ x y hxy
@@ -243,13 +235,10 @@ theorem tends_log_card [Finite «X»] [Nonempty «X»] [Finite «J»] [Finite D]
   simp only [Nat.card_fun (α := P.Noise), Nat.cast_pow, Real.log_pow, add_div, mul_div_assoc]
   simpa using tendsto_const_nhds  |>.div_atTop tendsto_id |>.add
     <| Seed.tends_log_card.const_mul _
-
-section
 variable {h «T» }
 theorem height_pos (hh : OVal h) (hT : OVal «T») : OVal height h «T» := mul_pos hh <| pow_pos hT 2
 theorem floorScore_pos (hh : OVal h) (hT : OVal «T») i : OVal P.floorScore h «T» i :=
   mul_pos G height_pos hh hT V P.base i pos
-end
 theorem tendsto_coeffScore {h } (hh : OVal h) i j :
     Tendsto (P.coeffScore h · i j) atTop atTop :=
   tendsto_id.const_mul_atTop hh |>.const_mul_atTop

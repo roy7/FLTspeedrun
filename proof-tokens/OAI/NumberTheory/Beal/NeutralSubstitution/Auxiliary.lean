@@ -7,13 +7,12 @@ import OAI.NumberTheory.Beal.Spectral.Basic
 noncomputable section
 namespace OAI.NumberTheory.Beal.NeutralSubstitution
 open Real NumberField OAI.NumberTheory.Transcendence.Arith Filter
-open scoped Classical
+  Classical
 variable {K : Type} [Field K] [NumberField K]
 section
 /-! ### Local conditions on rows -/
 
 open OAI.NumberTheory.Transcendence.Arith.Gauge Spectral
-section mean
 /-- A function supported at finite places in `S`. -/
 def finitePart («S» : Finset <| FinPlace K) (f : FinPlace K → ℝ) : Place K → ℝ
   | .inf _ => 0
@@ -60,7 +59,6 @@ lemma denominators_eventually I {«Q» : FinPlace K → Prop} (h : tail v cofini
   intro D hD v hv
   by_contra hq
   exact hB D hD _ hv |>.not_gt <| ha ⟨v, hq, rfl⟩ |>.trans_lt <| lt_add_one _
-end mean
 
 section
 variable («F» : Flag) (D : Band)
@@ -85,7 +83,7 @@ lemma flagBox_mono {«F» D D' v } {x : Row K} : X flagBox «F» D Contains v x 
   split <;> gcongr
 
 section
-variable {«F» } {D } {v } {x : Row K} (hx : X flagBox «F» D Contains v x)
+variable {«F» D } {v } {x : Row K} (hx : X flagBox «F» D Contains v x)
 include hx
 lemma flagBox_bound i : v.abv F x i ≤ exp M D.lo cap F.w 2 := by
   obtain ⟨c, hc, rfl⟩ := hx
@@ -152,7 +150,7 @@ lemma eventually_loose_box :
   simpa [«B», hj] using hc 1
   simp [«B», hj]
 
-variable («S» : Finset F FinPlace K) (D : Band)
+variable («S» : Finset F FinPlace K) (D )
 /-- The local requirements on an auxiliary row at a finite place. -/
 structure «Local» v x  where
   flag : v ∈ «S» → X flagBox F s.flag v D Contains v x
@@ -230,7 +228,7 @@ end
 
 section
 open OAI.NumberTheory.Transcendence.Arith.Gauge Spectral
-open scoped Topology
+  Topology
 /-- The projective row height is the weighted sum of local log sup norms. -/
 def rowHeight (x : Row K)  := mean ν v log <| v.abvMax x
 lemma rowMean {x : Row K} (hx : x ≠ 0) :
@@ -240,8 +238,8 @@ lemma rowMean {x : Row K} (hx : x ≠ 0) :
   filter_upwards [Place.eventually_abvMax F Set.finite_range _ hx] with v hv
   exact congrArg log hv |>.trans log_one
 
-variable {s : Input K} {φ : FinPlace K → Gal(K/ℚ)} {«S» : Finset F FinPlace K}
-  {d : ℝ} {D : Band} {x : Row K}
+variable {s φ } {«S» : Finset F FinPlace K}
+  {d } {D x }
 
 section
 variable (hx : Admits s φ «S» d D x)
@@ -477,9 +475,9 @@ end
 
 /-! ### Choosing auxiliary bands -/
 
-open Spectral
-open scoped Topology
-variable (s : Input K) (φ : FinPlace K → Gal(K/ℚ)) («S» : Finset F FinPlace K)
+open 
+  Topology
+variable (s φ ) («S» : Finset F FinPlace K)
 /-- Auxiliary bands and rows for discount `d`, covering a period. -/
 structure Aux d p m where
   D : Fin m → Band

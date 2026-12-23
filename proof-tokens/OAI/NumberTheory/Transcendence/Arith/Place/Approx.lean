@@ -8,10 +8,8 @@ import OAI.NumberTheory.Transcendence.Arith.Place.Padic
   absolute norm.
 -/
 
-noncomputable section
-
 open NumberField Function Filter IsDedekindDomain
-open scoped Classical nonZeroDivisors
+  nonZeroDivisors
 namespace OAI.NumberTheory.Transcendence.Arith
 variable {K} [Field K] [NumberField K]
 namespace FinPlace

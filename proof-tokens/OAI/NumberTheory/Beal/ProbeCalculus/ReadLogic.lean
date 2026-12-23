@@ -3,11 +3,11 @@ import OAI.NumberTheory.Beal.ProbeCalculus.SaturationSupplies
 noncomputable section
 namespace OAI.NumberTheory.Beal.ProbeCalculus
 open OAI.NumberTheory.Beal.Cone Filter
-variable {ι} {«u» : Ultrafilter ι} {L : Series «u»} {«W» : World L}
+variable {ι «u» } {L : Series «u»} {«W» : World L}
   {«X» Y «Z» : ι → Type}
   {A : Q i Env F «X» i} {«B» : Q i Env F Y i} {«C» : Q i Env F «Z» i}
-  {I : Sector} {b}
-  {D : ι → Type} [Q i Finite F D i] [Q i Nonempty F D i]
+  {I : Sector} 
+  {D } [Q i Finite F D i] [Q i Nonempty F D i]
   {H : ι → Type} [Q i Finite F H i] [Q i Nonempty F H i]
   {Γ : Ctx L D} {Δ : Ctx L H}
 section
@@ -37,11 +37,9 @@ def World.Sees («W» : World L) («R» : Read L A) (x : W.Val «X»)  := «R».
 
 namespace Read
 def «mk» (A : Q i Env <| «X» i) (p : ProbeRequest L «X») : Read L A := receipt _ p rfl
-section
-variable («R» : Read L A)
+variable («R» )
 def rep := «R».2.choose
 @[simp] theorem mk_rep : «mk» A R.rep = «R» := Subtype.ext «R».2.choose_spec
-end
 @[elab_as_elim, cases_eliminator] theorem ind {«M» : Read .. → Prop}
     («R» : Read L A) («mk» : Q p «M» <| «mk» A p) : «M» «R» := by
   rw [← mk_rep «R»]
@@ -114,7 +112,7 @@ end
 /-! ### Evaluation in a context -/
 
 section
-variable (Γ : Ctx L D) (p : ProbeRequest ..) (x : Q i D i → «X» i)
+variable (Γ ) (p : ProbeRequest ..) (x : Q i D i → «X» i)
 /-- Request a ticket. -/
 abbrev Ctx.request :=
   Γ.att p.P μ i z p.f i <| x i z
@@ -227,7 +225,7 @@ end Ctx
 namespace Read
 def cost («R» : Read L A)  := Ctx.base L A |>.eval «R» k id
 section
-variable («R» «S» : Read L A) (d : Asymptotic «u»)
+variable («R» «S» d )
 def UB :=
   ∀ ⦃D ⦄ [Q i Finite <| D i] [Q i Nonempty <| D i]
     ⦃Γ : Ctx L D⦄ ⦃x ⦄,

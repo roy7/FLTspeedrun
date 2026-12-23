@@ -1,10 +1,10 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.JetBounds.Aligned
-noncomputable section
+
 namespace OAI.NumberTheory.Beal
-open ProbeCalculus Cone Filter NumberField ProbeCalculus.BProbe
+open ProbeCalculus   NumberField ProbeCalculus.BProbe
 variable {ι} {«u» : Ultrafilter ι} {L : Series «u»}
-variable {p K} [Field K]
+  {p K} [Field K]
   {α β : Type*} {«S» : Finset α} {I}
 namespace ProbeCalculus.BProbe
 variable {«X» : ι → Type} [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
@@ -48,7 +48,7 @@ end Strip
 
 namespace Frame
 variable [NumberField K] {«P» : Prism p K} («T» : Frame L «P» b)
-variable {m j}
+  {m j}
 
 theorem additive_split (g : α → Strip b) (A : α → BProbe ..) (hle : Local i «S» A i ≤ T.F I F g i)
     (hd : («S» : Set α).Pairwise μ i «k» Disjoint F g i <| g «k») :

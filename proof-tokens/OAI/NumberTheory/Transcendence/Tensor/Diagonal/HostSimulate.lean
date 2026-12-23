@@ -37,9 +37,7 @@ open Classical in
 def sign (a : Site s)  :=
   if Check a.1 a.2 then weight (a.2 none).1 else 0
 abbrev States s := s.pid → State s
-
-section
-variable (x : s.Input) (i : s.Pin)
+variable (x ) (i : s.Pin)
 def Passed (z : States s)  := Q p Check W header x i p <| star z p
 def certify : Plans s → States s :=
   μ v p (v p, queueNet s |>.trace (ordinary ∘ v) p, Cargo.cert W cargo x i v p)
@@ -63,12 +61,11 @@ theorem transport {α β : Type} [Finite α] [Finite β] {f : α → ℤ} {g : �
   let := Fintype.ofFinite α
   let := Fintype.ofFinite β
   grind [finsum_eq_sum_of_fintype, Fintype.sum_of_injective]
-end
 
 /-! ## Complexity of the local check  -/
 
 section
-variable (s) («w» : ℕ)
+variable (s «w» )
 
 theorem fast_state : stateCodec s |>.Fast «w» <| s.B <| peak-gap/40 :=
   by
@@ -262,7 +259,6 @@ It remains to show the score universal. Fix a small, simple soup to simulate.
 -/
 
 open Recut
-variable {s : Scale}
 /-- The soup satisfies the simulation budgets. -/
 structure Sim (A : Soup s) where
   small : A.SmallB
@@ -279,9 +275,7 @@ theorem public_len : S.publicCodec.len ≤ span s :=
   diag_bound s
 def box (c : A.Public) : Box s :=
   (A.publicThreshold c, S.publicCodec.patch F S.publicCodec.intoFin S.public_len c)
-
-section
-variable {σ : Type} {D : Signals σ} {q : σ → A.Public → ℤ}
+variable {σ D } {q : σ → A.Public → ℤ}
   (r : S.publicCodec.Emissions F arityGate s D F noteSlots s q w Fin noteSlots s)
 
 def notes : σ → Notes s := μ a j (S.box <| r.dst j a, mk _ r.small j a |>.trans
@@ -306,7 +300,6 @@ theorem easy_notes : notesCodec s |>.Easy F arityGate s D (s.B <| 10^615) <| S.n
   diag_bound s
   apply r.amount_easy j |>.mono
   diag_bound s
-end
 
 def fromHeader (h : s.Header) : A.Public → ℤ :=
   let i : ℤ := h.2.2.1.val
@@ -429,7 +422,7 @@ theorem queue_plans a : queue G J.plans i a = J.ord ∘ a := by
 
 /-! ## Checking the count  -/
 
-variable (a : Tape A)
+variable (a )
 theorem prod_plans {«M»: Type} [CommMonoid «M»] (f: Payload s → «M») : f F blank s = 1 → ∏ p,∏ «k»,f
     (J.plans i a p «k»).body =
       (contents a |>.map <| f ∘ S.row).prod *

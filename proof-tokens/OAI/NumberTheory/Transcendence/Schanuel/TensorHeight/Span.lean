@@ -5,18 +5,15 @@ import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Basic
 /-!
 # Local expansions and bounds on the span of tensors
 -/
-
-noncomputable section
 namespace OAI.NumberTheory.Transcendence.Schanuel.TensorHeight
-open Tensor TensorPrice Arith NumberField
-open scoped Classical
-set_option maxHeartbeats 50000
+open Tensor TensorPrice  NumberField
+  Classical
 variable {K «S» «X» Y} [Field K] [NumberField K] [Places K] [Fintype «X»] [Fintype Y]
 /-- Payout eligibility (on a tensor and an integer weight). -/
 abbrev WeightTest K «S» [Field K] := Obj K «S» → ℤ → Prop
 
 section
-variable (L : Layout «S» «X») (v : «X» → K) (a b : ℝ) («W» : WeightTest K «S»)
+variable (L ) (v : «X» → K) (a b : ℝ) («W» : WeightTest K «S»)
 /-- Local decompositions with mass at most `a` and at most `2^b` terms. -/
 def LocalExpansion :=
   IntegralEntries v ∧ E «u» tax «u» ≤ a ∧
@@ -42,7 +39,7 @@ def HasSpanBound (r : Obj K «S») (a b : ℝ) («W» : WeightTest K «S»)  :=
   ∀ ⦃«X»⦄ [Fintype «X»] L (v : «X» → K),
     X Raw.of L v obj = r → SpanBound L v a b «W»
 
-variable {L : Layout «S» «X»} {«M»} {v : «X» → K} {z : Y → K}
+variable {L : Layout «S» «X»} {«M» v } {z : Y → K}
   {a b a' b' : ℝ} {«W» W' W'' : WeightTest K «S»}
 namespace LocalExpansion
 theorem mono : LocalExpansion L v a b «W» → a ≤ a' → b ≤ b' → (R r j «W» r j → W' r j) →
@@ -154,8 +151,6 @@ theorem mul : HasSpanBound x a b «W» → HasSpanBound y a' b' W' → (∀ r j 
   simpa [bits_prod, add_add_add_comm] using g _ |>.prod F g' _ hw
   exact hLocal.liquid
 end HasSpanBound
-
-section LocalFinite
 open Filter
 variable {I} {«V» : I → WeightTest K «S»} {l}
 /-- Payout eligibility is only needed for finitely many payouts. -/
@@ -178,9 +173,6 @@ theorem HasSpanBound.finite_mono {x } : HasSpanBound x a b «W» → (R r j r �
   obtain ⟨«J», tJ, hi, c, y, e, g⟩ := h r.lay r.val rfl
   filter_upwards [eventually_all.mpr ν j g j |>.finite_mono ew] with i gi
   exact SpanBound.liquid   ⟨«J», tJ, hi, c, y, e, gi⟩
-end LocalFinite
-
-section DiskExit
 variable {c A}
 lemma count_union {I «Z»: Type} [Fintype I] [DecidableEq «Z»] («R»: I →
     Finset «Z»): Fintype.card I ≤

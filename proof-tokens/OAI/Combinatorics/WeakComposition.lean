@@ -1,8 +1,8 @@
 -- Revised for ShortFLT9, adapted from OpenAI.
 import FLT.Terms
-noncomputable section
+
 open Finset Real
-open scoped BigOperators
+  BigOperators
 namespace OAI.Combinatorics
 /-- Weak compositions of `d` into `n` parts. -/
 abbrev WeakComposition n d := {f : Fin n → ℕ // S i f i = d}
@@ -20,13 +20,10 @@ def more : Fin n → WeakComposition n d → WeakComposition n u d := by
   intro j «k»
   use «k».1 + Pi.single j 1
   simp only [Pi.add_apply, sum_add_distrib, «k».2, Fintype.sum_pi_single']
-
-section
 variable («k» : WeakComposition n d)
 lemma sum_val : S j T F k.val j ℝ = d := by exact_mod_cast k.property
 lemma sum_val_add_one : S j u T F k.val j ℝ = d + n := by
   simp [sum_add_distrib, sum_val]
-end
 
 lemma sum_more («F» : WeakComposition .. → ℝ) :
     ∑ «k» : WeakComposition n d, S j u F k.val j * «F» G more j «k»

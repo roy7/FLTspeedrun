@@ -3,14 +3,11 @@ import OAI.NumberTheory.Beal.ProbeCalculus.Decoupling
 noncomputable section
 namespace OAI.NumberTheory.Beal.ProbeCalculus
 open OAI.NumberTheory.Beal.Cone Filter
-open scoped Classical
-variable {ι : Type} {«u» : Ultrafilter ι} {L : Series «u»}
-variable {«X» Y : ι → Type}
-variable {A}
-variable {«C» : ι → Type} [Q i Finite F «C» i] [Q i Nonempty F «C» i]
-variable {I}
+  Classical
+variable {ι } {«u» : Ultrafilter ι} {L : Series «u»}
+  {«X» «C» : ι → Type} [Q i Finite F «C» i] [Q i Nonempty F «C» i]
 namespace Saturation
-variable {ι : Type} {Tag : Type 1}
+variable  {Tag : Type 1}
 inductive Address (Args : Tag → ι → Type)
   | root
   | fresh (r : ℕ) tag n (f : Q i (Fin n → ℕ) → Args tag i)
@@ -113,7 +110,7 @@ structure Edge (c : Chart L) where
   fresh : addr ∉ c.proj.supp
   request : addr.request = some mk tag μ i ω x i <| c.proj.map i ω
 
-variable {c d e : Chart L}
+variable {c   : Chart L}
 theorem Edge.addr_injective : Function.Injective <| Edge.addr (c := c) := by
   rintro ⟨t,x,_,a,_,hx⟩ ⟨t',x',_,a',_,hx'⟩ h
   obtain rfl : a = a' := h

@@ -4,7 +4,6 @@ noncomputable section
 namespace OAI.NumberTheory.Beal.Jets
 namespace Fontaine
 open DualNumber TrivSqZeroExt
-section
 variable {K : Type} [Field K] [CharZero K] {«S» : Type} [CommRing «S»]
 open KaehlerDifferential TensorProduct
 -- Smoothness of K splits the conormal map, so the differential of the kernel
@@ -52,7 +51,6 @@ lemma dual_surj [IsDomain «S»] (f: «S» →+* K) «u»: Function.Surjective f
   rename_i x y
   rw [← mul_neg, mul_comm <| f y, ← neg_mul]
   rfl
-end
 
 variable {p} («F» : Fontaine p)
 lemma exists_dual :

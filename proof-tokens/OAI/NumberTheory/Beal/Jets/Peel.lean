@@ -1,12 +1,11 @@
 import OAI.NumberTheory.Primes
 -- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Spectral
-noncomputable section
+
 namespace OAI.NumberTheory.Beal
 section
 open Real
-variable {p : ℕ} {a b}
-  {K} [NormedField K] {x y : K}
+variable {p : ℕ} {a b K} [NormedField K] {x y : K}
 theorem VBound.zero : VBound p T 0 K a := by
   rw [VBound, norm_zero]
   positivity
@@ -39,8 +38,6 @@ theorem VBound.add_min : VBound p B x y <| min a b :=
 theorem VBound.sub_min : VBound p C x y <| min a b :=
   w V hx.mono Res min_le_left sub hy.mono Res min_le_right
 end
-
-section
 variable (hx : VExact p x a)
 include hx in
 theorem VExact.bound_iff : VBound p x b ↔ b ≤ a := by
@@ -110,7 +107,6 @@ include hx in
 theorem VExact.log_eq : -log ‖x‖ / log p = a := by
   rw [hx, Real.log_rpow (prime_pos _)]
   field_simp [prime_log_pos _ |>.ne']
-end
 
 theorem VExact.exists : x ≠ 0 → E a VExact p x a := by
   intro hx
@@ -124,14 +120,11 @@ theorem VExact.of_pow {n : ℕ} : VExact p (x^n) a → n ≠ 0 → VExact p x ca
     apply hx.ne
     rw [h, zero_pow hn]
   rwa [hx.unique <| hb.pow n, mul_div_cancel_left₀ _ <| by exact_mod_cast hn]
-
-section
 variable {x : PadicAlgCl p}
 theorem VBound.coe (h : VBound p x a) :
     VBound p (x : ℂ_[p]) a := by simpa [VBound]
 theorem VExact.coe (h : VExact p x a) :
     VExact p (x : ℂ_[p]) a := by simpa [VExact]
-end
 theorem VExact.natCast {n : ℕ} (hn : n ≠ 0) : VExact p T n F PadicAlgCl p <| padicValNat p n := by
   rw [VExact, ← map_natCast <| algebraMap ℚ_[p] _, norm_algebraMap',
     Padic.norm_eq_zpow_neg_valuation <| by exact_mod_cast hn,
@@ -151,7 +144,7 @@ theorem VExact.prime {q } (hq : Nat.Prime q) :
 end
 
 section
-variable {p : ℕ} [Fact p.Prime] {x y : PadicAlgCl p} {a b d e}
+variable {p } [Fact p.Prime] {x y : PadicAlgCl p} {a b d e}
 /-! ## Fixed jet, linear proxy for the derivative -/
 
 theorem VBound.congr {K } [Norm K] {x y : K} {p }
@@ -162,8 +155,6 @@ namespace Jet
 structure Proxy (j : Jet p) (x : PadicAlgCl p) dx a  where
   val : VBound p x a
   err : VBound p C F j.D x dx a
-
-section
 variable (j : Jet p)
 theorem D_zero : j.D 0 = 0 := by simpa using j.add 0 0
 theorem D_one : VBound p F j.D 1 0 := by
@@ -175,7 +166,6 @@ theorem proxy (hx : VBound p x a) : j.Proxy x F j.D x a :=
   by
   use hx
   simp; exact VBound.zero
-end
 
 namespace Proxy
 variable {j : Jet p} {dx dy}
@@ -367,7 +357,7 @@ theorem JExact.intCast {n : ℤ} (hn : n ≠ 0) :
   | negSucc n => simpa [padicValInt] using (natCast  (n:= u n) <| by omega).neg
 end
 
-variable {p : ℕ} [Fact p.Prime] {x y : PadicAlgCl p} {h m «w»}
+variable {p } [Fact p.Prime] {x y : PadicAlgCl p} {h m «w»}
 theorem VExact.two : VExact p T 2 F PadicAlgCl p <| if p = 2 then 1 else 0 := by
   simpa   using VExact.prime  Nat.prime_two
 

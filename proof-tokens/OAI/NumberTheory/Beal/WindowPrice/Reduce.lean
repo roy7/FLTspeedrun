@@ -3,12 +3,11 @@ import OAI.NumberTheory.Beal.WindowPrice.Recession
 noncomputable section
 namespace OAI.NumberTheory.Beal.WindowPrice
 section
-open Filter Cone ProbeCalculus Asymptotic
+open  Cone ProbeCalculus Asymptotic
 variable {ι} {«u» : Ultrafilter ι} {L : Series «u»}
   {«X»} [Finite «X»] [Nonempty «X»] {A : Env «X»} {«G»} [AddCommGroup «G»] [Finite «G»]
   {I «J» J' «T»}
-
-variable («R» : Read L k A) {f } (hf : A.Typed I f)
+  («R» : Read L k A) {f } (hf : A.Typed I f)
 include hf
 lemma fresh
     (h: «T» ≤ I) {«P» «Q»: Probe L I _}: «P» ≤ «Q» → P.res «T» = .tap 0 → Q.defect «P»
@@ -98,12 +97,11 @@ surcharge, and approximate exact taps by residue ones via the shadow
 results.
 -/
 
-open Cone Filter ProbeCalculus OAI.NumberTheory.Transcendence.Arith Topology
-open scoped Classical
+open Cone Filter ProbeCalculus  
+  Classical
 variable {K} [Field K] [NumberField K] {«X»} {A : Env «X»}
 def Tap.Literal (a : Tap K A)  := a.m ≠ 0 ∧ a.cut.J = a.cut.I
 def Test.Literal (t : Test K A)  := R a h (.tap a, h) ∈ t → a.Literal
-section Grow
 variable {J' «T» : Sector} (a : Tap K A) (s : J'.Bisect a.cut.J «T») (hi)
 /-- Add a new noise atom to the value. -/
 def grow : Tap K <| A.prod <| Env.atom «T» <| ModO K a.m :=
@@ -114,11 +112,8 @@ def grow : Tap K <| A.prod <| Env.atom «T» <| ModO K a.m :=
       rw [a.typed e.1, e.2 <| s.right_le.trans hi],
     a.m⟩
 
-end Grow
-
 section Pull
 variable {Y} {«E» : Env Y} (t : Test K A)
-section
 variable {f} (hf : E.Local A f)
 omit [NumberField K] in
 lemma all_pull p :
@@ -129,7 +124,6 @@ omit [NumberField K] in
 lemma discount_pull d :
     (t.pull hf).discount d = (t.discount d).pull hf := by
   induction t using Test.induct2 <;> simp_all
-end
 
 variable [Finite «X»] [Finite Y] [Nonempty Y]
 
@@ -145,7 +139,7 @@ end Pull
 
 section Steps
 variable [Profiles] [Finite «X»] [Nonempty «X»] («F» : Frame K)
-variable (t) (a : Tap K A)
+  (t) (a : Tap K A)
 lemma ok_grow h [NeZero a.m]
     {J' «T» } (s : J'.Bisect a.cut.J «T») (hi : J' ≤ a.cut.I)
     (ih : F.OK <| t.pull Env.local_fst + Test.tap W grow a s hi h) : F.OK <| t + Test.tap a h := by

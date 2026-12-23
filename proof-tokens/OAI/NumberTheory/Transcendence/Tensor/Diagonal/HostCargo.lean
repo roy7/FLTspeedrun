@@ -63,13 +63,10 @@ def threshold : Addr s → Bool
   | .inr _ => false
 
 def limit (d : Addr s) : ℤ := threshold d |>.toNat
-
-section
 variable (l : Letter s)
 def charge (d : Addr s)  := postAt l.addr l.amt.val d
 
 theorem charge_eq_zero {d} (h : d ≠ l.addr) : charge l d = 0 := ite_eq_right h
-end
 
 /-- Our global condition on a collection of letter blocks. -/
 def Fits (x : s.pid → Block F ch s F Letter s)  := Q d S p S i charge G x p i d ≤ limit d
@@ -208,8 +205,6 @@ def Check (p : s.pid) (x : CargoBlock s) (v : Dir s → Cert s)  :=
   V sortNet s Check p x (v · |>.1) ∧
   V shiftNet s Check p y (ν d (v d).2.2) ∧
   Q i Step W slot s _ (p, i) F y i <| shiftNet s |>.last (v none).2.2 i
-
-section
 variable (x : s.pid → CargoBlock s)
 def sorted := sortNet s |>.output <| flatten s _ x
 def totals := flatten .. |>.symm <| running <| sorted x
@@ -252,7 +247,6 @@ theorem check_iff v : (Q p Check p F x p <| star v p) ↔ v = cert x ∧ Fits x 
   use funext ν p Prod.ext G congrFun ht p <| Prod.ext G congrFun ez p <| congrFun hu p
   rintro ⟨rfl, hf⟩ p
   use sortNet s |>.trace_check .., shiftNet s |>.trace_check .., pass_iff .. |>.mpr ⟨rfl, hf⟩ p
-end
 end Cargo
 
 /-! ## Complexity -/

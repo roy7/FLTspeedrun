@@ -10,10 +10,10 @@ two sums for the Euler relation. All the checks are radius-one.
 
 noncomputable section
 namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
-open Map Map.Euler Function
+open  Map.Euler Function
 namespace PanelChecker
-open scoped Classical
-variable {«M» b : ℕ} {«V» : Type}
+open  Classical
+variable {«M» b «V» }
 def mark (t : Option <| Fin b) («p» : Port) := if «p» = 0 then t else none
 def key : Fin «M» → w Option Fin b → Port → Fin M 8 «M» := by
   intro n t «p»
@@ -34,8 +34,7 @@ def runs («G» : Map «V») (t : «V» → Option F Fin b) (name : «V» → Fi
     omega
 
 section Criterion
-variable («G» : Map «V») (t : «V» → Option F Fin b) (name : «V» → Fin «M») (hi : Injective name)
-local notation "K" => runs «G» t name hi
+variable («G» : Map «V»)  (name ) 
 def CountEq (r : Runs _ M 8 «M» b) :=
   Nat.card {d // r.root d = d} + Nat.card «V» =
     Nat.card {d // r.mark d ≠ none ∨ r.key d < r.key F G.flip d} + 1
@@ -47,7 +46,6 @@ def count («P» : Port → Prop) := Nat.card <| Subtype «P»
 abbrev Tags «M» b := Port → Runs.Label M 8 «M» b
 abbrev Data «M» b := Option F Fin b × Fin «M» × Tags «M» b
 def code (d : Dart <| Data «M» b) := key d.1.2.1 d.1.1 d.2
-section
 variable (e : Env <| Data «M» b)
 def nextLabel «p» := (e.nbr «p»).1.2.2 <| u (e.nbr «p»).2
 def Generate :=
@@ -55,7 +53,6 @@ def Generate :=
 def left := count (ν «p» (e.self.2.2 «p»).1 = code (e.self,«p»)) + 1
 def right :=
   count ν «p» mark e.self.1 «p» ≠ none ∨ code (e.self,«p») < code F e.nbr «p»
-end
 def Verify [NeZero b] (e : Env <| Data «M» b) :=
   (e.self.1 ≠ none → code F e.nbr 0 = code (e.self,0)) ∧
   R «p» i mark e.self.1 «p» = some i → (nextLabel e «p»).2.2 = some u i
@@ -144,8 +141,6 @@ structure Fill (e : ΣK Local)  where
 def Accept (e : ΣK Local) :=
   Verify W project N «S» e ∧
   S.total e.self.2.2.2.1 = S.total e.self.2.2.2.2 + 1
-
-section Proof
 variable [Fintype «V»] («G» : Map «V») (t : «V» → Option F Fin b) (hr : ∃! v, t v = some 0)
 def loc (c : «V» → alphabet N «S» b) (v : «V»)  := G.env (ν x (t x,c x)) v
 
@@ -190,7 +185,6 @@ theorem fill_sound c (hc : Q v Fill N «S» <| L c v) :
   simp  [S.sound «G» _ hu _ (ν v (c v).2.2.1) (hc · |>.lhs),S.sound «G» _ hu _ (ν v (c
     v).2.2.2) (hc · |>.rhs),comp_apply,forall_and,forall_const]
   rfl
-end Proof
 
 def cert : PanelCert «M» b where
   alphabet := alphabet ..

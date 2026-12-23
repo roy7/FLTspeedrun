@@ -14,7 +14,6 @@ into the bracket estimate and analytic estimates on profiles as
 noncomputable section
 namespace OAI.NumberTheory.Beal.WindowPrice.Mux
 open Cone Sensor OAI.NumberTheory.Transcendence.Arith MeasureTheory Profile Asymptotic
-open scoped Classical
 variable {K} [Field K] [NumberField K] {«X»} {A : Env «X»}
   {«J» D N}
 

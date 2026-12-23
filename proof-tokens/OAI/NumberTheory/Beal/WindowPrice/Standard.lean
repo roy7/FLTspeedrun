@@ -21,7 +21,7 @@ structure TestPrice K [Field K] where
   cost {«X» } [Finite «X»] [Nonempty «X»] {A : Env «X»} : Test K A → ℝ
 
 namespace TestPrice
-variable {K} [Field K] {b b' : TestPrice K}
+variable {K} [Field K] {b b' }
 /-- Affine expressions in prices. -/
 inductive Aff : (TestPrice K → ℝ) → Prop
   | const c : Aff k c
@@ -77,16 +77,14 @@ end TestPrice
 end OAI.NumberTheory.Beal.WindowPrice
 
 namespace OAI.NumberTheory.Beal
-open NumberField OAI.NumberTheory.Transcendence.Arith Cone ProbeCalculus Profile
-variable {K : Type} [Field K] [NumberField K] {v : FinPlace K} {κ : ℝ} (L : ScaledModel v κ)
+open  OAI.NumberTheory.Transcendence.Arith Cone ProbeCalculus Profile
+variable {K } [Field K] [NumberField K] {v : FinPlace K} {κ } (L : ScaledModel v κ)
 namespace WindowPrice
 variable {«X»} {A : Env «X»}
-section
 variable («w» : Win K A)
 /-- Top correction before division by frequency. -/
 def Win.slope (v : FinPlace K) (κ : ℝ)  := κ * - Real.log F v.abv w.d
 @[simp] theorem Win.slope_zero : w.slope v 0 = 0 := by simp [slope]
-end
 @[simp] theorem Win.slope_one {«w» : Win K A} : w.d = 1 → w.slope v κ = 0 := by
   intro h
   simp [slope, h]
@@ -130,8 +128,8 @@ def ScaledModel.testPrice : WindowPrice.TestPrice K where
 
 namespace WindowPrice
 open Filter
-variable {«X» : Type} [Finite «X»] [Nonempty «X»] {A : Env «X»}
-variable {L} {«W» : World L.series} {x : W.Val (k «X»)}
+variable {«X» } [Finite «X»] [Nonempty «X»] {A : Env «X»}
+  {L} {«W» : World L.series} {x }
 theorem Tap.sees_read {t : Tap K A} {h } :
     W.Sees G t.read L h x ↔ W.Assigns (k A) x ∧
       W.HasTapMod t.cut h t.m μ j ω t.x <| x j ω := World.sees_tapMod t.typed
@@ -249,12 +247,9 @@ theorem interp_read {t H } : t ∈ Set.Icc 0 1 → H ≤ C 1 t*h + t*h' → Read
 end Win
 
 variable (L)
-
-section
 variable (t : Tap K A)
 theorem Tap.read_bot {h } : h ≤ 0 → t.read L h = ⊥ := Read.tapMod_nonpos t.typed
 @[simp] theorem Tap.read_zero : t.read L 0 = ⊥ := t.read_bot L le_rfl
-end
 
 variable {Y} [Finite Y] [Nonempty Y] {«E» : Env Y} {f} (hf : E.Local A f)
 

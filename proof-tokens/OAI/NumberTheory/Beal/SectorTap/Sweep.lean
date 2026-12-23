@@ -36,7 +36,7 @@ def SweepEntropy K [Field K] [NumberField K] (d : ℝ)  :=
       (Asymptotic.const «u» <| c.J.mass * S a C F h a t * (S σ len σ a + d^2)
         + Fintype.card A * M M M d H «R» F exp (-d/4))
 
-open scoped BigOperators Matrix
+open  BigOperators Matrix
 section
 /-
 Compare Mathlib.NumberTheory.NumberField.House.
@@ -71,8 +71,6 @@ theorem sweep_basis : tail d atTop ∃ b : Basis (K →+* ℂ) ℤ _,
   exact ModO.norm_le b x σ V exp_pos _ le h |>.trans
     <| mul_le_mul_of_nonneg_right hd' V exp_pos _ le
 end
-
-section
 /-- Pair the two integers k and −(k+1) at each distance from the central cut. -/
 def bin : ℤ → ℕ := Int.rec id id
 def charge (s : ℝ) (n : ℤ)  := s + log 2 + u F bin n * exp (-s)
@@ -124,7 +122,6 @@ theorem tap_floor_bound {ι «u» } L
   grw [hm]
   rw [mul_left_comm, ← mul_pow, ← exp_add, add_neg_cancel, exp_zero]
   linarith
-end
 
 namespace Residual
 variable {«X» A : Type}
@@ -150,8 +147,7 @@ end Moment
 variable {K} [Field K] [NumberField K] [Fintype A]
   {«B» : Matrix A A F 𝓞 K} {h «w» len}
   (r : Residual «B» h «w» len)
-section
-variable (a : A) (σ : K →+* ℂ) (y : A → 𝓞 K)
+variable (a σ ) (y )
 /-- Residual value. -/
 def value := S b r.lo σ a b * σ F («B» *ᵥ y) b
 theorem value_eq_sum a σ y :
@@ -162,7 +158,6 @@ theorem value_eq_sum a σ y :
 
 /-- Integer sent at each embedding. -/
 def code := ⌊(r.value a σ y).re + (r.value a σ y).im⌋
-end
 theorem lattice {x : 𝓞 K} (hx : ∀ σ : K →+* ℂ, |(σ x).re + V σ x im| < 1) : x = 0 := by
   by_contra hn
   obtain ⟨σ,hσ⟩ := exists_conjugate_one_le_norm hn
@@ -256,13 +251,11 @@ theorem literal_bound L {«E» «J» t q } (ht : Q a t ≤ h a) (hq : Z q) {y : 
   refine Finset.sup_le μ a _ Finset.sup_le μ σ _ Read.le_iff.mpr μ «W» x J
   simpa only [«R», World.sees_tap] using fun mk hx hy => mk hx hy.map _
 end Residual
-
-section
 variable {K} [Field K] [NumberField K] {A} [Fintype A]
   {«B»} {h : A → ℝ}
-  {ι} {«u» : Ultrafilter ι} [Fact (¬ CountableInterFilter u.toFilter)] {L}
-variable {«X» Y} [Finite «X»] [Nonempty «X»] [Finite Y] [Nonempty Y]
-variable {c t H δ «E» «F»}
+  {ι} {«u» : Ultrafilter ι} [Fact (¬ CountableInterFilter u.toFilter)] {L «X» Y} [Finite «X»]
+      [Nonempty «X»] [Finite Y] [Nonempty Y]
+  {c t H δ «E» «F»}
 theorem transfer {f : A → «X» → 𝓞 K} {proj } {y : Y → A → 𝓞 K}
     {e : Read L k «F»} {p } : t ≤ H → (Q a h a ≤ H) → (Q a E.Typed c.I <| f a) →
         F.Typed c.J y → Extension «E» proj e δ → (∀ («W» : World L) z, W.Sees e z →
@@ -297,7 +290,6 @@ theorem transfer {f : A → «X» → 𝓞 K} {proj } {y : Y → A → 𝓞 K}
       <| hs «W» z he a |>.mono
     ht).congr <| .of_forall k funext k by simp).at_exact <| he.assigns.typed <|
       .of_forall k hy.post (· a)
-end
 
 theorem fee_small {d «R» H n m}: 50 ≤ d → 8 * m ≤ d → d ≤ «R» → Z H → Z n → Z m → 2
     * «fee» M n m H 2 M 3 «R» d ≤ n * M M M d H «R» F exp (-d/4) :=

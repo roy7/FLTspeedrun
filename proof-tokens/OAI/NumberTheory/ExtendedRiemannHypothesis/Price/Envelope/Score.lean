@@ -25,8 +25,6 @@ lemma entry_le_logSup «T» (x : «X») : logBot w v «T» x ≤ logSup v «T» 
 omit [Finite «X»] in
 lemma logSup_le {«T» : «X» → K} {a } (h : Q x logBot w v «T» x ≤ a) : logSup v «T» ≤ a :=
   ciSup_le' h
-
-section
 variable («T» : «X» → K)
 lemma logSup_eq_bot : logSup v «T» = ⊥ ↔ «T» = 0 := by
   constructor
@@ -54,7 +52,6 @@ lemma logSup_tmul (U : Y → K) : logSup v G tmul «T» U = logSup v «T» + log
   intro x
   rw [add_comm, ← logBot_mul, ← map_mul]
   exact entry_le_logSup v G tmul «T» U (x, y)
-end
 
 lemma logSup_smul c («T» : «X» → K) : logSup v (c • «T») = logBot F v c + logSup v «T» := by
   apply le_antisymm
@@ -116,7 +113,6 @@ plus error at most exp(n*(p(T)-H(T)+2δ)).
 section
 open OAI.NumberTheory.Transcendence.Tensor Flat Filter
 variable {K} [Field K] (H : ColdPrice K) {v : AbsoluteValue K ℝ}
-section
 variable (p : FlexPrice Plane v)
 /-- Below the raw cost associated to H, on every tensor. -/
 def BelowCost :=
@@ -126,7 +122,6 @@ def BelowCost :=
 /-- Below cost and satisfying the sharp sum inequality at every nonempty finite site set. -/
 def Admissible :=
   BelowCost H p ∧ Q s s.Nonempty → p.Fold s F width s
-end
 
 /-- Space of admissible flexible prices. -/
 abbrev Points v := {p : FlexPrice Plane v // Admissible H p}
@@ -142,8 +137,7 @@ instance : CompactSpace <| Points H v := by
   exact isClosed_le Res FlexPrice.continuous_val
     <| V continuous_soft G H.width_nonneg s hs comp <| continuous_pi k FlexPrice.continuous_val ..
 
-variable {p : FlexPrice Plane v} {s : Finset Plane} {«w»}
-  {«X»} [Finite «X»]
+variable {p : FlexPrice Plane v} {s : Finset Plane} {«w» «X»} [Finite «X»]
 
 /-- Being below cost implies domination by H on locally integral tensors. -/
 lemma upper {H } (hp : BelowCost H p)
@@ -262,7 +256,7 @@ Some code for the rescaled absolute value adapted from
 `OAI.NumberTheory.Transcendence.Arith.Place.Defs`.
 -/
 
-open OAI.NumberTheory.Transcendence Tensor Arith Filter Topology
+open OAI.NumberTheory.Transcendence Tensor Arith Filter 
 /-- Parameters setting the stage for the product formula inequality at a number field:
 a cold price with the height property, a finite set of finite places,
 and a positive thermal parameter. -/
@@ -276,7 +270,6 @@ structure Setting K [Field K] [NumberField K] where
 variable {K} [Field K] [NumberField K]
 namespace Setting
 variable («C» : Setting K)
-section
 variable (v : C.s)
 lemma ultra_aux : IsNonarchimedean (v.val.abv · ^ C.t) := by
   intro x y
@@ -299,7 +292,6 @@ lemma av_bound {x } {b : ℝ} (h : logBot G C.av v x ≤ ↑b) :
   rw [← Real.rpow_le_rpow_iff F v.val.abv.nonneg _ (by positivity) C.pos,
     ← Real.exp_mul, div_mul_cancel₀ _ C.pos.ne', ← C.av_apply]
   rwa [← logBot_le_logBot (by simp) <| by positivity, logBot_exp]
-end
 
 /-- Our compact point space. -/
 abbrev Space := (v : C.s) → Points C.H <| C.av v
@@ -319,8 +311,6 @@ def balance p :=
 /-- The balance plus arch contribution (the product formula quantity). -/
 def score p := C.balance L «T» p + C.t * Price.arch «T»
 end
-
-section
 variable (L : Layout Plane «X»)
 @[fun_prop]
 lemma continuous_balance «T» : Continuous <| C.balance L «T» := by
@@ -330,7 +320,6 @@ lemma continuous_balance «T» : Continuous <| C.balance L «T» := by
 @[fun_prop]
 lemma continuous_score «T» : Continuous <| C.score L «T» :=
   C.continuous_balance .. |>.add continuous_const
-end
 
 /-- Scores for nonzero integral test tensors, an additive monoid. -/
 def scores : AddSubmonoid <| C.Space → ℝ where

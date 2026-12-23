@@ -26,14 +26,11 @@ Roadmap (`OAI/NumberTheory/Beal/PrimeEstimate`):
 
 noncomputable section
 open Real Filter MeasureTheory Set
-open scoped Topology
 namespace OAI.NumberTheory.Beal.PrimeEstimate
 abbrev «P» := Nat.Primes
-section
 variable (p : «P»)
 def lp := log p.val
 def wt p := lp p / p.val
-end
 lemma lp_pos p : OVal lp p := by
   apply log_pos
   exact_mod_cast p.property.one_lt

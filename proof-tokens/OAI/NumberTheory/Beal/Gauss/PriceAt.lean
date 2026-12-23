@@ -5,7 +5,6 @@ noncomputable section
 namespace OAI.NumberTheory.Beal
 open OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.Transcendence.Tensor
 variable {K : Type} [Field K]
-section
 variable (v : AbsoluteValue K ℝ) (hv : IsNonarchimedean v) {a : ℝ} (ha : OVal a)
 include hv ha in
 theorem ultraPow : IsNonarchimedean (v · ^ a) := μ x y Real.rpow_max F v.nonneg _
@@ -23,7 +22,6 @@ def powAbs  : AbsoluteValue K ℝ where
 
 theorem powAbs_apply x : powAbs v hv ha x = v x ^ a := rfl
 theorem powAbs_ultra : IsNonarchimedean <| powAbs v hv ha := ultraPow v hv ha
-end
 
 theorem soft_scale {I } [Fintype I] «w» (f : I → WithBot ℝ) {a } (ha : OVal a) :
     scaleBot a G soft «w» f = soft M a «w» (scaleBot a <| f ·) := by
