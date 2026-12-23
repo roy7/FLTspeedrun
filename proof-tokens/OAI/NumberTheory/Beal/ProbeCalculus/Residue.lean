@@ -1,5 +1,5 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.SectorTap.Basic
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 
 namespace OAI.NumberTheory.Beal.ProbeCalculus
@@ -24,7 +24,7 @@ theorem Probe.ScalarStable.focus {«P» : p «J»} : P.ScalarStable → «J» �
 namespace World
 variable {«P» : Probe «L» I (k ModO K N)} {x y}
 @[simp] theorem hasResidue_zero : W.HasResidue «P» 0 := by
-  change W.Has «P» μ _ _ modO N 0
+  change W.Has «P» k k modO N 0
   exact has_const ..
 
 theorem HasResidue.sub : W.HasResidue «P» x → W.HasResidue «P» y → W.HasResidue «P» C x y := Has.sub

@@ -1,5 +1,5 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import FLT.Terms
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 /-!
 # Scalar approximation modulo even integers
@@ -121,7 +121,7 @@ theorem abs_mul_le_two {x y : ℝ} {a b c : ℤ} : |x| ≤ eK a → |y| ≤ eK b
   norm_num
 
 theorem abs_two_zpow_le (a : ℤ) : |(2:ℝ) ^ a| ≤ eK a :=
-  V abs_of_nonneg G zpow_nonneg (by norm_num) _ le
+ by simp
 
 /-- Keep an expansion term if the input exponent wasn't too deep, not too many
 factors are low, and the final exponent is nonpositive. -/
@@ -197,7 +197,7 @@ theorem factor_bounds («B» «C» L «w»: ℕ) (hB: OVal «B») (hL: 8*«B»*B
     <| (neg_nonpos.mpr <| by positivity).trans <| by positivity
 
 /-- Combined numerical clipping lemma. -/
-theorem clip_prod [DecidableEq I] {«J» : I → Type} [Q i Fintype <| «J» i] «B» «C» L «w» N d
+theorem clip_prod [DecidableEq I] {«J» : I → Type} [Each Fintype «J»] «B» «C» L «w» N d
     (e v : (i : I) → «J» i → ℤ) (x : I → ℝ) : OVal «B» → OVal «w» → 8*«B»*B «C» 2 ≤ L → d ≤ 0 →
         Fintype.card I ≤ N → (Q i Fintype.card F «J» i ≤ eK M «C» «w») → (Q i |x i|
             ≤ eK M «C» «w») →
@@ -207,7 +207,7 @@ theorem clip_prod [DecidableEq I] {«J» : I → Type} [Q i Fintype <| «J» i] 
         eK (d + S i e i F j i) * ∏ i, v i F j i) := by
   have auxLemma' n : err n = eK (- T n ℤ)
   rw [err, zpow_neg, zpow_natCast]
-  have auxLemma [DecidableEq I] {«J» : I → Type} [Q i Fintype <| «J» i]
+  have auxLemma [DecidableEq I]  [Each Fintype «J»]
     (f : (i : I) → «J» i → ℝ) (low : (i : I) → «J» i → Prop) [Q i DecidablePred <| low i]
     (omitSet : Finset I → Prop) [DecidablePred omitSet] a «fee»
     (hlo : Q i |∑ j with low i j, f i j| ≤ eK C a «fee»)
@@ -230,7 +230,7 @@ theorem clip_prod [DecidableEq I] {«J» : I → Type} [Q i Fintype <| «J» i] 
       ∏ i, ∑ j with low i j ↔ i ∈ «S», f i j =
         ∑ j with L j = «S», ∏ i, f ..), ← prod_two_zpow]
   apply le_trans (map_prod absHom (∑ j with low .. ↔ · ∈ «S», f ..) _).le
-  apply prod_le_prod₀ μ _ _ abs_nonneg _
+  apply prod_le_prod₀ k k abs_nonneg _
   intro i _
   by_cases hi : i ∈ «S»
   simpa [hi, absHom] using hlo i
@@ -249,7 +249,7 @@ theorem clip_prod [DecidableEq I] {«J» : I → Type} [Q i Fintype <| «J» i] 
   have ce (j : Q i «J» i) :
       eK (d + S i e i F j i) * ∏ i, v i F j i = eK d * ∏ i, f i F j i
   simp  [f, prod_mul_distrib, prod_two_zpow, Int.cast_prod,
-    zpow_add₀ (by norm_num : T 2 ℝ ≠ 0), mul_assoc]
+    zpow_add₀ , mul_assoc]
   apply Near.of_abs
   simp_rw [ce, ← mul_sum, he, Fintype.prod_sum, ← mul_sub]
   rw [← sum_filter_add_sum_filter_not univ good, add_sub_cancel_left, auxLemma']

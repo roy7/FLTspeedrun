@@ -1,3 +1,4 @@
+import OAI.NumberTheory.Beal.Profile.Raster
 -- Revised for ShortFLT9, adapted from OpenAI.
 /-
 Compare Mathlib.MeasureTheory.Integral.Bochner.Basic.
@@ -7,7 +8,6 @@ Copyright (c) 2019 Zhouhang Zhou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Zhouhang Zhou, Yury Kudryashov, Sébastien Gouëzel, Rémy Degenne
 -/
-import OAI.NumberTheory.Beal.Profile.Raster
 noncomputable section
 namespace OAI.NumberTheory.Beal.LocalModel.G
 open Cone Profile ProbeCalculus MeasureTheory Filter Set
@@ -20,7 +20,7 @@ lemma radial_line : OVal s → Radial a W line a b s := .hinge _ _
 lemma radial_bend_pos : Radial a f → OVal «k» → Radial h W bend h «k» f := by
   intro hf hk
   obtain ⟨«M», hM⟩ := hf.bdd
-  apply Radial.hinge h «M» hk |>.of_le _ (μ _ _ le_max_left ..) μ r hr by
+  apply Radial.hinge h «M» hk |>.of_le _ (k k le_max_left ..) μ r hr by
     grind
   exact measurable_const.max <| hf.measurable.sub <| measurable_const.div measurable_id'
 
@@ -111,10 +111,6 @@ lemma cost_bend_le (hh : a ≤ h) (hk : Z «k») :
     hg
   grind [bend]
 
-lemma cost_mono_measure {«ν» } (h : «ν» ≤ «μ») :
-    cost «ν» f g ≤ cost «μ» f g :=
-  integral_mono_measure h (Eventually.of_forall <| by simp) <| cost_int «μ» hf hg
-
 lemma cost_sup_add_inf :
     cost «μ» (f ⊔ g) (k a) + cost «μ» (f ⊓ g) (k a) =
       cost «μ» f (k a) + cost «μ» g k a := by
@@ -143,7 +139,7 @@ instance : Spectrum <| L.μShape I «S» b where
   «tail» l hl := by
     let := Fintype.ofFinite S.D
     rw [μShape, Measure.sum_apply _ measurableSet_Ici, tsum_fintype]
-    exact ENNReal.sum_lt_top.mpr μ _ _ L.bose.μ_Ici_lt_top _ _ hl
+    exact ENNReal.sum_lt_top.mpr k k L.bose.μ_Ici_lt_top _ _ hl
 
 lemma μ_mono : «J» ≤ I → L.μ «J» b ≤ L.μ I b := by
   intro h
@@ -196,7 +192,7 @@ lemma cap_q : OVal s → (K a b s).«cap» F up a =
     intro r _
     rw [line, bend, ← max_sub_sub_right, sub_self, sub_right_comm, max_comm] : cost .. =
       ∫ r, max _ 0 ∂L.μShape ..), μShape, Measure.sum_fintype,
-    integral_finsetSum_measure μ _ _ L.bose.integrable_hinge _ _ _ hs,
+    integral_finsetSum_measure k k L.bose.integrable_hinge _ _ _ hs,
     map_sum, L.bose.cap_query «S» hs.le]
   apply Finset.sum_congr rfl
   intro d _
@@ -217,9 +213,9 @@ end
 section
 variable {α «u»} {s : Series «u»}
   {«X» Y «Z» : α → Type}
-  [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
-  [Q i Finite F Y i] [Q i AddCommGroup F Y i]
-  [Q i Finite F «Z» i] [Q i AddCommGroup F «Z» i]
+  [Each Finite «X»] [Each AddCommGroup «X»]
+  [Each Finite Y] [Each AddCommGroup Y]
+  [Each Finite «Z»] [Each AddCommGroup «Z»]
 
 lemma pull_id («P» : Probe s I «X») a :
     P.pull a (ν i AddMonoidHom.id _) = «P» ⊔ Probe.tap a := by

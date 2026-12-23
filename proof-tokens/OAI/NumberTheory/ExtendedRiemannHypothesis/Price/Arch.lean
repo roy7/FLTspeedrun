@@ -1,7 +1,7 @@
--- Revised for ShortFLT9, adapted from OpenAI.
+import OAI.NumberTheory.Transcendence.Arith.Place.Defs
 import OAI.NumberTheory.Transcendence.Tensor.Flat.Geometry
 import OAI.NumberTheory.Transcendence.Tensor.Layout.Restrictions
-import OAI.NumberTheory.Transcendence.Arith.Place.Defs
+-- Revised for ShortFLT9, adapted from OpenAI.
 noncomputable section
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 section
@@ -24,7 +24,7 @@ def soft {I } [Fintype I] «w»  (c : I → WithBot ℝ)  :=
 
 /-- Disjoint support at **each** of the sites `s`. -/
 def IsBlock {«S» «X» K : Type} [Zero K] {I : Type*} (s : Finset «S»)
-    (L : Layout «S» «X») («T» : I → «X» → K)  :=
+    (L : Layout ..) («T» : I → «X» → K)  :=
   Local a s ∀ i j x y, L.rel a x y → «T» i x ≠ 0 → «T» j y ≠ 0 → i = j
 
 /-- Price without a direct sum law. Local operations are monotone
@@ -129,9 +129,9 @@ lemma val_le_of_pull : M.Local L f → (Q y U y = «T» F f y) → P.val «M» U
   simp
   simpa
 
-lemma val_pull_le {L «M» } «T» {f : Y → «X»} (hf : M.Local L f) :
+lemma val_pull_le  «T» {f : Y → «X»} (hf : M.Local L f) :
     P.val «M» («T» ∘ f) ≤ P.val L «T» := P.val_le_of_pull hf k rfl
-lemma val_equiv {L «M» «T» U } (e : «X» ≃ Y)
+lemma val_equiv  (e : «X» ≃ Y)
     (he : L.Local «M» e) (h : Q x «T» x = U F e x) : P.val L «T» = P.val «M» U :=
   le_antisymm G P.val_le_of_pull he h
     <| P.val_le_of_pull he.symm ν y by rw [h, e.apply_symm_apply]
@@ -215,14 +215,9 @@ lemma val_delta [DecidableEq «X»] L (x : «X») :
   refine P.val_pure G Layout.pure_eq L.local_id G L.local_const L x x J |>.trans J
   intro y; by_cases h : y = x <;> simp [h]
   simp [logBot]
-
-/-- Price at total collapse. -/
-lemma val_atom a «T» x: (Q y v F «T» y ≤ v F «T» x) → P.val G Layout.atom a «X» «T»
-    = logBot w v «T» x :=
-  P.val_pure X Layout.at_atom a «T» pure x
 end
 
-lemma val_tpi {I } [Fintype I] {A : I → Type} [Q i Finite <| A i]
+lemma val_tpi {I } [Fintype I] {A : I → Type} [Each Finite A]
     (L : Q i Layout «S» <| A i) «T» : P.val F Layout.pi L F tpi «T» = S i P.val F L i F «T» i := by
   rcases isEmpty_or_nonempty I with h | ⟨⟨i⟩⟩
   simpa [show tpi «T» = k 1 from funext _] using P.val_one _
@@ -260,7 +255,7 @@ lemma real_tmul [Finite «X»] [Finite Y] (L : Layout «S» «X») («M» : Layo
   rw [← WithBot.coe_eq_coe, ← P.val_eq_real _ <| tmul_ne_zero hT hU,
     WithBot.coe_add, ← P.val_eq_real _ hT, ← P.val_eq_real _ hU, P.val_tmul]
 
-lemma real_tpi {I } [Fintype I] {A : I → Type} [Q i Finite <| A i]
+lemma real_tpi {I } [Fintype I] {A : I → Type} [Each Finite A]
     L {«T» : Q i A i → K} (hT : Q i «T» i ≠ 0) :
     P.real F Layout.pi L F tpi «T» = S i P.real F L i F «T» i := by
   apply WithBot.coe_eq_coe.mp
@@ -332,7 +327,7 @@ lemma archEu_pos {«T» : «X» → K} : «T» ≠ 0 → OVal archEu v «T» := 
   let := Fintype.ofFinite «X»
   obtain ⟨x, hx⟩ := Function.ne_iff.mp h
   rw [archEu, finsum_eq_sum_of_fintype, Real.sqrt_pos]
-  exact Finset.sum_pos' (μ _ _ sq_nonneg _)
+  exact Finset.sum_pos' (k k sq_nonneg _)
     receipt x F Finset.mem_univ _ pow_pos F InfinitePlace.pos_iff.mpr hx _
 
 lemma archEu_sum_le s («T» : I → «X» → K) :
@@ -354,12 +349,12 @@ lemma archEu_tmul [Finite Y] («T» : «X» → K) (U : Y → K) :
   simp_rw [← Finset.mul_sum]
   rw [← Finset.sum_mul, Real.sqrt_mul <| by positivity]
 
-lemma archEu_tpi [Fintype I] {A : I → Type} [Q i Finite <| A i] («T» : Q i A i → K) :
+lemma archEu_tpi [Fintype I] {A : I → Type} [Each Finite A] («T» : Q i A i → K) :
     archEu v F tpi «T» = ∏ i, archEu v F «T» i := by
   classical
   let := (Fintype.ofFinite <| A ·)
   simp only [archEu, finsum_eq_sum_of_fintype, tpi, map_prod]
-  rw [← Real.sqrt_prod _ μ _ _ by positivity, Fintype.prod_sum]
+  rw [← Real.sqrt_prod _ k k by positivity, Fintype.prod_sum]
   simp only [Finset.prod_pow]
 
 lemma archEu_tpow («T» : «X» → K) n :

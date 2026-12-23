@@ -1,5 +1,5 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Soup
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 /-!
 # Grouping multisets into jobs
@@ -91,7 +91,7 @@ For each profile passing the external `outer` test, sum over
 executions passing the `inner` test. `test` must certify this split
 of validity for each profile (with distinct keys) and execution.
 -/
-theorem tally [Finite Job] [Q j Finite <| State j] {«R» } [AddCommMonoid «R»]
+theorem tally [Finite Job] [Each Finite State] {«R» } [AddCommMonoid «R»]
     (f : Multiset Row → «R») (valid : Multiset Row → Prop) (outer : Finset Job → Prop)
     (inner : (p : Finset Job) → Choices .. → Prop)
     (localize : Q m valid m → Q «k» fiber tag m «k» ≠ 0 →
@@ -253,7 +253,7 @@ section
 variable {v «w»: I → Option α} (hv: Monotone v) (hw : Monotone «w») (he : contents v = contents «w»)
 include hv hw he
 theorem contents_inj_aux i : «w» i ≤ v i := by
-  have auxLemma {v «w» : I → Option α} (he : contents v = contents «w»)
+  have auxLemma  (he : contents v = contents «w»)
     {A } [AddCommGroup A] (f : Option α → A) : S i f F v i = S i f F «w» i
   let g x := f F some x - f none
   have h («u» : I → Option α) : S i f F «u» i - ∑ _ : I, f none = Jobs.total g F contents «u»

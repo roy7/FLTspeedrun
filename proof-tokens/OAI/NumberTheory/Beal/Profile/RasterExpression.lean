@@ -1,5 +1,5 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Profile.RasterBasic
+-- Revised for ShortFLT9, adapted from OpenAI.
 noncomputable section
 namespace OAI.NumberTheory.Beal.LocalModel.G
 open Cone Profile ProbeCalculus MeasureTheory Filter 
@@ -178,7 +178,7 @@ lemma lag {δ } : OVal δ → b ≤ a - δ → a ≤ h → P.defect w Probe.tap 
     exact Probe.defect_eq_zero.mpr (by
       obtain ⟨s, hs, hs'⟩ := (eventually_ge_atTop 0 |>.and <| hf.majorant hh hn).exists
       rwa [mul_zero, add_zero, q_eq_tap hs le_rfl] at hs' : «P» ≤ Probe.tap
-          F up h) ▸ Asymptotic.const_nonneg.mpr <| cost_nonneg K
+ ..) ▸ Asymptotic.const_nonneg.mpr <| cost_nonneg K
   | succ n ih =>
     have hh' : h ≤ h + δ := le_add_of_nonneg_right hd.le
     specialize ih F hh.trans hh' <| by rwa [← sub_sub, sub_le_iff_le_add]
@@ -197,7 +197,7 @@ lemma lag {δ } : OVal δ → b ≤ a - δ → a ≤ h → P.defect w Probe.tap 
     have h₄ := cost_int_of_le K hf.radial F .const _ <| hb'.trans <| sub_le_self _ hd.le
     unfold cost
     rw [← integral_sub h₁ h₂, ← integral_sub h₃ h₄]
-    exact integral_le K F h₁.sub h₂ F h₃.sub h₄ μ _ _ layer_pt hf.anti hu hs.le hd.le
+    exact integral_le K F h₁.sub h₂ F h₃.sub h₄ k k layer_pt hf.anti hu hs.le hd.le
 
 lemma cap_le : Span a f «P» → P.cap F up a ≤ L (cost K G clip a f k a) := by
   intro hf
@@ -214,8 +214,8 @@ lemma cap_le : Span a f «P» → P.cap F up a ≤ L (cost K G clip a f k a) := 
   simpa using X @tendsto_id ℝ F 𝓝 0 const_sub a
   have hb' := hl.eventually <| le_mem_nhds hb
   apply le_const_of_tendsto (tendsto_cost _ hf.radial
-    (hb'.mono μ δ hd mk measurable_const μ _ _ hd)
-    μ _ _ hl.const_sub _ |>.max tendsto_const_nhds) _
+    (hb'.mono μ δ hd mk measurable_const k k hd)
+    k k hl.const_sub _ |>.max tendsto_const_nhds) _
   exact hb'.and self_mem_nhdsWithin |>.mono μ _ hd hf.lag hd.2 hd.1 le_rfl
 
 include hf in
@@ -288,7 +288,7 @@ lemma pull: Span a f «P» → a ≤ h → Score «L» c «k» → Span h (ν «
   have hq' : Span h _ <| p h b _ := atom hk
   apply sub_le_sub_iff_left (p h ..).len |>.mp
   apply Probe.len_sub_le_defect _ _ |>.trans
-  have he : (p a b s).pull F up h localVal = p h b B s «k»
+  have he : (p a b s).pull .. = p h b ..
   rw [pull_sc_raise hh, pull_q hc hpos.le, q_floor hk.le hh]
   rw [← he]
   apply Probe.defect_pull_le _ _ _ _ |>.trans_eq
@@ -312,7 +312,7 @@ lemma congr : Rep a f «P» → (Q r OVal r → f r = g r) → Rep a g «P» := 
   use e, he, μ r hr he' r hr |>.trans <| h r hr
 
 lemma atom (hs : OVal s) : Rep a W line a b s <| p a b s :=
-  receipt _ F .atom hs μ _ _ congrFun (funext ν r by rw [clip, line, bend, div_eq_mul_inv]) _
+  receipt _ F .atom hs k k congrFun (funext ν r by rw [clip, line, bend, div_eq_mul_inv]) _
 lemma sup : Rep a f «P» → Rep a g «R» → Rep a (f ⊔ g) («P» ⊔ «R») := by
   rintro ⟨_, he, he'⟩ ⟨_, hj, hj'⟩
   exact receipt _ G .hi he hj by

@@ -1,5 +1,5 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.SectorTap.Basic
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 
 
@@ -9,8 +9,8 @@ variable {ι} {«u» : Ultrafilter ι} {L : Series «u»}
   {t}
 section
 variable {«X» Y : ι → Type}
-  [Q i Finite F «X» i] [Q i Nonempty F «X» i] {A : Q i Env F «X» i}
-  [Q i Finite F Y i] [Q i AddCommGroup F Y i]
+  [Each Finite «X»] [Each Nonempty «X»] {A : Each Env «X»}
+  [Each Finite Y] [Each AddCommGroup Y]
   {I «J»} {f : Q i «X» i → Y i}
   (hf : tail i «u» V A i Typed I F f i) (hle : «J» ≤ I)
 include hf hle

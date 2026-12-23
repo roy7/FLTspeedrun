@@ -1,5 +1,5 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import FLT.Terms
+-- Revised for ShortFLT9, adapted from OpenAI.
 noncomputable section
 namespace OAI.NumberTheory.Beal
 open Filter Real
@@ -42,7 +42,7 @@ theorem slot_integral : IsIntegral ℤ <| slot A x :=
   rw [slot_pow]
   exact isIntegral_one
 
-@[simp] theorem teich_zero : teich A T 0 F Fin G q p n = 0 := ite_eq_left rfl
+@[simp] theorem teich_zero : teich A T 0 F Fin G q p n = 0 := rfl
 theorem teich_pow : teich A x ^ q p n = teich A x := by
   unfold teich
   split
@@ -51,13 +51,6 @@ theorem teich_pow : teich A x ^ q p n = teich A x := by
 
 theorem teich_integral : IsIntegral ℤ <| teich A x := by
   grind [teich, isIntegral_zero, slot_integral]
-
-theorem teich_injective : Function.Injective <| teich A (p := p) (n := n) := by
-  intro x y h
-  have step hx hy  (e : slot A x = slot A y)  := by
-    have  := root_isPrimitiveRoot .. |>.pow_inj (by omega) (by omega) e
-    omega
-  grind [teich, slot_ne_zero]
 
 /-- Prime cutoff. -/
 def cutoff b   := ⌊√ √b⌋₊
@@ -87,12 +80,12 @@ theorem value_eq [Fintype <| Index b] : value A x = ∏ p, slot A F x p := by
   exact Subsingleton.elim ..
 
 theorem value_finOrder : IsOfFinOrder <| value A x :=
-  Finset.prod_induction _ IsOfFinOrder (μ _ _ IsOfFinOrder.mul)
-    (by simp) μ _ _ slot_finOrder ..
+  Finset.prod_induction _ IsOfFinOrder (k k IsOfFinOrder.mul)
+    (by simp) k k slot_finOrder ..
 
 theorem value_integral : IsIntegral ℤ <| value A x :=
-  Finset.prod_induction _ _ (μ _ _ IsIntegral.mul)
-    isIntegral_one μ _ _ slot_integral ..
+  Finset.prod_induction _ _ (k k IsIntegral.mul)
+    isIntegral_one k k slot_integral ..
 
 @[simp] theorem norm_embedding_value (σ : A →+* ℂ) (x : Seed b) : ‖σ <| value A x‖ = 1 :=
   V σ.toMonoidHom.isOfFinOrder Res value_finOrder norm_eq_one
@@ -118,7 +111,7 @@ theorem tends_log_card : Tendsto (ν b log w Nat.card Seed b / b) atTop <| 𝓝 
     have hd : 1 ≤ d
     unfold d; exact_mod_cast hd
     unfold Seed
-    rw [Nat.card_pi, Nat.cast_prod, log_prod μ _ _ Nat.cast_ne_zero.mpr Nat.card_pos.ne']
+    rw [Nat.card_pi, Nat.cast_prod, log_prod k k Nat.cast_ne_zero.mpr Nat.card_pos.ne']
     refine le_trans (b := S _ 2 * d * d) (Finset.sum_le_sum μ i _ J) J
     rw [Nat.card_fin, q, Nat.cast_pow, log_pow, Nat.cast_add, Nat.cast_one]
     apply mul_le_mul_of_nonneg _ (V log_le_self F Nat.cast_nonneg _ trans <| by
@@ -136,17 +129,3 @@ theorem tends_log_card : Tendsto (ν b log w Nat.card Seed b / b) atTop <| 𝓝 
 theorem tends_q p : Tendsto F q p atTop atTop :=
   tendsto_pow_atTop_atTop_of_one_lt p.property.one_lt |>.comp
     <| tendsto_atTop_mono   (k Nat.le_succ _) tendsto_id
-
-theorem tends_div_q p :
-    Tendsto (ν b b / q p F cutoff b) atTop <| 𝓝 0 := by
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds <|
-    tendsto_pow_const_div_const_pow_of_one_lt 4
-    (by exact_mod_cast p.property.one_lt: 1 < T p.val ℝ) |>.comp <| tendsto_atTop_mono
-        (k Nat.le_succ _) tends_cutoff
-  filter_upwards [eventually_ge_atTop _] with b hb
-  exact div_nonneg hb <| Nat.cast_nonneg _
-  filter_upwards [eventually_ge_atTop _] with b hb
-  simp  [ q]
-  apply div_le_div_of_nonneg_right <| sqrt_sqrt_pow hb |>.symm.le.trans
-    <| pow_le_pow_left₀ F sqrt_nonneg _ V Nat.lt_floor_add_one _ le _
-  positivity

@@ -1,6 +1,6 @@
--- Revised for ShortFLT9, adapted from OpenAI.
-import OAI.NumberTheory.Beal.Cone.AtSite
+import OAI.M55
 import OAI.NumberTheory.Beal.Cone.Environment
+-- Revised for ShortFLT9, adapted from OpenAI.
 noncomputable section
 namespace OAI.NumberTheory.Beal.Cone.Body
 open OAI.NumberTheory.ExtendedRiemannHypothesis
@@ -66,7 +66,7 @@ theorem Sep.encodes_comap (h : b.Sep) (r : Y → «X») : b.comap r |>.Encodes r
   use V.comap r
   constructor
   simpa using comap_mono hb r
-  exact μ _ _ hV _ _ 
+  exact k k hV _ _ 
 theorem Sep.comap (h : b.Sep) {r : Y → «X»} (hr : Function.Injective r) :
     b.comap r |>.Sep := h.encodes_comap r |>.mono names _ _ e hr e
 theorem Sep.map (h : b.Sep) p : b.map p |>.Sep := Encodes.map h p
@@ -75,7 +75,7 @@ theorem Sep.prod {c : Body L Y} (h : b.Sep) («k» : c.Sep) :
     b.comap Prod.fst + c.comap Prod.snd |>.Sep :=
   h.encodes_comap Prod.fst |>.add_right _ |>.pair <| k.encodes_comap Prod.snd |>.add_left _
 
-theorem sep_pi {I } [Fintype I] {Y : I → Type} [Q i Finite <| Y i]
+theorem sep_pi {I } [Fintype I] {Y : I → Type} [Each Finite Y]
     {b : Q i Body L _} (h : Q i b i |>.Sep) :
     (S i V b i comap fun x : Q i Y i => x i).Sep := by
   apply encodes_pi
@@ -246,15 +246,15 @@ theorem Body.gen_sum {L } [Fintype I] {b : I → Body L «X»} {t }
       simp
       apply zero_gen.reindex ⟨μ _ i isEmptyElim i, k (), Function.const _ rfl,
           k funext isEmptyElim⟩
-      exact names _ _ _ mk G Function.const _ isEmptyElim Function.const _ trivial
-      exact μ _ _ Fintype.prod_empty .. |>.symm
+      exact k k k mk G Function.const _ isEmptyElim Function.const _ trivial
+      exact k k Fintype.prod_empty .. |>.symm
     | inr hn =>
       let i := Classical.choice hn
       rw [Fintype.sum_eq_add_sum_subtype_ne ..]
       let localVal' := {j // j ≠ i}
       let t' := t i |>.tmul <| Fam.tpi fun j : localVal' => t j
       let localVal := Fam.tpi t
-      have hs : localVal.Sim L.int t' ∧ t'.Sim L.int localVal
+      have hs : localVal.Sim L.int t' ∧ t'.Sim ..
       apply Fam.sim_equiv <| Equiv.piSplitAt ..
       intro a p q
       use ν h ⟨h i, (h ·)⟩
@@ -363,7 +363,7 @@ theorem Rows.view_backs L («R» : Rows «X») r :
       S i ∑ a ∈ V R.tag i rear, tap L (r • a) (R.equiv · i) := by
   rw [backs, ← map_view, view_join, sum_map]
   apply Finset.sum_congr rfl
-  intro i _
+  intro 
   rw [← Body.taps, Body.taps_eq_sum]
   simp
 

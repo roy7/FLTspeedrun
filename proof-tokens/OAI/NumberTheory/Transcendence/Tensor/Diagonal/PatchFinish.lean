@@ -1,5 +1,5 @@
+import OAI.M281
 -- Revised for ShortFLT9, adapted from OpenAI.
-import OAI.NumberTheory.Transcendence.Tensor.Diagonal.PatchStraighten
 
 /-!
 # Initial polygon
@@ -182,7 +182,7 @@ lemma simultaneous [Nonempty «G»] (L: «G»→«X»→ℝ)
     exact le_trans (mul_nonneg F Nat.cast_nonneg _ <| ih f hf μ y hy hz _
         <| mem_insert_of_mem hy) <| step s ih x hx f hf hz
   have growth s x (hx )  := by
-    simpa [m,phase] using step s F good s x hx 0 (by simp) <| by simp
+    simpa [m,phase] using step s F good s x hx 0  <| by simp
   have tp  := lt_of_le_of_lt (by positivity) ht
   have pos s : OVal S c p s c
   induction s using Finset.induction_on with
@@ -191,7 +191,7 @@ lemma simultaneous [Nonempty «G»] (L: «G»→«X»→ℝ)
   by_contra! bad
   have h c : p univ c ≤ 4 * «Q»^2 * S x p F univ.erase x c
   obtain ⟨x,hx⟩ := bad c
-  have pw x : Z p F univ.erase x c := prod_nonneg μ _ _ sq_nonneg _
+  have pw x : Z p F univ.erase x c := prod_nonneg k k sq_nonneg _
   apply le_trans _ <| mul_le_mul_of_nonneg_left
     G single_le_sum (μ y _ pw y) F mem_univ x <| by positivity
   exact (mul_prod_erase _ _ <| mem_univ _).symm.trans_le <| mul_le_mul_of_nonneg_right (by
@@ -389,7 +389,16 @@ theorem edge_expansion (hs: OVal s) (hsK: s ≤ 4*K) (τ: Bdy «w» s → ℤ) (
       (Q i V t i Bounds K «M» L H «w» ∧ V t i supported «w») ∧
       Q x eK e * τ x = S i V t i term x := by
   intro he
-  obtain ⟨t,tw,te,eq⟩ := thin_wide τ hs |>.expand e _ b
+  obtain ⟨t,tw,te,eq⟩ := (by
+    refine thin_noncrossing (chord := k k False) (by simp [Noncrossing]) hs
+      le_rfl (by simp) k k k J
+    apply spanned_of_small_family id card_bdy.le
+    intro x
+    use (if · = x then 1 else 0)
+    constructor
+    intro y
+    by_cases h : y=x <;> simp [h]
+    simp : Thin τ M M 2 «w»  s <| List.ofFn id) |>.expand e _ b
   refine ⟨t,ν i J,eq⟩
   have lo : Z L*«w»
   exact_mod_cast Nat.zero_le _
@@ -423,7 +432,6 @@ theorem CrossingImpliesPatch.assemblyStep : CrossingImpliesPatch := by
   have hsK := leg_bound hK hinj
   obtain ⟨«P»,hp,pe⟩ : ∃ «P» : Polygon M 4 K «w» s, P.Small K ∧
     Q x P.eval x = G.partition r leg F encode x
-  classical
   let := Fintype.ofFinite «V»
   let := Fintype.ofFinite <| Q v r v |>.state
   let pos v := Fintype.equivFin «V» v |>.val
@@ -435,11 +443,11 @@ theorem CrossingImpliesPatch.assemblyStep : CrossingImpliesPatch := by
     Fin.val_injective.comp V Fintype.equivFin «V» injective |>.prodMap Function.injective_id
   let Ω := Space.family pos (r · |>.state)
   let Y := Joint «w» s Ω
-  have local_state v : «Local» _ fun z : Y.el => z.2 v := names _ _ _ rfl
+  have local_state v : «Local» _ fun z : Y.el => z.2 v := k k k rfl
   let msg (d : Dart «V») a : Msg «w» :=
     (mk _ hr d.1 |>.fst a d.2, mk _ hr d.1 |>.snd a d.2)
   have hm d := local_state d.1 |>.post <| msg d
-  have ht i : «Local» i.val fun z : Y.el => z.1 i := names _ _ _ rfl
+  have ht i : «Local» i.val fun z : Y.el => z.1 i := k k k rfl
   obtain ⟨W₀,ok₀,cost₀⟩ := Web.zero ..
   obtain ⟨W₁,ok₁,cost₁⟩ := W₀.links (Finset.univ.filter ν d d ∉ Set.range leg)
     _ place F place_inj.comp G.involutive.injective place_inj
@@ -480,11 +488,10 @@ theorem CrossingImpliesPatch.assemblyStep : CrossingImpliesPatch := by
   have hu j : V «u» j Bounds K «M» L H «w» ∧ V «u» j supported «w»
   rcases j with ⟨i,d⟩|i|i
   have narrow := tw i d |>.mono <| show 3*M 100 «w»+2*«w» ≤ 1000*«w» by omega
-
   change (t ..).Bounds .. ∧ (t ..).supported «w»
   use ⟨J,J,(narrow.mono <| show 1000*«w» ≤ 1000*u K*«w» by
     apply Nat.mul_le_mul_right
-    omega).1,μ _ _ narrow.1⟩, narrow.2
+    omega).1,k k narrow.1⟩, narrow.2
   rw [te,neg_mul]; omega
   grind
   exact ba i

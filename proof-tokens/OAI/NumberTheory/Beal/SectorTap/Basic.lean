@@ -1,8 +1,8 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Cut
-import OAI.SetTheory.CountableIncompleteness
-import OAI.NumberTheory.Beal.Residue
 import OAI.NumberTheory.Beal.ProbeCalculus.ReadingLaws
+import OAI.NumberTheory.Beal.Residue
+import OAI.SetTheory.CountableIncompleteness
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 noncomputable section
 
@@ -18,7 +18,7 @@ structure World.HasTapMod («W» : World L) (c : Cut) d (m : ℕ)
     x  where
   typed : W.Typed c.I x
   floor : W.At 0 x
-  send {«G» : ι → Type} [Q i Finite <| «G» i] [Q i AddCommGroup <| «G» i]
+  send {«G» : ι → Type} [Each Finite «G»] [Each AddCommGroup «G»]
     (φ : Q i 𝓞 K →+ «G» i) : (R i z φ i (m • z) = 0) → W.Has (Probe.mask (I := c.I) c.J 0
         <| up d) μ i «w» φ i <| x i «w»
 
@@ -60,8 +60,7 @@ theorem tapMod_ne_zero c d m [NeZero m] (x : «X» → 𝓞 K) :
 
 theorem tapMod_exact c d (x : «X» → 𝓞 K) :
     (tapMod c d 0 x : Read L k A) =
-      (Probe.mask (I := c.I) c.J 0 <| up d).read μ i y modO G SectorTap.seq «u» i <| x y := by
-  rw [tapMod, dite_eq_left rfl]
+      (Probe.mask (I := c.I) c.J 0 <| up d).read μ i y modO G SectorTap.seq «u» i <| x y := rfl
 end Read
 end OAI.NumberTheory.Beal.ProbeCalculus
 
@@ -98,7 +97,7 @@ theorem HasTapMod.dvd (hx : W.HasTapMod c d m x) (h : n ∣ m) : W.HasTapMod c d
     intro i z
     rw [mul_smul, hφ]
 
-theorem HasTapMod.send_exact {«G» : ι → Type} [Q i Finite <| «G» i] [Q i AddCommGroup <| «G» i]
+theorem HasTapMod.send_exact {«G» : ι → Type} [Each Finite «G»] [Each AddCommGroup «G»]
     (hx : W.HasTapMod c d 0 x) (φ : Q i 𝓞 K →+ «G» i) :
     W.Has (Probe.mask (I := c.I) c.J 0 <| up d) μ i «w» φ i <| x i «w» := by
   apply hx.send φ
@@ -143,9 +142,9 @@ theorem hasTapMod_pointwise_sum {κ } {x : κ → W.Val k 𝓞 K} {s }
         simp [hk] : W.HasTapMod c d m <| fee j  s x j)
 
 /-- Masked homomorphism readings are ordered by kernels. -/
-theorem has_mask_of_ker_le {«X» «G» H : ι → Type} [Q i AddGroup <| «X» i]
-    [Q i Finite <| «G» i] [Q i AddCommGroup <| «G» i]
-    [Q i Finite <| H i] [Q i AddCommGroup <| H i]
+theorem has_mask_of_ker_le {«X» «G» H : ι → Type} [Each AddGroup «X»]
+    [Each Finite «G»] [Each AddCommGroup «G»]
+    [Each Finite H] [Each AddCommGroup H]
     {I «J» } (hle : «J» ≤ I) {a b } {x : W.Val «X»}
     (p : Q i «X» i →+ «G» i) (q : Q i «X» i →+ H i) (h : R i z p i z = 0 → q i z = 0)
     (hp : W.Has (Probe.mask (I := I) «J» a b) μ i «w» p i <| x i «w») :
@@ -164,8 +163,8 @@ residue distinguishes that image. -/
 theorem HasTapMod.of_mul [NumberField K] {a : 𝓞 K}
     (hx : W.HasTapMod c d 0 μ i «w» a * x i «w») (ha : a ≠ 0) :
     W.HasTapMod c d 0 x where
-  typed := hx.typed.of_factors <| .of_forall names _ _ _ mul_left_cancel₀ ha
-  floor := hx.floor.of_factors <| .of_forall names _ _ _ mul_left_cancel₀ ha
+  typed := hx.typed.of_factors <| .of_forall k k k mul_left_cancel₀ ha
+  floor := hx.floor.of_factors <| .of_forall k k k mul_left_cancel₀ ha
   send {«G»} _ _ φ _ := by
     let p i := Ideal.span {a * Nat.card F «G» i}
     have (i ) : Finite <| 𝓞 K ⧸ p i
@@ -214,7 +213,7 @@ theorem hasTapMod_of_nonpos : W.Typed c.I x → W.At 0 x → d ≤ 0 → W.HasTa
   intro ht hf hd
   apply hasTapMod_of_at ht hf hf
   simp [hd]
-theorem at_of_mask {«G» } [Q i Finite <| «G» i] [Q i AddCommGroup <| «G» i]
+theorem at_of_mask {«G» } [Each Finite «G»] [Each AddCommGroup «G»]
     {x : W.Val «G»} {I «J» a b } : «J» ≤ I → W.Typed «J» x → W.Has (Probe.mask (I := I) «J» a b) x →
         W.At b x :=
   by
@@ -224,7 +223,7 @@ theorem at_of_mask {«G» } [Q i Finite <| «G» i] [Q i AddCommGroup <| «G» i
   exact has_tap.mp hr |>.2
 
 /-- Changing the exterior tap of a focus when the new tap is known. -/
-theorem Has.change_focus {«G» } [Q i Finite <| «G» i] [Q i AddCommGroup <| «G» i]
+theorem Has.change_focus {«G» } [Each Finite «G»] [Each AddCommGroup «G»]
     {x I «J» a b } {«P» : Probe L «J» «G»} : W.Has G P.focus I a x → «J» ≤ I → W.At b x → W.Has
         G P.focus I b x :=
   by

@@ -1,6 +1,6 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Angle
 import OAI.NumberTheory.Beal.ProbeCalculus.Tuples
+-- Revised for ShortFLT9, adapted from OpenAI.
 noncomputable section
 namespace OAI.NumberTheory.Beal.Segre
 section
@@ -27,7 +27,7 @@ lemma typed {g n «R» Y } (f : (Bool × Fin n → «R») → Y) :
 variable {ι } {«u» : Ultrafilter ι}
 /-- Read probe on each output coordinate. -/
 def outputs {L : Series «u»} g n {«R» }
-    [Q i CommRing <| «R» i] [Q i Finite <| «R» i]
+    [Each CommRing «R»] [Each Finite «R»]
     («P» : Probe L g.all «R») : Read L (env g n <| «R» ·) :=
   Finset.univ.sup fun «k» : Fin <| 2*n-1 => P.read μ _ x coeff x «k»
 
@@ -46,10 +46,9 @@ end
 open Cone ProbeCalculus Filter
 section
 variable {ι } {«u» : Ultrafilter ι} {L : Series «u»} {«W» : World L}
-  (g : Angle) (n : ℕ) {«R» : ι → Type} [Q i CommRing F «R» i] [Q i Finite F «R» i]
+  (g : Angle) (n : ℕ) {«R» : ι → Type} [Each CommRing «R»] [Each Finite «R»]
 abbrev envs g n («R» : ι → Type) := (env g n <| «R» ·)
-abbrev Sides (L: Series «u») (g: Angle) («R»: ι → Type) [Q i CommRing <| «R» i] [Q i Finite
-    <| «R» i]
+abbrev Sides (L: Series «u») (g: Angle) («R»: ι → Type) [Each CommRing «R»] [Each Finite «R»]
   :=
   Q b Probe L F g.side b «R»
 
@@ -103,12 +102,6 @@ lemma outputs_sup : outputs g n («P» ⊔ «Q») = outputs g n «P» ⊔ output
 lemma outputs_le : «P» ≤ «Q» → outputs g n «P» ≤ outputs g n «Q» := by
   intro h
   rw [← sup_eq_right, ← outputs_sup, sup_eq_right.mpr h]
-
-lemma outputs_cost_le («P» «Q» : Probe L g.all «R») :
-    (outputs g n «P»).cost ≤ (outputs g n «Q»).cost + C M 2 n  1 • P.defect «Q» := by
-  have h : outputs .. |>.UB Res outputs <| ∑ _ : Fin <| 2*n-1, P.defect «Q» :=
-    Read.ub_finset_sup μ «k» _ Probe.read_ub F typed_output «k» ..
-  simpa using h.cost
 
 lemma inputs_tap_zero g n :
     inputs g n (k Probe.tap 0 : Sides L g «R») = ⊥ := by
@@ -171,8 +164,8 @@ lemma outputs_le_inputs A (h : ∀ («W» : World L) x y,
 end
 
 variable {ι «u» } {L : Series «u»}
-  {g : Angle} {«R» «S» : ι → Type} [Q i CommRing F «R» i] [Q i Finite F «R» i]
-  [Q i CommRing F «S» i] [Q i Finite F «S» i]
+  {g : Angle} {«R» «S» : ι → Type} [Each CommRing «R»] [Each Finite «R»]
+  [Each CommRing «S»] [Each Finite «S»]
 variable («W» : World L)
 abbrev Base «J» x := W.Has (Probe.tap 0 : Probe L «J» «R») x
 abbrev labelAll {n } : (Q i «S» i → «R» i) → Vector «W» n «S» → Vector «W» n «R» :=
@@ -242,6 +235,6 @@ theorem compare : (outputs g n «P»).cost ≤ (outputs g n «Q»).cost := by
     have hLocal : localVal |>.UB ⊥ localVal.cost
     rw [inputs_cost, ← inputs_tap_zero ..]
     exact Read.ub_finset_sup μ i _ Probe.read_ub F typed_input i ..
-    simpa  [Read.comap_bot hf] using hLocal.comap hf : D.UB ..).bound Q' |>.trans J
+    simpa  [Read.comap_bot hf] using hLocal.comap hf : ).bound Q' |>.trans J
   rw [bot_sup_eq, Read.cost_right .., inputs_cost, inputs_cost]
-  exact add_le_add le_rfl <| Finset.sum_le_sum μ _ _ h.match_cap _
+  exact add_le_add le_rfl <| Finset.sum_le_sum k k h.match_cap _

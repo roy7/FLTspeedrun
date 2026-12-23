@@ -1,5 +1,5 @@
+import OAI.M59
 -- Revised for ShortFLT9, adapted from OpenAI.
-import OAI.NumberTheory.Beal.Cone.Entropy
 
 
 namespace OAI.NumberTheory.Beal.Cone

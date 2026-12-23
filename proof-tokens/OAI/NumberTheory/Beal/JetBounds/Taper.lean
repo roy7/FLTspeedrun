@@ -1,5 +1,5 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.JetBounds.Cover
+-- Revised for ShortFLT9, adapted from OpenAI.
 noncomputable section
 namespace OAI.NumberTheory.Beal
 open ProbeCalculus Cone Filter NumberField ProbeCalculus.BProbe
@@ -7,8 +7,8 @@ variable {ι } {«u» : Ultrafilter ι} {L : Series «u»}
   {p} {K : Type} [Field K]
   {I t}
 namespace ProbeCalculus.BProbe
-variable {«X» Y : ι → Type} [Q i AddCommGroup F «X» i] [Q i Finite F «X» i]
-  [Q i AddCommGroup F Y i] [Q i Finite F Y i]
+variable {«X» Y : ι → Type} [Each AddCommGroup «X»] [Each Finite «X»]
+  [Each AddCommGroup Y] [Each Finite Y]
 theorem exists_descend {«P» } (hp : P.Ceil t)
     f (hf : Q i Function.Surjective <| f i)
     (d : Q i «X» i →+ «X» i) : P.pull d = ⊥ → (R i x f i x = 0 → E z d i z = x) → ∃ «Q» :
@@ -57,12 +57,12 @@ theorem down_mulBy {m n } [NeZero m] [NeZero n] (hd : m ∣ n)
 end Jets
 
 namespace ProbeCalculus.BProbe
-variable {«X» Y : ι → Type} [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
-  [Q i Finite F Y i] [Q i Nonempty F Y i]
+variable {«X» Y : ι → Type} [Each Finite «X»] [Each AddCommGroup «X»]
+  [Each Finite Y] [Each Nonempty Y]
   (g : Q i Y i → «X» i)
 theorem read_finset_sup {α } («S» : Finset α) (p : α → BProbe L I «X») :
     V S.sup p read g = S.sup ν i p i |>.read g :=
-  through_sup (read · g) (μ _ _ Probe.read_sup etype ..) F read_bot g ..
+  through_sup (read · g) (k k Probe.read_sup etype ..) F read_bot g ..
 
 /-- Paying above a tap floor is equivalent to paying for the cooled probe. -/
 theorem raise_cool («P» : BProbe L I «X») : Z t → (P.cool t |>.read g).raise t =
@@ -190,12 +190,12 @@ theorem joint (y : ScaledModel.sweepTile v → 𝓞 K) (hy : Q z modO _ F y z = 
       intro i hi
       rw [jet, T.jet_cool _ _ _ _ hd, T.cap_two _  <| Nat.zero_le _,
         C.area_cool G inB i hi C.height le_rfl hd, max_eq_left <| sub_nonneg.mpr hd']
-      exact μ _ _ cool_le _ _
+      exact k k cool_le _ _
       intro i hi j hj h eq
       exact C.flat G inB i hi C.height le_rfl |>.onBand.disjoint
         (C.flat G inB j hj C.height le_rfl).onBand
         <| Set.disjoint_left.mpr names _ h₁ h₂ Set.disjoint_left.mp (apart hi hj h <| emb_inj v eq)
-            F C.mem.mp h₁ <| C.mem.mp h₂: (cooled «T» «C» c s d).«cap» = 2 * M
+            F C.mem.mp h₁ <| C.mem.mp h₂: (cooled ..).«cap» = 2 * M
                 (∑ i ∈ s,i.band.len) C H d),add_comm,scale_apply]
   simp  [mul_assoc]
   exact Finset.sup_le μ i hi cool_le _ _ |>.trans <|
@@ -231,8 +231,8 @@ end
 
 open OAI.NumberTheory.Transcendence.Arith 
 -- Kept abstract to help kernel replay performance.
-theorem Coeff.star_merge {ι «u» L «R» } [CommRing «R»] {«X» : ι → Type} [Q i CommRing <| «X» i]
-    [Q i Finite <| «X» i]
+theorem Coeff.star_merge {ι «u» L «R» } [CommRing «R»] {«X» : ι → Type} [Each CommRing «X»]
+    [Each Finite «X»]
     {I } («C» : Coeff «u» ..) {m x y z : BProbe L I «X»} {a : «R»} : m = x ⊔ y → C.star a x = ⊥ →
         C.star a y = z → C.star a m ≤ z :=
   by
@@ -269,7 +269,7 @@ theorem mixed_le (fit : Fits H t «u») : S.mixed τ t «u» ≤ S.layer τ 2 H 
 
 theorem unit c  (hc : v.abv (τ⁻¹ c) = 1) t «u» :
     T.C.star F P.of c W S.mixed τ t «u» = S.mixed τ t «u» := by
-  have he : ‖P.ev (0,emb v τ) <| P.of c‖ = 1
+  have he : ‖P.ev (0,emb ..) <| P.of c‖ = 1
   simpa  [P.ev_of] using emb_norm .. |>.trans hc
   rw [mixed, layer, layer, Coeff.star_sup, T.jet_unit _ _ _ he, T.jet_unit _ _ _ he]
   all_goals first | exact Nat.zero_le _ | decide
@@ -360,6 +360,6 @@ theorem taper [Profiles] (lower : Lower K) (L : ScaledModel v κ) (hk : OVal κ)
   obtain ⟨«P», av⟩ := lower v
   -- A single low-energy layer needs no binomial divisibility. Use precision p² directly.
   obtain ⟨«T»,h⟩ := av L hk ⟨Real.log v.resPrime.val,prime_log_pos _, 0, 2, le_rfl, 1, by decide, by
-    simp, by simp⟩
+    simp, ⟩
   exact ⟨Taper.pack ⟨.«mk» hk h,.«mk» hk simple pos.le <| by rwa [need,mul_assoc,inv_mul_le_iff₀ hk,
     mul_comm D.hi], le_rfl, dvd, hu⟩⟩

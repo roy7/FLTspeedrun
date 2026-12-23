@@ -1,13 +1,13 @@
--- Revised for ShortFLT9, adapted from OpenAI.
+import OAI.NumberTheory.Beal.Gauss.LocalModel
 import OAI.NumberTheory.Beal.PowerPrice.Zoom
 import OAI.NumberTheory.Beal.ScaledModel.Rate
-import OAI.NumberTheory.Beal.Gauss.LocalModel
+-- Revised for ShortFLT9, adapted from OpenAI.
 noncomputable section
 namespace OAI.NumberTheory.Beal.PowerPrice
 open Gauss Cone Degree OAI.NumberTheory.Transcendence.Arith Finset Asymptotic Filter Real
 variable {«S»} [Fintype «S»]
 
-  {A «B» } [Field A] [Field «B»] {ι : «S» → Type} [Q s Fintype F ι s]
+  {A «B» } [Field A] [Field «B»] {ι : «S» → Type} [Each Fintype ι]
 namespace Rig
 variable {«X»} [Finite «X»] («R» : Rig A «X» ι)
   (p : PriceAt «B») (e z s) (a b : «S» → ℕ → ℝ)
@@ -34,7 +34,7 @@ end Rig
 variable [PenaltyTheory]
   {K} [Field K] [NumberField K]
   {e : K →+* A} {«P» : System e} («Z» : Zoom «P»)
-  {«X» : ℕ → Type} («R» : Q n Rig A F «X» n ι) [Q n Finite F «X» n] [Q n Nonempty F «X» n]
+  {«X» : ℕ → Type} («R» : Q n Rig A F «X» n ι) [Each Finite «X»] [Each Nonempty «X»]
   («Q»)
 
 theorem payable [CharZero A] [IsAlgClosed A] (v : FinPlace K) (h : P.Valid)
@@ -74,14 +74,13 @@ theorem payable [CharZero A] [IsAlgClosed A] (v : FinPlace K) (h : P.Valid)
           ν j P.coldPrice .. - P.coldPrice ..
         from rfl,
       mk_sub,
-      auxLemma' v h (k 0) μ _ _ rfl,
-      auxLemma' v h (charges m α · ε) μ _ _ charges_zero ..]
+      auxLemma' v h (k 0) k k rfl,
+      auxLemma' v h (charges m α · ε) k k charges_zero ..]
   let L : Z.I → LocalModel P.B v.resPrime := Z.coldLab v |>.lab
   let z j := vars w «X» Z.b j P.arena <| wt «Q» <| Z.b j
   have hz j s i : V L j av W z j s i < exp (-_)
   erw [av_vars <| P.generic_lab _, exp_lt_exp, neg_lt_neg_iff]
   exact div_lt_div_of_pos_right Res hQ <| Z.b_pos_real j
-  classical
   rw [mul_sum, map_sum]
   apply auxLemma (ν f «mk» Z.U ν j V «R» F Z.b j charge V L j toPriceAt P.arena.emb F z j <|
     f j) _
@@ -107,7 +106,7 @@ theorem payable [CharZero A] [IsAlgClosed A] (v : FinPlace K) (h : P.Valid)
   apply Eq.trans_le _ <| h.trans_eq <| congrArg (· + _) ..
   apply congrArg
   funext j
-  rw [«R» _ |>.restore _ _ _ s _ _ (μ _ _ rfl) F htop' j <| hf j]
+  rw [«R» _ |>.restore _ _ _ s _ _ (k k rfl) F htop' j <| hf j]
   rfl
   apply congrArg
   funext j

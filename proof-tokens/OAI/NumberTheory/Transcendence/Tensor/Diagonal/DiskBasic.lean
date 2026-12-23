@@ -1,5 +1,5 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Map
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 /-! # Elementary disk calculus and joining port maps -/
 
@@ -55,7 +55,7 @@ theorem area_cons_closed : x + a.sum = 0 → area (x::a) = area a := by
 @[simp] theorem area_replicate_zero n : area G List.replicate n 0 = 0 := by
   induction n with
   | zero
-  | succ n ih => simpa [List.replicate_succ]
+  | succ  => simpa [List.replicate_succ]
 end Area
 
 /-! ## Flow identities  -/
@@ -85,7 +85,7 @@ theorem sum_boundary_eq [Fintype «V»] : b.Nodup → (Local d b G.flip d = d) �
   classical
   rw [← Fintype.sum_prod_type, ← Finset.sum_add_sum_compl b.toFinset,
     (by
-      apply Finset.sum_involution (μ d _ G.flip d) _ _ _ μ _ _ G.flip_flip _
+      apply Finset.sum_involution (μ d _ G.flip d) _ _ _ k k G.flip_flip _
       intro d hd
       rw [hn d <| by simpa using hd, add_neg_cancel]
       intro d hd ne eq
@@ -163,7 +163,6 @@ def joinFlip (d : Dart <| Sigma «V»)  := by
 include hinj in
 theorem joinFlip_stub s :
     joinFlip «G» stub φ G embedStub stub s = embedStub stub F φ s := by
-  classical
   have h := Set.mem_range_self (f := stub s.1) s.2
   unfold joinFlip
   split
@@ -231,15 +230,15 @@ theorem join_reach_iff (conn : Q i «G» i |>.Preconn) x y :
     rw [join_flip_stub] at «k»
     exact ih _ |>.trans «k» |>.trans <| join_inner _ _ _ _ _ _ _ <| conn ..
 
-theorem join_preconn_iff [Q i Nonempty <| «V» i] (conn : Q i «G» i |>.Preconn) :
+theorem join_preconn_iff [Each Nonempty «V»] (conn : Q i «G» i |>.Preconn) :
     (K).Preconn ↔ R i j WiringReach φ i j :=
   ⟨names h i j join_reach_iff _ _ _ _ _ _ conn .. |>.mp
       <| h ⟨i,Classical.ofNonempty⟩ mk j Classical.ofNonempty,
    names h x y join_reach_iff _ _ _ _ _ _ conn .. |>.mpr <| h ..⟩
 
-theorem totalArea_sigma [Fintype I] [Q i Finite <| «V» i] («u» : Dart F Sigma «V» → Plane) :
+theorem totalArea_sigma [Fintype I] [Each Finite «V»] («u» : Dart F Sigma «V» → Plane) :
     totalArea «u» = S i totalArea («u» ∘ embedDart i) := by
-  let : Q i Fintype <| «V» i := k Fintype.ofFinite _
+  let : Each Fintype «V» := k Fintype.ofFinite _
   simp only [totalArea_eq]
   exact Fintype.sum_sigma _
 end Map

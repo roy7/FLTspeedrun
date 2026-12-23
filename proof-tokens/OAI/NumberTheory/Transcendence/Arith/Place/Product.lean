@@ -1,6 +1,6 @@
--- Revised for ShortFLT9, adapted from OpenAI.
-import OAI.NumberTheory.Transcendence.Arith.Place.Padic
 import OAI.NumberTheory.Transcendence.Arith.Adelic.Defs
+import OAI.NumberTheory.Transcendence.Arith.Place.Padic
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 /-! # Sums over places
 
@@ -19,7 +19,7 @@ variable {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L]
 namespace Place
 
 omit [NumberField K] in
-lemma fin_injective : Function.Injective <| fin (K := K) := μ _ _ fin.inj
+lemma fin_injective : Function.Injective <| fin (K := K) := k k fin.inj
 
 @[to_additive]
 lemma finprod_split {«M» } [CommMonoid «M»] {f : Place K → «M»} : Function.HasFiniteMulSupport f →
@@ -32,7 +32,7 @@ lemma finprod_split {«M» } [CommMonoid «M»] {f : Place K → «M»} : Functi
     exact Or.inl mk _ rfl
     exact Or.inr ⟨_,rfl⟩ : Set.range _ ∪ Set.range fin = Set.univ), finprod_mem_union' (by grind)
       F hf.inter_of_right _
-    <| hf.inter_of_right _, finprod_mem_range μ _ _ inf.inj, finprod_mem_range fin_injective,
+    <| hf.inter_of_right _, finprod_mem_range k k inf.inj, finprod_mem_range fin_injective,
     finprod_eq_prod_of_fintype]
 
 lemma product_formula x : ∑ᶠ v : Place K, v.weight * Real.log F v.abv x = 0 := by
@@ -146,12 +146,6 @@ lemma sum_weight_comap [DecidableEq <| Place K] i (v : Place K) :
         else 0)
   rw [finsum_eq_single _ v <| by simp_all] at hh
   simpa  using hh
-
-lemma comap_surjective (i : K →+* L) : Surjective <| comap i := by
-  intro v
-  by_contra! hv
-  apply v.weight_pos.ne'
-  simpa [hv] using sum_weight_comap i v |>.symm
 
 lemma sum_weight_base K [Field K] [NumberField K] b :
     (∑ᶠ v : Place K, if v.base = b then v.weight else 0) = 1 := by

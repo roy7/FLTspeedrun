@@ -1,12 +1,13 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Degree.ExposedDeterminant
+-- Revised for ShortFLT9, adapted from OpenAI.
+-- Variant/extension of the split calculation in Beal/Packet/API `expect_pi_eval`.
 noncomputable section
 namespace OAI.NumberTheory.Beal.Degree.Segre
 open OAI.Combinatorics
   Finset Real
   BigOperators
 variable {I : Type} [Fintype I] [DecidableEq I]
-  {«X» : I → Type} [Q i Fintype F «X» i] [Q i Nonempty F «X» i]
+  {«X» : I → Type} [Each Fintype «X»] [Each Nonempty «X»]
 variable (i) (f : «X» i → ℝ)
 omit [Q i Nonempty _] in
 theorem split (g : (∀ j : {j // j ≠ i}, «X» j) → ℝ) :
@@ -47,7 +48,7 @@ theorem count_lip {«k» k' : Inputs K → ℕ} : «k» ≤ k' → segreCount k'
   intro h
   rw [sub_le_sub_iff]
   suffices segreCount k' + S i «k» i ≤ S i k' i + segreCount «k» by exact_mod_cast this
-  have b x : S i «k» _ ≤ S i k' (x,i) := sum_le_sum μ _ _ h _
+  have b x : S i «k» _ ≤ S i k' (x,i) := sum_le_sum k k h _
   simp only [segreCount, Fintype.sum_prod_type, Fintype.sum_bool]
   have := b true
   have := b false
@@ -116,7 +117,7 @@ theorem segreTheory [Costs] : SegreTheory where
     apply le_trans _ <| T.gain «M» g (bound <| e ·)
       (k (by
         unfold bound
-        fun_prop : Continuous <| bound (K := K) _).continuousAt) bonus J
+        fun_prop : Continuous <| bound  _).continuousAt) bonus J
     exact Asymptotic.const_le.mpr <| Finset.sum_le_sum μ j _ (bound_zero _ _ <| ha j).ge
     filter_upwards [rate.1.eventually <| eventually_gt_atTop 0] with ω hb
     intro j

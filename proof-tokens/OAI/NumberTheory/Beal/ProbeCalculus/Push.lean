@@ -1,14 +1,14 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.ProbeCalculus.ReadingLaws
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 noncomputable section
 
 namespace OAI.NumberTheory.Beal.ProbeCalculus
 open Cone Filter
 variable {ι «u»} {L : Series «u»} {«W» : World L}
-  {«X» Y «Z» : ι → Type} [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
-  [Q i Finite F Y i] [Q i AddCommGroup F Y i]
-  [Q i Finite F «Z» i] [Q i AddCommGroup F «Z» i]
+  {«X» Y «Z» : ι → Type} [Each Finite «X»] [Each AddCommGroup «X»]
+  [Each Finite Y] [Each AddCommGroup Y]
+  [Each Finite «Z»] [Each AddCommGroup «Z»]
   {I a}
   {«P» : Probe L I «X»} {«Q» x y} {f : Q i «X» i →+ Y i}
 lemma World.Has.post_tapSeq {s} (hx: W.Has (Probe.tapSeq s: Probe L I «X») x) (g: Q i «X» i → Y i) :
@@ -45,15 +45,12 @@ lemma pull_le_iff_le_push :
   rw [(by
     use fun h «W» x hx => hx.post_push f |>.mono h, ν h le_iff.mpr names «W» y hy J
     obtain  := World.has_push hf |>.mp hy
-    grind : «Q» ≤ P.push f ↔ ∀ («W» : World L) x, W.Has «P» x → W.Has «Q» μ i ω f i <| x i ω)]
+    grind : «Q» ≤ P.push f ↔ ∀ («W» : World L) x, W.Has «P» x → W.Has «Q» μ i ω f i <| x ..)]
   use fun h «W» x hx => (World.has_pull.mp
       <| h «W» x hx).2,fun h «W» x hx => World.has_pull.mpr mk F hx.mono hp by grind
 
 lemma tap_le_push : tap a ≤ P.push f := by
   rwa [← pull_le_iff_le_push hf hp, pull_tap]
-
-lemma pull_push_le :
-    V P.push f pull a f ≤ «P» := pull_le_iff_le_push hf hp |>.mpr le_rfl
 end
 
 variable (g : Q i «Z» i →+ «X» i)
@@ -72,7 +69,7 @@ lemma cap_push : (Q i Function.Surjective <| f i) → (Q i Function.Exact
       intro
       apply funext
       simp
-      funext i ω
+      funext 
       rw [map_sub, h .. |>.mpr mk _ rfl, sub_zero]
       rintro ⟨hx,b,hb,hbe⟩
       refine ⟨_, V hx.sub F hb.mono hp post_tapSeq (Function.invFun <| g ·), J⟩

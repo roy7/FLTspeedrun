@@ -1,6 +1,6 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Basic
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Expansion
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 /-!
 # Pure factors on views
@@ -34,7 +34,7 @@ section Monoid
 variable [CommMonoid K] {«T» : «X» → K}
 theorem pure_const («V» : View «S» «X») (c : K) : V.Pure k c :=
   by
-  use ∅, c, μ _ _ 1
+  use ∅, c, k k 1
   simp
 theorem Pure.exists_extend {f } : V W.comap f Pure «T» → E T' W.Pure T' ∧ Q x T' F f x = «T» x := by
   rintro ⟨s, c, g, hg, e⟩

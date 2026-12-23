@@ -1,5 +1,5 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Profile.ZoomSaturation
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 
 
@@ -49,11 +49,6 @@ lemma tap_le_view : Probe.tap F up a ≤ Z.view c «S» a f := by
 
 lemma view_le_win: Z.view c «S» a f
     ≤ Z.win c.I «S» a f:= X Probe.focus_le_iff c.le F tap_le_win hf mpr X win_res hf c.le ge
-
-lemma view_le_mask (h : Q r OVal r → f r ≤ t) :
-    Z.view c «S» a f ≤ Probe.mask c.J F up a F up t := Probe.focus_mono c.le <| win_le_tap hf h
-lemma view_le_tap (h : Q r OVal r → f r ≤ t) :
-    Z.view c «S» a f ≤ Probe.tap F up t := view_le_win hf |>.trans <| win_le_tap hf h
 lemma view_mono_ae (hg : Radial b g) (hab : a ≤ b)
     (h : ∀ᵐ r ∂logHaar, f r ≤ g r) : Z.view c «S» a f ≤ Z.view c «S» b g := by
   apply X Probe.focus_le_iff c.le w V Probe.tap_mono J trans tap_le_view hg mpr
@@ -175,7 +170,7 @@ lemma win_cap : Window a f → (Z.win I «S» a f).«cap» F up a =
 lemma win_cap_zero : Window 0 f → (Z.win I «S» 0 f).«cap» 0 =
       Asymptotic.const Z.U (Nat.card S.D * I.mass * ∫ r, f r ∂logHaar) := by
   intro hf
-  simpa only [up_zero, sub_zero] using Z.win_cap   hf
+  simpa  using Z.win_cap   hf
 
 lemma view_cap_zero : Window 0 f → (Z.view c «S» 0 f).«cap» 0 =
       Asymptotic.const Z.U (Nat.card S.D * c.J.mass * ∫ r, f r ∂logHaar) := by
@@ -194,7 +189,7 @@ lemma view_cap_up :
 
 lemma interp_win {m } (hf : Radial a f) (hg : Radial b g) (hh : Radial m h)
     (ht : t ∈ Set.Icc 0 1) (hle : Q r OVal r → h r ≤ C 1 t * f r + t * g r)
-    {«X» : Z.ι → Type} [Q j Finite <| «X» j] [Q j Nonempty <| «X» j]
+    {«X» : Z.ι → Type} [Each Finite «X»] [Each Nonempty «X»]
     {A } {x : Q j «X» j → S.X _} (hx : tail j Z.U V A j Typed I <| x j) :
     Read.Interp t (Z.win I «S» a f |>.read x : Read Z.series A)
       (Z.win I «S» b g |>.read x) <| Z.win I «S» m h |>.read x := by
@@ -205,7 +200,7 @@ variable {«Z» : ScaledModel v κ} [WindowLaws «Z»] [Bose]
   {I t s}
 lemma realizes_hinge (hs : OVal s)
     {«u» : Z.I → Z.B} (hu : tail i Z.u V Z.lab i av F «u» i = Real.exp (-cap s F Z.b i))
-    {«X» : Z.ι → Type} [Q j Finite <| «X» j] [Q j Nonempty <| «X» j] {A }
+    {«X» : Z.ι → Type} [Each Finite «X»] [Each Nonempty «X»] {A }
     {x : Q j «X» j → Z.B} (hx : tail j Z.U V A j Typed I F x j ∧ Q z x j z ∈ V Z.lab j.1 «S» j.2) :
     (Z.win I .id 0 (max 0 <| t - s / ·) |>.read μ j z Z.red j <| x j z
         : Read Z.series A).Realizes
@@ -224,4 +219,4 @@ lemma realizes_hinge (hs : OVal s)
 end OAI.NumberTheory.Beal.ScaledModel
 
 namespace OAI.NumberTheory.Beal
-theorem profiles [Bose] : Profiles := ⟨‹Bose›⟩
+theorem profiles [Bose] : Profiles := by tauto

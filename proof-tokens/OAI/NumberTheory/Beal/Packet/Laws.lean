@@ -1,13 +1,13 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Packet
 import OAI.NumberTheory.Transcendence.Arith.Adelic.Defs
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 open 
   BigOperators
 namespace OAI.NumberTheory.Beal
 open  WindowPrice
 lemma expect_pi_eval {ι : Type*} [Fintype ι] {«X» : ι → Type*}
-    [Q i Fintype <| «X» i] [Q i Nonempty <| «X» i] [Fintype <| Q i «X» i] i (f : «X» i → ℝ) :
+    [Each Fintype «X»] [Each Nonempty «X»] [Fintype <| Q i «X» i] i (f : «X» i → ℝ) :
     𝔼 x : Q i «X» i, f F x i = 𝔼 y, f y := by
   classical
   calc
@@ -19,7 +19,6 @@ lemma expect_log_le {ι } [Fintype ι] [Nonempty ι] {f : ι → ℝ} (hf : Q i 
     𝔼 i, Real.log F f i ≤ Real.log (𝔼 i, f i) := by
   have h := strictConcaveOn_log_Ioi.concaveOn.le_map_sum
     (t := Finset.univ) (p := f) («w» := k (Fintype.card ι : ℝ)⁻¹)
-    (by intros; positivity) (by simp) <| by grind
   simp_all [Finset.expect_eq_sum_div_card,  Finset.mul_sum,
     div_eq_inv_mul]
 
@@ -59,7 +58,7 @@ lemma markers_pure s h : P.markers s h |>.Pure := by
   intro a _
   induction s a using Multiset.induction_on with
   | empty => simp
-  | cons t m ih =>
+  | cons t  =>
     simp
     use by
       simp [marker,  markerWin, Win.marker]

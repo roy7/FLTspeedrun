@@ -1,7 +1,7 @@
--- Revised for ShortFLT9, adapted from OpenAI.
-import OAI.NumberTheory.Beal.WindowPrice.Test
+import OAI.M76
 import OAI.NumberTheory.Beal.ScaledModel.ProfileClosure
-import OAI.NumberTheory.Beal.SectorTap
+import OAI.NumberTheory.Beal.WindowPrice.Test
+-- Revised for ShortFLT9, adapted from OpenAI.
 noncomputable section
 /-!
 # Price oracles
@@ -168,8 +168,8 @@ theorem read_le_tap_top {d} (ht : Local r D h + s/r ≤ d) :
     refine sees_read.mpr mk ha .of_exact he (D.window_lid ..).toRadial μ r _ J
     by_cases hd : r ∈ D
     exact D.lid_of_mem _ _ _ hd ▸ max_le_max_left _ G ht _ hd
-    exact D.lid_of_notMem _ _ _ hd ▸ le_max_left .. : w.read L D h s
-        ≤ Read.tapMod w.cut d 0 w.x).trans <| Read.tapMod_le_tap w.typed
+    exact D.lid_of_notMem _ _ _ hd ▸ le_max_left .. : w.read ..
+        ≤ Read.tapMod ..).trans <| Read.tapMod_le_tap w.typed
 
 theorem read_le_tap (hs : s ≤ 0) : w.read L D h s ≤ Read.tap F up h k w.x :=
   w.read_le_tap_top L μ _ hr add_le_of_nonpos_right
@@ -211,13 +211,13 @@ theorem read_ub_top {a } (ha : Z a) (ht : Local r D h + s/r ≤ h' + s'/r + a) :
       <| Asymptotic.const L.U <| w.cut.J.mass * D.len * a := by
   rw [mul_assoc, ← add_zero <| D.len * a, ← zero_mul D.width]
   apply w.read_ub_excess L
-  simpa using μ _ _ ha
+  simpa using k k ha
   simpa
 
 theorem read_ub (hh : h' ≤ h) :
     w.read L D h s |>.UB (w.read L D h' s)
       <| Asymptotic.const L.U <| w.cut.J.mass * D.len * C h h' :=
-  w.read_ub_top L F sub_nonneg.mpr hh μ _ _ (by ring : _ = _).le
+  w.read_ub_top L F sub_nonneg.mpr hh k k (by ring : _ = _).le
 
 theorem read_ub_bot: Z h → Z s → (w.read L D h s).UB ⊥ G Asymptotic.const L.U M w.cut.J.mass B M
     D.len h M s D.width :=
@@ -241,7 +241,7 @@ theorem interp_read_top {t H «S» } (ht : t ∈ Set.Icc 0 1)
 
 theorem interp_read {t H } : t ∈ Set.Icc 0 1 → H ≤ C 1 t*h + t*h' → Read.Interp t (w.read L D h s)
     (w.read L D h' s) (w.read L D H s) :=
-  μ ht hle w.interp_read_top L ht μ _ _ by
+  μ ht hle w.interp_read_top L ht k k by
   apply add_le_add_left hle _ |>.trans_eq
   ring
 end Win

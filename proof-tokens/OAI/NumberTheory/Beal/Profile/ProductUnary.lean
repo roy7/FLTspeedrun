@@ -1,6 +1,6 @@
--- Revised for ShortFLT9, adapted from OpenAI.
-import OAI.NumberTheory.Beal.Profile.RasterComplete
 import OAI.NumberTheory.Beal.Cut
+import OAI.NumberTheory.Beal.Profile.RasterComplete
+-- Revised for ShortFLT9, adapted from OpenAI.
 noncomputable section
 namespace OAI.NumberTheory.Beal.LocalModel
 section
@@ -83,20 +83,20 @@ lemma raster_cap :
 lemma raster_sup (hg : Radial a g) : K a f ⊔ K a g = K a (f ⊔ g) := by
   have hs : Radial a <| f ⊔ g := hf.sup hg
   apply Probe.eq_of_len <| sup_le
-    (raster_mono hf hs μ _ _ le_max_left ..)
-    <| raster_mono hg hs μ _ _ le_max_right ..
+    (raster_mono hf hs k k le_max_left ..)
+    <| raster_mono hg hs k k le_max_right ..
   apply sub_left_inj  |>.mp
   rw [← Probe.defect, raster_defect hf hg, cost_eq_sub ΣK ν hf hg,
     map_sub, ← raster_cap' hs, ← raster_cap' hg, Probe.cap, Probe.cap, sub_sub_sub_cancel_right]
 
 lemma raster_inf (hg : Radial a g) : K a f ⊓ K a g = K a (f ⊓ g) := by
   have hs  := hf.inf hg
-  have hl : K a _ ≤ K a f := raster_mono hs hf μ _ _ min_le_left ..
+  have hl : K a _ ≤ K a f := raster_mono hs hf k k min_le_left ..
   symm
-  apply Probe.eq_of_len <| le_inf hl <| raster_mono hs hg μ _ _ min_le_right ..
+  apply Probe.eq_of_len <| le_inf hl <| raster_mono hs hg k k min_le_right ..
   apply sub_right_inj (a := K a f |>.len).mp
   rw [← Probe.defect_of_ge hl, ← Probe.defect_eq_sub_inf, raster_defect hf hs, raster_defect hf hg]
-  exact congrArg _ <| cost_congr _ μ _ _ by
+  exact congrArg _ <| cost_congr _ k k by
     grind 
 end
 
@@ -138,7 +138,7 @@ variable [Bose]
 lemma interp_layer {D a b m f g h t }
     (hf : Radial a f) (hg : Radial b g) (hh : Radial m h)
     (hle : Q r OVal r → h r ≤ C 1 t * f r + t * g r)
-    {«X» : ι «B» → Type} [Q i Finite <| «X» i] [Q i Nonempty <| «X» i]
+    {«X» : ι «B» → Type} [Each Finite «X»] [Each Nonempty «X»]
     {A } {x : Q i «X» i → S.X _} (hx : tail i F U «B» V A i Typed D.I <| x i) :
     Read.Interp t (L.layer D «S» a f |>.read x : Read L.series A)
       (L.layer D «S» b g |>.read x) <| L.layer D «S» m h |>.read x := by
@@ -166,14 +166,14 @@ lemma interp_layer {D a b m f g h t }
   -- This gives the tap, since m is also bounded by the combination.
   let j d r := min F h r <| min B F f r M t d <| g r + localVal * d
   let j' d r := max m <| j d r
-  have hj d : Radial m F j' d ∧ «p» (L.layer D «S» m <| j' d)
+  have hj d : Radial m .. ∧ «p» (L.layer D «S» m <| j' d)
   have hj : Radial _ <| j d :=
     hh.inf₂ <| hf.shift _ |>.inf₂ <| hg.shift _
   use hj.raise <| min_le_left ..
   rw [← layer_raise hj <| min_le_left ..]
   apply psup <| fit hj d
-    (μ _ _ min_le_right .. |>.trans <| min_le_left ..)
-    μ _ _ min_le_right .. |>.trans <| min_le_right ..
+    (k k min_le_right .. |>.trans <| min_le_left ..)
+    k k min_le_right .. |>.trans <| min_le_right ..
   obtain ⟨r, ea, eb, em, hr⟩ :=
     (hf.near.and <| hg.near.and <| hh.near.and self_mem_nhdsWithin).exists
   have hm := hle r hr
@@ -181,13 +181,12 @@ lemma interp_layer {D a b m f g h t }
   exact layer_const («L» := «L») .. ▸ fit F .const _ C b a μ r hr by linarith  [hf.le hr]
     μ r hr by linarith  [hg.le hr]
   -- Rationals suffice to cover the desired profile.
-  have hcov r hr  y _  (hy : y < h r) : ∃ d : ℚ, y ≤ j' d r
+  have hcov r hr  y _  (hy : y < h r) : ∃ d : ℚ, y ≤ j' ..
   obtain ⟨d, hd⟩ := Rat.denseRange_cast.exists_mem_open (isOpen_lt continuous_const <| by fun_prop :
     IsOpen {d | y < j' ..})
     ⟨g r - f r, lt_max_of_lt_right <| lt_min hy <| lt_min
       (by linarith  [ hle r hr]) <| by linarith  [ hle r hr]⟩
   use d, le_of_lt hd
-
   apply Read.interp_of_approx
   intro ε hε
   obtain ⟨j, hj, hp, he⟩ := approx_of_countable Res L.μShape hh
@@ -216,7 +215,7 @@ lemma radial_transferred (hk : Z «k») (hf : Radial a f) (hg : Radial a g) :
   hf.of_le w hf.measurable.min hg.measurable.add F measurable_const.div measurable_id'
     (μ _ hr le_min F hf.le hr
       <| hg.le hr |>.trans <| le_add_of_nonneg_right <| div_nonneg hk hr.le)
-    μ _ _ min_le_left ..
+    k k min_le_left ..
 end H
 open H
 local notation "K" => L.raster I «S»
@@ -234,7 +233,7 @@ lemma eventual_transfer : Score «L» c «k» → OVal s → Measurable f → (Q
   have ht := radial_transferred hc.nonneg he' <| localVal
   rw [(by
     have h := radial_transferred hc.nonneg he' localVal
-    have hl : K _ _ ≤ K _ _ := raster_mono h he' μ _ _ min_le_left ..
+    have hl : K _ _ ≤ K _ _ := raster_mono h he' k k min_le_left ..
     symm
     apply Probe.eq_of_len
     rw [Probe.le_transfer_iff _ _ _ <| tap_le_raster localVal, raster_pull h le_rfl hc]
@@ -246,10 +245,9 @@ lemma eventual_transfer : Score «L» c «k» → OVal s → Measurable f → (Q
         raster_defect W radial_bend he' le_rfl hc.nonneg localVal]
     refine congrArg _ <| cost_congr _ μ r hr J
     unfold bend transferred
-    have := localVal |>.le hr
-    grind : X K _ _ transfer W sc «L» «S» c G K _ _ = K _ W transferred «k» _ _),raster_raise ht ha]
+    grind : X K _ _ transfer W sc «L» «S» c .. = K _ ..),raster_raise ht ha]
   apply raster_congr F ht.raise ha <| hd.of_le w hd.measurable.min measurable_const.max hm
-      (μ _ hp le_min F hd.le hp <| le_max_left ..) μ _ _ min_le_left ..
+      (μ _ hp le_min F hd.le hp <| le_max_left ..) k k min_le_left ..
   intro r hp
   simp  [ transferred, line, bend]
   rw [← max_add_add_right, sub_add_cancel, sup_inf_left, ← max_assoc .., max_eq_left ha]
@@ -316,7 +314,7 @@ lemma has_line {s b } (hs : OVal s) {«W» : World L.series} {x}
 
 lemma lsc_le : Radial a f → LowerSemicontinuous f → X L a f pull F up a φ ≤ K a G re d f := by
   have auxLemma {s b h } (hs : OVal s) :
-    (L a <| line a b s ⊓ line a h _).pull F up a φ ≤
+    (L a <| line a b s ⊓ line a h _).pull .. ≤
       K a (re d <| line a b s ⊓ line a h _)
   change _ ≤ K a (re d W line a b s ⊓ re d W line a h _)
   rw [re_line, re_line]
@@ -415,7 +413,6 @@ lemma cut {s } : MeasurableSet s → X L a f pull F up a φ = K a G re d f →
 
 lemma eq (ex : Q b (q «L» I «T» a b 1).pull F up a φ = q «L» I «S» a b cap 1 d) :
     X L a f pull F up a φ = K a G re d f := by
-  classical
   let line' (b : ℚ) := line a b 1
   let s b := {r | line' b r ≤ f r}
   let g b := s b |>.piecewise F line' b k a
@@ -460,18 +457,17 @@ lemma score_pow {c «k» } (hc : Score «L» c «k») (n : ℕ) : Score «L» (c
   rw [map_pow, hc.av, ← Real.exp_nat_mul, mul_neg]
 
 omit [Bose] in
-lemma rescale (m n s : ℝ) : s / cap n m = m * cap s n := by
-  rw [div_div_eq_mul_div, mul_comm s, mul_div_assoc]
+lemma rescale (m n s : ℝ) : s / cap n m = m * cap s n := by grind
 
 include hm hn in
 lemma unary_law (g : Shape.Unary m n «S» «T») : Law («L» := «L») I cap n m k g.f where
   pos := by positivity
-  pull {a b s} hs := by
+  pull  hs := by
     have hn : T 0 ℝ < n
     exact_mod_cast hn
     simpa  [mul_div_cancel₀ _ hn.ne', rescale] using
       L.bose.pull_query_unary_le    g X div_pos hs hn le
-  homogeneous {«k»} hk := by
+  homogeneous  hk := by
     have hn : T 0 ℝ < n
     exact_mod_cast hn
     obtain ⟨c, hc⟩ := exists_score «L» <| div_pos hk hn
@@ -516,4 +512,4 @@ lemma raster_pull_bilin_le {«V» } (hf : Radial a f) (g : Shape.Bilin «V» ..)
   intro «k» hk
   obtain ⟨_, h⟩ := exists_score «L» hk
   rw [div_one]
-  exact ⟨_, _, h, h, Eventually.of_forall μ _ _ g.scale_r ..⟩
+  exact ⟨_, _, h, h, Eventually.of_forall k k g.scale_r ..⟩

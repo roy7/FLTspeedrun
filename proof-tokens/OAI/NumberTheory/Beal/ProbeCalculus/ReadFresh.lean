@@ -1,13 +1,13 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.ProbeCalculus.ReadLogic
+-- Revised for ShortFLT9, adapted from OpenAI.
 noncomputable section
 namespace OAI.NumberTheory.Beal.ProbeCalculus
 open OAI.NumberTheory.Beal.Cone Filter
 variable {ι «u»} {L : Series «u»} 
   {«X» Y  : ι → Type}
-  {A : Q i Env F «X» i} {«B» : Q i Env F Y i}
-  {D } [Q i Finite F D i] [Q i Nonempty F D i]
-  {H } [Q i Finite F H i] [Q i Nonempty F H i]
+  {A : Each Env «X»} {«B» : Each Env Y}
+  {D } [Each Finite D] [Each Nonempty D]
+  {H } [Each Finite H] [Each Nonempty H]
   {Γ : Ctx L D} {Δ : Ctx L H}
 abbrev grid (x : Q i D i → «X» i) (y : Q i H i → Y i) i (z : D i × H i) := (x i z.1, y i z.2)
 theorem Ctx.Assigns.prod {x y}: Γ.Assigns A x → Δ.Assigns «B» y → V Γ.prod Δ Assigns
@@ -18,14 +18,14 @@ theorem Ctx.Assigns.prod {x y}: Γ.Assigns A x → Δ.Assigns «B» y → V Γ.p
   filter_upwards [hx.1, hy.1] with i hx hy
   exact fun _ _ _ h => mk F hx h.1 hy h.2
 
-variable [Q i Finite F «X» i] [Q i Nonempty F «X» i]
+variable [Each Finite «X»] [Each Nonempty «X»]
   {«R» «S»  : Read L A} {d e x}
-  [Q i Finite F Y i] [Q i Nonempty F Y i]
+  [Each Finite Y] [Each Nonempty Y]
   {y}
 namespace Read
-abbrev left («B» : Q i Env <| Y i) («R» : Read L A) : Read L ν i A i |>.prod <| «B» i :=
+abbrev left («B» : Each Env Y) («R» : Read L A) : Read L ν i A i |>.prod <| «B» i :=
   R.comap k Prod.fst
-abbrev right (A : Q i Env <| «X» i) («S» : Read L «B») : Read L ν i A i |>.prod <| «B» i :=
+abbrev right (A : Each Env «X») («S» : Read L «B») : Read L ν i A i |>.prod <| «B» i :=
   S.comap k Prod.snd
 end Read
 
@@ -56,7 +56,7 @@ namespace Read
 open Ctx
 theorem cost_on_prod («R» : Read L ν i A i |>.prod <| «B» i) :
     R.cost = V X base L A prod G base L «B» eval «R» (grid (k id) k id) := by
-  have auxLemma L  (A : Q i Env <| «X» i) («B» : Q i Env <| Y i) :
+  have auxLemma L   :
     base L (ν i A i |>.prod <| «B» i) = X base L A prod G base L «B»
   refine Ctx.ext rfl J
   funext
@@ -72,10 +72,10 @@ theorem cost_prod («R» : Read ..) («S» : Read L «B») :
     eval_left hx <| hy.ext <| base .. |>.request_ext .., add_comm]
   rfl
 
-theorem cost_left («B» : Q i Env <| Y i) («R» : Read L A) : V R.left «B» cost = R.cost := by
+theorem cost_left («B» : Each Env Y) («R» : Read L A) : V R.left «B» cost = R.cost := by
   rw [cost_on_prod, eval_left Res assigns_base <| assigns_base ..]; rfl
 
-theorem cost_right (A : Q i Env <| «X» i) («S» : Read L «B») : V S.right A cost = S.cost := by
+theorem cost_right (A : Each Env «X») («S» : Read L «B») : V S.right A cost = S.cost := by
   have h := cost_prod (⊥ : Read L A) «S»
   rwa [left, comap_bot <| Eventually.of_forall k Env.local_fst,
     bot_sup_eq, cost_bot, zero_add] at h

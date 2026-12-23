@@ -1,7 +1,7 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Asymptotic.Iteration
 import OAI.NumberTheory.Beal.Cone
 import OAI.NumberTheory.Beal.ProbeCalculus.Partition
+-- Revised for ShortFLT9, adapted from OpenAI.
 noncomputable section
 namespace OAI.NumberTheory.Beal
 /- Use the implementation directly, with the cone laws already established. -/
@@ -31,7 +31,7 @@ structure Good {K «X» } [Finite «X»] [AddCommGroup «X»]
       (b.comap Prod.fst + b.comap Prod.snd) ε
 
 /-- Valid device sequence: arbitrary positive tolerances attained eventually. -/
-def Valid (L : Series «u») {«X» : ι → Type} [Q i Finite <| «X» i] [Q i AddCommGroup <| «X» i]
+def Valid (L : Series «u») {«X» : ι → Type} [Each Finite «X»] [Each AddCommGroup «X»]
     (b : Q i Body F L.lab i <| «X» i)  := Q ε OVal ε → tail i «u» Good F b i ε
 
 /-! ### Packing valid devices -/
@@ -47,12 +47,11 @@ end
 variable {L : Series «u»}
   {«X» Y : ι → Type}
   {A «B»}
-  {«C» : ι → Type} [Q i Finite F «C» i] [Q i Nonempty F «C» i]
-  {D : ι → Type} [Q i Finite F D i] [Q i Nonempty F D i]
-  {«E» : ι → Type} [Q i Finite F «E» i] [Q i Nonempty F «E» i]
+  {«C» : ι → Type} [Each Finite «C»] [Each Nonempty «C»]
+  {D : ι → Type} [Each Finite D] [Each Nonempty D]
+  {«E» : ι → Type} [Each Finite «E»] [Each Nonempty «E»]
 /-- A context with assignment sequence `C`. -/
-@[ext] structure Ctx (L: Series «u») («C»: ι → Type) [Q i Finite <| «C» i] [Q i Nonempty
-    <| «C» i] where
+@[ext] structure Ctx (L: Series «u») («C»: ι → Type) [Each Finite «C»] [Each Nonempty «C»] where
   A : Q i Env <| «C» i
   b : Q i Body F L.lab i <| «C» i
   sep : tail i «u» V b i Sep
@@ -80,7 +79,7 @@ def shift (Γ : Ctx L «C») (s : ι → Plane) : Ctx L «C» where
 
 variable (Γ : Ctx L «C»)
 def Typed I  (x : Q i «C» i → «X» i)  := tail i «u» V Γ.A i Typed I <| x i
-def «Local» (A : Q i Env <| «X» i) (x : Q i «C» i → «X» i)  :=
+def «Local» (A : Each Env «X») (x : Q i «C» i → «X» i)  :=
   tail i «u» V Γ.A i «Local» F A i <| x i
 structure Ext (Γ : Ctx L «C») (Δ : Ctx L D) f  where
   local' : Δ.Local Γ.A f
@@ -92,7 +91,7 @@ structure Iso (Γ : Ctx L «C») (Δ : Ctx L D) (e : Q i D i ≃ «C» i)  where
 
 /-- Free: adding a body in any extension doesn't change price. -/
 def Free (b : Q i Body F L.lab i <| «C» i)  :=
-  ∀ ⦃D ⦄ [Q i Finite <| D i] [Q i Nonempty <| D i]
+  ∀ ⦃D ⦄ [Each Finite D] [Each Nonempty D]
     ⦃Δ : Ctx L D⦄ ⦃f ⦄, Γ.Ext Δ f →
     (Δ.more ν i b i |>.comap <| f i).price = Δ.price
 
@@ -109,17 +108,16 @@ structure AdditiveEnv {«X» } [AddCommGroup «X»] (A : Env «X»)  where
 seed space `Y` are both sequences of finite abelian groups. One body on
 (port × seed), satisfying the validity axioms; no parsing into
 generator probes needed. -/
-structure Raw (L: Series «u») («X»: ι → Type) [Q i Finite <| «X» i] [Q i AddCommGroup
-    <| «X» i] where
+structure Raw (L: Series «u») («X»: ι → Type) [Each Finite «X»] [Each AddCommGroup «X»] where
   Y : ι → Type
-  [fin : Q i Finite <| Y i] [grp : Q i AddCommGroup <| Y i]
+  [fin : Each Finite Y] [grp : Each AddCommGroup Y]
   «B» : Q i Env <| Y i
   addB : Q i AdditiveEnv <| «B» i
   b : Q i Body _ <| «X» i × Y i
   valid : Valid L b
 attribute [instance] Raw.fin Raw.grp
 section
-variable [Q i Finite F «X» i] [Q i AddCommGroup F «X» i]
+variable [Each Finite «X»] [Each AddCommGroup «X»]
 theorem valid_sep {b : Q i Body _ <| «X» i} (h : Valid L b) : tail i «u» V b i Sep :=
   h _ one_pos |>.mono μ _ g g.sep
 theorem Raw.sep («P» : Raw L «X») : tail i «u» V P.b i Sep := valid_sep P.valid
@@ -129,7 +127,7 @@ theorem Raw.sep («P» : Raw L «X») : tail i «u» V P.b i Sep := valid_sep P.
 def Raw.seed («P» : Raw L «X») : Ctx L P.Y where
   A := P.B
   b i := P.b i |>.comap ν y (0, y)
-  sep := P.sep.mono μ _ h h.comap μ _ _ congrArg Prod.snd
+  sep := P.sep.mono μ _ h h.comap k k congrArg Prod.snd
 
 namespace Ctx
 /-- Attach a probe on a value (with no sector typing requirement). -/
@@ -150,7 +148,7 @@ def inc :=
 
 /-- Supply: universal vanishing of the increment. -/
 def Supplies :=
-  ∀ ⦃D ⦄ [Q i Finite <| D i] [Q i Nonempty <| D i]
+  ∀ ⦃D ⦄ [Each Finite D] [Each Nonempty D]
     ⦃Δ : Ctx L D⦄ ⦃f ⦄, Γ.Ext Δ f →
     Δ.inc «P» (μ i d x i <| f i d) = 0
 
@@ -309,7 +307,7 @@ theorem tap_pi {κ } [Fintype κ] K
   refine congrArg _ <| OAI.NumberTheory.ExtendedRiemannHypothesis.View.ext names b x y J
   use names h j e congrFun F h e j, μ h e funext (h · e)
 
-theorem env_i_exists (A : Q i Env <| «X» i) : ∃ I : ι → Sector, Q i A i |>.Typed F I i id :=
+theorem env_i_exists (A : Each Env «X») : ∃ I : ι → Sector, Q i A i |>.Typed F I i id :=
   Classical.axiomOfChoice (A · |>.typed_exists)
 
 namespace Ctx
@@ -388,7 +386,7 @@ include hx
 theorem At.of_factors (h : tail i «u» R a b x i a = x i b → y i a = y i b) :
     Γ.At s y := Free.mono hx <| h.mono k Body.tap_mono _ _
 theorem At.map (f : Q i «X» i → Y i) : Γ.At s μ i c f i <| x i c :=
-  hx.of_factors <| Eventually.of_forall names _ _ _ congrArg _
+  hx.of_factors <| Eventually.of_forall k k k congrArg _
 theorem At.pair (hy : Γ.At s y) : Γ.At s μ i c (x i c, y i c) := by
   simpa  [At, Body.tap_pair, free_add] using And.intro hx hy
 end
@@ -459,4 +457,4 @@ theorem exists_at (Γ : Ctx L «C») : ∃ t : ι → ℝ, Γ.At (up <| t ·) k 
   simp [t,hg]
 theorem _root_.OAI.NumberTheory.Beal.etype {ι } {U : Filter ι} {I} {«X» Y : ι → Type}
     {f : Q i «X» i → Y i} : tail i U (Env.atom I _).Typed I <| f i :=
-  .of_forall fun _ => Env.typed_atom
+ by simp

@@ -1,5 +1,4 @@
 import Mathlib
-
 /-!
 # Reading the source-token proof
 
@@ -56,3 +55,7 @@ notation:max "Res" xa:arg => xa ..
 notation:max "eK" xa:arg => 2 ^ xa
 notation:max "u" xa:arg => xa + 1
 notation:max "cap" xa:arg xb:arg => xa / xb
+
+-- Pointwise assumptions on an indexed family: `Each Finite Y` means `∀ i, Finite (Y i)`.
+-- The idea is from Deicyde's PR 36, where it is the notation `ΣK i Finite Y`.
+abbrev Each {ι α} (xa : α → Sort*) (xb : ι → α) := Q i xa (xb i)

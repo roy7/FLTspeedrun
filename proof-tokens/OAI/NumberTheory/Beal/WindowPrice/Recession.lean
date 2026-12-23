@@ -1,5 +1,5 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.WindowPrice.Standard
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 namespace OAI.NumberTheory.Beal.WindowPrice
 open Cone OAI.NumberTheory.Transcendence.Arith
@@ -100,7 +100,7 @@ omit [NumberField K] [Finite «X»] [Nonempty «X»] in
 lemma discount_zero : t.discount 0 = t := by
   induction t using Test.induct <;> simp_all
 
-lemma ok_limit (t' : ℕ → Test K «E») (h : Q n F.OK <| t' n) τ
+lemma ok_limit (t' : ℕ → Test K «E») (h : Each F.OK t') τ
     (htaps : Q n t.Taps → V t' n Taps) (hpure : Q n t.Pure → V t' n Pure)
     (hcov : R n s t.Covered s → V t' n Covered s) (hfee : Q n V t' n «fee» = t.fee)
     (lim : ∀ {b : TestPrice K} {v κ}, b.At v κ → ∀ d {g }, OVal g →
@@ -175,7 +175,7 @@ theorem cost_interp {t₀ t₁ t : Test K A} {s } : s ∈ Set.Icc 0 1 → (∀ L
   exact h L |>.cost hs
 
 theorem cost_pi {ι } [Fintype ι] {«X» : ι → Type}
-    [Q i Finite <| «X» i] [Q i Nonempty <| «X» i] {A : Q i Env <| «X» i} (t : Q i Test ..) :
+    [Each Finite «X»] [Each Nonempty «X»] {A : Each Env «X»} (t : Q i Test ..) :
     b.cost S i (t i).pull (show Env.pi A |>.«Local» .. from
         fun _ _ _ h => h i) = S i b.cost F t i := by
   apply hb.eq F .cost _ <| .sum Finset.univ μ i _ .cost _
@@ -291,15 +291,15 @@ theorem recession {x y z : Test K A} : Test.Mix 1 1 x y z → X P.W v κ cost z 
     + P.C.cost y :=
   by
   intro h
-  obtain ⟨m, hm⟩ : ∃ m : Test .., Local t G Set.Ioc 0 1 ∃ r : Test K A, r.Pure ∧
+  obtain ⟨m, hm⟩ : ∃ m : Test .., Local t G Set.Ioc 0 1 ∃ r : Test .., r.Pure ∧
     (∀ L : ScaledModel v κ, Read.Interp t F x.read L F r.read L <| z.read L) ∧
     ∀ L : ScaledModel P.v₀ 0,
       Read.Interp cap 1 2 F m.read L F (y.scale <| 2 * t⁻¹).read L <| r.read L
   induction h with
   | zero =>
-    use 0, μ _ _ ⟨0, by simp, k Read.interp_refl _ _,
+    use 0, k k ⟨0, by simp, k Read.interp_refl _ _,
       k Read.interp_refl _ _⟩
-  | @run c a b H hab =>
+  | @run c a b  =>
     cases c with
     | tap «u» =>
       use Test.tap «u» <| 2*a, μ t ht ⟨Test.tap «u» <| a+t⁻¹*b, by simp, J, J⟩

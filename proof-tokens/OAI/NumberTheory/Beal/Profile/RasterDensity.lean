@@ -1,5 +1,5 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Profile.RasterExpression
+-- Revised for ShortFLT9, adapted from OpenAI.
 
 namespace OAI.NumberTheory.Beal.LocalModel.G
 open Cone Profile ProbeCalculus MeasureTheory Filter Set
@@ -62,7 +62,7 @@ lemma gap : b ≤ a → OVal s → (K b a 0 ⊔ K b h s).len - (K b a 0).len = (
       <| 𝓝 <| cost L localVal k a
   apply tendsto_cost _ <| radial_line hs
   filter_upwards [self_mem_nhdsWithin] with t ht
-  use radial_line ht |>.measurable, μ _ _ le_max_left ..
+  use radial_line ht |>.measurable, k k le_max_left ..
   intro r _
   apply Tendsto.max _ tendsto_const_nhds
   apply Tendsto.const_sub
@@ -194,7 +194,6 @@ lemma exists_cert: Radial a f → OVal «k» → (Q b ∃ Y: L.Screen I «S»,Re
   rw [sup_assoc, sup_eq_right.mpr <| Probe.tap_mono <| up_le hb, xa]
   rw [pull_sc_sup_tap le_rfl, pull_sc_raise hb']
   apply xp.raise hb' |>.congr
-  intro r _
   simp  [bend, ← max_assoc, max_eq_left hb']
   rwa [(le_antisymm (by simpa using huniq hp hr') <| by simpa using huniq hr' hp : )]
 
@@ -285,7 +284,7 @@ lemma approx_of_countable (hsup : ∀ {g h}, Radial a g → Radial a h → «p»
   intro hg h hε
   classical
   let j (s : Finset α) := insert F Classical.arbitrary α s |>.sup' Res Finset.insert_nonempty g
-  have hj s : Radial a F j s ∧ «p» F j s :=
+  have hj s : Radial a F j s ∧ «p» .. :=
     Finset.sup'_induction («p» := ν x Radial a x ∧ «p» x) _ g
       (fun _ hx _ hy => mk F hx.1.sup hy.1 hsup hx.1 hy.1 hx.2 hy.2) μ i _ hg i
   have ht : Tendsto (ν n cost «μ» f <| j n) atTop <| 𝓝 0 := by
@@ -380,7 +379,7 @@ lemma exists_lsc : Radial a f → OVal ε → E g Radial a g ∧ LowerSemicontin
   simpa  [← EReal.coe_lt_coe_iff, ge kx] using lt_min hx ht.2
   rw [show g r = a from ite_eq_right h] at ht
   exact Eventually.of_forall (ht.trans_le <| ga ·)
-  have hg : Radial a g
+  have hg : Radial ..
   refine ⟨hgl.measurable, μ r _ ga r, mk «M» J, J⟩
   intro r hr
   by_cases h : l < r
@@ -404,8 +403,8 @@ lemma radial_tent (hs : OVal s) : Radial a <| line a b s ⊓ line a h (-s) := by
   apply radial_line hs |>.of_le
   simp only [Pi.inf_def, line, bend]
   fun_prop
-  exact μ _ _ le_min Res le_max_left <| le_max_left ..
-  exact μ _ _ min_le_left ..
+  exact k k le_min Res le_max_left <| le_max_left ..
+  exact k k min_le_left ..
 
 variable [Bose]
 /-- Tent functions in inverse-frequency coordinates. -/

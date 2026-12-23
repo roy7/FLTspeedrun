@@ -1,5 +1,5 @@
+import OAI.M263
 -- Revised for ShortFLT9, adapted from OpenAI.
-import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSLLogic
 
 /-! # Lifting predicates
 
@@ -147,7 +147,7 @@ theorem helpers (hq : max 4 «w» ≤ q) (h : Makes «w» «S» «k» D) (I : Ty
         H x = y ∧ Local b D E i Local t F «E» i b t = b x := by
   induction h with
   | stop h =>
-    use names _ _ _ false, fun «E» hE x hx y hy => ⟨funext ν l J, μ _ hb hx _ <| h hb⟩
+    use k k k false, fun «E» hE x hx y hy => ⟨funext ν l J, μ _ hb hx _ <| h hb⟩
     obtain ⟨i, hi⟩ := hy l
     obtain ⟨t, ht, _⟩ := hE i i
     exact hi t ht
@@ -202,7 +202,7 @@ def request (hn : width c «k» q ≤ n) x y
     i  :=
   queryCodec .. |>.patch (queryCodec .. |>.intoFin <| (by
     have e m : V fin m len = Nat.clog .. := Nat.card_fin _
-    simp [ e, width] : (queryCodec c «k» q).len = width c «k» q).le.trans hn)
+    simp [ e, width] : (queryCodec c «k» q).len = width ..).le.trans hn)
     (i, view c x y (pair c «k» i).1, view c x y (pair c «k» i).2)
 
 theorem easy_request (hn : width .. ≤ n) {«S» r x } {y : α → Script ..}
@@ -231,7 +231,7 @@ theorem realize (hn : width c .. ≤ n) (hq : max 4 «w» ≤ q) (hk : OVal «k�
   obtain ⟨he, hs⟩ := hH «E» hE x (by
     rintro _ (⟨i, rfl⟩|⟨b, rfl⟩)
     use .inl i, μ _ ht congrFun ht.2 mk 0 by omega
-    use .inr mk 0 hk, μ _ _ rfl)
+    use .inr mk 0 hk, k k rfl)
     y ν l mk F .inr l μ _ ht ht.2
   obtain ⟨i, hi⟩ := hs _ rfl
   obtain ⟨t, ht, _⟩ := hE i i

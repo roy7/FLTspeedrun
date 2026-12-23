@@ -1,5 +1,5 @@
--- Revised for ShortFLT9, adapted from OpenAI.
 import OAI.NumberTheory.Beal.Cone.Geometry
+-- Revised for ShortFLT9, adapted from OpenAI.
 noncomputable section
 namespace OAI.NumberTheory.Beal.Cone
 /-- An explicit product presentation for an environment. -/
@@ -52,7 +52,7 @@ theorem prod_rel «S» {x x' : «X» × Y} :
   | inl i => exact h.1 i
   | inr j => exact h.2 j
 
-def pi [Fintype κ] {«X» : κ → Type} («R» : Q i Rows <| «X» i) : Rows <| Q i «X» i where
+def pi [Fintype κ] {«X» : κ → Type} («R» : Each Rows «X») : Rows <| Q i «X» i where
   ι := Σ i, V «R» i ι
   α p := «R» p.1 |>.α p.2
   tag p := «R» p.1 |>.tag p.2
@@ -76,7 +76,7 @@ def atom (I : Sector) «X» : Env «X» where
   valid := mk _ funext k funext k funext k propext Rows.atom_rel
 
 @[simp] theorem atom_rel {x x' } : X atom I «X» rel «J» x x' ↔ I ≤ «J» → x = x' := Iff.rfl
-def prod (A : Env «X») («B» : Env Y) : Env <| «X» × Y where
+def prod  («B» : Env Y) : Env <| «X» × Y where
   rel I x x' := A.rel I x.1 x'.1 ∧ B.rel I x.2 x'.2
   valid := by
     obtain ⟨«R»,rfl⟩ := A.rows_exists
@@ -85,7 +85,7 @@ def prod (A : Env «X») («B» : Env Y) : Env <| «X» × Y where
 
 @[simp] theorem prod_rel {A : Env «X»} {«B» } {x x' : «X» × Y} :
     V A.prod «B» rel I x x' ↔ A.rel I x.1 x'.1 ∧ B.rel I x.2 x'.2 := Iff.rfl
-def pi [Finite κ] {«X» : κ → Type} (A : Q i Env <| «X» i) : Env <| Q i «X» i where
+def pi [Finite κ] {«X» : κ → Type} (A : Each Env «X») : Env <| Q i «X» i where
   rel I x x' := Q i A i |>.rel I F x i <| x' i
   valid := by
     let := Fintype.ofFinite κ
@@ -95,7 +95,7 @@ def pi [Finite κ] {«X» : κ → Type} (A : Q i Env <| «X» i) : Env <| Q i �
     simp  [Rows.pi_rel, hR]
 
 /-- `f` only depends on variables tagged within `I`. -/
-def Typed (A : Env «X») I  (f : «X» → Y)  := ∀ ⦃x x'⦄, A.rel I x x' → f x = f x'
+def Typed  I  (f : «X» → Y)  := ∀ ⦃x x'⦄, A.rel I x x' → f x = f x'
 variable (A : Env «X») («B» : Env Y)
 /-- Type-preserving map. -/
 def «Local» (f : «X» → Y)  :=
@@ -108,7 +108,7 @@ variable {A : Env «X»} {«B» : Env Y} {«C»}
 @[simp] theorem rel_refl : A.rel I x x :=
   (by
   obtain ⟨«R»,rfl⟩ := A.rows_exists
-  use names _ _ _ rfl, names h i hi h i hi |>.symm, fun h «k» i hi => h i hi |>.trans <| «k» i hi :
+  use k k k rfl, names h i hi h i hi |>.symm, fun h «k» i hi => h i hi |>.trans <| «k» i hi :
       Equivalence <| A.rel I).refl x
 
 theorem typed_exists (A : Env «X») : E I A.Typed I id := by
@@ -121,20 +121,20 @@ theorem Typed.mono : A.Typed I f → I ≤ «J» → A.Typed «J» f := fun hf h
   exact μ i hi h i <| hi.trans hle
 theorem Typed.post (hf : A.Typed I f) (g : Y → «Z») : A.Typed I <| g ∘ f :=
   names _ _ h congrArg g <| hf h
-theorem Typed.comp: B.Typed I g → A.Local «B» f → A.Typed I (g ∘ f) := fun hg hf _ _ h => hg <| hf h
+theorem Typed.comp: B.Typed I g → A.Local «B» f → A.Typed I (g ∘ f) := by tauto
 theorem Local.comp : B.Local «C» g → A.Local «B» f → A.Local «C» (g ∘ f) :=
-  fun hg hf _ _ _ h => hg <| hf h
+ by tauto
 @[simp] theorem local_atom : A.Local G atom I Y f ↔ A.Typed I f :=
   ⟨fun h _ _ «k» => h «k» le_rfl, fun h _ _ _ «k» hle => h.mono hle «k»⟩
-@[simp] theorem typed_atom : atom I «X» |>.Typed I f := names _ _ h congrArg f <| h le_rfl
-@[simp] theorem local_id : A.Local A id := fun _ _ _ h => h
+@[simp] theorem typed_atom : atom I «X» |>.Typed I f := by tauto
+@[simp] theorem local_id : A.Local A id := by tauto
 @[simp] theorem local_fst : A.prod «B» |>.«Local» A Prod.fst := fun _ _ _ h => h.1
 @[simp] theorem local_snd : A.prod «B» |>.«Local» «B» Prod.snd := fun _ _ _ h => h.2
 
 variable {e}
 theorem IsIso.local : A.IsIso «B» e → A.Local «B» e := fun he _ _ _ => he .. |>.mp
 theorem IsIso.symm : A.IsIso «B» e → B.IsIso A e.symm := by
-  intro he I y y'
+  intro he I 
   simp [he I]
 
 theorem isIso_iff : A.IsIso «B» e ↔ A.Local «B» e ∧ B.Local A e.symm := by
@@ -143,8 +143,8 @@ theorem isIso_iff : A.IsIso «B» e ↔ A.Local «B» e ∧ B.Local A e.symm := 
 end Env
 
 namespace Rows
-@[simp] theorem env_atom : X atom I «X» env = Env.atom I «X» := Env.ext names _ _ _ atom_rel
+@[simp] theorem env_atom : X atom I «X» env = Env.atom I «X» := Env.ext k k k atom_rel
 @[simp] theorem env_prod («R» : Rows «X») («S» : Rows Y) : V R.prod «S» env = R.env.prod S.env :=
-  Env.ext names _ _ _ R.prod_rel «S»
-@[simp] theorem env_pi [Fintype κ] {«X» : κ → Type} («R» : Q i Rows <| «X» i) :
-    V pi «R» env = Env.pi («R» · |>.env) := Env.ext names _ _ _ pi_rel _
+  Env.ext k k k R.prod_rel «S»
+@[simp] theorem env_pi [Fintype κ] {«X» : κ → Type} («R» : Each Rows «X») :
+    V pi «R» env = Env.pi («R» · |>.env) := Env.ext k k k pi_rel _

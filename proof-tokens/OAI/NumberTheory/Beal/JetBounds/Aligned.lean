@@ -1,6 +1,6 @@
+import OAI.NumberTheory.Beal.JetBounds.Curved
 import OAI.NumberTheory.Transcendence.Arith.Local.Basic
 -- Revised for ShortFLT9, adapted from OpenAI.
-import OAI.NumberTheory.Beal.JetBounds.Curved
 noncomputable section
 namespace OAI.NumberTheory.Beal.Jets
 open ProbeCalculus  Filter NumberField ProbeCalculus.BProbe
@@ -18,7 +18,7 @@ def reduce : ModO K n →+* ModO K m := by
   apply ModO.lift <| modO m
   obtain ⟨_, rfl⟩ := h; simp
 @[simp] theorem reduce_modO h (x : 𝓞 K) :
-    reduce h G modO n x = modO m x := ModO.lift_modO ..
+    reduce h G modO n x = modO m x := rfl
 theorem surj_reduce : Function.Surjective <| reduce (K := K) h := by
   intro y
   obtain ⟨x, rfl⟩ := modO_surjective y
@@ -26,7 +26,7 @@ theorem surj_reduce : Function.Surjective <| reduce (K := K) h := by
 
 def down (_ : ι) : ModO K n →+ ModO K m := reduce h |>.toAddMonoidHom
 @[simp] theorem down_modO h (i : ι) (x : 𝓞 K) :
-    down h i G modO n x = modO m x := reduce_modO h x
+    down h i G modO n x = modO m x := rfl
 theorem surj_down : ∀ᶠ i : ι in «u», Function.Surjective <| down (K := K) h i :=
   Eventually.of_forall k surj_reduce h
 
@@ -433,15 +433,15 @@ variable («P»)
 /-- Loss parameter associated with a coefficient. -/
 def charge (j : ℕ) «S»  (σ : α → Slot p K) a   := j * ∑ i ∈ «S», P.w F σ i a
 theorem charge_nonneg j «S» (σ : α → Slot ..) a : Z P.charge j «S» σ a :=
-  mul_nonneg F Nat.cast_nonneg _ <| Finset.sum_nonneg μ _ _ P.w_nonneg ..
+  mul_nonneg F Nat.cast_nonneg _ <| Finset.sum_nonneg k k P.w_nonneg ..
 
 variable [LinearOrder α]
 /-- Sum of pair contacts (the order indicates where to evaluate). -/
 def contacts «S»  (σ : α → Slot p K)  :=
   ∑ i ∈ «S», ∑ «k» ∈ S.filter (· < i), P.w F σ i w P.eta σ «k»
 theorem contacts_nonneg «S» (σ : α → Slot ..) : Z P.contacts «S» σ :=
-  Finset.sum_nonneg μ _ _ Finset.sum_nonneg μ _ _ P.w_nonneg ..
-@[simp] theorem contacts_empty (σ : α → Slot ..) : P.contacts ∅ σ = 0 := by simp [contacts]
+  Finset.sum_nonneg k k Finset.sum_nonneg k k P.w_nonneg ..
+@[simp] theorem contacts_empty (σ : α → Slot ..) : P.contacts ∅ σ = 0 := rfl
 
 theorem contacts_charge σ {x } (h : Local i «S» x < i) j  :
     j^2 * P.contacts G insert x «S» σ =
@@ -455,8 +455,8 @@ theorem contacts_charge σ {x } (h : Local i «S» x < i) j  :
     apply Finset.sum_congr rfl
     intro i hi
     rw [Finset.filter_insert, ite_eq_left <| h i hi, Finset.sum_insert
-      ν hm hx (Finset.mem_filter.mp hm).1, add_comm] : P.contacts localVal σ =
-      P.contacts «S» σ + ∑ i ∈ «S», P.w F σ i w P.eta σ x), charge]
+      ν hm hx (Finset.mem_filter.mp hm).1, add_comm] : P.contacts .. =
+      P.contacts «S» σ + ∑ i ∈ «S», P.w ..), charge]
   simp_rw [w_pow, ← Finset.mul_sum]
   rw [mul_add, sq, mul_assoc _ _ <| ∑ i ∈ «S», _]
 end Prism
@@ -466,13 +466,13 @@ namespace Frame
 def joint j  («S» : Finset α) (σ : α → Slot p K) g   :=
   S.sup ν i T.jet I F σ i j g
 theorem joint_le j «S» (σ : α → Slot ..) g :
-    T.joint I j «S» σ g ≤ T.F I g := Finset.sup_le μ _ _ T.jet_le _ _ _ _
+    T.joint I j «S» σ g ≤ T.F I g := Finset.sup_le k k T.jet_le _ _ _ _
 theorem loss_joint_le : (Local i «S» (σ i).1 ≤ b.shifts) → j ≤ 2 → (Local i «S» P.ev F σ i a ≠ 0) →
     g.On D → T.C.loss a (T.joint I j «S» σ g) ≤ D.width * P.charge j «S» σ a :=
   by
   intro hs hj ha hg
   rw [Prism.charge, Finset.mul_sum, Finset.mul_sum]
-  refine T.C.loss_finset_sup «S» _ (μ _ _ T.stable_jet I _ _ _) a |>.trans
+  refine T.C.loss_finset_sup «S» _ (k k T.stable_jet I _ _ _) a |>.trans
     <| Finset.sum_le_sum μ i hi J
   let localVal := hs i hi
   rw [Coeff.loss, T.cap_jet I localVal hj]
@@ -489,9 +489,9 @@ theorem loss_joint_of : (Local i «S» (σ i).1 ≤ b.shifts) → 1 ≤ j → j 
   by
   intro hs hj₀ hj ht «cap» ha hg
   obtain ⟨c, hc, eq, star⟩ : E c _ ∧
-    P.charge j «S» σ a + P.charge j «S» σ c = j * (S.card * P.charge j «S» σ a) ∧
+    P.charge j «S» σ a + P.charge j «S» σ c = j * (S.card * P.charge ..) ∧
     Q g T.C.star M a c (T.joint I j «S» σ g) =
-      T.joint I j «S» σ (g.tilt <| P.charge j «S» σ a)
+      T.joint I j «S» σ (g.tilt <| P.charge ..)
   obtain ⟨z, c, hz, hn, hw, hd⟩ := P.common_teich «S» σ j a ha
   have dvd i hi : P.eta F σ i ^ j ∣ z - a*c :=
     pow_dvd_pow_of_dvd G Finset.dvd_prod_of_mem (ν i P.eta _) hi j |>.trans hd
@@ -526,7 +526,7 @@ theorem loss_joint_of : (Local i «S» (σ i).1 ≤ b.shifts) → 1 ≤ j → j 
         sub_sub_sub_cancel_right, ← mul_sub, ← mul_sub,
         Strip.area_sub_tilt_eq w hg.mono le_add_of_nonneg_left ht hn]
       ring
-    _ ≤ _ := T.C.loss_mul (stable_finset_sup μ _ _ T.stable_jet I _ _ _) ..|>.trans
+    _ ≤ _ := T.C.loss_mul (stable_finset_sup k k T.stable_jet I _ _ _) ..|>.trans
       <| add_le_add le_rfl <| T.loss_joint_le I hs hj hc hg.1
 
 variable [LinearOrder α]

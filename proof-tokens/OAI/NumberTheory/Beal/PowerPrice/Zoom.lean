@@ -1,9 +1,9 @@
--- Revised for ShortFLT9, adapted from OpenAI.
+import OAI.M127
+import OAI.M132
+import OAI.NumberTheory.Beal.Asymptotic
 import OAI.NumberTheory.Beal.Degree.PowerBody
 import OAI.NumberTheory.Transcendence.Arith.Place.Value
-import OAI.NumberTheory.Beal.Gauss.Mirror
-import OAI.NumberTheory.Beal.PowerPrice.Torus
-import OAI.NumberTheory.Beal.Asymptotic
+-- Revised for ShortFLT9, adapted from OpenAI.
 noncomputable section
 namespace OAI.NumberTheory.Beal.PowerPrice.Rig
 open Cone
@@ -13,7 +13,7 @@ lemma absorb_tap [Finite «X»] L :
     Body.view L R.tap + Body.tap L 0 id = Body.view L R.tap := by
   rw [Body.tap, ← Body.view_sup, sup_eq_left.mpr R.tap_zero.copy_le]
 
-variable [Q s Fintype F ι s]
+variable [Each Fintype ι]
 lemma av_signal_lt (p : PriceAt «B») (e : A →+* «B») z s
     {c } (hc : OVal c) (hz : Q i p.av G z s i < c) x : p.av (R.signal e z s x) < c := by
   apply Finset.sum_induction _ (p.av · < c) fun _ _ h «k» => p.ultra .. |>.trans_lt <| max_lt
@@ -53,7 +53,7 @@ lemma charges_mono m α {b ε } (hb : OVal b) (hε : Z ε) (s : «S») :
     Monotone <| charges m α b ε s := names _ _ h mul_le_mul_of_nonneg_left W pen_mono _ hb h hε
 
 namespace Rig
-variable [Fintype «S»] [Q s Fintype F ι s] («R» : Rig A «X» ι)
+variable [Fintype «S»] [Each Fintype ι] («R» : Rig A «X» ι)
 section Finite
 variable [Finite «X»] [Nonempty «X»]
   {a : Arena A «B»} {p} (ha : a.Generic p)
@@ -75,7 +75,7 @@ lemma price_eq {f } (hf : Q s f s 0 = 0) :
         p.lab.av_scl _ symm
 
 lemma bid_eq : R.bid a p «w» = R.cost p a.emb W vars «X» a «w» := R.price_eq ha «w» k rfl
-lemma price_le [Costs] {f } (hf : Q s f s 0 = 0) (hm : Q s Monotone <| f s) :
+lemma price_le [Costs] {f } (hf : Q s f s 0 = 0) (hm : Each Monotone f) :
     R.trial.price a p W extend «X» «w» f ≤ R.bid a p «w» := by
   rw [R.bid_eq ha, R.price_eq ha «w» hf]
   refine Costs.cost_mono R.env (Body.sep_view R.separates
@@ -146,8 +146,8 @@ lemma empirical [Costs] [Fintype «X»] [Nonempty «X»] (h : P.Valid)
       rw [Pi.sub_apply, System.loss, System.loss, sub_sub_sub_comm]
       exact sub_le_self _ <| sub_nonneg.mpr <| R.price_le F P.generic_lab s localVal
           (charges_zero m α b _) <| charges_mono m α hb <| by positivity : R.debit «P» «V» _
-              localVal 0 ≤
-        R.debit «P» «V» _ localVal _ + _ * R.drop «P» localVal _)
+ .. ≤
+        R.debit .. + _ * R.drop ..)
     <| h.pf R.trial _ «V» ht «M»
       _
       _
@@ -159,11 +159,11 @@ open Gauss Cone  Finset Asymptotic Filter Topology
   BigOperators
 variable {K A «S»} [Field K] [NumberField K] [Field A]
   {e : K →+* A} {«P» : System e} («Z» : Zoom «P»)
-  {ι : «S» → Type} [Fintype «S»] [Q s Fintype F ι s]
-  {«X» : ℕ → Type} («R» : Q n Rig A F «X» n ι) [Q n Nonempty F «X» n]
+  {ι : «S» → Type} [Fintype «S»] [Each Fintype ι]
+  {«X» : ℕ → Type} («R» : Q n Rig A F «X» n ι) [Each Nonempty «X»]
   («Q»)
 section
-variable [Q n Finite F «X» n]
+variable [Each Finite «X»]
 def frozen  := «mk» Z.U ν j V «R» F Z.b j cold «P» <| wt «Q» <| Z.b j
 lemma frozen_eq (h : P.Valid) v :
     frozen «Z» «R» «Q» =
@@ -183,9 +183,6 @@ lemma frozen_scale (h : P.Valid) {g } : OVal g → frozen «Z» (ν n «R» n |>
 
 def warm {v κ } (z : Z.Z v κ)  :=
   «mk» Z.U ν j V «R» F Z.b j bid P.arena F P.lab G Z.pr z j <| wt «Q» <| Z.b j
-lemma warm_le (h : P.Valid) {v κ } (hk : OVal κ) (z : Z.Z v κ) :
-    warm «Z» «R» «Q» z ≤ frozen «Z» «R» «Q»:= monotone_mk ν j h.dominated _ _ G div_pos hk w
-        Nat.cast_pos.mpr Z.b_pos j _
 
 open Real
 /-- The fee per unit. -/
@@ -207,7 +204,7 @@ lemma arch_expect {I «J» : Type} [Fintype I] U (f : «J» → I → ℝ) («F�
   apply smul_le_smul_of_nonneg_left _ <| by positivity
   simp_all [mk_sum,  sum_le_sum]
 
-variable [Q n Fintype F «X» n]
+variable [Each Fintype «X»]
 
 theorem pf [Costs] (h : P.Valid) {m } (hm : Q s OVal m s) (hp : Payable «Z» «R» «Q» m)
     (hX : Tendsto (ν n Real.log w Nat.card «X» n / n) atTop <| 𝓝 0)
