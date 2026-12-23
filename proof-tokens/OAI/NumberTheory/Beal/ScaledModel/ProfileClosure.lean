@@ -4,7 +4,7 @@ import OAI.NumberTheory.Beal.SectorTap.Basic
 
 namespace OAI.NumberTheory.Beal.ScaledModel
 open  OAI.NumberTheory.Transcendence.Arith  ProbeCalculus Profile
-variable {K} [Field K] [NumberField K] {v : FinPlace K} {κ} (L : ScaledModel v κ)
+variable {«K»} [Field «K»] [NumberField «K»] {v : FinPlace «K»} {κ} (L : ScaledModel v κ)
 /-- The value `x` realizes profile `f` in world `W` across cut `c` at floor zero.
 It is typed on the input sector and admits a tap at zero. -/
 structure RealizesProfile («W» : World L.series) (c : Cut) f
@@ -16,45 +16,44 @@ end OAI.NumberTheory.Beal.ScaledModel
 
 namespace OAI.NumberTheory.Beal
 open NumberField OAI.NumberTheory.Transcendence.Arith Cone ProbeCalculus Profile
-variable {K} [Field K] [NumberField K] {v : FinPlace K} {κ} (L : ScaledModel v κ)
+variable {«K»} [Field «K»] [NumberField «K»] {v : FinPlace «K»} {κ} (L : ScaledModel v κ)
 namespace ScaledModel.RealizesProfile
-variable {L «W» c x y f g}
-theorem congr (hx : L.RealizesProfile «W» c f x) (h : tail j L.U x j = y j) :
+variable {L «W» } {c x y f g}
+theorem congr  : L.RealizesProfile «W» c f x→ ( tail j L.U x j = y j) →
     L.RealizesProfile «W» c f y :=
-  receipt F hx.typed.congr h F hx.floor.congr h hx.has.congr <| h.mono μ _ hj by grind
+  μ hx h receipt F hx.typed.congr h F hx.floor.congr h hx.has.congr <| h.mono μ _ hj by grind
 
-theorem const (a : L.ι → 𝓞 K) : L.RealizesProfile «W» c f μ j _ a j :=
+theorem const (a : L.ι → 𝓞 «K») : L.RealizesProfile «W» c f μ j _ a j :=
   receipt Res W.typed_const Res W.at_const W.has_const ..
 @[simp] theorem zero : L.RealizesProfile «W» c f 0 := const _
 section
 variable (hx : L.RealizesProfile «W» c f x)
 include hx
-theorem add : L.RealizesProfile «W» c f y →
-    L.RealizesProfile «W» c f B x y :=
+theorem add (hy : L.RealizesProfile «W» c f y) :
+    L.RealizesProfile «W» c f <| x+y :=
   by
-  intro hy
   use hx.typed.add hy.typed, hx.floor.add hy.floor
   simpa   using! hx.has.add hy.has
 
 theorem neg : L.RealizesProfile «W» c f <| -x :=
   .«mk» hx.typed.neg hx.floor.neg <| by simpa   using! hx.has.neg
 
-theorem sub : L.RealizesProfile «W» c f y →
-    L.RealizesProfile «W» c f C x y := ν hy sub_eq_add_neg x y ▸ hx.add hy.neg
+theorem sub (hy : L.RealizesProfile «W» c f y) :
+    L.RealizesProfile «W» c f <| x-y := sub_eq_add_neg x y ▸ hx.add hy.neg
 end
-theorem sum {ι s } {x : ι → W.Val _} : (Local i s L.RealizesProfile «W» c f <| x i) →
+theorem sum {ι s } {x : ι →  _} : (J Local i s L.RealizesProfile «W» c f <| x i) →
     L.RealizesProfile «W» c f J S i  s x i :=
   P Finset.sum_induction (cap RealizesProfile.add) zero
 
 variable [WindowLaws L]
-  (hx : L.RealizesProfile «W» c f x) (hf : Radial 0 f)
+variable (hx : L.RealizesProfile «W» c f x) (hf : Radial 0 f)
 include hx hf in
-theorem mono (hg : Radial 0 g)
-    (h : J OVal r g r ≤ f r) : L.RealizesProfile «W» c g x :=
-  .«mk» hx.typed hx.floor <| hx.has.mono <| view_mono hg hf h
+theorem mono  : Radial 0 g→
+    ( Q r OVal r → g r ≤ f r) → L.RealizesProfile «W» c g x :=
+  μ hg h .«mk» hx.typed hx.floor p hx.has.mono view_mono hg hf h
 
 /-- An exact sector tap gives a window through that height. -/
-theorem of_exact {d } : W.HasTapMod c d 0 x → Radial 0 f → (J OVal r f r ≤ max 0 d) →
+theorem of_exact {d } : W.HasTapMod c d 0 x → Radial 0 f → (Q r OVal r → f r ≤ max 0 d) →
     L.RealizesProfile «W» c f x :=
   by
   intro hx hf h
@@ -69,20 +68,20 @@ theorem of_exact {d } : W.HasTapMod c d 0 x → Radial 0 f → (J OVal r f r ≤
 
 theorem up_of_exact {d } (hx : W.HasTapMod c d 0 x) (D : Band) :
     L.RealizesProfile «W» c G D.up 0 d x := by
-  apply of_exact hx fee D.window_up toRadial
+  apply of_exact hx (D.window_up ..).toRadial
   intro r _
   by_cases h : r ∈ D
   rw [P D.up_of_mem h]
-  exact P D.up_of_notMem h |>.le.trans <| le_max_left ..
+  exact P D.up_of_notMem h K le.trans le_max_left ..
 
 include hx hf in
-theorem smul (a : 𝓞 K) :
+theorem smul (a : 𝓞 «K») :
     L.RealizesProfile «W» c f <| a • x := by
   use hx.typed.map μ _ z a*z, hx.floor.map μ _ z a*z
   simpa   using has_view_const_mul hf _ hx.has
 
 /-- Change of scalar, exact including descent. -/
-theorem smul_iff (hf : Radial 0 f) {a : 𝓞 K} (ha : a ≠ 0) :
+theorem smul_iff (hf : Radial 0 f) {a : 𝓞 «K»} (ha : a ≠ 0) :
     L.RealizesProfile «W» c f (a • x) ↔
       L.RealizesProfile «W» c (ν r max 0 <| f r - κ * -Real.log F v.abv a / r) x := by
   constructor
@@ -94,14 +93,14 @@ theorem smul_iff (hf : Radial 0 f) {a : 𝓞 K} (ha : a ≠ 0) :
   use this
   rw [← view_pull_scale hf <| L.val_glob ha, up_zero, World.has_pull, World.has_tap]
   simp at px
-  use mk eK this.map u.map _, px
+  use mk eK this.map  u.map _, px
   rintro ⟨tx, fx, px⟩
   use tx.map μ _ z a*z, fx.map μ _ z a*z
   simpa  using has_view_scale hf F L.val_glob ha px
 
 include hx hf in
 theorem smul_boost (hg : Radial 0 g)
-    {a : 𝓞 K} (h : a ≠ 0 → J OVal r OVal g r →
+    {a : 𝓞 «K»} (h : a ≠ 0 → J OVal r  OVal g r →
       g r ≤ f r + κ * -Real.log F v.abv a / r) :
     L.RealizesProfile «W» c g <| a • x := by
   by_cases ha : a = 0
@@ -112,7 +111,7 @@ theorem smul_boost (hg : Radial 0 g)
   exact fee le_or_gt elim (ν hn hn.trans <| add_nonneg F hf.le hr <| by positivity) <| h ha r hr
 
 /-- Boost over the existing profile, without introducing new positive support. -/
-theorem boost (hg: Radial 0 g) {d}: Z d → E h Radial 0 h ∧ J OVal r h r
+theorem boost (hg: Radial 0 g) {d}: Z d → E h Radial 0 h ∧ J OVal r  h r
     = if OVal g r then g r + d / r else 0 :=
   by
   intro hd
@@ -122,14 +121,14 @@ theorem boost (hg: Radial 0 g) {d}: Z d → E h Radial 0 h ∧ J OVal r h r
   intro r hr
   split <;> [exact (by positivity); exact le_rfl]
   obtain ⟨l, hl, hl'⟩ := hg.lower
-  obtain ⟨«M», hM⟩ := hg.bdd
+  obtain ⟨«M»⟩ := hg.bdd
   use «M» + d/l
   intro r hr
   split
   next  => apply add_le_add _ (div_le_div_of_nonneg_left hd hl
     <| by grind)
            grind
-  apply add_nonneg <| hg.le hr |>.trans <| by grind
+  apply add_nonneg <| hg.le hr K trans by grind
   positivity
   grind [hg.near.mono]
 
@@ -138,15 +137,15 @@ variable {ι }
 support of the target profile each input profile, shifted by the valuation
 of its nonzero coefficient, dominates the target.
 No separate typing hypothesis on the output is needed. -/
-theorem linearCombination s (a : ι → K)
-    {x : ι → W.Val _} {f : ι → EndR} : (Local i s L.RealizesProfile «W» c F f i <| x i) →
-        (R j ω y j ω = J S i  s a i * x i j ω) → (Local i s Radial 0 <| f i) → Radial 0 g →
-        (Local i s a i ≠ 0 → J OVal r OVal g r →
+theorem linearCombination s (a : ι → «K»)
+    {x : ι → W.Val _} {f : ι → ℝ → ℝ} : (J Local i s L.RealizesProfile «W» c F f i <| x i) →
+        (R j ω y j ω = J S i  s a i * x i j ω) → (J Local i s Radial 0 <| f i) → Radial 0 g →
+        (J Local i s a i ≠ 0 → J OVal r  OVal g r →
       g r ≤ f i r + κ * -Real.log w v.abv a i / r) → L.RealizesProfile «W» c g y := by
   intro hx hy hf hg h
-  obtain ⟨⟨b, hb⟩, hb'⟩ := IsLocalization.exist_integer_multiples w nonZeroDivisors 𝓞 K s a
+  obtain ⟨⟨b, hb⟩, hb'⟩ := IsLocalization.exist_integer_multiples w nonZeroDivisors 𝓞 «K» s a
   have b_ne  := nonZeroDivisors.ne_zero hb
-  have : Local i s ∃ n : 𝓞 K, n = b * a i := hb'
+  have : J Local i s ∃ n : 𝓞 «K», n = b * a i := hb'
   choose! n hn using this
   have := L.val_glob b_ne |>.nonneg
   obtain ⟨f', hf', ef'⟩ := boost hg this
@@ -159,7 +158,7 @@ theorem linearCombination s (a : ι → K)
     simp
     apply RingOfIntegers.ext
     push_cast
-    change b * y .. = J S i  s n i * T Res x K
+    change b * y .. = J S i  s n i * T Res x «K»
     simpa [hy, Finset.mul_sum] using Finset.sum_congr rfl μ i hi by rw [hn _ hi, mul_assoc] : b
       • y = J S i  s n i • x i)]
   refine sum μ i hi hx i hi |>.smul_boost G hf i hi hf' fun hn_ne r hr hp => J
@@ -175,12 +174,12 @@ theorem linearCombination s (a : ι → K)
   grind
 
 /-- Piece together windows. -/
-theorem of_cover {s : Finset ι} {f : ι → EndR} : (Local i s L.RealizesProfile «W» c F f i x) →
-    (Local i s Radial 0 <| f i) → Radial 0 g → (J OVal r ∃ i ∈ s, g r ≤ f i r) →
+theorem of_cover {s : Finset ι} {f : ι → ℝ → ℝ} : (J Local i s L.RealizesProfile «W» c F f i x) →
+    (J Local i s Radial 0 <| f i) → Radial 0 g → (J OVal r  ∃ i ∈ s, g r ≤ f i r) →
     L.RealizesProfile «W» c g x :=
   by
   intro hx hf hg h
-  suffices E f' Radial 0 f' ∧ L.RealizesProfile «W» c f' x ∧ Local i s Q r f i r ≤ f' r by
+  suffices E f' Radial 0 f' ∧ L.RealizesProfile «W» c f' x ∧ J Local i s Q r f i r ≤ f' r by
     obtain ⟨f', hf', hx', h'⟩ := this
     grind [hx'.mono]
   have : s.Nonempty
@@ -188,10 +187,9 @@ theorem of_cover {s : Finset ι} {f : ι → EndR} : (Local i s L.RealizesProfil
   grind
   clear h
   induction this using Finset.Nonempty.cons_induction with
-  | singleton i => exact ⟨_, hf i <| by simp, by grind, ⟩
+  | singleton i => exact ⟨_, hf i <| by simp, by grind ⟩
   | cons i s _ _ ih =>
-    simp at hf hx ⊢
+    simp at hf hx 
     obtain ⟨f', hf', hx', h'⟩ := ih hx.2 hf.2
     exact ⟨_, hf.1.sup hf', .«mk» hx.1.typed hx.1.floor
-        <| view_sup hf.1 hf' ▸ World.has_sup.mpr mk hx.1.has hx'.has, by simp,
-      by grind⟩
+        <| view_sup hf.1 hf' ▸ World.has_sup.mpr mk hx.1.has hx'.has, by  grind⟩

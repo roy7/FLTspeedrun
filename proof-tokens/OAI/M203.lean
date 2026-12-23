@@ -1,644 +1,523 @@
-import OAI.NumberTheory.Beal.Jets.StageRings
-import OAI.NumberTheory.Beal.Jets.WittGerm
-import OAI.NumberTheory.Beal.Jets.WittScale
--- From OAI/NumberTheory/Beal/Jets/Place.lean:
+import OAI.NumberTheory.Transcendence.Tensor.Flat.Profile
+-- From OAI/NumberTheory/Transcendence/Tensor/Price/Width.lean:
 -- Revised for ShortFLT9, adapted from OpenAI.
--- From OAI/NumberTheory/Beal/Jets/Main.lean:
+-- From OAI/NumberTheory/Transcendence/Tensor/Flat/Upgrade.lean:
 -- Revised for ShortFLT9, adapted from OpenAI.
+/-!
+# The diagonal mask
+
+To add one point `c` to a shared label, at the same time we want to
+extract an independent wire between `a` and `b` (two existing points).
+Think of the mask as having five ports: at `a` an old label value
+and a wire endpoint, similarly at `b`, at `c` the new label value.
+
+When the two old labels agree, it tests that the new one also agrees,
+and that wire endpoints agree. We allow arbitrary Boolean values of
+the mask otherwise.
+
+Use the same linear and quadratic constraints as the triangle bound
+in `Tensor.Price.Width`, now as a single zero-sum test on three
+codewords.
+Over any field of characteristic zero a cyclic zero-sum test on `n`
+values costs at most `3*n` pure terms by interpolation. Apply this
+separately in each coordinate. The extra constant per digit is absorbed
+by taking wide digits, so the asymptotic cost remains the triangle bound.
+-/
+/-!
+# Mean width from the monotonicity of the price discrepancy
+
+Attach a cap and extract a wire, keeping track of the change in price.
+For a tight price, the overhead minus the width cannot increase along
+a chain of caps. Adding points in order of increasing norm gives an
+upper bound. For the reverse bound, add distant antipodes and drop all
+the original sites. The surviving wire has almost the full width.
+-/
 noncomputable section
-namespace OAI.NumberTheory.Beal.Jets.Build
-open OAI.NumberTheory.Transcendence.Arith Filter OAI.NumberTheory.ABC.Witt
+-- Revised for ShortFLT9, adapted from OpenAI.
+
+/-!
+# One code for triangles and cap masks
+
+Encode labels by integer vectors, using a linear and a quadratic
+constraint. The quadratic constraint forces a squared norm to vanish.
+The cost per label of the two constraints together is asymptotically
+one label.
+
+The same code does two jobs. At three sites, each holding a pair of
+labels, compare one codeword along each side of the triangle. The three
+edge equalities force agreement on both labels, yielding the bound by
+half the perimeter. In `Tensor.Flat.Mask` we instead test a single sum
+of three codewords to add a new site and extract an independent wire.
+-/
+namespace OAI.NumberTheory.Transcendence.Tensor.Flat
+open OAI.NumberTheory.ExtendedRiemannHypothesis
 section
+namespace Cap.Code
+abbrev Vec «k» m := Fin «k» → Fin m
+abbrev Group' «k» m := (Fin «k» → ZMod M 4 m) × ZMod u («k» * m ^ 2)
 
-variable {«K»} [Field «K»] [NumberField «K»]
-  {v : FinPlace «K»} {κ}
-  («Z» : ScaledModel v κ) (b : Budget v.resPrime) {«P» : Prism v.resPrime «K»}
-local notation "p" => v.resPrime.val
-local notation "ΣK" "u" => Z.U.toFilter
-local notation "K" => GermRing ΣK u
-local notation "L" => GermRing.mk ΣK u
+/-- Each cyclic zero-sum test on `n` values uses at most `3*n` interpolation terms. -/
+abbrev Terms «k» m := (Fin «k» → Fin M 3 M 4 m) × Fin M 3 u («k» * m ^ 2)
+variable {«k» m}
+def entry : Vec «k» m → Fin «k» → ℤ := μ x i x i
 
-/-- Properties of the placement needed in building the frame. -/
-structure Placed («C» : Coeff Z.U P.R <| «X» «Z» b)  where
-  compatibility x :
-    tail j Z.U C.rep F P.of x j = lit «Z» b j G modO _ x
-  teich {x} : P.isTeich x → x ≠ 0 → E z ‖z‖ ≤ 1 ∧ z ≠ 0 ∧
-      (Q i P.w i x = p^ M 2 b.n * -Real.log ‖z‖) ∧
-      tail j Z.U C.rep x j = Over.l F W.teich G Red.mk p W Z.sec b.n z j
-  eta s τ :
-    tail j Z.U listen «Z» b s τ j G C.rep F P.eta (s, emb v τ) j = 0
+def left (h «u» : Vec «k» m) : Group' «k» m :=
+  (ν i ↑(-entry h i - entry «u» i),
+    (S i (-entry h i ^ 2 - 2 * entry h i * entry «u» i) : ))
+def right (h v : Vec «k» m) : Group' «k» m := (ν i  entry v i, ↑S i 2 * entry h i * entry v i)
+def top  : Vec «k» m→ Group' «k» m := ν g (ν i  entry g i, ↑S i entry g i ^ 2)
 
-lemma mod_eq {j «k»} (hk: «k» ∣ p^b.n) {x y}: T p F Z.R j ^b.n ∣ x-y → Red.mk «k» x
-    = Red.mk «k» y:= by
-  intro h
-  rw [← sub_eq_zero, ← map_sub, Red.mk_eq_zero]
-  apply Nat.cast_dvd_cast hk |>.trans
+lemma diag (h «u» v g : Vec «k» m) : left h «u» + right h v + top g = 0 ↔ g = h ∧ «u» = v := by
+  rw [left, right, top, Prod.ext_iff]
+  simp only [Prod.fst_add, Prod.snd_add, Prod.fst_zero, Prod.snd_zero,
+    funext_iff, Pi.add_apply, Pi.zero_apply, ← Int.cast_add,
+    ZMod.intCast_zmod_eq_zero_iff_dvd, ← Finset.sum_add_distrib]
+  constructor
+  · rintro ⟨lin, quad⟩
+    have e i : -entry .. - entry .. + entry .. + entry .. = 0
+    apply abs_eq_zero.mp
+    apply Int.eq_zero_of_dvd_of_nonneg_of_lt eK abs_nonneg  _ <| dvd_abs .. K mpr lin i
+    grind [ entry]
+    have eq i : -entry h i ^ 2 - 2 * entry h i * entry «u» i +
+        2 * entry h i * entry v i + entry g i ^ 2 = (entry g i - entry h i) ^ 2
+    grind
+    simp  [eq] at quad
+    have  := by
+      apply P Int.eq_zero_of_dvd_of_nonneg_of_lt quad
+      positivity
+      have b i : (entry g i - entry h i) ^ 2 ≤ m ^ 2
+      rw [← sq_abs]
+      apply pow_le_pow_left₀ <| abs_nonneg _
+      grind [ entry]
+      apply (Finset.sum_le_sum μ i _ b i).trans_lt
+      simp
+    rw [Finset.sum_eq_zero_iff_of_nonneg cap sq_nonneg _] at this
+    constructor <;> intro i
+    all_goals
+      have := sq_eq_zero_iff.mp <| this _ <| Finset.mem_univ i
+      grind [entry]
+  rintro ⟨h1, h2⟩
+  simp [funext h1, funext h2]
+
+  
+
+/-- Split the block length as `k * d`. First choose enough digits `k`
+to amortize the quadratic constraint. Then enlarge each digit by taking
+`d` copies of the original alphabet, absorbing the fixed overhead. -/
+lemma efficient I [Finite I] [Nonempty I] {«w» ε } : Z «w» → OVal ε → ∃ n «k» m , OVal n ∧ OVal m
+    ∧ Nonempty ((Fin n → I) ≃ Vec «k» m) ∧
+      «w» * bits G Terms «k» m ≤ B M «w» F bits I ε * n := by
+  intro hw he
+  let := Fintype.ofFinite I
+  have := bits_nonneg I
+  obtain ⟨«k»,hk⟩ := exists_nat_gt <| 2 * «w» * bits I / ε
+  have  := Nat.cast_pos  K mp lt_of_le_of_lt (by positivity) hk
+  have hr  := sub_pos.mpr <| div_lt_iff₀ he |>.mp hk
+  obtain ⟨d,hd⟩:= exists_nat_gt <| «w» * _ / C M «k» ε M M 2 «w» F bits I
+  let := Fintype.card I ^ u d
+  refine ⟨u d*«k»,«k»,this,by positivity,pow_pos Fintype.card_pos _,⟨Fintype.equivOfCardEq J⟩,J⟩
+  simp [ this, pow_mul]
+  apply mul_le_mul_of_nonneg_left (by
+    have : 1 ≤ T this ℝ
+    exact_mod_cast Nat.one_le_iff_ne_zero.mpr <| NeZero.ne this
+    rw [bits_eq, Fintype.card_prod, Fintype.card_fun, Fintype.card_fin,
+      Fintype.card_fin, Fintype.card_fin,
+      ← show ↑ B «k» 2 = T «k» ℝ + 2 by simp, ← Real.logb_pow]
+    push_cast
+    rw [← Real.logb_mul (by positivity) <| by positivity]
+    apply Real.logb_le_logb_of_le
+    norm_num
+    positivity
+    rw [mul_pow]
+    apply le_trans <| mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+      G add_le_add_right (one_le_pow₀ this (n := 2)) _ <| by positivity) <| by positivity
+    exact show T 12 ℝ ^ «k» = 3 ^ «k» * 4 ^ «k» by rw [← mul_pow]; norm_num ▸ le_of_eq
+        (by ring): bits
+ .. ≤
+      Real.logb 2 (12 ^ «k» * 3 * u «k») + B «k» 2 * Real.logb 2 this) hw |>.trans
+  rw [(by grind [Real.logb_pow, bits_eq] : Real.logb 2 this = u d * bits I)]
+  push_cast
+  linarith  [div_lt_iff₀ hr |>.mp hd]
+
+/-- On the cycle, the three comparisons yield a zero sum by taking
+each term at the opposite vertex. The top codeword determines its
+label, so the diagonal test can be used twice. -/
+lemma triangle (x y z : Vec .. × Vec «k» m) : left x.1 x.2 = left y.1 y.2 → right y.1 y.2
+    = right z.1 z.2 → top z.1 = top x.1 → x = y ∧ x = z :=
+  by
+  intro hab hbc hca
+  obtain ⟨h,«u»⟩ := x
+  obtain ⟨j,v⟩ := y
+  obtain ⟨l,«w»⟩ := z
+  have  := (diag l «w» «w» h K mp by rw [← hca, diag]; simp).1
+  subst l
+  obtain ⟨⟩ := diag h «u» «w» j K mp by rw [hab, ← hbc, diag]; simp
+  subst j «w»
+  obtain rfl  := (diag h «u» v h K mp by rw [hbc, diag]; simp).2
+  simp
+end Cap.Code
+open Cap.Code
+
+variable {s : Finset Plane} (a b c : s)
+  {«K»} [Field «K»] {«W»} («P» : Price «W» F trivAV «K») (hw : Tight «W»)
+include «P» hw
+
+lemma charge (cover : Q i i = a ∨ i = b ∨ i = c) «k» m [NeZero m] :
+    «W» s * bits G Vec «k» m ≤ perim3 a.val b.val c.val * bits G Group' «k» m := by
+  let «X» := Vec «k» m × Vec «k» m
+  let := Group' «k» m
+  let A (x : «X») := left x.1 x.2
+  let «B» (x : «X») := right x.1 x.2
+  let «C» (x : «X») := top x.1
+  have := P.val_le_of_pull («T» := tmul G wire this «K» <| tmul G wire this «K» <| wire this «K»)
+      (U := shared s «X» «K») (by
+        intro  
+        simp_all : fee sh «Local» (Layout.wire a.val b.val
+        this K prod Layout.wire b.val c.val this K prod Layout.wire c.val a.val this)
+      ν x ((A <| x a, A <| x b), («B» <| x b, «B» <| x c), «C» <| x c, «C» <| x a)) <| by
+    intro x
+    simp only [shared, tmul_apply, wire, ite_mul, one_mul, zero_mul, ← ite_and]
+    congr
+    apply propext
+    constructor
+    grind
+    rintro ⟨ab,bc,ca⟩
+    obtain ⟨⟩ := P Cap.Code.triangle _ ab bc ca
+    have e i : x a = x i
+    rcases cover i with rfl|rfl|rfl <;> first | rfl | assumption
+    grind
+  rw [val_sh «P» mk _ a.property, P.val_tmul, P.val_tmul,
+    P.val_wire, P.val_wire, P.val_wire, hw, hw, hw,
+    ← WithBot.coe_add, ← WithBot.coe_add, WithBot.coe_le_coe,
+    ← bits_log, ← bits_log, ← mul_assoc, ← mul_assoc, ← mul_assoc, ← mul_assoc,
+    ← add_mul, ← add_mul, mul_le_mul_iff_left₀ log_two, bits_prod] at this
+  unfold perim3
   grind
 
-def sectionRed {«k» } (hk : «k» ∣ p^b.n) : OC v.resPrime →+* K (Red «k» <| Z.R ·) where
-  toFun x := L (Red.mk «k» <| Z.sec b.n x ·)
-  map_one' := by simp; rfl
-  map_zero' := by simp; rfl
-  map_add' x y := by
-    rw [← map_add, GermRing.eq]
-    filter_upwards [Z.sec_add b.n x.property y.property] with j h
-    exact mod_eq «Z» b hk h |>.trans <| map_add ..
-  map_mul' x y := by
-    rw [← map_mul, GermRing.eq]
-    filter_upwards [Z.sec_mul b.n x.property y.property] with j h
-    exact mod_eq «Z» b hk h |>.trans <| map_mul ..
-
-lemma sectionRed_def {«k» } hk x :
-    sectionRed «Z» b hk x = L (Red.mk «k» <| Z.sec b.n x ·) := rfl
-
-structure PlacedGerm (φ : P.R →+* K G «X» «Z» b)  where
-  of x : φ F P.of x = L k Over.r x
-  teich {x} : P.isTeich x → ∃ z : OC v.resPrime, φ x = L (ν j Over.l <| W.teich
-      <| Red.mk p <| Z.sec b.n z j) ∧
-      Q σ P.ev (0, σ) x = z ^ p ^ M 2 b.n
-
-def evalHom (i : Slot v.resPrime «K») : P.R →+* K G «Q» «Z» b :=
-  sectionRed «Z» b dvd_rfl |>.comp <| P.ev i |>.codRestrict _ <| P.norm_ev_le_one i
-
-lemma evalHom_def i x :
-    evalHom «Z» b i x = L (Red.mk _ <| Z.sec b.n G P.ev i x ·) :=
- rfl
-
-theorem place : P.Lifts → E «C» Placed («P» := «P») «Z» b «C» := by
-  intro h
-  obtain ⟨φ,hφ⟩ : E φ PlacedGerm  «Z» b φ
-  let : WittVector .. →+* K G «X» «Z» b :=
-    (GermRing.map k Over.l).comp GermRing.witt
-  obtain ⟨φ,ho,ht⟩ := h.lift _ (GermRing.cast_zero <| by simp)
-    (sectionRed «Z» b <| dvd_pow_self _ <| by have:= b.big; omega) (L |>.comp
-        <| RingHom.pi k Over.r) this
-  use φ, ho, fun {x} hx => J
-  obtain ⟨z,hz,he⟩ := ht x hx
-  refine receipt z J he
-  simp [hz, sectionRed_def, RingHom.comp_apply, GermRing.witt_teich, GermRing.map_mk, this]
-  choose this hf using (GermRing.surj _ <| φ ·)
-  refine .intro ⟨this,
-      GermRing.eq (y := 1).mp <| by simp_all,
-      μ x y by
-    apply GermRing.eq (y := this x + this y).mp
-    simp_all,
-      μ x y by
-    apply GermRing.eq (y := this x * this y).mp
-    simp_all⟩ receipt J J J
-  intro x
-  simpa  [lit_modO] using GermRing.eq.mp <| hf _ |>.trans <| hφ.of x
-  intro x hx hne
-  obtain ⟨z,hz,he⟩ := hφ.teich hx
-  refine ⟨z, z.property, J, J, GermRing.eq.mp <| hf _ |>.trans hz⟩
-  intro h0
-  apply P.teich_ne hx hne (0, emb v 1)
-  rw [he, h0, zero_pow <| pow_ne_zero _ v.resPrime.prop.ne_zero]
-  intro i
-  rw [P.teich_w hx i (0, i.2), Prism.w, he]
-  simp
-  intro s τ
-  have := DFunLike.congr_fun (by
-    apply h.hom_ext
-    use b.n
-    exact_mod_cast GermRing.cast_zero k Red.cast_self
-    intro
-    rw [RingHom.comp_apply, hφ.of, GermRing.map_mk, evalHom_def, P.ev_of, GermRing.eq]
-    apply Eventually.of_forall
-    intro
-    rw [listen_r, branch_def, ← Z.sec_embedding b.n]
-    rfl
-    intro x hx
-    obtain ⟨z,hz,he⟩ := hφ.teich hx
-    rw [RingHom.comp_apply, hz, GermRing.map_mk, evalHom_def, (by
-      rw [pow_add, pow_mul, ← he _]
-      simpa   using P.teich_consistent hx 0 s G emb v τ _ : P.ev _ x = z ^ p ^ B M 2 b.n  s),
-        GermRing.eq]
-    have := map_pow W sectionRed «Z» b dvd_rfl z <| p^ B M 2 b.n  s
-    rw [sectionRed_def, sectionRed_def, ← map_pow, GermRing.eq] at this
-    filter_upwards [this]
-    simp_all [ late, W.late_teich] : (GermRing.map <| listen «Z» b s τ).comp φ
-        = evalHom «Z» b (s, emb v τ)) <| P.eta (s, emb v τ)
-  rw [RingHom.comp_apply, ← hf, GermRing.map_mk, evalHom_def, GermRing.eq] at this
-  simpa
+theorem Tight.triangle a b c : «W» {a,b,c} ≤ perim3 a b c := by
+  let : Finset Plane := {a,b,c}
+  let i : this
+  use a
+  grind
+  let j : this
+  use b
+  grind
+  let l : this
+  use c
+  grind
+  have cover «u» : «u» = i ∨ «u» = j ∨ «u» = l
+  grind
+  apply le_of_forall_pos_le_add
+  intro ε he
+  obtain ⟨n,«k»,m,hn,hm,⟨e⟩,hp⟩ := efficient Bool («w» := perim3 a ..)
+    (by unfold perim3; positivity) he
+  let : NeZero m := .«mk» hm.ne'
+  have := charge i j l «P» hw cover .. K trans (mul_le_mul_of_nonneg_left (by
+      rw [bits_eq, bits_eq]
+      apply Real.logb_le_logb_of_le (by norm_num) <| by positivity
+      simp only [ Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, ZMod.card]
+      exact Nat.cast_le.mpr <| Nat.mul_le_mul G Nat.pow_le_pow_left (by omega) _ <| by omega :
+          bits G Group' «k» m ≤ bits ..) <| by unfold perim3; positivity).trans hp
+  rwa [← bits_congr e, bits_fun, Nat.card_fin, bits_bool, mul_one, mul_one,
+    mul_le_mul_iff_left₀ <| Nat.cast_pos.mpr hn] at this
 end
+open Classical
+namespace Cap
+open Code
 section
-open Cone ProbeCalculus
+variable {«K» : Type} [Field «K»] [CharZero «K»]
 
-variable {ι «u»} {«L» : Series «u»} {I p} {b : Budget p}
-  { «X» Y : ι → Type}
-  [Each Finite «X»] [Each AddCommGroup «X»]
-  [Each Finite Y] [Each AddCommGroup Y]
+/-- A cyclic zero-sum test only depends on the ordinary integer sum
+of three representatives, an exponent strictly below `3*n`. -/
+lemma cyclic n [NeZero n] :
+    ∃ «u» v «w» : Fin M 3 n → ZMod n → «K», ∀ a b c,
+      (if a + b + c = 0 then 1 else 0) = S i «u» i a * v i b * «w» i c := by
+  let : Fin M 3 n → «K» := ν i i.val
+  obtain ⟨q,hq⟩:= Matrix.vecMul_surjective_iff_isUnit.mpr T w V Matrix.isUnit_iff_isUnit_det _ mpr
+      isUnit_iff_ne_zero.mpr w Matrix.det_vandermonde_ne_zero_iff.mpr Nat.cast_injective.comp
+      Fin.val_injective w IsUnit Matrix.vandermonde this
+    ν j if T j.val F ZMod n = 0 then 1 else 0
+  use μ i a q i *  i ^ a.val, μ i b  i ^ b.val, μ i c  i ^ c.val
+  intro a b c
+  let j : Fin <| 3*n
+  use a.val + b.val + c.val
+  have := a.val_lt
+  have := b.val_lt
+  have := c.val_lt
+  omega
+  have : S i q i *  i ^ j.val = if T j.val F ZMod n = 0 then 1 else 0 := congrFun hq j
+  simpa [j, pow_add, mul_assoc] using this.symm
 
-structure Tracks («P» : Strip b → BProbe «L» I «X»)  where
-  ceil {t g} : g.Ceil t → V «P» g Ceil t
-  sup {f g h} : (Q r OVal r → h r = max F f r F g r) → «P» h = «P» f ⊔ «P» g
-  cool {f g t} : Z t → (Q r OVal r → g r = max 0 C F f r t) → V «P» f cool t = «P» g
-  curved : Curved «P»
-variable {«P» : Strip b → BProbe «L» I Y}
-
-lemma Tracks.pull (hp : Tracks «P») (f : Q i «X» i →+ Y i) : Tracks ν g «P» g |>.pull f where
-  ceil hc := hp.ceil hc |>.pull hc.nonneg f
-  sup hs := by rw [hp.sup hs, BProbe.pull_sup]
-  cool ht hc := by rw [BProbe.cool_pull, hp.cool ht hc]
-  curved := Curved.pull hp.curved f
-
-lemma tracks_of_pull {f : Q i «X» i →+ Y i} (hf : Q i Function.Surjective <| f i)
-    (hp : Tracks ν g «P» g |>.pull f) : Tracks «P» where
-  ceil  hc := Probe.le_iff.mpr names «W» _ hy by
-    simpa  [Function.surjInv_eq] using (BProbe.has_pull.mp
-      <| BProbe.tap_map hy (Function.surjInv <| hf ·) |>.mono <| hp.ceil hc).2
-  sup hs := X BProbe.pull_inj f F Eventually.of_forall hf mp <| by
-    rw [BProbe.pull_sup]
-    exact hp.sup hs
-  cool ht hc := X BProbe.pull_inj f F Eventually.of_forall hf mp <| by
-    rw [← BProbe.cool_pull]
-    exact hp.cool ht hc
-  curved := by
-    intro t g h «k» hc A _ _ x
-    let z := μ i a Function.surjInv F hf i <| x i a
-    have : Read.Interp t («P» g |>.pull f |>.read z) («P» h |>.pull f |>.read z)
-        <| «P» «k» |>.pull f |>.read z := hp.curved hc z
-    simpa  [BProbe.read_pull, z, Function.surjInv_eq] using! this
-
-lemma tracks_finset_sup {D } (s : Finset D) {«F» : D → Strip b → BProbe «L» I «X»}
-    (h : Q d Tracks <| «F» d) : Tracks ν g s.sup («F» · g) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    use ν hc BProbe.ceil_bot hc.nonneg, k sup_idem _ |>.symm, k k BProbe.cool_bot
-      _
-    intro _ _ _ _ _ _ _ _ _; exact P Read.interp_refl
-  | insert d s _ ih =>
-    simp
-    constructor
-    exact ν hc h d |>.ceil hc |>.sup <| ih.ceil hc
-    intro _ _ _ hs
-    rw [h d |>.sup hs, ih.sup hs, sup_sup_sup_comm]
-    intro _ _ _ ht hc
-    rw [BProbe.cool_sup, h d |>.cool ht hc, ih.cool ht hc]
-    intro _ _ _ _ hc _ _ _ x
-    simp only [BProbe.raw_sup, Probe.read_sup <| Eventually.of_forall k Env.typed_atom]
-    exact h d |>.curved hc x |>.sup <| ih.curved hc x
-end
-section
-open Cone ProbeCalculus Profile
-
-variable {«K»} [Field «K»] [NumberField «K»]
-  {v : FinPlace «K»} {κ a} {«Z» : ScaledModel v κ} {b : Budget v.resPrime}
-
-/-- Stage writable as quotient of a shape, supporting all strips. -/
-structure Project («Z» : ScaledModel v κ) (b : Budget v.resPrime) (a : ℝ) («S» : Shape)
-    {Y : Z.ι → Type} [Each CommRing Y] (q : Q j S.X F Z.R j →+ Y j)  where
-  pos : OVal a
-  surj j : Function.Surjective <| q j
-  mul : ∃ β : Shape.Bilin .., ∀ j x y, q j G β.f x y = q j x * q j y
-  kills I (g : Strip b) («W» : World Z.series) x :
-    W.Has (Probe.tap 0 : Probe Z.series I _) x → (R j ω q j G x j ω = 0) →
-    W.Has (Z.win I «S» 0 (g <| ·/a)) x
-
-lemma radial_strip (ha : OVal a) (g : Strip b) : Radial 0 (g <| ·/a) := by
-  simpa  [div_eq_inv_mul] using g.win.toRadial.dilate <| inv_pos.mpr ha
-
-lemma energy_strip (ha : OVal a) {g : Strip b} {«E» E' }
-    (hg : g.Low «E») (h : a * «E» ≤ E') r : OVal r → r * C F g J C r a 0 ≤ E' := by
-  intro hr
-  apply le_trans _ h
-  simpa  [← mul_assoc, mul_div_cancel₀ _ ha.ne'] using
-    mul_le_mul_of_nonneg_left G hg _ G div_pos hr ha ha.le
-namespace Project
-variable [Z.WindowLaws]
-  {I «S»}
-  {Y : Z.ι → Type} [Each CommRing Y] [Each Finite Y]
-  {q : Q j S.X F Z.R j →+ Y j} («P» : Project «Z» b a «S» q)
-
-lemma tracks_win (ha : OVal a) {«F» : Strip b → BProbe ..}
-    (h : Q g V «F» g raw = Z.win I «S» 0 (g <| ·/a)) : Tracks «F» where
-  ceil {t g} hc := by
-    rw [BProbe.Ceil, h]
-    exact Z.win_le_tap G radial_strip ha g μ _ hr hc _ <| div_pos hr ha
-  sup {f g «k»} hs := by
-    apply BProbe.raw_injective
-    rw [BProbe.raw_sup, h, h, h, Z.win_sup G radial_strip ha f <| radial_strip ha g,
-      show «k» = f ⊔ g from Strip.ext_pos hs]
-    rfl
-  cool {f g t} ht hc := by
-    apply BProbe.raw_injective
-    have ht' : 0 + -t ≤ 0
-    simpa
-    have := radial_strip ha f
-    rw [BProbe.raw_cool _ ht, h, h, ← up_neg, Z.win_shift this,
-      ← up_zero, Z.win_raise F this.shift _ ht']
-    exact Z.win_congr (this.shift _ |>.raise ht') G radial_strip ha g
-      μ _ hr X hc _ G div_pos hr ha symm
-  curved := by
-    intro t f g «k» hc _ _ _ x
-    rw [h, h, h]
-    exact Z.interp_win G radial_strip ha f G radial_strip ha g G radial_strip ha «k»
-      hc.1 (μ _ hr X hc.2 _ G div_pos hr ha le)
-      <| Eventually.of_forall k Env.typed_atom
-
-include «P» in
-def pull_push I g  := Probe.pull_push_of_kernel q P.surj
-    F Z.tap_le_win_zero G radial_strip P.pos g <| P.kills I g
-
-include «P» in
-lemma len_push I (g : Strip b) :
-    (Z.win I «S» 0 (g <| ·/a) |>.push q).len =
-      BProbe.scale Z.U I M F Nat.card S.D g.area := by
-  rw [← Probe.cap_zero, ← Probe.cap_pull_of_surjective q _
-    G Probe.tap_le_push P.surj F Z.tap_le_win_zero G radial_strip P.pos g <|
-      Eventually.of_forall P.surj, P.pull_push]
-  simp only [div_eq_inv_mul]
-  rw [Z.win_cap_zero <| g.win.dilate <| inv_pos.mpr P.pos, logHaar_integral_mul <|
-      inv_pos.mpr P.pos,
-    mul_comm _ I.mass, mul_assoc, BProbe.scale_apply, Strip.area]
-
-/-- The descended height probe. -/
-def heights I (g : Strip b) : BProbe Z.series I Y := ⟨_,
-    Probe.tap_le_push P.surj <| Z.tap_le_win_zero <| radial_strip P.pos g,
-    _, P.len_push .. |>.le⟩
-
-lemma «cap» I g : X P.heights I g «cap» = Nat.card S.D * g.area := by
-  apply BProbe.scale_inj ..
-  rw [BProbe.scale_cap]
-  exact P.len_push ..
-
-lemma pull I g :
-    (P.heights I g |>.pull q).raw = Z.win I «S» 0 (g <| ·/a) := P.pull_push ..
-
-lemma tracks I : Tracks <| P.heights I :=
-  tracks_of_pull P.surj <| tracks_win P.pos <| P.pull I
-variable {«W» : World Z.series} {g}
-
-lemma has {x } :
-    W.Has X P.heights I g raw x ↔
-    E x' W.Has (Z.win I «S» 0 (g <| ·/a)) x' ∧ (μ j ω q j <| x' j ω) = x :=
-  World.has_push P.surj
-
-lemma has_focus c g x :
-    W.Has (Z.view c «S» 0 (g <| ·/a)) x ↔
-      W.Has (Probe.tap 0 : Probe Z.series c.I _) x ∧
-      W.Has (P.heights c.J g |>.raw.focus c.I 0) μ j ω q j <| x j ω := by
-  rw [ScaledModel.view, up_zero, ← P.pull, BProbe.raw_pull, ← P Probe.pull_focus _ c.le,
-    World.has_pull]
-
-lemma has_mul (z : Q j Y j) {x } : W.Has X P.heights I g raw x → W.Has
-    X P.heights I g raw μ j ω z j * x j ω :=
+lemma bound_zero_sum {«X» } [Finite «X»] [Nonempty «X»] {«k» m } [NeZero m]
+    {L a b c } {f g h : «X» → Group' «k» m} : L.At a f → L.At b g → L.At c h → ProfileBound («K» :=
+        «K») L (ν x if f x + g x + h x = 0 then 1 else 0) (perim3 a b c * bits G Terms «k» m) :=
   by
-  intro hx
-  obtain ⟨β,hβ⟩ := P.mul
-  choose t ht using ν j P.surj j <| z j
-  obtain ⟨x,hx',rfl⟩ := P.has.mp hx
-  obtain ⟨_,hy⟩ := World.has_pull.mp <| hx'.mono <| Z.win_pull_bilin_le G radial_strip P.pos g β t
-  exact P.has.mpr receipt _ hy funext ν j funext k by rw [hβ, ht]
-
-lemma gate d {f g h } (he : Strip.Gate d f g h)
-    {x y } : W.Has X P.heights d.left f raw x → W.Has X P.heights d.right g raw y → W.Has
-        (P.heights d.mid h |>.raw.focus d.all 0) M x y :=
-  by
-  intro hx hy
-  obtain ⟨β,hβ⟩ := P.mul
-  obtain ⟨x',hx',rfl⟩ := P.has.mp hx
-  obtain ⟨y',hy',rfl⟩ := P.has.mp hy
-  exact (P.has_focus .. |>.mp <| Z.has_view_bilin (c := .«mk» d.all d.mid d.mid_le)
-    G radial_strip P.pos f G radial_strip P.pos g G radial_strip P.pos h
-    d.left_le d.right_le
-    (by simpa  [div_eq_inv_mul] using (by
-    intro s hs t ht «u» hu _ _ _ _ _ hr ha hv
-    obtain ⟨h₁,h₂⟩ := d.radii hs ht hu hr.le ha hv
-    exact he hr ha h₁ h₂ : EnergyLe ..).dilate <| inv_pos.mpr P.pos)
-    β hx' hy').2.congr <| Eventually.of_forall k funext k hβ ..
-end Project
-end
-open Cone ProbeCalculus Profile
-
-variable {«K» } [Field «K»] [NumberField «K»]
-  {v : FinPlace «K»} {κ }
-  («Z» : ScaledModel v κ) [Z.WindowLaws] (hκ : OVal κ) (b : Budget v.resPrime)
-  {«k» s }
-section
-local notation "p" => v.resPrime.val
-
-lemma enough : s ≤ b.shifts → p^s * b.energy ≤ b.n * Real.log p := by
-  intro hs
-  obtain ⟨d,hd,h,_⟩ := b.enough
-  exact mul_le_mul_of_nonneg_right
-    G pow_le_pow_right₀ V prime_one_lt _ le hs b.pos.le |>.trans <| h.trans
-    <| mul_le_mul_of_nonneg_right (by exact_mod_cast hd) V prime_log_pos _ le
-include hκ
-
-/-- The ghost stage looks at higher frequencies than the main stage. -/
-lemma high: s ≤ b.shifts → Project «Z» b (κ * p^s) .id
-    (Y:= «Q» «Z» b) k Red.mk _ |>.toAddMonoidHom :=
-  by
-  intro hs
-  have : OVal κ * p^s := mul_pos hκ <| pow_pos w one_pos.trans prime_one_lt _ _
-  use this, k Red.surj _, mk Shape.mul k k k map_mul F Red.mk _ ..
-  intro I g «W» x hx hk
-  exact Z.view_full ▸ Z.has_view_scalar_kernel G radial_strip this g
-    (energy_strip this (k g.low)
-      <| by rw [mul_assoc]; exact mul_le_mul_of_nonneg_left G enough b hs hκ.le)
-    (by rwa [up_zero]) hk
-
-/-- Before coefficient extension: main frame at an intermediate precision k. -/
-lemma deep : «k» ≤ b.n → Project «Z» b (κ / p^ M 2 b.n) Res W.shape (Y := «T» «Z» «k»)
-      k V W.map F Red.mk p toAddMonoidHom := by
-  intro hk
-  have : OVal κ / p^ M 2 b.n := div_pos hκ <| pow_pos w one_pos.trans prime_one_lt _ _
-  use this, k W.map_surj _ <| Red.surj _, mk Res W.mul_op k k k map_mul F W.map _ ..
-  intro I g Ω x hx hz
-  exact Z.view_full ▸ Z.has_view_witt_kernel G radial_strip this g
-    (energy_strip this (k g.low) <| by
-      have : b.n ≤ T p ℝ ^b.n
-      exact_mod_cast Nat.lt_pow_self v.resPrime.prop.one_lt |>.le
-      have := prime_one_lt v.resPrime
-      rw [div_mul_eq_mul_div, mul_div_assoc]
-      apply mul_le_mul_of_nonneg_left _ hκ.le
-      rw [div_le_div_iff₀ (by positivity) <| by positivity]
-      calc
-        _ ≤ p^b.n * Real.log p * p^b.n := by
-          have := this.le
-          gcongr
-          apply (by simpa using enough b <| Nat.zero_le _ : ).trans
-          gcongr
-        _ = _ := by ring)
-    (by rwa [up_zero]) hz
-
-/-- The base probe. -/
-abbrev base I g   :=
-  deep «Z» hκ b le_rfl |>.heights I g
-variable {I} {Ω : World Z.series}
-
-/-- A main reading supplies a ghost reading. Lift to raw Witt vectors with
-enough slots, then apply the homogeneous ghost map. -/
-lemma has_late (hs : s ≤ b.shifts) g {x} : Ω.Has (base «Z» hκ b I g).raw x → Ω.Has
-    (high «Z» hκ b hs |>.heights I g).raw μ j ω late «Z» b s j <| x j ω :=
-  by
-  intro hx
-  let := deep «Z» hκ b le_rfl
-  obtain ⟨y,hy,rfl⟩ := this |>.has.mp hx
-  have : Window 0 (g <| · / (κ / p^ M 2 b.n))
-  simpa  [div_eq_inv_mul] using g.win.dilate <| inv_pos.mpr this.pos
-  rw [← Z.view_full] at hy
-  obtain ⟨z,hz,rfl⟩ := Z.has_trunc_lift this.toRadial this.logIntegrable hy
-    <| show b.n ≤ u B M 2 b.n  s  by omega
-  let := high «Z» hκ b hs
-  refine this |>.has.mpr
-    receipt _ J funext k funext k W.late_trunc .. |>.symm
-  rw [← Z.view_full]
-  apply Z.has_view_ghost <| radial_strip this.pos g
-  have := prime_pos v.resPrime
-  have e r : p^ B M 2 b.n  s * r / (κ * p^s) = r / (κ / p^ M 2 b.n)
-  rw [pow_add]
-  field_simp
-  simpa  [e]
-end
-section
-local notation "p" => v.resPrime.val
-
-variable {I} {Ω : World Z.series}
-  {D t}
-
-omit [Z.WindowLaws] in
-lemma small_int i (z : ℤ) : V Z.lab i av z < 1 ↔ T z F ZMod p = 0 := by
-  rw [← map_intCast Z.emb, Z.av_emb, ← v.norm_embedding, map_intCast,
-    ← map_intCast <| algebraMap ℚ_[p] <| PadicAlgCl p, norm_algebraMap',
-    ← Real.one_rpow _, Real.rpow_lt_rpow_iff F norm_nonneg _ zero_le_one <| Z.t_pos i,
-    Padic.norm_intCast_lt_one_iff, ZMod.intCast_zmod_eq_zero_iff_dvd]
-
-/-- Reading a period taps a literal digit. -/
-lemma digit (hD : Period v.resPrime D) {g : Strip b} (hg : g.Flat D t) {a } (ha : OVal a)
-    (x : Ω.Val k ZMod p)
-    (hx : Ω.Has (Z.win I .id 0 (g <| ·/a)) μ j ω x j ω |>.val) : Ω.At F up t x := by
-  have := D.isBand.dilate <| inv_pos.mpr ha
-  refine Z.at_of_win this ⟨1, one_pos, pow_one _ |>.symm⟩
-    w X D.covers F prime_one_lt _ hD.ge dilate inv_pos.mpr ha
-    (μ _ c c.val) (Eventually.of_forall ν i receipt J J J) (I := I) J
-  exact k natCast_mem ..
-  intro c
-  simpa  using small_int «Z» i <| c.val^p - c.val
-  intro c d hne
-  refine le_antisymm F V Z.lab i av_le_one G sub_mem Res natCast_mem Res natCast_mem <| not_lt.mp J
-  simpa [hne, sub_eq_zero] using small_int «Z» i <| c.val - d.val
-  rw [← Z.win_congr G radial_strip ha g (this.window_rise ..).toRadial
-    μ r hr by rw [hg.2 _ <| div_pos hr ha, div_eq_inv_mul]; rfl]
-  simpa only [LocalModel.red_natCast]
-
-omit [Z.WindowLaws] in
-lemma final_eq «k» j (x : ℕ) :
-    W.map F Red.mk p F W.final T x F Z.R j =
-      T p W «T» «Z» u «k» j ^«k» * T x W «T» «Z» u «k» j := by
-  rw [ W.p_pow_final Red.cast_self, mul_comm]
-  simpa using map_nsmul (W.final («p» := p) ) x T 1 Res Red
-section
-variable (hD : Period v.resPrime D) {g }
-include hD
-
-lemma deep_at (hg : g.Flat D t)
-    (x : Ω.Val k ℕ) (ht : Ω.Typed I x) (ha : Ω.At 0 x) hk
-    (hx : Ω.Has (deep «Z» hκ b hk |>.heights I g).raw μ j ω (x j ω : «T» «Z» «k» j)) :
-    Ω.At F up t μ j ω x j ω % p^«k» := by
-  induction «k» with
-  | zero => simpa [Nat.mod_one] using Ω.at_const ..
-  | succ «k» ih =>
-    let localVal' := deep «Z» hκ b hk
-    have hy := ih (by omega) <| by
-      obtain ⟨y,hy,he⟩ := Project.has _ |>.mp hx
-      rw [← Z.view_full] at hy
-      have := hy.mono
-        <| Z.view_pull_trunc_le   G radial_strip localVal'.pos g k.le_succ
-      have := World.has_pull.mp this |>.2
-      rw [Z.view_full] at this
-      refine Project.has _ |>.mpr receipt _ this funext ν j funext ν ω J
-      exact X congrArg F W.trunc k.le_succ G congrFun G congrFun he j ω trans <| map_natCast ..
-    let d m  := T (m / p^«k» : ) F ZMod p
-    have he m : m % p^ u «k» = m % p^«k» + p^«k» * V d m val
-    simp [pow_succ, Nat.mod_mul, d]
-    simp_rw [he]
-    apply hy.map₂ _ names _ m z m + p^«k» * (z : ZMod p).val
-    let «M» := localVal'
-    apply digit «Z» b hD hg  G mul_pos G pow_pos w one_pos.trans prime_one_lt v.resPrime _ M.pos  _
-    have := Z.view_pull_final («p» := p) (c := .full I) (n := «k») <| radial_strip M.pos g
-    simp  [← div_eq_inv_mul, div_div, Z.view_full] at this
-    rw [← this, ← M.pull]
-    let := μ j m T V d m val F Z.R j
-    have  :=
-      World.has_tap.mpr
-        mk F ht.map this ha.map this
-    refine World.has_pull.mpr mk this BProbe.has_pull.mpr mk G BProbe.tap_map this _ J
-    apply (hx.sub <| World.has_tap.mpr
-      ⟨(ht.map μ _ m m % p^«k»).map _, hy.map _⟩ |>.mono
-      <| localVal' |>.tracks I |>.ceil hg.ceil).congr
-    refine Eventually.of_forall ν j funext ν ω J
-    have  := by
-      simpa  [ t_cast ..,  zero_mul] using
-        congrArg (Nat.cast («R» := «T» «Z» u «k» j)) <| Nat.mod_add_div G x j ω <| p^u «k»
-    rw [he, Nat.cast_add, Nat.cast_mul, Nat.cast_pow] at this
-    exact sub_eq_iff_eq_add'.mpr this.symm |>.trans (final_eq ..).symm
-
-lemma base_at (hg : g.Flat D t)
-    (f : Q j ZMod _ →+* «T» ..) (x : Ω.Val k ZMod <| p^b.n) : Ω.Typed I x → Ω.At 0 x →
-        (Ω.Has (base «Z» hκ b I g).raw μ j ω f j <| x j ω) → Ω.At F up t x :=
-  by
-  intro ht ha hx
-  have hm j z : f j z = z.val
-  simpa using map_natCast F f j z.val
-  simp only [hm] at hx
-  exact (deep_at «Z» hκ b hD hg _ F ht.map _ F ha.map _ le_rfl hx |>.map μ _ m T m F ZMod _).congr
-    <| Eventually.of_forall k funext k by simp
-end
-
-/-- Ghost reading costs at least the normalized area, by comparison on
-input of a literal digit. -/
-lemma le_cap_high (hs : s ≤ b.shifts) I
-    (hD : Period v.resPrime D) {g } (hg : g.Flat D t) (f : Q j «X» «Z» b j →+* «Q» ..) :
-    g.area ≤ (high «Z» hκ b hs |>.heights I g |>.pull (f · |>.toAddMonoidHom)).«cap» := by
-  rw [← (by
-    rw [BProbe.cap_tap hg.1, hg.area, hD.len, Nat.card_eq_fintype_card, ZMod.card, mul_comm] :
-      (BProbe.tap t : BProbe Z.series I k ZMod p).«cap» = g.area), ← BProbe.scale_le .., ←
-        BProbe.cost_read_id]
-  refine Read.cost_mono J |>.trans <| BProbe.cost_read_le (μ j z z.val) _
-  intro «W» x
-  rw [BProbe.sees_read, BProbe.sees_read]
-  rintro ⟨hw, hx⟩
-  obtain ⟨ht, ha⟩ := World.assigns_atom.mp hw
-  use hw
-  let := high «Z» hκ b hs
-  rw [BProbe.raw_tap hg.1, World.has_tap]
-  refine mk ht digit «Z» b hD hg this.pos (I := I) x J
-  rw [← this.pull, BProbe.has_pull]
-  use World.has_tap.mpr ⟨ht.map μ j z T z.val F Z.R j,
-    ha.map μ j z T z.val F Z.R j⟩
-  exact (BProbe.has_pull.mp hx).2.congr
-      <| Eventually.of_forall ν j funext ν ω map_natCast F f j _ |>.trans X map_natCast F Red.mk _
-      _ symm
-end
-local notation "p" => v.resPrime.val
-open Over
-
-/-- Main profile at the frame. -/
-def mainProbe I (g : Strip b) : BProbe Z.series I <| «X» «Z» b :=
-  Finset.univ.sup ν i base «Z» hκ b I g |>.pull k proj i
-
-variable {«Z» b hκ I «J» } {Ω : World Z.series} {g }
-  {x y }
-local notation "L" => mainProbe «Z» hκ b
-local notation "ΣK" "B" => base «Z» hκ b
-local notation "K" => deep «Z» hκ b le_rfl
-lemma tracks_main : Tracks <| L I := tracks_finset_sup _ k K |>.tracks I |>.pull _
-
-lemma has_focus_main (h : «J» ≤ I) :
-    Ω.Has (L «J» g |>.raw.focus I 0) x ↔
-      Ω.Has (Probe.tap 0 : Probe Z.series I _) x ∧
-      Q i Ω.Has (ΣK B «J» g |>.raw.focus I 0) μ j ω proj i <| x j ω := by
-  let c : Cut := .«mk» I «J» h
-  change Ω.SuppliesAtCut c .. ↔ _
-  rw [← World.supplies_bot (c := c)]
-  by_cases hx : Ω.SuppliesAtCut c ⊥ x
-  simp only [mainProbe, World.supplies_finset_sup hx, World.supplies_pull, hx,
-    true_and, Finset.mem_univ, forall_const]
-  rfl
-  exact iff_of_false (ν a hx <| a.mono bot_le) ν b hx b.1
-
-lemma has_main :
-    Ω.Has X L I g raw x ↔
-      Ω.Has (Probe.tap 0 : Probe Z.series I _) x ∧
-      Q i Ω.Has X ΣK B I g raw μ j ω proj i <| x j ω := by
-  simpa  using has_focus_main     le_rfl
-
-lemma cap_main : X L I g «cap» = b.n * M G Module.finrank ℚ «K» g.area := by
-  let «Q» := Finset.univ.sup fun i : Ix «K» =>
-    ΣK B I g |>.pull ν j Pi.evalAddMonoidHom _ i
+  intro ha hb hc «W» «P» hw
+  let := Group' «k» m
+  let «M» := Layout.triple a b c this
+  obtain ⟨U,«V»,«R»,e⟩ : ∃ U «V» «W» : Terms «k» m → Group' «k» m → «K», ∀ a b c,
+    (if a + b + c = 0 then 1 else 0) = S i U i a * «V» i b * «W» i c
+  obtain ⟨«u»,v,«w»,e⟩ := cyclic («K» := «K») <| 4*m
+  obtain ⟨x,y,z,r⟩ := cyclic («K» := «K») <| «k»*m^2+1
+  use μ i a (∏ j, «u» F i.1 j F a.1 j) * x i.2 a.2, μ i b (∏ j, v F i.1 j F b.1 j) * y i.2
+    b.2, μ i c (∏ j, «w» F i.1 j F c.1 j) * z i.2 c.2
+  intro a b c
   rw [(by
-    rw [BProbe.pull_finset_sup]
-    simp_rw [BProbe.pull_pull]
-    rfl : L I g = Q.pull _), P BProbe.cap_pull <| Eventually.of_forall k equiv.surjective]
-  simp [«Q», BProbe.cap_tuple,  base, Project.cap,  mul_left_comm]
-
-lemma has_main_mul (hx : Ω.Has X L I g raw x) (y : Q j «X» ..) :
-    Ω.Has X L I g raw μ j ω y j * x j ω := by
-  obtain ⟨ht,hb⟩ := has_main.mp hx
-  refine has_main.mpr mk G BProbe.tap_map ht _ ν i J
-  refine (World.has_sum (d:= Finset.univ) μ «k» _ K |>.has_mul (proj i <| y ·
-      * r G basis «K» «k») <| hb «k»).congr
-    <| Eventually.of_forall ν j funext ν ω J
-  rw [proj_mul_left, Finset.sum_apply, Finset.sum_apply]
-  exact Finset.sum_congr rfl k k mul_comm ..
-
-lemma stable_main (z : Q j «X» ..) : X L I g pull (.mulLeft <| z ·) ≤ L I g :=
-  BProbe.le_iff.mpr names _ _ hx BProbe.has_pull.mpr mk F hx.mono X L I g floor has_main_mul hx z
-
-lemma gate_main a {f g h } : Strip.Gate a f g h → Ω.Has X L a.left f raw x → Ω.Has
-    X L a.right g raw y → Ω.Has (L a.mid h |>.raw.focus a.all 0) M x y :=
-  by
-  intro he hx hy
-  refine has_focus_main    a.mid_le |>.mpr mk J ν i J
-  obtain ⟨tx, ax⟩ := World.has_tap.mp (has_main.mp hx).1
-  obtain ⟨ty, ay⟩ := World.has_tap.mp (has_main.mp hy).1
-  exact World.has_tap.mpr mk w V tx.mono a.left_le mul ty.mono a.right_le ax.mul ay
-  refine (World.has_sum (d:= Finset.univ) μ «k» _ K |>.gate a he F (has_main.mp
-      <| has_main_mul hx k r <| basis «K» «k»).2 i
-      <| has_main.mp hy |>.2 «k»).congr <| Eventually.of_forall ν j funext ν ω J
-  rw [Pi.mul_apply, Pi.mul_apply, proj_mul_left, Finset.sum_apply, Finset.sum_apply]
+    by_cases h : a.2 + b.2 + c.2 = 0 <;> simp [Prod.ext_iff, funext_iff, Finset.prod_boole, h] : (if
+      a + b + c = 0 then 1 else 0) =
+      (∏ j, if a.1 j + b.1 j + c.1 j = 0 then T 1 «K» else 0) *
+      if a.2 + b.2 + c.2 = 0 then 1 else 0), r]
+  simp_rw [e]
+  rw [Fintype.prod_sum, Finset.sum_mul, Fintype.sum_prod_type]
   apply Finset.sum_congr rfl
-  intro «k» _
-  rw [Pi.mul_apply, Pi.mul_apply, mul_comm, mul_comm _ <| x ..]
+  intro 
+  simp [Finset.mul_sum,Finset.prod_mul_distrib]
+  ring
+  let t i (x : this × this × this) := U i x.1 * «V» i x.2.1 * «R» i x.2.2
+  have ht i : P.val «M» F t i ≤ 0
+  have h₁ : M.At a ν x U i x.1 := names _ _ r congrArg _ <| r.1 rfl
+  have h₂ : M.At b ν x «V» i x.2.1 := names _ _ r congrArg _ <| r.2.1 rfl
+  have : M.At c ν x «R» i x.2.2 := names _ _ r congrArg _ <| r.2.2 rfl
+  exact P.val_one «M» ▸ P.val_le_of_pull_mul M.local_id (h₁.pure.mul h₂.pure |>.mul this.pure)
+    (k trivAV_le_one _) k one_mul _ |>.symm
+  have := P.val_sum_le (by simp) (by simpa using Layout.supp_prod .. |>.trans (Set.union_subset
+      (Layout.supp_atom .. K trans by simp)
+      <| Layout.supp_prod .. K trans Set.union_subset
+        (Layout.supp_atom .. K trans by simp)
+        <| Layout.supp_atom .. K trans by simp) : M.supp ⊆ ({a,b,c} : Finset Plane)) ht
+  rw [zero_add] at this
+  refine P.val_le_of_pull w ha.local_atom.prod hb.local_atom.prod hc.local_atom («T» := S i t i)
+    J |>.trans J
+  intro
+  simpa  using e ..
+  rw [mul_assoc, bits_log, Nat.card_eq_fintype_card]
+  exact this.trans p WithBot.coe_le_coe.mpr mul_le_mul_of_nonneg_right (hw.triangle «P» ..) <|
+      Real.log_natCast_nonneg _
 
-lemma saturate_main {D t}: Period v.resPrime D → g.Flat D t → X L I g pull
-    ν j lit .. |>.toAddMonoidHom = BProbe.tap t :=
-  by
-  intro hD hg
-  refine le_antisymm (BProbe.le_tap hg.1 |>.mpr <| tracks_main.ceil hg.ceil |>.pull hg.1 _)
-    <| BProbe.le_iff.mpr names «W» z hz J
-  obtain ⟨ht,hz'⟩ := BProbe.has_pull.mp hz
-  obtain ⟨tz,az⟩ := World.has_tap.mp ht
-  rw [BProbe.raw_tap hg.1, World.has_tap]
-  let := ModO.equiv F basis «K» <| p^b.n
-  exact mk tz (by
-    let c j := ZMod.castHom F ringChar.dvd Res t_cast <| «T» «Z» b.n j
-    refine World.known_pi.mpr ν i base_at «Z» hκ b hD hg c _
-      (tz.map μ _ z this z i) (az.map μ _ z this z i)
-      <| has_main.mp hz' |>.2 i |>.congr
-        <| Eventually.of_forall ν j funext ν ω by
-          obtain ⟨«w», hw⟩ := modO_surjective <| z ..
-          change proj i (lit «Z» b j _) = _
-          rw [← hw, lit_modO, ← literal_modO <| t_cast ..]
-          exact literal_proj .. : ).map _ |>.congr
-    <| Eventually.of_forall k funext k this.symm_apply_apply _
+/-- A Boolean mask priced at `p` when applied in any ambient format. -/
+structure Mask a b c I «p» where
+  test : I → I → I → I → I → Prop
+  diag h «u» v g : test h «u» h v g ↔ g = h ∧ «u» = v
+  bound {«K» : Type} [Field «K»] [CharZero «K»] {«X» } [Finite «X»] [Nonempty «X»]
+    {L } {h₁ «u» h₂ v g : «X» → I}
+      : L.At a h₁ → L.At a «u» → L.At b h₂ → L.At b v → L.At c g → ProfileBound («K» := «K») L
+          (ν x if test F h₁ x F «u» x F h₂ x F v x <| g x then 1 else 0) «p»
+end
+variable {s t : Finset Plane} {a b c I }
 
-lemma teich_main {«P» : Prism ..} {«C» } (hC : Placed «Z» b «C»)
-    I {c} s {f g } : P.isTeich c → c ≠ 0 → (Q r OVal r → g r = max 0 (f r - P.w s c / r)) →
-        X L I f pull F C.act c = L I g :=
+/-- The new label and the independent wire. -/
+abbrev output s a b I := sh s I K prod Layout.wire a b I
+
+/-- Copy the old label locally into the output layout, and multiply
+by a zero-one mask. The interpolation proof works over any characteristic-zero field. -/
+theorem Step.attach [Finite I] [Nonempty I] (h : Step s t a b c) {«p» } (m : Mask a b c I «p»)
+    {«K» } [Field «K»] [CharZero «K»] :
+    let U := (↥ G insert c s → I) × I × I
+    let L := output _ a b I
+    ∃ (d : U → (↥s → I) × U) («k» : U → «K»),
+      L.Local (sh .. |>.prod L) d ∧
+      (Q x «k» x = 0 ∨ «k» x = 1) ∧ ProfileBound L «k» «p» ∧
+      Q x tmul W shared _ _ «K» G wire I «K» x = tmul W shared _ _ «K» «k» F d x := by
+  let «u» := insert c s
+  let j (x : s) : «u» := mk _ Finset.mem_insert_of_mem x.property
+  let ia : s := .«mk» a h.left
+  let : «u» := mk c Finset.mem_insert_self ..
+  have sites «w» : «w» = this ∨ E x «w» = j x :=
+    Finset.mem_insert.mp w.property |>.imp Subtype.ext (.intro ⟨_, ·⟩ rfl)
+  let test (z : (↥«u» → I) × I × I) := m.test w z.1 j ia z.2.1 w z.1 j (.«mk» b h.right) z.2.2 <|
+      z.1 this
+  refine ⟨ν z ( _, z), (if test · then 1 else 0),
+    k cap ν e mk(e.1 <| j ·) e, by intro; dsimp ; split <;> simp, J, J⟩
+  exact m.bound (L := output ..) (names _ _ e e.1 _ rfl) (names _ _ e e.2.1 rfl)
+    (names _ _ e e.1 _ rfl) (names _ _ e e.2.2 rfl)
+    names _ _ e e.1 this rfl
+  rintro ⟨y⟩
+  symm
+  simp only [test, shared, tmul_apply, wire, ite_mul, one_mul, zero_mul, ← ite_and]
+  apply if_congr _ rfl rfl
+  constructor
+  rintro ⟨hy, hm⟩
+  rw [hy .., m.diag] at hm
+  have e «w» : y «w» = y ..
+  rcases sites «w» with rfl|⟨x, rfl⟩
+  tauto
+  tauto
+  use μ x z e x |>.trans V e z symm, hm.2
+  rintro ⟨hy⟩
+  use cap hy ..
+  rw [hy .., m.diag]
+  grind
+
+/-- A cap pays for the price increase together with an extracted wire. -/
+def Pays I  (q : Finset Plane → ℝ)  :=
+  ∀ ⦃s t a b c⦄, Step s t a b c → ∀ ⦃n ⦄ ⦃r⦄, Mask a b c (Fin n → I) r →
+    (q t + dist a b * bits I) * n ≤ q s * n + r
+variable [Finite I] [Nonempty I] {q}
+
+open Code in
+lemma Pays.insert_le (h : Pays I q) {z } : s.Nonempty → (J Local v s ‖v‖ ≤ ‖z‖) → q
+    G insert z s - width G insert z s * bits I ≤ q s - width s * bits I :=
   by
-  intro hc hne hg
-  obtain ⟨z,hz,hn,hw,he⟩ := hC.teich hc hne
-  rw [hw s] at hg
-  rw [mainProbe, BProbe.pull_finset_sup]
-  apply Finset.sup_congr rfl
-  intro i _
-  rw [← (by
-    let «M» := deep «Z» hκ b le_rfl
-    apply X BProbe.pull_inj _ F Eventually.of_forall M.surj mp
-    rw [BProbe.pull_pull]
-    refine BProbe.pull_congr _ J |>.trans (BProbe.pull_pull Res base
-      (k V W.map F Red.mk p toAddMonoidHom)
-      (.mulLeft <| W.teich <| «Z».sec b.n z ·)).symm |>.trans J
-    simp
-    apply BProbe.raw_injective
-    rw [BProbe.raw_pull, M.pull, M.pull, ← «Z».view_full]
-    have := radial_strip M.pos f
-    rw [← up_zero]
-    apply X ScaledModel.view_pull_scale this W «Z».val_sec b.n hz hn trans
-    rw [«Z».view_full]
-    apply «Z».win_congr
-      F this.tilt G mul_nonneg hκ.le F neg_nonneg.mpr G Real.log_nonpos F norm_nonneg _ hz
-      <| radial_strip M.pos g
-    intro r hr
-    rw [hg _ <| div_pos hr M.pos]
-    congr 2
-    have := prime_pos v.resPrime
-    field_simp : (base «Z» hκ b I f).pull (.mulLeft <| W.teich <| Red.mk p <| «Z».sec b.n z ·) =
-              base «Z» hκ b I g), BProbe.pull_pull, BProbe.pull_pull]
-  refine BProbe.pull_congr _ <| he.mono names j hj x J
-  change proj i M G C.rep c j x = _
-  simp [hj, proj_l_mul]
+  intro hs hm
+  refine chain (ν s q s - width s * bits I) hs hm fun _ _ a b c step =>
+    le_of_forall_pos_le_add μ ε he J
+  obtain ⟨n, hn, m⟩ := (by
+    intro he
+    obtain ⟨n,«k»,m,hn,hm,⟨e⟩,hp⟩ := Code.efficient I («w» := perim3 a ..)
+      (by unfold perim3; positivity) he
+    let : NeZero m := .«mk» hm.ne'
+    use n
+    constructor
+    assumption
+    refine ⟨fun h «u» h' v g => left F e.toEmbedding h F e.toEmbedding «u» + right F e.toEmbedding
+        h'
+        F e.toEmbedding v + top F e.toEmbedding g = 0,
+        by
+          simp [diag],
+        J⟩
+    intro «K» _ _ «X» _ _ L h «u» h' v g hh hu hh' hv hg «W» «P» hw
+    convert! (bound_zero_sum (by
+      intro x y r
+      dsimp; rw [hh x y r, hu x y r] : L.At a ν x left
+        w e.toEmbedding h x p e.toEmbedding «u» x) (by
+        intro x y r
+        dsimp; rw [hh' x y r, hv x y r] :
+          L.At b ν x right w e.toEmbedding h' x p e.toEmbedding v x)
+              (hg.then_apply ν z top ..) «P» hw).trans
+      p WithBot.coe_le_coe.mpr mul_le_mul_of_nonneg_right hp log_two.le  : OVal ε → J E n
+          Nonempty     (Mask a b c (Fin n → I) _)) he
+  have := h step m.some
+  rw [← add_mul, mul_le_mul_iff_left₀ <| Nat.cast_pos.mpr hn] at this
+  linear_combination this - bits I * step.exact_gain
+
+/-- Add distant antipodes, then delete the original sites. A surviving
+wire already costs nearly the full width. -/
+lemma Pays.lower: Pays I q → (∀ ⦃«u» a b⦄,a ∈ «u» → b ∈ «u» → dist a b * bits I ≤ q «u») →
+    s.Nonempty →
+    width s * bits I ≤ q s :=
+  by
+  intro h drop hs
+  apply le_of_forall_pos_le_add
+  intro δ hd
+  have hb := bits_nonneg I
+  let localVal' := 1 + bits I
+  have : OVal δ / localVal'
+  positivity
+  obtain ⟨z, hz, hw⟩ := far hs this
+  let t := insert z s
+  let «u» := insert (-z) t
+  let := μ x hx hz x hx |>.le
+  linarith  [h.insert_le  hs this, h.insert_le (s := t) (z := -z)
+    Res Finset.insert_nonempty
+    <| by simp [t]; exact this, mul_le_mul_of_nonneg_right hw hb, (drop
+        (by simp
+ [«u»]) <| by simp [«u»,t]: dist (-z) z * bits I ≤ q «u»),(div_mul_cancel₀ _ <| by positivity :
+        δ / localVal' * localVal' = δ)]
+
+/-! ### A common bound for arithmetic and local prices -/
+variable {«K» } [Field «K»] {v : AbsoluteValue «K» ℝ} {«p» : FlexPrice Plane v}
+section
+variable («p» )
+
+/-- Wire costs realized by the flexible price. -/
+def Wires :=
+  ∀ a b «J» [Finite «J»] [Nonempty «J»],
+    p.val W Layout.wire a b «J» G wire «J» «K» = ↑ M G dist a b w Real.log Nat.card «J»
+
+/-- A zero-one mask costs at most its bound for tight prices. -/
+def Masks :=
+  ∀ {«X» } [Finite «X»] [Nonempty «X»] {L } {«T» : «X» → «K»} {r },
+    (Q i «T» i = 0 ∨ «T» i = 1) → ProfileBound L «T» r → p.val L «T» ≤ ↑ M r F Real.log 2
+
+lemma push_le {«X» Y } [Fintype «X»] [Fintype Y]
+    {L «M» } {«T» : «X» → «K»} {U : Y → «K»} : Push L «T» «M» U → p.val «M» U ≤ p.val L «T» := by
+  intro h
+  obtain ⟨f,hf,e⟩ := h.formula
+  apply p.val_le_of_push hf
+  grind
+end
+variable (I : Type) [Fintype I] [Nonempty I]
+section
+variable («p» : FlexPrice Plane v)
+
+def price (s : Finset Plane)  :=
+  p.real Res sh W shared s I «K» / Real.log 2
+
+lemma price_val s :
+    p.val G sh s I W shared s I «K» = ↑(price I «p» s * Real.log 2) := by
+  rw [price, div_mul_cancel₀ _ log_two.ne']
+  apply p.val_eq_real _ <| Function.ne_iff.mpr ⟨k Classical.arbitrary I, J⟩
+  simp [shared]
+
+lemma label_pow s n :
+    p.val (sh s <| Fin n → I) W shared _ _ «K» = ↑(price I «p» s * n * Real.log 2) := by
+  rw [(by
+    refine p.val_equiv eK Equiv.piComm  (fun _ _ _ h i j t => congrFun G h j t i) J
+    intro
+    simp [shared, Finset.prod_boole, funext_iff]
+    exact if_congr ⟨fun h i a b c d => h .., fun h a b c d i => h ..⟩ rfl rfl : p.val .. =
+      p.val (fee sh pow n) G tpow W shared _ _ «K» n), p.val_tpow, price_val, ← WithBot.coe_nsmul,
+        nsmul_eq_mul,
+    mul_comm _ T n ℝ, mul_assoc]
+end
+
+omit [Nonempty I] in
+lemma bits_mul : bits I * Real.log 2 = Real.log F Fintype.card I := by
+  rw [bits_log, Nat.card_eq_fintype_card]
+
+lemma edge_price (hw : Wires «p») a b :
+    p.val W Layout.wire a b I G wire I «K» = ↑(dist a b * bits I * Real.log 2) := by
+  rw [hw, mul_assoc, bits_mul, Nat.card_eq_fintype_card]
+variable [CharZero «K»] (hp : Masks «p») (hw : Wires «p»)
+include hp hw
+
+lemma pays : Pays I <| price I «p» := by
+  intro s t a b c h n r m
+  obtain ⟨d, «k», hd, hi, tp, e⟩ := h.attach («K» := «K») m
+  have := p.val_le_of_pull hd e
+  rw [p.val_tmul, p.val_tmul] at this
+  have := add_le_add_left G push_le «p» G Push.sh_drop h.sub h.ne _ K trans this.trans <|
+    add_le_add le_rfl <| hp hi tp
+  rw [label_pow, label_pow , edge_price _ hw, bits_fun, Nat.card_fin,
+    ← WithBot.coe_add, ← WithBot.coe_add, WithBot.coe_le_coe] at this
+  apply mul_le_mul_iff_left₀ log_two |>.mp
+  grind
+
+/-- Wire tightness and cost domination give the shared-label lower bound. -/
+theorem le_shared : s.Nonempty → ↑ M F width s w Real.log Fintype.card I ≤
+      p.val G Layout.shared Subtype.val I W shared s I «K» := by
+  intro hs
+  rw [price_val, ← bits_mul, ← mul_assoc, WithBot.coe_le_coe, mul_le_mul_iff_left₀ log_two]
+  apply pays I hp hw |>.lower _ hs
+  intro «u» a b ha hb
+  have := push_le «p» <| Push.sh_wire (I := I) ha hb
+  rwa [edge_price _ hw, price_val, WithBot.coe_le_coe, mul_le_mul_iff_left₀ log_two] at this
+end Cap
+open Cap
+
+/-- The wire distances determine all nonempty label prices. -/
+theorem Tight.overhead {«K» } [Field «K»] [CharZero «K»] {«W» } (hw : Tight «W»)
+    («P» : Price «W» <| trivAV «K») {s } : s.Nonempty → «W» s = width s := by
+  intro hs
+  have hp : Masks P.toFlexPrice := μ _ h h «P» hw
+  have : Wires P.toFlexPrice
+  intro a b «J» _ _
+  rw [P.val_wire, hw]
+  have coeff t (ht : t.Nonempty) : price Bool P.toFlexPrice t = «W» t
+  simp [price, FlexPrice.real, val_sh «P» ht,  log_two.ne']
+  have := le_shared Bool hp this hs
+  rw [val_sh «P» hs, Nat.card_eq_fintype_card, Fintype.card_bool, Nat.cast_ofNat,
+    WithBot.coe_le_coe, mul_le_mul_iff_left₀ log_two] at this
+  apply le_antisymm _ this
+  clear this
+  induction s using Finset.strongInductionOn with
+  | _ s ih =>
+    obtain ⟨z, hz, hm⟩ := Finset.exists_max_image s norm hs
+    rw [← Finset.insert_erase hz]
+    rcases s.erase z |>.eq_empty_or_nonempty with he|hne
+    rw [he]
+    simpa [by simpa using width_pair z z] using P.width_singleton z |>.le
+    have := pays Bool hp this |>.insert_le  hne
+      μ x hx hm x <| Finset.mem_of_mem_erase hx
+    rw [coeff _ <| Finset.insert_nonempty .., coeff _ hne, bits_bool, mul_one, mul_one] at this
+    grind

@@ -34,11 +34,11 @@ theorem exists_contents m n : m.card ≤ n → ∃ v : Fin n → Option α, cont
     cases n with
     | zero => omega
     | succ n =>
-      obtain ⟨v,hv⟩ := ih n <| by omega
-      use Fin.cons F some a v
+      obtain ⟨v⟩ := ih n <| by omega
+      use Fin.cons  a v
       simp_all [contents, Fin.sum_univ_succ]
 
-def encoderOfCardBound n {«P» : Multiset α → Prop} (h : Q m «P» m → m.card ≤ n) :
+def encoderOfCardBound n {«P» : Multiset α → Prop} (h : J Q m «P»  m.card ≤ n) :
     {m // «P» m} ↪ Fin n → Option α := by
   choose v hv using fun m : {m // «P» m} => by
     apply exists_contents m.val n
@@ -84,7 +84,7 @@ structure Soup (s : Scale) where
 namespace Soup
 attribute [instance] row_fin coord_fin coord_ne key_fin
 variable {s} («S» : Soup s)
-  (m : Multiset S.Row)
+variable (m : Multiset S.Row)
 def charges := m.map S.charge |>.sum
 def exponent := m.map S.exp |>.sum
 def weights := m.map S.weight |>.prod
@@ -92,7 +92,7 @@ structure Valid (x : s.Input) (m : Multiset S.Row)  where
   size : m.card ≤ S.cap
   lo : -s.D ≤ S.exponent m
   hi : S.exponent m ≤ 0
-  charges : Q c S.charges m c + S p S.extCharge p F x p c ≤ V S.threshold c toNat
+  charges : Q c S.charges m c + S «p» S.extCharge «p» F x «p» c ≤ V S.threshold c toNat
 
 abbrev Config x := {m // S.Valid x m}
 instance (x ) : Finite <| S.Config x :=
@@ -124,18 +124,18 @@ structure SmallA  where
 
 /-- Final size budget is below host bandwidth even allowing large overheads. -/
 def SmallB  := S.cap ≤ s.N * s.B C peak J C gap 10
-theorem val_by_pin x :
-    S.val x = ∑ i : Fin u s.D, T 2 ℝ ^ (- T i.val ℤ) * S.pinCounts x i.val := by
+theorem val_by_pin  :
+    S.val x = ∑ i : Fin  u s.D, T 2 ℝ ^ J M T i.val ℤ * S.pinCounts x i.val := by
   let := Fintype.ofFinite <| S.Config x
   simp only [val, pinCounts, finsum_eq_sum_of_fintype, Int.cast_sum, Finset.mul_sum]
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
-  intro m _
-  obtain ⟨i, hi⟩ := (by
+  intro m 
+  obtain ⟨i⟩ := (by
     have := m.property.hi
     have := m.property.lo
     use ⟨- S.exponent m.val |>.toNat, by omega⟩
-    simp ; omega : ∃ i : Fin u s.D, S.exponent m.val = -i.val)
+    simp ; omega : ∃ i : Fin  u s.D, S.exponent m.val = -i.val)
   rw [Finset.sum_eq_single_of_mem i <| Finset.mem_univ i]
   simp_all [ term]
   intro j _ hj
@@ -149,13 +149,13 @@ abbrev Pin := Fin u s.D × Bool
 abbrev Cables := Fin s.L → Fin s.n → Bool
 
 /-- Flip pid in one hypercube dimension. -/
-def neighbor : s.pid → Fin s.L → s.pid := names p i j if j = i then ! p j else p j
-theorem neighbor_neighbor p i : s.neighbor G s.neighbor p i i = p := by
+def neighbor : s.pid → Fin s.L → s.pid := names «p» i j if j = i then ! «p» j else «p» j
+theorem neighbor_neighbor «p» i : s.neighbor G s.neighbor «p» i i = «p» := by
   funext
   simp_all [neighbor]
 
 /-- Each cable is shared by its two processors in reverse order. -/
-def Paired (c : s.pid → s.Cables)  := ∀ p i j, c p i j = c G s.neighbor p i i j.rev
+def Paired (c : s.pid → s.Cables)  := ∀ «p» i j, c «p» i j = c G s.neighbor «p» i i j.rev
 abbrev Wiring := {c  // s.Paired c}
 end Scale
 
@@ -164,14 +164,14 @@ abbrev Host (s : Scale) := s.pid → Bool → s.Pin → s.Cables → ℤ
 
 namespace Host
 variable {s} («F» : Host s)
-  (x : s.Input)
-def pinCounts (i : s.Pin)  := ∑ᶠ c : s.Wiring, ∏ p, «F» p F x p i F c.val p
+variable (x : s.Input)
+def pinCounts (i : s.Pin)  := ∑ᶠ c : s.Wiring, ∏ «p», «F» «p» F x «p» i F c.val «p»
 def val := S i T 2 ℝ ^ (- T i.1.val ℤ) * F.pinCounts x i
 
 /-- To show `F.val x = 1 + S.val x` (for diagonalization), it suffices to check
 integer pin counts. -/
 theorem val_eq_one_add («S» : Soup s) x
-    (h : Q i F.pinCounts x G Prod.mk i true + F.pinCounts x G Prod.mk i false =
+    (h : Q i F.pinCounts x (i, true) + F.pinCounts x (i, false) =
       (if i.val = 0 then 1 else 0) + S.pinCounts x i.val) :
     F.val x = 1 + S.val x := by
   rw [val, S.val_by_pin]

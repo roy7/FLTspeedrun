@@ -27,14 +27,14 @@ lemma interval (he : OVal η) (hs : η ≤ 1/10)
     let : Sector
     use c-«R», c+«R»
     linarith
-    obtain ⟨«u», ⟨hl,hu⟩, hm⟩ := this.mass_mvt
+    obtain ⟨«u», ⟨hl⟩, hm⟩ := this.mass_mvt
     have : f «R» = this.mass := Sector.mass_eq this |>.symm
     rw [this,hm,lt_div_iff₀ <| by positivity]
     have : «u»^2 ≤ η^2/36
     nlinarith [abs_le.mp hc]
     have : Real.sqrt _^3 < 1+η :=
       pow_le_pow_left₀ (by positivity) (Real.sqrt_le_iff.mpr
-      ⟨by positivity, by nlinarith⟩ : Real.sqrt (1+«u»^2) ≤ 1+η/36) 3 |>.trans_lt <| by
+      ⟨by positivity, by nlinarith⟩ : Real.sqrt (1+«u»^2) ≤ 1+η/36) 3 K trans_lt by
         nlinarith
     nlinarith : η^2/100 < f «R»)⟩
   use receipt C c r B c r by linarith, sub_lt_sub_left hr' c
@@ -62,7 +62,7 @@ lemma share {x y z r₁ r₂ r}: OVal η → «R» ≤ η/24 → «R» ≤ η^2/
 
 theorem exists_angle : OVal η → η ≤ 1/10 → ∃ g : Angle, g.η = η := by
   intro he he'
-  obtain ⟨«R»,hReq⟩ := @exists_eq ℝ M B 1 η (η^2/100)
+  obtain ⟨«R»,hReq⟩ := @exists_eq ℝ <| B 1 η*(η^2/100)
   have hR0 : OVal «R»
   nlinarith
   have hR' : «R» ≤ η^2/50
@@ -78,7 +78,7 @@ theorem exists_angle : OVal η → η ≤ 1/10 → ∃ g : Angle, g.η = η := b
       grind) (by grind) lm rm mm (by
         rw [Sector.mass_eq]
         simp  [ neg_div]
-        have : «R» / Real.sqrt (1 + «R»^2) ≤ «R» := div_le_self hR0.le <| Real.one_le_sqrt.mpr <| by
+        have : «R» / Real.sqrt (1 + «R»^2) ≤ «R» := div_le_self hR0.le p Real.one_le_sqrt.mpr by
           nlinarith
         linarith) (by grind) (by grind) names hx hy hz share he this hR' F l₁.le.trans hx.1 F
             hx.2.trans l₂.le

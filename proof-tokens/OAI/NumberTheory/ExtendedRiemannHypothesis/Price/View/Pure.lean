@@ -13,7 +13,7 @@ the subring; the view may not have all combinations. Use purity over
 the intended scalar type.
 -/
 namespace OAI.NumberTheory.ExtendedRiemannHypothesis.View
-variable {«S» «X» Y K} {«V» : View «S» «X»} {«W» : View «S» Y}
+variable {«S» «X» Y «K»} {«V» : View «S» «X»} {«W» : View «S» Y}
 /-! ## Extending a local function -/
 
 /-- If a signal is held in a comap, extend it to a signal on the original view. -/
@@ -23,16 +23,16 @@ theorem Has.exists_extend {A } [Nonempty A] {s f } {g : «X» → A} : V W.comap
   intro h
   let e y := W.encode y s
   have hg : Function.FactorsThrough g _ :=
-    J P h' h <| fee W.rel_layout_encode mp h'
+    names _ _ h' h <| fee W.rel_layout_encode mp h'
   let := Function.extend (e ∘ f) g k Classical.ofNonempty
-  use this ∘ e,J P h congrArg this
+  use this ∘ e,names _ _ h congrArg this
       <| fee W.rel_layout_encode mpr h,hg.extend_apply k Classical.ofNonempty
 
 /-! ## Closure operations -/
 
-section -- Monoid
-variable [CommMonoid K] {«T» : «X» → K}
-theorem pure_const («V» : View «S» «X») (c : K) : V.Pure k c :=
+section Monoid
+variable [CommMonoid «K»] {«T» : «X» → «K»}
+theorem pure_const («V» : View «S» «X») (c : «K») : V.Pure k c :=
   by
   use ∅, c, cap 1
   simp
@@ -41,19 +41,19 @@ theorem Pure.exists_extend {f } : V W.comap f Pure «T» → E T' W.Pure T' ∧ 
   obtain ⟨g', hg'⟩ := Classical.axiomOfChoice (hg · |>.exists_extend)
   use (c * ∏ i ∈ s, g' i ·), ⟨s, c, g', (hg' · |>.1), k rfl⟩
   grind
-end -- Monoid
+end Monoid
 
 /-- Equality between quantities computable locally in each component. -/
-theorem pure_eq [CommMonoidWithZero K] [DecidableEq Y] (hs : W.Separates)
-    {f g } : W.comap f ≤ «V» → W.comap g ≤ «V» → V.Pure ν x if f x = g x then T 1 K else 0 := by
+theorem pure_eq [CommMonoidWithZero «K»] [DecidableEq Y] (hs : W.Separates)
+    {f g } : W.comap f ≤ «V» → W.comap g ≤ «V» → V.Pure ν x if f x = g x then T 1 «K» else 0 := by
   intro hf hg
   classical
   let := W.finite_supp.toFinset
   use this, 1, μ i x if W.rel i F f x <| g x then 1 else 0
   constructor
   intro i x y e
-  simp  [(⟨(W.trans w W.symm hf e <| W.trans · <| hg e),
-     (W.trans F hf e <| W.trans · w W.symm hg e)⟩ : W.rel .. ↔ W.rel ..)]
+  simp  [(mk(W.trans w W.symm hf e <| W.trans · <| hg e)
+     (W.trans F hf e <| W.trans · p W.symm hg e) : W.rel .. ↔ W.rel ..)]
   intro x
   simp  [ Finset.prod_boole, (by
     use ν h hs ν i J
@@ -61,4 +61,4 @@ theorem pure_eq [CommMonoidWithZero K] [DecidableEq Y] (hs : W.Separates)
     apply Classical.byCases <| h i
     intro hi
     apply W.rel_of_notMem
-    simpa [this] using hi : (Local i this W.rel i F f x <| g x) ↔ f x = g x)]
+    simpa [this] using hi : (J Local i this W.rel i F f x <| g x) ↔ f x = g x)]

@@ -1,16 +1,16 @@
-import OAI.M176
-import OAI.M184
+import OAI.M235
+import OAI.M241
 import OAI.NumberTheory.Beal.Bose.Gauss
 -- Revised for ShortFLT9, adapted from OpenAI.
 noncomputable section
 namespace OAI.NumberTheory.Beal.Gauss.Zoom
 open Cone WindowPrice OAI.NumberTheory.Transcendence.Arith Asymptotic Filter 
   BigOperators
-variable {K} [Field K] [NumberField K]
+variable {«K»} [Field «K»] [NumberField «K»]
   {«F»} [Field «F»] [CharZero «F»] [IsAlgClosed «F»]
-  {e : K →+* «F»} {«S» : System e} («Z» : Zoom «S»)
+  {e : «K» →+* «F»} {«S» : System e} («Z» : Zoom «S»)
   {«X»} [Finite «X»] [Nonempty «X»] {A : Env «X»}
-  {«J» D} [Fintype «J»] [Fintype D] {N} («P» : Mux K A «J» D N)
+  {«J» D} [Fintype «J»] [Fintype D] {N} («P» : Mux «K» A «J» D N)
   {v κ h} [Costs] [Bose] [Profiles]
 lemma net e (L : ScaledModel v κ) (a : Arena «F» L.B)
     (he : a.emb.comp e = L.emb) (ha : Q «k» a.Generic V L.lab «k» toPriceAt)
@@ -20,16 +20,15 @@ lemma net e (L : ScaledModel v κ) (a : Arena «F» L.B)
   intro ε hε
   filter_upwards [P.near_bid e v κ hh δ 0 <| half_pos hε] with «T» ht
   simpa
-    using ht true L b hb a he ha |>.diff <| ht false L b hb a he ha
+    using ht true L b hb a he ha K diff ht false L b hb a he ha
 
 lemma covary e (L : ScaledModel v κ) (a : Arena «F» L.B)
     (he : a.emb.comp e = L.emb) (ha : Q «k» a.Generic V L.lab «k» toPriceAt)
     δ {g } hg :
     P.cost G L.scale g hg δ = g⁻¹ * (P.scale g g⁻¹ <| inv_pos.mpr hg).cost L δ := by
   apply net «P» e Res L.scale F a.scale g he (ν «k» ha «k» |>.scale hg)
-    L.b ⟨g, hg, k rfl⟩ one_pos δ |>.eq <| net _ e L a he ha
-      L.b ⟨1, one_pos, k one_mul _ |>.symm⟩ G mul_pos hg one_pos δ |>.smul
-        <| inv_pos.mpr hg
+    L.b ⟨g, hg, k rfl⟩ one_pos δ K eq net _ e L a he ha
+      L.b ⟨1, one_pos, k one_mul _ |>.symm⟩ G mul_pos hg one_pos δ K smul inv_pos.mpr hg
   intro
   rw [Mux.bid_scale, Mux.bid_scale, smul_sub]
   rfl
@@ -39,7 +38,7 @@ include hs
 lemma ice_net v (hh : OVal h) δ :
     Tracks (ν «T» P.frozen h δ 0 true «Z» «T» - P.frozen h δ 0 false «Z» «T»)
       <| P.cost F Z.coldLab v δ := by
-  rw [P P P.frozen_eq _ hs v, P P P.frozen_eq _ hs v]
+  rw [P P P.frozen_eq _ hs , P P P.frozen_eq _ hs ]
   exact net «P» e F Z.coldLab v S.arena rfl (ν «k» S.generic_lab _)
     _ ⟨1, one_pos, k one_mul _ |>.symm⟩ hh δ
 
@@ -47,19 +46,19 @@ lemma homogeneous v {g } : OVal g → (P.scale g 1 one_pos).cost F Z.coldLab v 0
     F Z.coldLab v 0 :=
   by
   intro hg
-  apply ice_net «Z» _ hs v G mul_pos hg one_pos 0 |>.eq <| ice_net «Z» «P» hs v one_pos 0 |>.smul hg
+  apply ice_net «Z» _ hs v G mul_pos hg one_pos 0 K eq ice_net «Z» «P» hs v one_pos 0 |>.smul hg
   intro
   rw [smul_sub, ← P P P.frozen_scale _ hs hg, ← P P P.frozen_scale _ hs hg,
     smul_zero, smul_zero]
 
 /-- Baseline in a particular cold laboratory. -/
-def bench : FinPlace K → ℝ → Asymptotic Z.U :=
+def bench : FinPlace «K» → ℝ → Asymptotic Z.U :=
   μ v «T» P.baseline 1 «T» F Z.coldLab v (Z.b ·)
 lemma ice v δ β :
     Tracks (ν «T» P.frozen 1 δ β true «Z» «T» - bench «Z» «P» v «T»)
       <| P.cost F Z.coldLab v δ - P.correction v 0 β := by
   intro ε hε
-  rw [P P P.frozen_eq _ hs v]
+  rw [P P P.frozen_eq _ hs ]
   filter_upwards [P.near_bid e v 0 one_pos δ β hε] with «T» ht
   exact ht true F Z.coldLab v _
     ⟨1, one_pos, k one_mul _ |>.symm⟩ S.arena rfl ν «k» S.generic_lab _
@@ -80,8 +79,8 @@ lemma melt v₀ v hk δ {ε } : OVal ε → tail «T» atTop ∀ z : Z.Z v κ,
         <| UnivBose.μ_eq hs F Z.t_pos «k» G div_pos hk F Z.b_pos_real «k»
           G Z.cold v₀ «k» G Z.pr z «k» F V Z.coldLab v₀ lab «k» F X Z.thermalLab hk z lab «k» rfl
               rfl
-  rw [← (by simp [Mux.correction, Mux.dues, Win.slope] : P.correction v κ 0 = P.dues κ v), this]
-  exact ht true G Z.thermalLab hk z (ν «k» Z.b «k»)
+  exact (by simp [Mux.correction, Mux.dues, Win.slope] : P.correction v κ 0 = P.dues κ v)▸ this▸ ht
+      true G Z.thermalLab hk z (ν «k» Z.b «k»)
     ⟨1, one_pos, k V one_mul _ symm⟩ S.arena rfl (ν «k» S.generic_lab G Z.pr z «k»)
 
 lemma dominance v₀ (hd : Q i V P.win i d = 1)
@@ -90,9 +89,9 @@ lemma dominance v₀ (hd : Q i V P.win i d = 1)
   have : Tracks .. :=
     μ _ hε melt «Z» «P» hs v₀ v hk δ hε |>.mono μ _ h h z
   rw [show P.dues .. = 0 by simp [Mux.dues, hd], sub_zero] at this
-  exact this.le (ice₀ «Z» «P» hs v₀ δ) ν «T» sub_le_sub ((monotone_mk ν j hs.dominated _ _ G div_pos
+  exact this.le (ice₀ «Z» «P» hs v₀ δ) ν «T» sub_le_sub (monotone_mk ν j hs.dominated _ _ G div_pos
       hk w
-                   Nat.cast_pos.mpr «Z».b_pos j _)) le_rfl
+                   Nat.cast_pos.mpr «Z».b_pos j _) le_rfl
 
 variable [Degree.PenaltyTheory]
 theorem sheet v₀ {«V» } (hc : P.Covered «V») hk :
@@ -107,18 +106,19 @@ theorem sheet v₀ {«V» } (hc : P.Covered «V») hk :
   let H σ := localVal - «C» - P.offset κ α σ
   have hl' := (by
     fun_prop : Continuous ν ε ∑ v ∈ «V», v.place.weight * C W Z.mean v κ F g v ε).tendsto
-      0 |>.mono_left <| nhdsWithin_le_nhds (s := Set.Ioi 0)
+      0 K mono_left nhdsWithin_le_nhds (s := Set.Ioi 0)
   have:= (by fun_prop: Continuous ν ε 𝔼 σ,H σ + ε + κ * S i P.weight i
-      * PowerPrice.rate α).tendsto 0 |>.mono_left <|
+      * PowerPrice.rate α).tendsto 0 K mono_left
         nhdsWithin_le_nhds (s := Set.Ioi 0)
   simp  [g, Mean.add, Mean.sub, Mean.const] at hl'
   simp at this
   apply le_of_tendsto_of_tendsto hl' this
   filter_upwards [self_mem_nhdsWithin] with ε hε
   have := half_pos <| show OVal ε from hε
-  obtain ⟨«T», hp, h₀, hv, hσ⟩ := (P.eventually_payable «Z» v₀ hs |>.and
-    <| ice₀ «Z» «P» hs v₀ 0 _ this |>.and
-      <| (V.eventually_all.mpr μ v _ melt «Z» «P» hs v₀ v hk 0 this).and
+  obtain ⟨«T», hp, h₀, hv,
+      hσ⟩ :=
+      (P.eventually_payable «Z» v₀ hs K and ice₀ «Z» «P» hs v₀ 0 _ this K and (V.eventually_all.mpr
+      μ v _ melt «Z» «P» hs v₀ v hk 0 this).and
       <| eventually_all.mpr ν σ ice «Z» «P» hs v₀ _ W P.beta κ α σ _ this).exists
   let (b : ℝ) : Fintype <| P.Assign b := Fintype.ofFinite _
   simpa  [g, Mean.add, Mean.sub,

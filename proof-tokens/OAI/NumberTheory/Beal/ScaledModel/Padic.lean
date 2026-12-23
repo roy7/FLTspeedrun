@@ -5,18 +5,18 @@ import OAI.NumberTheory.Transcendence.Arith.Place.FixedEmbedding
 noncomputable section
 open NumberField OAI.NumberTheory.Transcendence.Arith Filter
 namespace OAI.NumberTheory.Beal.ScaledModel
-variable {K : Type} [Field K] [NumberField K] {v : FinPlace K}
+variable {«K» : Type} [Field «K»] [NumberField «K»] {v : FinPlace «K»}
 namespace CPLift
-variable {p : ℕ} [Fact p.Prime] {«F» : Type}
+variable {«p» : ℕ} [Fact p.Prime] {«F» : Type}
 section
 variable [NormedField «F»] [IsAlgClosed «F»] [CompleteSpace «F»]
-  («w» : PPlace K p) (e : K →+* «F») (he : Q x ‖e x‖ = w.place.abv x)
+  («w» : PPlace «K» «p») (e : «K» →+* «F») (he : Q x ‖e x‖ = w.place.abv x)
 include he
-lemma algCl : ∃ f : PadicAlgCl p →+* «F», (Q x ‖f x‖ = ‖x‖) ∧ Q x f F w.embedding x = e x := by
+lemma algCl : ∃ f : PadicAlgCl «p» →+* «F», (Q x ‖f x‖ = ‖x‖) ∧ Q x f F w.embedding x = e x := by
   -- The closure of K inside the algebraic closure contains ℚp, by density of ℚ.
   let «S» := w.embedding.fieldRange
-  have mem x : algebraMap ℚ_[p] _ x ∈ S.topologicalClosure
-  refine Padic.denseRange_ratCast p |>.induction_on x
+  have mem x : algebraMap ℚ_[«p»] _ x ∈ S.topologicalClosure
+  refine Padic.denseRange_ratCast «p» |>.induction_on x
     F S.isClosed_topologicalClosure.preimage Res continuous_algebraMap J
   simp
   let «E» := S.topologicalClosure.toIntermediateField mem
@@ -33,7 +33,7 @@ lemma algCl : ∃ f : PadicAlgCl p →+* «F», (Q x ‖f x‖ = ‖x‖) ∧ Q 
   rintro _ ⟨a, rfl⟩
   use i <| WithAbs.toAbs _ a
   constructor
-  exact Set.mem_range_self _
+  simp
   rfl
   let := IsDenseInducing.extendRingHom hi.isUniformInducing hd hj.uniformContinuous
   have hgi x : this _ = j x :=
@@ -44,23 +44,23 @@ lemma algCl : ∃ f : PadicAlgCl p →+* «F», (Q x ‖f x‖ = ‖x‖) ∧ Q 
     refine hd.induction_on x G isClosed_eq this.norm continuous_norm ν a J
     rw [hgi, hj.norm_map_of_map_zero <| map_zero _, hi.norm_map_of_map_zero <| map_zero _]
   let := this.toAlgebra
-  let : PadicAlgCl p →ₐ[«E»] «F» := IsAlgClosed.lift
+  let : PadicAlgCl «p» →ₐ[«E»] «F» := IsAlgClosed.lift
   refine ⟨this.toRingHom, ν x J, ν x J⟩
   change NumberField.place this.toRingHom x = spectralNorm ..
   apply spectralNorm_unique_field_norm_ext ..
   intro y
   change ‖this <| algebraMap «E» _ <| algebraMap _ «E» y‖ = ‖y‖
   rw [this.commutes]
-  exact hg _ |>.trans <| norm_algebraMap' ..
-  exact V this.commutes F i _ trans <| hgi _
+  exact hg _ K trans norm_algebraMap' ..
+  exact this.commutes eK i  K trans hgi _
 
 open UniformSpace.Completion in
-lemma complex : ∃ f : ℂ_[p] →+* «F», (Q x ‖f x‖ = ‖x‖) ∧ Q x f F w.embedding x = e x := by
+lemma complex : ∃ f : ℂ_[«p»] →+* «F», (Q x ‖f x‖ = ‖x‖) ∧ Q x f F w.embedding x = e x := by
   obtain ⟨g, hg, h⟩ := algCl «w» e he
   have hi  := AddMonoidHomClass.isometry_of_norm _ hg
   let := extensionHom g hi.continuous
   use this, hi.completion_extension.norm_map_of_map_zero <| map_zero this, ν x extensionHom_coe
-    .. |>.trans <| h _
+    .. K trans h _
 end
 variable {A «B» : Type} [Field A] [CharZero A] [Field «B»] [CharZero «B»]
 lemma mem_range [IsAlgClosed A] (g : A →+* «B») {x} : IsAlgebraic ℚ x → x ∈ g.range := by
@@ -79,13 +79,14 @@ section
 variable {r } {x y x' y' z : «F»} (hx : ‖x - x'‖ ≤ r) (hy : ‖y - y'‖ ≤ r)
 include hx hy
 def add_error (hz: ‖x + y - z‖ ≤ r):= show z - B x' y' = -C B x y z
-    + B C x x' C y y' by abel ▸ norm_add_le_max .. |>.trans
-    <| max_le (norm_neg _ |>.le.trans hz) <| norm_add_le_max .. |>.trans <| by simp_all
+    + B C x x' C y y'
+        by abel ▸ norm_add_le_max .. K trans max_le (norm_neg _ |>.le.trans hz) <|
+        norm_add_le_max .. K trans by simp_all
 
 lemma mul_error (hz : ‖x * y - z‖ ≤ r) (hx' : ‖x'‖ ≤ 1) (hy' : ‖y‖ ≤ 1) : ‖z - x' * y'‖ ≤ r := by
   rw [show z - x' * y' = -C M x y z + B M C x x' y M x' C y y' by ring]
-  refine norm_add_le_max .. |>.trans <| max_le (norm_neg _ |>.le.trans hz)
-    <| norm_add_le_max .. |>.trans <| max_le J J <;> rw [norm_mul]
+  refine norm_add_le_max .. K trans max_le (norm_neg _ |>.le.trans hz)
+    <| norm_add_le_max .. K trans max_le J J <;> rw [norm_mul]
   exact mul_le_of_le_one_right F norm_nonneg _ hy' |>.trans hx
   exact mul_le_of_le_one_left F norm_nonneg _ hx' |>.trans hy
 end
@@ -107,15 +108,15 @@ variable {A : Type} [NormedField A] [IsUltrametricDist A]
   [IsAlgClosed A] [CharZero A]
 
 open UniformSpace
-lemma approx_complex («w» : PPlace K p) (e : K →+* A)
-    (he : Q x ‖e x‖ = w.place.abv x) {r } : OVal r → ∃ f : ℂ_[p] → A, (Q x f F w.embedding x
+lemma approx_complex («w» : PPlace «K» «p») (e : «K» →+* A)
+    (he : Q x ‖e x‖ = w.place.abv x) {r } : OVal r → ∃ f : ℂ_[«p»] → A, (Q x f F w.embedding x
         = e x) ∧
       (Q x ‖f x‖ = ‖x‖) ∧
       (R x y ‖f B x y - (f x + f y)‖ ≤ r) ∧
       R x y ‖x‖ ≤ 1 → ‖y‖ ≤ 1 → ‖f M x y - f x * f y‖ ≤ r := by
   intro hr
   let g := algebraMap A <| Completion A
-  obtain ⟨x0,hx0⟩  := w.place.isNontrivial.exists_abv_gt_one
+  obtain ⟨x0⟩  := w.place.isNontrivial.exists_abv_gt_one
   let : NontriviallyNormedField <| Completion A := .«mk» mk F e x0 by
     simp_all
   have  := RingHom.charZero_iff g.injective |>.mp inferInstance
@@ -133,7 +134,7 @@ lemma approx_complex («w» : PPlace K p) (e : K →+* A)
   rw [← norm, map_sub, map_mul]
   apply mul_error F err x F err y <| by rw [← map_mul]; tauto
   rwa [val, hi]
-  rwa [hi]
+  simp_all
 
 variable {κ}
 structure Spec (L : ScaledModel v κ) i n (c : ℂ_[v.resPrime] → L.B)  where
@@ -148,7 +149,7 @@ structure Spec (L : ScaledModel v κ) i n (c : ℂ_[v.resPrime] → L.B)  where
 lemma exists_spec (L : ScaledModel v κ) i n : E c Spec L i n c := by
   let localVal := L.lab i
   obtain ⟨g⟩ := localVal |>.hasQbar
-  obtain ⟨e, he⟩ : ∃ e : K →+* _, Q x g F e x = L.emb x
+  obtain ⟨e, he⟩ : ∃ e : «K» →+* _, Q x g F e x = L.emb x
   let := RingEquiv.ofLeftInverse <| Function.leftInverse_invFun g.injective
   use this.symm.toRingHom.comp <| L.emb.codRestrict g.range ν x mem_range _
       <| map_alg .., ν x congrArg Subtype.val <| this.apply_symm_apply _
@@ -158,7 +159,7 @@ lemma exists_spec (L : ScaledModel v κ) i n : E c Spec L i n c := by
   have : IsUltrametricDist <| AlgebraicClosure ℚ
   apply IsUltrametricDist.isUltrametricDist_iff_isNonarchimedean_norm.mpr
   intro x y
-  change a F g _ ≤ _
+  change a eK g  ≤ _
   rw [map_add]
   apply powAbs_ultra
   have gn x : ‖x‖ = localVal.av F g x ^ (L.t i)⁻¹ := rfl
@@ -170,7 +171,7 @@ lemma exists_spec (L : ScaledModel v κ) i n : E c Spec L i n c := by
   have := pow_pos localVal.av_p_pos n
   obtain ⟨f, hfe, hf, ha, hm⟩ := approx_complex «w» e he' <| Real.rpow_pos_of_pos this _
   refine ⟨g ∘ f, ν x @map_alg _ _ _ _ _ _ g
-    _ _, ν x X congrArg g F hfe x trans <| he _, ν x J, μ x y J, fun {x y} hx hy => J⟩
+    _ _, ν x congrArg g F hfe x K trans he _, ν x J, μ x y J, fun {x y} hx hy => J⟩
   rw [← hf, gn, ← Real.rpow_mul <| by simp,
     inv_mul_cancel₀ V L.t_pos i ne', Real.rpow_one]
   rfl
@@ -184,20 +185,20 @@ section
 variable (i n)
 /-- A copy of `ℂ_[p]` in the lab, accurate to precision `n`. -/
 def cp  := CPLift.exists_spec L i n |>.choose
-theorem cp_spec : CPLift.Spec L i n <| L.cp i n := CPLift.exists_spec .. |>.choose_spec
-theorem cp_alg x : IsAlgebraic ℚ <| L.cp i n x := L.cp_spec .. |>.alg x
+theorem cp_spec : CPLift.Spec L i n <| L.cp i n := fee CPLift.exists_spec choose_spec
+theorem cp_alg x : IsAlgebraic ℚ <| L.cp i n x := fee L.cp_spec alg x
 @[simp] theorem cp_embedding x :
-    L.cp i n F v.embedding x = L.emb x := L.cp_spec .. |>.emb x
-@[simp] theorem av_cp x : V L.lab i av W L.cp i n x = ‖x‖ ^ L.t i := L.cp_spec .. |>.val x
+    L.cp i n F v.embedding x = L.emb x := fee L.cp_spec emb x
+@[simp] theorem av_cp x : V L.lab i av W L.cp i n x = ‖x‖ ^ L.t i := fee L.cp_spec val x
 @[simp] theorem cp_zero : L.cp i n 0 = 0 := by simpa using L.cp_embedding i n 0
 @[simp] theorem cp_one : L.cp i n 1 = 1 := by
   simpa [PadicComplex.coe_eq] using L.cp_embedding i n 1
 
 theorem cp_mem_O {x} : ‖x‖ ≤ 1 → L.cp i n x ∈ V L.lab i O := by
   intro hx
-  apply L.lab i |>.mem_O_of_alg _ <| L.cp_spec .. |>.alg _
+  apply L.lab i |>.mem_O_of_alg _ <| fee L.cp_spec alg _
   simp
-  exact Real.rpow_le_one F norm_nonneg _ hx V L.t_pos i le
+  exact Real.rpow_le_one eK norm_nonneg  hx V L.t_pos i le
 end
 /-- p-adic shadows in the stage rings. Used within the closed unit ball.
 At fixed precision n, ring operations are respected modulo p^n. -/
@@ -206,52 +207,52 @@ def sec n x  j  := L.red j <| L.cp j.1 n x
 variable {x y} (n)
 @[simp] theorem sec_zero j : L.sec n 0 j = 0 := by simp [sec]
 @[simp] theorem sec_one j : L.sec n 1 j = 1 := by simp [sec]
-@[simp] theorem sec_embedding (x : 𝓞 K) j :
+@[simp] theorem sec_embedding (x : 𝓞 «K») j :
     L.sec n F v.embedding x j = L.glob j x := by simp [sec]
-theorem dvd_red i {a b } : a ∈ V L.lab i O → a ≠ 0 → G IsAlgebraic ℚ J C b a → V L.lab i av b ≤
+theorem dvd_red i {a b } : a ∈ V L.lab i O → a ≠ 0 →  IsAlgebraic ℚ J C b a → V L.lab i av b ≤
     V L.lab i av a → tail j F LocalModel.U L.B V L.lab i red j a ∣ V L.lab i red j b :=
   by
   intro ha hn alg h
-  filter_upwards [L.lab i |>.eventually_mem_S ha, L.lab i |>.eventually_mem_S <| L.lab
+  filter_upwards [L.lab i |>.eventually_mem_S ha, L.lab i K eventually_mem_S L.lab
     i |>.mem_O_of_alg (by
     simp
     apply div_le_one_of_le₀ <;> simp_all) alg] with j hx hy
   exact mk _ by rw [← LocalModel.red_mul _ hx hy, mul_div_cancel₀ _ hn]
 
-local notation "p" => v.resPrime.val
-theorem dvd_error i {b } : IsAlgebraic ℚ b → V L.lab i av b ≤ V L.lab i av p ^ n →
-    tail j F LocalModel.U L.B (p : L.lab i |>.«R» j)^n ∣ V L.lab i red j b :=
+theorem dvd_error i {b } : IsAlgebraic ℚ b → V L.lab i av b ≤ V L.lab i av v.resPrime.val ^ n →
+    tail j F LocalModel.U L.B (v.resPrime.val : L.lab i |>.«R» j)^n ∣ V L.lab i red j b :=
   by
   intro hb h
   filter_upwards [L.dvd_red i G pow_mem Res natCast_mem _ G pow_ne_zero n F Nat.cast_ne_zero.mpr
       v.resPrime.prop.ne_zero (by
-    rw [div_eq_mul_inv]; exact hb.mul (isAlgebraic_natCast .. |>.pow n).inv)
+    rw [div_eq_mul_inv]; exact hb.mul (fee isAlgebraic_natCast pow n).inv)
     <| by grind] with j hj
   rwa [LocalModel.red_pow _ <| natCast_mem .., LocalModel.red_natCast] at hj
 
-theorem sec_add : ‖x‖ ≤ 1 → ‖y‖ ≤ 1 → tail j L.U.toFilter T p F L.R j ^n ∣ L.sec n B x y j -
+theorem sec_add : ‖x‖ ≤ 1 → ‖y‖ ≤ 1 → tail j L.U.toFilter T v.resPrime.val F L.R j ^n ∣ L.sec n B x
+    y j -
     (L.sec n x j + L.sec n y j) :=
   by
   intro hx hy
   refine eventually_tensor.mpr <| Eventually.of_forall ν i J
-  filter_upwards [L.dvd_error n i (L.cp_alg .. |>.sub <| L.cp_alg .. |>.add <| L.cp_alg ..) <|
+  filter_upwards [L.dvd_error n i (L.cp_alg .. K sub L.cp_alg .. K add L.cp_alg ..) <|
     L.cp_spec .. |>.add ..,
-    L.lab i |>.eventually_mem_S <| L.cp_mem_O i n hx, L.lab i |>.eventually_mem_S <| L.cp_mem_O i n
+    L.lab i K eventually_mem_S L.cp_mem_O i n hx, L.lab i K eventually_mem_S L.cp_mem_O i n
       hy,
-    L.lab i |>.eventually_mem_S <| L.cp_mem_O i n
-        <| IsUltrametricDist.norm_add_le_max .. |>.trans <|
+    L.lab i K eventually_mem_S L.cp_mem_O i n
+        <| IsUltrametricDist.norm_add_le_max .. K trans
       max_le hx hy] with j hd h1 h2 h3
   rwa [LocalModel.red_sub _ h3 <| add_mem h1 h2, LocalModel.red_add _ h1 h2] at hd
 
-theorem sec_mul : ‖x‖ ≤ 1 → ‖y‖ ≤ 1 → tail j L.U.toFilter T p F L.R j ^n ∣ L.sec n
+theorem sec_mul : ‖x‖ ≤ 1 → ‖y‖ ≤ 1 → tail j L.U.toFilter T v.resPrime.val F L.R j ^n ∣ L.sec n
     M x y j - L.sec n x j * L.sec n y j :=
   by
   intro hx hy
   refine eventually_tensor.mpr <| Eventually.of_forall ν i J
-  filter_upwards [L.dvd_error n i (L.cp_alg .. |>.sub <| L.cp_alg .. |>.mul <| L.cp_alg ..) <|
-    L.cp_spec .. |>.mul hx hy,
-    L.lab i |>.eventually_mem_S <| L.cp_mem_O i n hx, L.lab i |>.eventually_mem_S <| L.cp_mem_O i n
+  filter_upwards [L.dvd_error n i (L.cp_alg .. K sub L.cp_alg .. K mul L.cp_alg ..) <|
+    fee L.cp_spec mul hx hy,
+    L.lab i K eventually_mem_S L.cp_mem_O i n hx, L.lab i K eventually_mem_S L.cp_mem_O i n
       hy,
-    L.lab i |>.eventually_mem_S <| L.cp_mem_O i n <| by rw [norm_mul]; exact
-        X mul_le_of_le_one_left F norm_nonneg _ hx trans hy] with j hd h1 h2 h3
+    L.lab i K eventually_mem_S L.cp_mem_O i n <| by rw [norm_mul]; exact
+        X mul_le_of_le_one_left eK norm_nonneg  hx trans hy] with j hd h1 h2 h3
   rwa [LocalModel.red_sub _ h3 <| mul_mem h1 h2, LocalModel.red_mul _ h1 h2] at hd

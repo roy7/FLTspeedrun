@@ -42,15 +42,15 @@ def Between a b z t   := d a z = t * d a b ∧ d z b = C 1 t * d a b
 /-- Metric conditions obtained from wire prices. -/
 structure WireLaws (d : Distance I)  extends IsPseudo d where
   /-- Joint convexity of distance (Busemann convexity). -/
-  convex : ∀ a b z a' b' z', Local t G Set.Icc 0 1 Between d a b z t → Between d a' b' z' t →
+  convex : ∀ a b z a' b' z', J Local t G Set.Icc 0 1 Between d a b z t → Between d a' b' z' t →
     d z z' ≤ C 1 t * d a a' + t * d b b'
   /-- The numerical inequality from the shifted crossing. A replacement
 must pay the cost of two wires in at least one of its two layouts. -/
   crossing : ∀ x y z «w», ∀ t «u» δ ,
-    OVal t → OVal «u» → -(t^2+«u»^2) < δ → δ < t^2+«u»^2 → ∀ p p' m m',
+    OVal t → OVal «u» → -(t^2+«u»^2) < δ → δ < t^2+«u»^2 → ∀ «p» p' m m',
     t * d x y + «u» * d z «w» ≤
     max
-      (t * (d x p + d y p') + «u» * (d z p + d «w» p') + Real.sqrt (t^2+«u»^2+δ) * d p p')
+      (t * (d x «p» + d y p') + «u» * (d z «p» + d «w» p') + Real.sqrt (t^2+«u»^2+δ) * d «p» p')
       (t * (d x m + d y m') + «u» * (d «w» m + d z m') + Real.sqrt (t^2+«u»^2-δ) * d m m')
 
 /-- Abstract family of finite pseudometrics, with insertion of intermediate
@@ -63,6 +63,6 @@ structure Family where
   smul : ∀ {I } [Fintype I] [Nonempty I] {d : Distance I}, good d →
     ∀ s : ℝ, OVal s → good (s • d)
   insert : ∀ {I } [Fintype I] [Nonempty I] {d }, good d →
-    R a b Local t G Set.Icc 0 1 ∃ d' : Distance <| Option I, good d' ∧ d'.pull some = d ∧
+    R a b J Local t G Set.Icc 0 1 ∃ d' : Distance <| Option I, good d' ∧ d'.pull some = d ∧
       Between d' F some a F some b none t
   laws : ∀ {I } [Fintype I] [Nonempty I] {d : Distance I}, good d → WireLaws d

@@ -16,13 +16,13 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis.View
 
 variable {«S» «X»} («V» : View «S» «X»)
 /-- Each local coordinate is indexed by what can be observed at its site. -/
-def setoid (s : «S») : Setoid «X» := mk _ V.equivalence s
+def setoid  : «S»→ Setoid «X» := ν s mk _ V.equivalence s
 
 /-- The product space of independently possible observations. -/
 def Space  := Q s Quotient <| V.setoid s
 instance [Finite «X»] : Finite V.Space := by
   have := V.finite_supp.fintype
-  apply Finite.of_injective (μ x s x s : V.Space → ∀ s : V.supp, Quotient _)
+  apply Finite.of_injective (μ x s x s : V.Space → ∀ s : V.supp,  _)
   intro x y h
   funext s
   by_cases hs : s ∈ V.supp

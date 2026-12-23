@@ -13,7 +13,7 @@ variable (g : Angle) {q «k» t}
 lemma periods : 2 ≤ q → OVal «k» → Z t → ∃ D «E» : Band,
       Covers q «E» ∧ E.len = log q ∧
       C 1 M 6 g.η * log q ≤ D.len ∧
-      (J OVal r r * C W D.up 0 t r 0 ≤ «k») ∧
+      (Q r OVal r → r * C W D.up 0 t r 0 ≤ «k») ∧
       Q b EnergyLe F g.side b (g.side !b) g.wide
         G E.up 0 M 3 t (k 0) <| D.up 0 t := by
   intro hq hk ht
@@ -36,8 +36,8 @@ lemma periods : 2 ≤ q → OVal «k» → Z t → ∃ D «E» : Band,
   linarith
   let «E» : Band := ⟨_, _, by positivity, div_lt_self G mul_pos hd this hq1⟩
   let D : Band :=
-    ⟨_, a, div_pos E.pos hc, div_lt_iff₀ hc |>.mpr <|
-      div_lt_iff₀ hq0 |>.mpr <| by linear_combination mul_lt_mul_of_pos_right (lt_of_lt_of_le (by
+    ⟨_, a, div_pos E.pos hc, div_lt_iff₀ hc K mpr
+      div_lt_iff₀ hq0 K mpr by linear_combination mul_lt_mul_of_pos_right (lt_of_lt_of_le (by
         unfold  d; linarith [g.small])
     <| mul_le_mul_of_nonneg_left hq hc.le : d < c*q) this⟩
   refine ⟨D,«E»,E.covers hq1 X mul_div_cancel₀ _ hq0.ne' le,J,J,J,J⟩
@@ -69,7 +69,7 @@ lemma periods : 2 ≤ q → OVal «k» → Z t → ∃ D «E» : Band,
   cases b
   exact g.radii_wide hx hy hz hr.le hadd hs |>.1
   exact (g.radii_wide hy hx hz hr.le
-    (fee add_comm «trans» hadd) <| fee add_comm «trans» hs).2
+    (add_comm .. |>.trans hadd) <| add_comm .. |>.trans hs).2
   rw [P D.up_of_mem h, P E.up_of_mem ⟨div_le_iff₀' hc |>.mp h.1 |>.trans this.1,
      this.2.trans_lt <| mul_lt_mul_of_pos_left h.2 hd⟩, max_eq_right ht,
     max_eq_right <| by positivity, ← mul_assoc]
@@ -78,25 +78,26 @@ lemma periods : 2 ≤ q → OVal «k» → Z t → ∃ D «E» : Band,
   rw [P D.up_of_notMem h, mul_zero]
   rcases h₁.eq_or_lt with e | h₁
   rw [← e, zero_mul]
-  exact mul_nonneg h₁.le <| fee E.window_up toRadial.le h₁
+  exact mul_nonneg h₁.le <| E.window_up .. |>.toRadial.le h₁
 end
 
 section
 open OAI.NumberTheory.Transcendence.Arith Cone ProbeCalculus Profile ScaledModel Degree Filter
   MeasureTheory Real
-variable {K } [Field K] [NumberField K] {v : FinPlace K} {κ }
+variable {«K» } [Field «K»] [NumberField «K»] {v : FinPlace «K»} {κ }
   («Z» : ScaledModel v κ) (g : Angle) (n : ℕ) (D : Band) (t)
 /-! ## Discounted monomials in the convolution legs -/
 
 section
 variable {n}
-  (L : PriceModel) {«X» : Type}
+variable (L : PriceModel) {«X» : Type}
 
-lemma scaled_coeff (x : Bool × Fin n → «X» → L.K) («u» : L.K) j :
+variable ( x : Bool × Fin n → «X» → L.K )
+lemma scaled_coeff («u» : L.K) j :
     coeff («u» • x ·) j = «u»^2 • coeff x j := by
   simp [coeff, Finset.smul_sum,  smul_smul, sq]
 
-lemma bonus_at_line [Finite «X»] (x : Bool × Fin n → «X» → L.K)
+lemma bonus_at_line [Finite «X»]
     (hx : R i z x i z ∈ L.int) (hc : R i z coeff x i z ∈ L.int)
     s so' e (hs : Z s) (ho : Z so') (he : so' = 2*s-e) «k» :
     L.scl (-M e F segreCount «k») • ∏ i, (L.scl s • x i) ^ «k» i ∈
@@ -105,11 +106,11 @@ lemma bonus_at_line [Finite «X»] (x : Bool × Fin n → «X» → L.K)
   have auxLemma' {I } [Fintype I] 
     (y : I → «X» → L.K) (hy : R i x y i x ∈ L.int) {s } hs  i :
     L.scl s • y i ∈ (S j Leg.power L (L.scl s • y j)).space
-  apply Leg.le_iff.mp <| Finset.single_le_sum (cap Leg.nonneg _) <| Finset.mem_univ i
-  exact Leg.mem_power ν x L.int.mul_mem F L.scl_mem_int.mpr hs Res hy
+  apply  Finset.single_le_sum (cap Leg.nonneg _) <| Finset.mem_univ i
+  exact Leg.mem_power ν x L.int.mul_mem F L.scl_mem_int.mpr hs <| hy ..
   have auxLemma {A : Leg ..} (hA : A.Closed)
     e (z : Bool × Fin n → «X» → L.K) (hz : Q i z i ∈ A.space)
-    (hc : ∀ i : Fin <| 2*n-1, L.scl (-e) • coeff z i ∈ A.space) «k» :
+    (hc : ∀ i : Fin <| 2*n-1, L.scl (-e) • coeff z i ∈ A.space)  :
     L.scl (-M e F segreCount «k») • ∏ i, z i ^ «k» i ∈ A.space
   apply L.shrink (b := L.scl (-e) ^ segreCount «k»)
   rw [L.av_scl, map_pow, L.av_scl, neg_neg, neg_neg, ← exp_nat_mul, mul_comm]
@@ -122,9 +123,8 @@ lemma bonus_at_line [Finite «X»] (x : Bool × Fin n → «X» → L.K)
   apply Leg.le_add_right
   rw [scaled_coeff, smul_smul]
   apply L.shrink _ <| auxLemma' _ (k hc _) ho j
-  rw [map_mul, map_pow, L.av_scl, L.av_scl, L.av_scl, ← exp_nat_mul, ← exp_add, he]
-  apply le_of_eq
-  ring
+  rw [map_mul, map_pow, L.av_scl, L.av_scl, L.av_scl, ← exp_nat_mul, ← exp_add]
+  grind
 
 /-- Exact convolution lift for the multi-input space. -/
 def convLift n z : ℕ → (Bool × Fin n → Z.R z) → Z.B :=
@@ -139,7 +139,7 @@ lemma convLift_spec z «k» x :
     rw [convLift, map_coeff, map_coeff]
     rfl : convLift .. = X coeff y «k» val)]
   use coeff y «k» |>.prop, this.red_coe _ |>.trans J
-  rw [map_coeff, funext ν i this.red_coe _ |>.symm.trans <| this.red_lift _]
+  rw [map_coeff, funext ν i this.red_coe _ K symm.trans this.red_lift _]
 
 namespace Mesh
 variable («M» : Mesh)
@@ -155,7 +155,7 @@ end
 /-! ## Cost and exposure bounds for the trial -/
 
 /-- Same profile on all inputs. -/
-def fresh (f : EndR) : Read Z.series <| envs g n Z.R := inputs g n k Z.win _ .id 0 f
+def fresh (f : ℝ → ℝ) : Read Z.series <| envs g n Z.R := inputs g n k Z.win _ .id 0 f
 
 namespace Mesh
 /-- Joint trial reading. -/
@@ -163,7 +163,7 @@ def trial («M» : Mesh)  :=
   fresh «Z» g n M.G ⊔ outputs g n (Z.win g.all .id 0 M.F)
 
 variable («M» : Mesh) [Z.WindowLaws]
-  {I} {«X» : TyOn Z.ι} [Each Finite «X»] [Each Nonempty «X»]
+variable {I} {«X» : Z.ι → Type} [Each Finite «X»] [Each Nonempty «X»]
     {A}
 
 lemma realizes_roof [Bose] {s } (hs : Q j OVal s j)
@@ -179,7 +179,7 @@ lemma realizes_roof [Bose] {s } (hs : Q j OVal s j)
   induction hs using Finset.Nonempty.cons_induction with
   | singleton  => simp
   | cons j s hj hs ih =>
-    rw [Finset.sup'_cons hs, Finset.sup_cons, ← ih, ← Probe.read_sup hx, win_sup F hf j <|
+    rw [Finset.sup'_cons , Finset.sup_cons, ← ih, ← Probe.read_sup hx, win_sup F hf j <|
       P Finset.sup'_induction (names _ hx _ hx.sup) μ j _ hf j]
     rfl
   rw [← funext ν z funext (hy z · |>.2), roof_as_sup, auxLemma (.of_forall fun z _ _ h
@@ -195,7 +195,7 @@ lemma exposed [DecidableEq M.J] I :
   have auxLemma I {s } hs  :
     oneCost Z.u Z.lab Z.b I 0 _ s =
       (Z.win I .id 0 <| roof M.h s).«cap» 0
-  rw [Probe.cap, ← Probe.defect_of_ge w tap_le_win_zero P radial_roof hs, ←
+  rw [Probe.cap, ← Probe.defect_of_ge p tap_le_win_zero P radial_roof hs, ←
     Probe.cost_read_id]
   symm
   exact (realizes_roof «Z» «M» hs _ _
@@ -204,15 +204,15 @@ lemma exposed [DecidableEq M.J] I :
   have := (P Segre.exposure M.inj j F M.hpos j <| M.spos j).2.const_mul I.mass
   simp at this
   refine receipt _ this J
-  filter_upwards [lt_mem_nhds w neg_lt_zero.mpr M.spos j] with t ht
+  filter_upwards [lt_mem_nhds p neg_lt_zero.mpr M.spos j] with t ht
   have hs i : OVal (M.s + Pi.single j t : ) i
-  have := M.spos i
+  have := M.spos 
   simp
   grind
   have h₁ := radial_roof M.h _ hs
   have := radial_roof M.h M.s M.spos
   apply (congrArg₂ _ G auxLemma I hs <| auxLemma I M.spos).trans
-  refine fee sub_sub_sub_cancel_right «trans» <| (win_len_sub h₁ this
+  refine sub_sub_sub_cancel_right .. K trans (win_len_sub h₁ this
       <| h₁.logIntegrable_sub this _ μ _ hr by
     simpa using roof_lip M.h M.s j t 0 hr).trans J
   simp
@@ -220,11 +220,11 @@ lemma exposed [DecidableEq M.J] I :
 
 omit [Bose] in
 lemma batch {ι «u» } {L : Series «u»}
-    {«X» : TyOn ι} [Each Finite «X»] [Each Nonempty «X»] {A }
+    {«X» : ι → Type} [Each Finite «X»] [Each Nonempty «X»] {A }
     {«J» D : Type} [Fintype «J»] [Fintype D] (a : «J» → Plane)
-    {«R» : D → Read L A} (p : Q z «J» → D → Leg _ F «X» z)
-    (h : Q d «R» d |>.Realizes ν z S j (p z j d).atSite F a j) :
-    Finset.univ.sup «R» |>.Realizes ν z S j (S d p z j d).atSite F a j := by
+    {«R» : D → Read L A} («p» : Q z «J» → D → Leg _ F «X» z)
+    (h : Q d «R» d |>.Realizes ν z S j («p» z j d).atSite F a j) :
+    Finset.univ.sup «R» |>.Realizes ν z S j (S d «p» z j d).atSite F a j := by
   refine (Read.realizes_finset_sup μ d _ h d).congr <| .of_forall ν z J
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
@@ -235,11 +235,11 @@ lemma batch {ι «u» } {L : Series «u»}
 lemma realizes_fresh :
     fresh «Z» g n M.G |>.Realizes
       ν z S j (plain Z.lab Z.b (k M.s) z j).atSite w up M.h j := by
-  apply batch ..
+  apply batch 
   intro i
   exact realizes_roof «Z» «M»   M.spos
     _ _
-    (cap k ν he congrArg _ <| he i le_rfl)
+    (k cap ν he congrArg _ <| he i le_rfl)
     μ z _ ⟨Z.lab z.1 |>.lift_mem _, Z.lab z.1 |>.red_lift _⟩
 
 end Mesh
@@ -259,7 +259,7 @@ lemma mainTerm_nonneg : Z mainTerm n := by
 
 /-! ## Gluing a condition (joint interpolation) across a cut -/
 
-lemma glue {ι «u» } {L : Series «u»} {«X» : TyOn ι}
+lemma glue {ι «u» } {L : Series «u»} {«X» : ι → Type}
     [Each Finite «X»] [Each AddCommGroup «X»] {A «B» } (h : «B» ≤ A)
     («C» : Probe .. → Prop) (mono : ∀ ⦃«P» «Q»⦄, «P» ≤ «Q» → «C» «Q» → «C» «P»)
     (sup : ∀ ⦃«P» «Q»⦄, «C» «P» → «C» «Q» → «C» («P» ⊔ «Q»)) («P» : Probe L A «X»)
@@ -267,14 +267,14 @@ lemma glue {ι «u» } {L : Series «u»} {«X» : TyOn ι}
   suffices aux : Q I «B» ≤ I → I ≤ A → E «Q» «C» «Q» ∧ P.res I ≤ Q.res I by
     obtain ⟨«Q»,hQ,hPQ⟩ := aux A h le_rfl
     apply mono _ hQ
-    simpa using hPQ
+    simp_all
   intro I hI
   induction hI using Sector.subsector_induction with
   | self => exact k pieces «B» h <| .inl rfl
   | @split I «J» K' s hJ _ ih =>
     intro hi
     obtain ⟨«Q»,hQ,hPQ⟩ := ih <| s.left_le.trans hi
-    obtain ⟨«R»,hR,hPR⟩ := pieces K' F s.right_le.trans hi <| .inr <| s.apart.mono hJ le_rfl
+    obtain ⟨«R»,hR,hPR⟩ := pieces K' F s.right_le.trans hi p .inr s.apart.mono hJ le_rfl
     use «Q» ⊔ «R», sup hQ hR
     let := P.res I
     have hj : this.res «J» ≤ («Q» ⊔ «R» |>.res I).res «J»
@@ -298,7 +298,8 @@ variable {g D t} {«M» : Mesh}
 /-- On each piece, use the target window as applicable (given by profile `w`),
 then fill in the complementary endpoint using the residual-output profile. -/
 lemma piece (h : M.Fits g D t) {I} (hi : I ≤ g.all) {«w» } : Radial 0 «w» →
-    (Local z I z ∈ Set.Ioo g.wide.lo g.wide.hi → Local r D t ≤ «w» r) → Z.view ⟨_,_,hi⟩ .id 0 «w»
+    (J Local z I z ∈ Set.Ioo g.wide.lo g.wide.hi → J Local r D t ≤ «w» r) → Z.view ⟨_,_,hi⟩ .id 0
+        «w»
     ≤ window «Z» g D t → Read.Interp J C 1 2 (outputs g n <| window «Z» g D t) (fresh «Z» g n M.G2)
     (outputs g n <| Z.view ⟨_,_,hi⟩ .id 0 M.F) :=
   by
@@ -310,7 +311,7 @@ lemma piece (h : M.Fits g D t) {I} (hi : I ≤ g.all) {«w» } : Radial 0 «w» 
       (cap le_max_left ..)
       μ _ hr max_le F h.le hr <| sub_le_self _ <| hw.le hr
   apply Read.Interp.mono _ F outputs_le useWindow
-      (outputs_le_inputs _ cap k has_view_mul M.radial_G2 M.radial_G2 this g.left_le
+      (outputs_le_inputs _ k cap has_view_mul M.radial_G2 M.radial_G2 this g.left_le
       g.right_le <| h.energy I hw ok: outputs g n
         (Z.view ⟨_,_,hi⟩ .id 0 <| M.residual «w») ≤ fresh ..) le_rfl
   exact Read.interp_finset_sup μ «k» _ interp_view hw this M.radial_F half_mem
@@ -320,7 +321,7 @@ lemma fresh_double g («M» : Mesh) :
     (fresh «Z» g n M.G2).cost = T 2 ℝ • (fresh «Z» g n M.G).cost := by
   have auxLemma g {f } hf  :
     (fresh «Z» g n f).cost =
-      ∑ i : Bool × Fin n, fee Z.win «cap» F up 0
+      ∑ i : Bool × Fin n, (Z.win ..).«cap» F up 0
   rw [fresh, inputs_cost, up_zero]
   exact Finset.sum_congr rfl cap Probe.defect_of_ge <| Z.tap_le_win_zero («S» := .id) hf
   rw [auxLemma _ M.radial_G2, auxLemma _ M.radial_G, Finset.smul_sum]
@@ -335,7 +336,7 @@ lemma compare [Bose] [SegreTheory]: M.Fits g D t →
   intro h
   let localVal := fresh «Z» g n M.G2
   let localVal' := outputs g n <| window «Z» g D t
-  have hLocal : Read.Interp J C 1 2 localVal' localVal Res M.trial
+  have hLocal : Read.Interp J C 1 2 localVal' localVal <| M.trial ..
   let «C» «P» :=
     Read.Interp J C 1 2 localVal' localVal <| outputs g n «P»
   suffices ho : «C» _ by
@@ -363,8 +364,8 @@ lemma compare [Bose] [SegreTheory]: M.Fits g D t →
   apply piece «Z» n h hi <| .const 0
   intro z hz hzw
   rcases ha with ha | ha
-  exact False.elim w hzw.2.not_ge ha.trans hz.1
-  exact False.elim w hzw.1.not_ge hz.2.trans ha
+  exact False.elim p hzw.2.not_ge ha.trans hz.1
+  exact False.elim p hzw.1.not_ge hz.2.trans ha
   exact view_const ▸ Z.tap_le_view   hw
   exact win_res M.radial_F hi |>.le.trans (view_res (c := .«mk» ..)).ge
   have hu := hLocal.cost half_mem
@@ -375,15 +376,15 @@ lemma compare [Bose] [SegreTheory]: M.Fits g D t →
   classical
   have hLocal : localVal'' |>.Realizes
     ν z S j (M.trialLegs «Z» n z j).atSite w up M.h j
-  let p z j («k» : Fin <| 2*n-1) := Leg.power F Z.series.lab z
+  let «p» z j («k» : Fin <| 2*n-1) := Leg.power F Z.series.lab z
     <| V Z.series.lab z scl (M.so j / Z.b z.1) • convLift «Z» n z «k»
-  refine (fee M.realizes_fresh sup <| by
-    apply batch  _ p
+  refine (M.realizes_fresh .. K sup by
+    apply batch  _ «p»
     intro «k»
     exact realizes_roof «Z» «M»   M.sopos _
       _ (k typed _) k convLift_spec «Z» _ «k»).congr <| .of_forall ν z J
   rw [← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl μ j _ fee Leg.atSite_add «symm»
+  exact Finset.sum_congr rfl μ j _ fee Leg.atSite_add symm
   rw [hLocal.cost, fee M.realizes_fresh cost, gain, Finset.mul_sum]
   simp_rw [mul_left_comm g.ω _]
   apply SegreTheory.bound Z.u Z.lab Z.b Z.rate _ 0 _ M.s _ M.e _ M.spos M.ele M.enonneg
@@ -403,24 +404,25 @@ end Mesh
 end
 
 open OAI.NumberTheory.Transcendence.Arith Cone ProbeCalculus Profile ScaledModel Degree  Real
-variable {K} [Field K] [NumberField K] {v : FinPlace K} {κ}
+variable {«K»} [Field «K»] [NumberField «K»] {v : FinPlace «K»} {κ}
   («Z» : ScaledModel v κ) [Z.WindowLaws] (g : Angle) (n : ℕ) (D «E» : Band) {t}
   («F») [Field «F»] [Finite «F»]
-local instance {p «R» } [CommRing «R»] [Finite «R»] : Finite <| Modp p «R» :=
+local instance {«p» «R» } [CommRing «R»] [Finite «R»] : Finite <| Modp «p» «R» :=
   Finite.of_surjective _ Ideal.Quotient.mk_surjective
-abbrev low := J OVal r r * C W D.up 0 t r 0 ≤ κ * log v.resPrime.val
+abbrev low := J OVal r  r * C W D.up 0 t r 0 ≤ κ * log v.resPrime.val
 
 lemma match_cap (ht : Z t) (hlen : E.len = log F Nat.card «F») I :
     (Z.win I .id 0 <| E.up 0 t).defect F Probe.tap 0 =
       (Probe.tap <| up t : Probe Z.series I k «F»).defect F Probe.tap 0 := by
-  rw [Probe.defect_of_ge <| tap_le_win_zero fee E.window_up toRadial,
-    Probe.defect_of_ge <| Probe.tap_mono <| by simpa using cap ht,
+  rw [Probe.defect_of_ge <| tap_le_win_zero (E.window_up ..).toRadial,
+    Probe.defect_of_ge p Probe.tap_mono by simpa using cap ht,
     Probe.len_tap_zero, Probe.len_tap_zero, sub_zero, sub_zero, Probe.len_tap, Asymptotic.mk_const,
     ← Probe.cap_zero, ← up_zero, win_cap_up, max_eq_right ht, sub_zero, hlen,
     Sector.dot_up, mul_right_comm]
 
-abbrev wide (t : ℝ) : Probe Z.series g.all k «F» := Probe.mask g.wide 0 <| up t
-lemma transfer [CharP «F» v.resPrime.val] : Z t → low (v := v) (κ := κ) (t := t) D → Covers
+abbrev wide  : ℝ→ Probe Z.series g.all k «F» := ν t Probe.mask g.wide 0 <| up t
+variable [ CharP «F» v.resPrime.val ]
+lemma transfer : Z t → low (v := v) (κ := κ) (t := t) D → Covers
     F Nat.card «F» «E» → E.len = log F Nat.card «F» → (Q b EnergyLe F g.side b (g.side !b) g.wide
       G E.up 0 M 3 t (k 0) <| D.up 0 t) → (outputs g n <| window «Z» g D t).cost ≤
       (outputs g n <| wide «Z» g «F» t).cost := by
@@ -444,14 +446,14 @@ lemma transfer [CharP «F» v.resPrime.val] : Z t → low (v := v) (κ := κ) (t
     let f (j ) := Function.invFun (modp («R» := Z.R j) v.resPrime)
     have hy := World.has_tap.mpr mk F ht₁.map f ha₁.map f
     have := D.window_up 0 t |>.toRadial
-    refine has_view_congr this Z.val_p hl F hy.mono G (μ hf h view_le_win hf |>.trans <|
+    refine has_view_congr this Z.val_p hl F hy.mono G (μ hf h view_le_win hf K trans
         win_le_tap hf h) this J ht₀ (up_zero.symm ▸ ha₀) J
     · intro r _
       by_cases hr : r ∈ D
       · rw [P D.up_of_mem hr, max_eq_right ht]
       · rwa [P D.up_of_notMem hr]
     · refine .of_forall μ j ω (P Ideal.Quotient.eq_zero_iff_dvd).mp J
-      simpa  using sub_eq_zero.mpr V Function.invFun_eq eK Set.mem_range_self symm :
+      simpa  using sub_eq_zero.mpr V Function.invFun_eq F Set.mem_range_self _ symm :
           window «Z» g D t ≤
       (Probe.mask g.wide 0 F up t).pull 0 k modp v.resPrime |>.toAddMonoidHom)
   refine World.has_pull.mpr mk F World.has_tap.mpr J J
@@ -468,7 +470,7 @@ lemma transfer [CharP «F» v.resPrime.val] : Z t → low (v := v) (κ := κ) (t
   rw [show f j = (H j hj).choose.toAddMonoidHom from dite_eq_left hj]
   change X H j hj choose _ = modp v.resPrime _
   rw [map_coeff, map_coeff]
-  exact congrArg (coeff · «k») <| funext ν i H j hj |>.choose_spec _ |>.symm
+  grind
   intro ht hl hc hlen he
   choose l hla hlb using ν i labels F Z.lab i «F»
   refine Twin.compare
@@ -481,21 +483,21 @@ lemma transfer [CharP «F» v.resPrime.val] : Z t → low (v := v) (κ := κ) (t
   simp
   use n, n.pos) hc l F .of_forall hla h
   intro «W» b x y hx hy
-  apply has_view_mul  fee E.window_up toRadial eK .const fee D.window_up toRadial F g.side_le b
-    eK g.side_le F he b hx
+  apply has_view_mul  (E.window_up ..).toRadial F .const _ (D.window_up ..).toRadial F g.side_le b
+    F g.side_le _ F he b hx
   rwa [win_const, up_zero]
   exact names «W» y «k» auxLemma ht hl _ w eventually_tensor.mpr .of_forall hlb «W» y «k»
 
 open OAI.NumberTheory.Beal.ProbeCalculus OAI.NumberTheory.Beal.Cone Filter Classical
     OAI.NumberTheory.Beal.ProbeCalculus.Probe World in
-lemma thermal [Bose] [SegreTheory] [CharP «F» v.resPrime.val] : OVal κ → Z t → Asymptotic.const Z.U
+lemma thermal [Bose] [SegreTheory] : OVal κ → Z t → Asymptotic.const Z.U
     M M M t g.ω w log Nat.card «F» (2*n * C 1 M 10 g.η - √ M 2 n) ≤
       (taps Z.series g n «F» t).cost := by
   intro hk ht
   let localVal := Nat.card «F»
   have : T 2 ℝ ≤ localVal
   exact_mod_cast Nat.succ_le_of_lt Finite.one_lt_card
-  obtain ⟨D,«E»,hc,hlen,hD,hl,he⟩ := periods g this (mul_pos hk <| log_pos <| by exact_mod_cast
+  obtain ⟨D,«E»,hc,hlen,hD,hl,he⟩ := periods g this (mul_pos hk p log_pos by exact_mod_cast
     v.resPrime.prop.one_lt : OVal κ * log v.resPrime.val) ht
   have : Asymptotic.const Z.U M F mainTerm n M g.ω M D.len t ≤
     (outputs g n <| window «Z» g D t).cost
@@ -504,15 +506,15 @@ lemma thermal [Bose] [SegreTheory] [CharP «F» v.resPrime.val] : OVal κ → Z 
   let f b := mainTerm n * M g.ω b
   obtain ⟨b,hb,hf⟩ := (eventually_mem_nhdsWithin.and
     <| (continuousAt_const.mul <| continuousAt_const.mul continuousAt_id : ContinuousAt f <| D.len *
-      t).continuousWithinAt (s := Set.Iio M D.len t).eventually
-      <| lt_mem_nhds <| sub_lt_self _ hε).exists
+      t).continuousWithinAt (s := Set.Iio <| D.len * t).eventually
+      p lt_mem_nhds sub_lt_self _ hε).exists
   obtain ⟨«M»,hfit,hg⟩ := Mesh.exists_gain_gt g D ht hb
   rw [← sub_le_iff_le_add]
-  exact V Asymptotic.const_le.mpr F V le_of_lt hf trans G mul_le_mul_of_nonneg_left G
-      mul_le_mul_of_nonneg_left hg.le g.omega_pos.le F mainTerm_nonneg n trans <| Mesh.compare «Z» n
+  exact Asymptotic.const_le.mpr F V le_of_lt hf trans G mul_le_mul_of_nonneg_left G
+      mul_le_mul_of_nonneg_left hg.le g.omega_pos.le F mainTerm_nonneg n K trans Mesh.compare «Z» n
       hfit
-  refine le_of_add_le_add_right <| le_trans J <| this.trans
-    <| transfer «Z» g n D «E» «F» ht hl hc hlen he|>.trans <| (by
+  refine le_of_add_le_add_right <|
+      le_trans J p this.trans transfer «Z» g n D «E» «F» ht hl hc hlen he|>.trans <| (by
       let «P» := wide «Z» g «F» t
       let : Probe Z.series g.all k «F» := Probe.mask g.mid 0 <| up t
       have len I hI  :
@@ -524,21 +526,20 @@ lemma thermal [Bose] [SegreTheory] [CharP «F» v.resPrime.val] : OVal κ → Z 
         have : fee outputs UB Res outputs <| ∑ _ : Fin <| 2*n-1, «P».defect this :=
           Read.ub_finset_sup μ «k» _ Probe.read_ub F typed_output «k» ..
         simpa using this.cost : (outputs g n «P»).cost ≤ (outputs g n this).cost + C M 2 n  1 •
-            «P».defect this) |>.trans <| add_le_add le_rfl J
+            «P».defect this) K trans add_le_add le_rfl J
       apply X nsmul_le_nsmul_left F P.defect_nonneg this Res Nat.sub_le trans
       apply nsmul_le_nsmul_right (by
         rw [Probe.defect_of_ge <| by
         unfold this «P»  Probe.mask
         rw [← P Probe.focus_focus g.mid_le_wide g.wide_le]
         exact Probe.focus_mono g.wide_le
-          <| (ν hab X focus_le_iff g.mid_le_wide F tap_mono hab mpr X res_tap _ g.mid_le_wide
-              ge) <| by simpa using cap ht, len _ g.wide_le, len _
+          p (ν hab X focus_le_iff g.mid_le_wide F tap_mono hab mpr X res_tap _ g.mid_le_wide
+              ge) by simpa using cap ht, len _ g.wide_le, len _
             g.mid_le, g.mass_mid, ← map_sub, Asymptotic.const_le,
           ← sub_mul, ← sub_mul]
         exact mul_le_mul_of_nonneg_right G mul_le_mul_of_nonneg_right (by linarith
-            [g.mass_wide_le]) ht <| log_nonneg
-              <| by exact_mod_cast Finite.one_lt_card.le :
-            P.defect this ≤ Asymptotic.const Z.U M M M g.η g.ω t eK log) _ |>.trans
+            [g.mass_wide_le]) ht p log_nonneg by exact_mod_cast Finite.one_lt_card.le :
+            P.defect this ≤ Asymptotic.const Z.U M M M g.η g.ω t eK log ) _ |>.trans
       rw [← map_nsmul, nsmul_eq_mul, Nat.cast_mul, Nat.cast_ofNat] : (outputs g n
           <| wide «Z» g «F» t).cost ≤ (taps Z.series g n «F» t).cost +
         Asymptotic.const Z.U M M 2 n  M M M g.η g.ω t F log localVal)
