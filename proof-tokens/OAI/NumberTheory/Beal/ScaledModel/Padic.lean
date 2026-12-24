@@ -67,8 +67,7 @@ lemma mem_range [IsAlgClosed A] (g : A →+* «B») {x} : IsAlgebraic ℚ x → 
   intro hx
   let := g.toAlgebra
   have  := mem_algebraicClosure_iff.mpr <| hx.tower_top A
-  rw [IntermediateField.eq_bot_of_isAlgClosed_of_isAlgebraic <| algebraicClosure ..] at this
-  assumption
+  rwa [IntermediateField.eq_bot_of_isAlgClosed_of_isAlgebraic <| algebraicClosure ..] at this
 
 def map_alg (g : A →+* «B») [Algebra.IsAlgebraic ℚ A] x :=
   Algebra.IsAlgebraic.isAlgebraic  x |>.algHom g.toRatAlgHom

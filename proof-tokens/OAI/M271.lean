@@ -143,7 +143,6 @@ structure Regular (g : Rate) ε  where
   d_bounds x : S.d x ∈ Set.Icc 0 F g.r 12000
   top : S.top = g.r 200000
   q_lo : g.n 10000000 ≤ q
-  q_hi : q ≤ g.n 100000000
   eta : S.P.angle.η = g.r (-1000000000)
   width_le i : V S.P.leaf i width ≤ g.r 510000
   width_flat x i j :

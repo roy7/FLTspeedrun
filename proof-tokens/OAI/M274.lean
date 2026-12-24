@@ -99,7 +99,7 @@ theorem sound_tensor (hx : x.Sound) (hy : y.Sound) : x.tensor y |>.Sound where
     simp  [tensor,  hx.diag, hy.diag]
   tri := by
     rintro σ ⟨⟩ _ h
-    simp  [tensor, Matrix.kronecker_apply] at h ⊢
+    simp  [tensor] at h ⊢
     have := hx.tri 
     have := hy.tri 
     grind
@@ -321,7 +321,7 @@ theorem sound : a.frame b |>.Sound where
 theorem slots i :
     V a.frame b slots i = if a.mark then currentSlots s b i else 0 := by
   by_cases h : a.mark
-  simp  [Frame.slots, frame, active, h, ite_true, Finset.mem_singleton, currentSlots]
+  simp  [Frame.slots, frame, active, h, Finset.mem_singleton, currentSlots]
   rw [← Finset.sum_filter]
   apply Eq.trans _ <| Multiset.sum_map_singleton _
   simp

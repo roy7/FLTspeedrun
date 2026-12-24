@@ -373,7 +373,7 @@ theorem reduction_eq «T» r: z.reduction γ «T» r
 
 theorem line_shift «T» r j :
     V L «T» line j r - X z.curve 0 «T» line j r = γ j / r := by
-  simp_all [ curve_line, Pi.zero_apply, zero_div]
+  simp_all [ curve_line, zero_div]
   
 
 theorem reduction_le {«K» } (hK: Q j |γ j| ≤ «K») «T» {r }:

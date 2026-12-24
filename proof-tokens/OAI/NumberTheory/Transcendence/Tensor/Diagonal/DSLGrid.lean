@@ -113,7 +113,7 @@ theorem disk hb : grid n m K Disk List.ofFn fun «k» : Fin b => (start hb «k»
   rw [Finset.sum_sub_distrib, Fin.sum_univ_succ,
     Fin.sum_univ_castSucc _, (by
     simp [ A
-    ,area_prefix , Nat.zero_le  , hu.zero ]
+    ,area_prefix   , hu.zero ]
      : A _ 2 = 0)]
   simp_rw [hstep]
   simp

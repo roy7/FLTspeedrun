@@ -96,7 +96,7 @@ theorem PoleApprox.clear {rev a «p» }
   simp [hP, poleEmbed]
   have : («T» <| -«L» : LaurentPolynomial ℤ) = «T» J M 1^«L»
   simp
-  simp only [hP, poleEmbed, ite_true, map_mul,
+  simp only [
      T_add, this,
     ← (by
     rw [sub_mul, mul_left_comm L _, ← T_add]

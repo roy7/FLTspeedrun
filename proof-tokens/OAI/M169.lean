@@ -1186,8 +1186,6 @@ theorem surj_lower α (h : n ∣ n') :
     ∀ᶠ i : ι in «u», Function.Surjective <| lower («K» := «K») (α := α) h i :=
   Eventually.of_forall k surj_reduce h |>.comp_left
 
-theorem lower_modO {α } (h : n ∣ n') (i : ι) (x : α → 𝓞 «K») :
-    lower h i (modO _ <| x ·) = (modO _ <| x ·) := rfl
 end
 
 def mulAll : ℕ → ι → Coord s b →+ Coord s b :=
@@ -1747,8 +1745,7 @@ theorem flagOverlap [IsGalois ℚ «K»] (lower : Lower «K»)
       Gets «W» c d «R» .. ↔
       Gets «W» c d (meet «T» s c.J A U) W reduceTuple _ «W» x
   simpa  [← hq, gets_lower hd hx bd] using gets_lower hd hx dvd
-  refine .intro ⟨R.raw.shift <| up d, J, J, J, J, J⟩
-  simpa  [Probe.shift_tap] using Probe.shift_le_shift_iff (a := up d).mpr R.floor
+  refine .intro ⟨R.raw.shift <| up d, J, J, J, J⟩
   rw [add_comm .., up_add, ← Probe.shift_tap]
   exact Probe.shift_le_shift_iff.mpr <| ceil.pull hu _
   rw [Probe.cap, Probe.len_shift, add_sub_cancel_right, ← R.scale_cap]
@@ -1759,9 +1756,11 @@ theorem flagOverlap [IsGalois ℚ «K»] (lower : Lower «K»)
   exact via hx K mpr by_taps hd hu hA hx this ha hb
 end
 
+theorem jetLower [Profiles] «K» [NFld «K»] [IsGalois ℚ «K»] : Lower «K» := lower «K» <| prisms «K»
+
 theorem jets [Profiles] «K» [NFld «K»] [IsGalois ℚ «K»] : JetAPI «K» := by
-  have := lower «K» <| prisms «K»
-  use taper this, sweep this, flagOverlap this,
+  have := jetLower «K»
+  use
       fun hk hu _ hw hl   => realizesProfile_frob_iff this hk hu
     hw hl |>.mp, fun hk hu _ hw _ _ _ ha ht hl le   => feeds_frob this hk hu hw ha ht hl le, fun hk
       hu _ _ _ _ ht hc hl   => covers this hk hu ht hc hl

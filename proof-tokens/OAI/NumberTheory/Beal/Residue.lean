@@ -38,8 +38,6 @@ def lift  : T n «R» = 0→ L n →+* «R» :=
     obtain ⟨⟩ := Ideal.mem_span_singleton.mp hx
     simp_all
 
-@[simp] theorem lift_modO h x :
-    lift f h G modO n x = f x := rfl
 
 variable {ι} [Finite ι]
   (b : Module.Basis ι ℤ <| 𝓞 «K»)

@@ -330,5 +330,5 @@ theorem bound: Labels «L» q l → (E m q = p.val ^ m) → IsBand s → OVal A 
       (ENNReal.tendsto_toReal <| by simp).comp this : Tendsto (Measure.real L <| Ici ·)
         ..).eventually p ge_mem_nhds div_pos hε ht).exists
   apply finite_bound hl hq hk hs hA h hD ht |>.weaken
-  simp_all [ map_add, Asymptotic.const_le, add_mul, add_le_add, le_rfl, le_div_iff₀ ]
+  simp_all [ map_add, Asymptotic.const_le, add_mul, le_div_iff₀ ]
   

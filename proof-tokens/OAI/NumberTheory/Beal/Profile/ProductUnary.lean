@@ -118,7 +118,7 @@ lemma layer_shift t :
 
 lemma layer_raise (hab : names) :
     L f ⊔ Probe.tap F up b = ΣK k b (max b <| f ·) := by
-  simp_all [Probe.focus_raise _ D.le , up_le , raster_raise ]
+  simp_all [Probe.focus_raise _ D.le , raster_raise ]
 
 lemma layer_mono (hg : Local) (h : J OVal r  f r ≤ g r) :
     L f ≤ ΣK k b g := by
@@ -273,7 +273,7 @@ lemma eventual_transfer_le: Radial a f → Score «L» c «k» → OVal «k» �
     hc hs hf.measurable k radial_bend_pos hf hk] with b hb
   refine le_sup_left.trans_eq hb |>.trans <| raster_mono J hf J
   exact radial_line hs |>.inf <| hf.raise le_rfl
-  simp_all [ min_le_right , max_le , hf.le , le_rfl] 
+  simp_all [ hf.le ] 
 
 lemma eventual_transfer_lines (hc : Score «L» c «k») (hs : OVal s) (ht : OVal t + «k») {j } :
     tail b atBot X K b W line b h s transfer L G K b W line b j B t «k» ⊔ Probe.tap F

@@ -1561,7 +1561,7 @@ theorem exists_pull_interval: «F» ≤ «G» → L ≤ «P» → «P» ≤ G.pu
   intro h hp hq
   have := tap_le_pull f «F» a |>.trans hp
   use G.transfer f «P», le_transfer_iff f «G» «F» this |>.mpr mk h hp, transfer_le f «G» «P»
-  simp_all [pull_transfer , inf_eq_left.mpr ]
+  simp_all [pull_transfer  ]
 
 theorem defect_pull_le a : X F.pull a f defect G G.pull a f ≤ F.defect «G» := by
   have ht := tap_le_pull f «G» a
@@ -2020,7 +2020,7 @@ end
 theorem shift_mask a b c: u → (mask «J» a b: L).shift c
     = mask «J» B a c B b c:= by
   intro h
-  simp_all [mask, shift_focus,  h, shift_tap]
+  simp_all [mask, shift_focus,  shift_tap]
 end Probe
 /-! ### Testing masks -/
 namespace World

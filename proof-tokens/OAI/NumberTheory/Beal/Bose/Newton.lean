@@ -133,9 +133,8 @@ theorem rescue_label {Y } [Finite Y] c (f : «X» → Y)
     (hsep ·.property.symm)
     μ v hv mk G .«mk» v hv sub_self _
   have := this.comap f
-  rw [Leg.comap_atSite, Leg.comap_power (f := «u» • x) (int_mul hs hu <| hx ·),
+  rwa [Leg.comap_atSite, Leg.comap_power (f := «u» • x) (int_mul hs hu <| hx ·),
     Body.comap_tap] at this
-  assumption
 
 /-- Multivariate rescue at the slice's total degree. -/
 theorem rescue_slice c (hs : Z s) (hu : L.av «u» = exp J M s) {x : Fin m → L.K}

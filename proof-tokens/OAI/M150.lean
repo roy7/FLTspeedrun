@@ -496,7 +496,7 @@ def remove_error c {x y } (hc : OVal c)
     simpa [div_mul_cancel₀ _ hc.ne'] using h _ <| div_pos ha hc
 
 theorem rule [IsGalois ℚ «K»] [Profiles] [JetAPI «K»]
-    (hpnt : PrimeEstimate.Result) «P» (s : Input «K») : Rule «P» s := by
+    «P» (s : Input «K») : Rule «P» s := by
   have auxLemma {«X» } {A : Env «X»} («T» : Test «K» A) :
     tail «V» atTop T.Covered «V»
   induction «T» using Test.induct2 with
@@ -518,7 +518,7 @@ theorem rule [IsGalois ℚ «K»] [Profiles] [JetAPI «K»]
       Test.Mix.refl .. K add Test.Mix.sum cap Test.Mix.sum cap .run p le_of_eq
           by ring: Continuous ν d P.C.cost <| «T» + Y.taps
           d).continuousWithinAt  (s := Set.Iio s.band.width).tendsto.sub_const _ |>.add_const _
-  filter_upwards [selection Y s frob «S» hpnt (by grind)
+  filter_upwards [selection Y s frob «S» (by grind)
     hk hδ <| discr_unit.and hs K and show tail v cofinite v ∉ H by simp ] with d sel
   obtain ⟨hd, «C», hC, choose⟩ := sel
   let n (v : FinPlace «K») := v.place.weight

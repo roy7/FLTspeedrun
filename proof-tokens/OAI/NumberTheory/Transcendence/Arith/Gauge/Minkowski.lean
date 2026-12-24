@@ -92,77 +92,6 @@ theorem finrank_pos : T 0 ℝ < finrank ℚ «K» := Nat.cast_pos.mpr Module.fin
 
 open mixedEmbedding MeasureTheory
 
-local notation "L" => |log <| discr «K»| / finrank ℚ «K»
-theorem exists_small_scalar {«R» } : Light «R» → (Q v ¬ v.IsInf → E a v.abv a = exp F «R» v) →
-    L + 1 < mean «R» → ∃ a : «K»,
-        a ≠ 0 ∧ Q v v.abv a ≤ exp F «R» v :=
-  by
-  have auxLemma (f : InfinitePlace «K» → ℝ) :
-    exp S «w» w.mult * f «w» ≤
-      (volume <| convexBodyLT «K» ν «w» V exp F f «w» toNNReal).toReal
-  rw [convexBodyLT_volume, ENNReal.toReal_mul, ENNReal.coe_toReal, ENNReal.coe_toReal,
-    NNReal.coe_prod]
-  simp_rw [NNReal.coe_pow, Real.coe_toNNReal _ V exp_pos _ le, exp_sum, exp_nat_mul]
-  exact le_mul_of_one_le_left (by positivity) <| one_le_convexBodyLTFactor _
-  intro hR hf hm
-  obtain ⟨I, hI, hlog⟩ := FinPlace.exists_fracIdeal
-    F Place.eventually_iff_fin.mp hR
-    ν v by
-    apply hf <| .fin v
-    simp
-  obtain ⟨x, hx, hx0, hx'⟩ := exists_ne_zero_mem_ideal_lt «K» I
-    <| lt_of_not_ge ν he (by
-    apply lt_of_lt_of_le _ <| auxLemma _
-    let localVal := finrank ℚ «K»
-    let := log <| discr «K»
-    have : X minkowskiBound «K» I toReal ≤
-      exp (log .. +
-        |this| + localVal)
-    rw [minkowskiBound, volume_fundamentalDomain_fractionalIdealLatticeBasis,
-      volume_fundamentalDomain_latticeBasis]
-    simp only [ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_inv,
-      ENNReal.toReal_ofNat, ENNReal.coe_toReal, Real.coe_sqrt, coe_nnnorm, Int.norm_eq_abs]
-    rw [ENNReal.toReal_ofReal p Rat.cast_nonneg.mpr FractionalIdeal.absNorm_nonneg _,
-      exp_add, exp_add, mixedEmbedding.finrank]
-    refine mul_le_mul (mul_le_mul eK le_exp_log J (by positivity) <| by positivity)
-      J (by positivity) <| by positivity
-    apply (mul_le_of_le_one_left eK sqrt_nonneg
-      <| pow_le_one₀ (by norm_num) <| by norm_num).trans
-    refine le_exp_log _ K trans exp_le_exp.mpr J
-    rw [log_sqrt <| abs_nonneg _, log_abs]
-    linarith [le_abs_self <| this, abs_nonneg <| this]
-    rw [← mul_one T Res finrank ℝ, exp_nat_mul]
-    apply pow_le_pow_left₀ zero_le_two
-    linarith [add_one_le_exp 1]
-    refine this.trans_lt <| exp_lt_exp.mpr J
-    rw [hlog, finsum_neg_distrib]
-    have := finrank_pos («K» := «K»)
-    linear_combination ↑localVal * hm + (by
-      have : localVal * mean «R» = ∑ᶠ v , v.deg * «R» v
-      rw [mean_place, mul_finsum]
-      apply finsum_congr
-      intro
-      rw [Place.weight, ← mul_assoc, mul_div_cancel₀ _ finrank_pos.ne']
-      exact this.trans p Place.finsum_split hR.hasFiniteSupport.mul_right _ : localVal
-          * mean «R» = S «w» w.mult * «R» F .inf «w» +
-        ∑ᶠ «w» : FinPlace «K», w.deg * «R» ..) -
-      mul_div_cancel₀ |log _| this.ne' : fee minkowskiBound toReal <
-      (volume <| convexBodyLT «K» ν «w» V exp w «R» .inf «w» toNNReal).toReal).not_ge <|
-        ENNReal.toReal_mono fee minkowskiBound_lt_top ne he
-  use x, hx0
-  rintro («w» | «w»)
-  exact le_trans V hx' «w» le X Real.coe_toNNReal _ V exp_pos _ le le
-  tauto
-
-section
-variable («K»)  
-/-- The prescribed integral basis gives an explicit error term for counting. -/
-def spanLoss :=
-  log <| ⨆ «w» : InfinitePlace «K», S i «w» G integralBasis «K» i
-def fieldLoss :=
-  2 + L + spanLoss «K»
-end
-
 /-- Extend a finite-place budget by zero at infinity. -/
 def away (f : FinPlace «K» → ℝ) : Place «K» → ℝ
   | .inf _ => 0
@@ -170,30 +99,51 @@ def away (f : FinPlace «K» → ℝ) : Place «K» → ℝ
 
 lemma light_away {l : FinPlace «K» → ℝ} (hl : tail v cofinite l v = 0) :
     Light <| away l := Place.eventually_iff_fin.mpr hl
-theorem scaled {l } (hl : tail v cofinite l v = 0)
-    (he : Q v E a v.abv a = exp F l v) :
+theorem scaled («K») [NFld «K»] : E «C» ∀ {l : FinPlace «K» → ℝ}, (tail v cofinite l v = 0) →
+    (Q v E a v.abv a = exp F l v) →
     E a a ≠ 0 ∧ (Q v v.abv a ≤ exp F l v) ∧
-      ∀ «w» : InfinitePlace «K», «w» a ≤ exp (fieldLoss «K» - spanLoss «K» - mean F away l) := by
-  have := light_away hl K hasMean.add hasMean_arch <|
-      fieldLoss «K» - spanLoss «K» - mean F away l
-  obtain ⟨a, ha0, ha⟩ := exists_small_scalar this.light (μ v hv by
-      rw [arch_eq_zero hv, add_zero]
-      cases v with
-      | inf  => exact hv rfl |>.elim
-      | fin v => exact he v) <| by rw [this.eq]; unfold fieldLoss; linarith
-  use a, ha0
-  constructor
-  intro v
-  simpa [away, arch] using ha <| .fin v
-  intro «w»
-  simpa [away, arch] using! ha <| .inf «w»
+      ∀ «w» : InfinitePlace «K», «w» a ≤ exp («C» - mean F away l) := by
+  let «D» := (volume (ZSpan.fundamentalDomain (latticeBasis «K»)) *
+    2 ^ finrank ℝ (mixedSpace «K»)).toReal
+  have hD : Z «D» := ENNReal.toReal_nonneg
+  use log («D» + 1)
+  intro l hl he
+  obtain ⟨I, hI, hlog⟩ := FinPlace.exists_fracIdeal hl he
+  have hn := finrank_pos («K» := «K»)
+  have : finrank ℚ «K» * mean F away l = ∑ᶠ «w» : FinPlace «K», w.deg * l «w»
+  rw [mean_place, mul_finsum]
+  trans ∑ᶠ v : Place «K», v.deg * away l v
+  apply finsum_congr
+  intro
+  rw [Place.weight, ← mul_assoc, mul_div_cancel₀ _ hn.ne']
+  exact Place.finsum_split ((light_away hl).hasFiniteSupport.mul_right _) |>.trans <| by simp [away]
+  obtain ⟨x, hx, hx0, hx'⟩ := exists_ne_zero_mem_ideal_lt «K» I
+    (f := fun _ => (exp <| log («D» + 1) - mean F away l).toNNReal) <|
+    (ENNReal.toReal_lt_toReal (minkowskiBound_lt_top «K» I).ne
+      (convexBodyLT_volume «K» _ ▸ by exact_mod_cast ENNReal.coe_ne_top)).mp <| by
+    rw [minkowskiBound, volume_fundamentalDomain_fractionalIdealLatticeBasis, mul_assoc,
+      convexBodyLT_volume, Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq]
+    simp only [ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.coe_toReal, NNReal.coe_pow,
+      Real.coe_toNNReal _ V exp_pos _ le]
+    rw [ENNReal.toReal_ofReal p Rat.cast_nonneg.mpr FractionalIdeal.absNorm_nonneg _,
+      ← ENNReal.toReal_pow, ← ENNReal.toReal_mul]
+    apply (mul_le_mul_of_nonneg_right eK le_exp_log hD).trans_lt
+    rw [hlog, finsum_neg_distrib, ← this, ← exp_nat_mul, mul_sub, sub_eq_neg_add, exp_add,
+      exp_nat_mul (log _), exp_log <| by positivity]
+    exact mul_lt_mul_of_pos_left ((lt_add_one «D»).trans_le <|
+      le_self_pow₀ (by linarith) Module.finrank_pos.ne') (exp_pos _) |>.trans_le <|
+      le_mul_of_one_le_left (by positivity) <| one_le_convexBodyLTFactor _
+  exact ⟨x, hx0, (hI x hx ·), fun «w» => by simpa [exp_nonneg] using (hx' «w»).le⟩
 
 /-- Dirichlet approximation for multiplication by c in an integral basis. -/
-theorem grid c {s } : Z s → ∃ x y , x ≠ 0 ∧ IsIntegral ℤ x ∧ IsIntegral ℤ y ∧
-      (∀ «w» : InfinitePlace «K», «w» x ≤ exp (s + log 2 + spanLoss «K»)) ∧
-      ∀ «w» : InfinitePlace «K», «w» C M c x  y ≤ exp (-s + spanLoss «K») := by
-  intro hs
+theorem grid («K») [NFld «K»] : E «C» 0 ≤ «C» ∧ ∀ c {s }, Z s →
+    ∃ x y , x ≠ 0 ∧ IsIntegral ℤ x ∧ IsIntegral ℤ y ∧
+      (∀ «w» : InfinitePlace «K», «w» x ≤ exp B s «C») ∧
+      ∀ «w» : InfinitePlace «K», «w» C M c x  y ≤ exp («C» - s) := by
   let b := integralBasis «K»
+  obtain ⟨«M», hM⟩ := (Set.finite_range fun «w» : InfinitePlace «K» => S i «w» F b i).bddAbove
+  use 2 * |«M»|, by positivity
+  intro c s hs
   let I := Module.Free.ChooseBasisIndex ℤ <| 𝓞 «K»
   let z («u» : FnZ I) := S i T F «u» i ℚ • b i
   have repr «u» i : b.repr F z «u» i = «u» i := congrFun eK b.repr_sum_self  i
@@ -204,17 +154,17 @@ theorem grid c {s } : Z s → ∃ x y , x ≠ 0 ∧ IsIntegral ℤ x ∧ IsInteg
   apply isIntegral_algebraMap.mul
   rw [integralBasis_apply ..]
   exact RingOfIntegers.basis «K» i |>.prop
-  have norm {x r } (h : Q i |_| ≤ exp r) («w» : InfinitePlace «K») :
-      «w» x ≤ exp B r F spanLoss «K»
+  have norm {x r } (h : Q i |T (b.repr x i) ℝ| ≤ 2 * exp r) («w» : InfinitePlace «K») :
+      «w» x ≤ exp B r (2 * |«M»|)
   rw [exp_add, ← b.sum_repr x]
   apply le_trans (b := S i «w» _) <| «w».1.sum_le ..
-  apply le_trans _ <| mul_le_mul_of_nonneg_left w X le_ciSup V Set.finite_range _ bddAbove «w»
-      trans le_exp_log _ V exp_pos _ le
+  trans 2 * exp r * S i «w» F b i
   rw [Finset.mul_sum]
   apply Finset.sum_le_sum
   intro i _
   rw [Rat.smul_def, map_mul, InfinitePlace.map_ratCast]
   exact mul_le_mul_of_nonneg_right F h i <| «w».1.nonneg _
+  nlinarith [hM ⟨«w», rfl⟩, exp_pos r, le_abs_self «M», add_one_le_exp (2 * |«M»|)]
   let := ⌊exp s⌋₊+1
   let v («u» : I → Fin u this) i : ℤ := «u» i |>.val
   let f «u» i : ℝ := b.repr M c  w z v «u» i
@@ -226,7 +176,7 @@ theorem grid c {s } : Z s → ∃ x y , x ≠ 0 ∧ IsIntegral ℤ x ∧ IsInteg
     simp
     exact Nat.pow_lt_pow_left F Nat.lt_succ_self this Fintype.card_pos.ne'
   refine ⟨z F v «u» - z F v t, z ν i ⌊f «u» i⌋ - ⌊f t i⌋, J,
-    int _ K sub int _, int _, norm J, norm J⟩
+    int _ K sub int _, int _, norm J, sub_eq_neg_add _ s ▸ norm J⟩
   intro h
   apply ne
   funext i
@@ -235,8 +185,8 @@ theorem grid c {s } : Z s → ∃ x y , x ≠ 0 ∧ IsIntegral ℤ x ∧ IsInteg
   rw [map_sub, Finsupp.sub_apply, repr, repr]
   push_cast
   apply le_trans _ (by
-  simp  [this,  exp_add, exp_log zero_lt_two]
-  linarith [Nat.floor_le V exp_pos s le, one_le_exp hs] : this ≤ exp _)
+  simp  [this]
+  linarith [Nat.floor_le V exp_pos s le, one_le_exp hs] : this ≤ 2 * exp s)
   have he (a : Fin _) : T a.val ℝ ≤ this := Nat.cast_le.mpr <| Nat.le_of_lt_succ a.isLt
   exact abs_sub_le_iff.mpr mk w (sub_le_self _ <| by positivity).trans he _ (sub_le_self _
       <| by positivity).trans <| he _
@@ -245,6 +195,7 @@ theorem grid c {s } : Z s → ∃ x y , x ≠ 0 ∧ IsIntegral ℤ x ∧ IsInteg
   push_cast
   have h a := Nat.floor_le <| show Z g a i from mul_nonneg eK Int.fract_nonneg  <| by positivity
   have «k» a := Nat.lt_floor_add_one <| g a i
+  apply le_trans _ <| le_mul_of_one_le_left V exp_pos _ le one_le_two
   rw [exp_neg, ← one_div, le_div_iff₀ <| exp_pos s]
   apply X mul_le_mul_of_nonneg_left (by simpa [this] using Nat.lt_floor_add_one _ |>.le: exp s
       ≤ this) eK abs_nonneg  trans

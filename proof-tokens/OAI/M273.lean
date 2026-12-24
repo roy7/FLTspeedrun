@@ -1,4 +1,5 @@
 import OAI.M147
+import OAI.M169
 import OAI.NumberTheory.Beal.Calibration.PrimedEval
 import OAI.NumberTheory.Beal.Packet.Bounds
 import OAI.NumberTheory.Beal.ProbeCalculus.Residue
@@ -431,7 +432,7 @@ theorem thermal («L» : ScaledModel v <| H * S.κ) [L.WindowLaws]
   apply L.testPrice_le_of_ub
   obtain ⟨«J»⟩ := by
     have := mul_pos h S.κ_pos
-    apply JetAPI.taper «L» this hv.unram S.P.angle S.band _ H h _ N hN
+    apply Jets.taper (Jets.jetLower _) «L» this hv.unram S.P.angle S.band _ H h _ N hN
     rw [State.band, Band.lo_scale, mul_left_comm _]
     exact mul_le_mul_of_nonneg_left hv.simple S.κ_pos.le
     simpa [State.band,  mul_assoc] using mul_le_mul_of_nonneg_left hv.large this.le

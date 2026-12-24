@@ -66,7 +66,7 @@ lemma width_eq s : width s = √ M 2 Real.pi * ∫ g, support s g ∂«μ» := b
 
 lemma support_one x g : support {x} g = ⟪x, g⟫ := rfl
 lemma ins (hs : s.Nonempty) x g : support G insert x s g = max ⟪x, g⟫ G support s g := by
-  simp_all [support, dite_eq_left <| Finset.insert_nonempty , Finset.sup'_insert hs ]
+  simp_all [support, Finset.sup'_insert hs ]
 
 lemma integrable s : Integrable F support s «μ» := by
   rcases s.eq_empty_or_nonempty with rfl|hs

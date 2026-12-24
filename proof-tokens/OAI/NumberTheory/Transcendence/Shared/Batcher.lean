@@ -152,8 +152,6 @@ theorem opposite_residues x {n } : OVal n → x % M 2 n = x % n ∧ B x n % M 2 
 
 def ordered b  (up : Bool) «k» i   :=
   if up then decide <| J B b - «k» ≤ i else  i < «k»
-theorem min_bool x y : min x y = (x && y) := rfl
-theorem max_bool x y : max x y = (x || y) := rfl
 
 theorem leftBase «k» site : 2 * site * J B «k» = site * J B u «k» := by grind
 theorem rightBase «k» site : u M 2 site * J B «k» = site * J B u «k» + J B «k» := by grind
@@ -210,8 +208,7 @@ theorem strides_fold a «k» h ha site x
           hx i <| by omega, Nat.add_comm i, Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hi]
         cases up <;> simp [small, large, min_comm .., max_comm ..,
           Nat.add_comm .., auxLemma .. |>.1, auxLemma .. |>.2]) _ <| by omega]
-    all_goals cases up <;> simp  [ordered, 
-      ite_true] <;> omega
+    all_goals cases up <;> simp  [ordered] <;> omega
 
 variable (x : Wires b α)
 theorem sort_monotone : Monotone <| sort x := by

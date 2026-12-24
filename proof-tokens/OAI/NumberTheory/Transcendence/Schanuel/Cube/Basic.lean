@@ -11,7 +11,7 @@ expense and C a budget for scaffold size.
 -/
 structure Outline (H : Price «K» Plane) where
   «B» : Type
-  [fintype : Fintype «B»] [nonempty : Nonempty «B»]
+  [fintype : Fintype «B»]
   b : «B» → Plane
   unit : ∃ i j, dist F b i F b j = 1
   U : Set _
@@ -19,7 +19,7 @@ structure Outline (H : Price «K» Plane) where
   β : ℝ
   nonneg : Z β
   «C» : ℕ
-attribute [instance] Outline.fintype Outline.nonempty
+attribute [instance] Outline.fintype
 /--
 The fine device. For a boundary B. Some hidden sites, tiles placed on
 hidden sites and a scaffold tensor.

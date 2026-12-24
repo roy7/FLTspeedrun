@@ -60,7 +60,7 @@ theorem fermat_bound (global : Global Shape.Local)
   have := HasPrimeSum.factorization «T» |>.const_mul 0.5507 |>.sub HasPrimeSum.two
   have : 0.5507 * log «T» ≤ (log 2 + log «T»)/2 + expense
   rw [expense, ← add_assoc, ← add_assoc, ← sub_le_iff_le_add, ← this.eq]
-  refine global «X» Y q _ _ (by omega) (by omega) one_lt_q le_rfl this.fin J J
+  refine global «X» Y _ _ (by omega) (by omega) this.fin J J
     <| by linarith  [this, log_two_gt_d9]
   have norm (z : ℤ) : ‖ T z ℂ‖ = z.natAbs
   simp
@@ -88,7 +88,7 @@ theorem fermat_bound (global : Global Shape.Local)
       rw [← exp_nat_mul, show (4:) * (-J C F log 2  2/2) = -log 2 by ring,
           exp_neg, exp_log <| by norm_num]
       norm_num : 0.84089 ≤ exp _) this (by norm_num) <| by positivity
-    simp  [unitGain, score, weightLog, q, ite_true, 
+    simp  [unitGain, score, weightLog, q, 
       neg_zero, zero_div, exp_zero, one_mul]
     grind
   grind [(by

@@ -329,7 +329,7 @@ theorem emit_tagged j v : J Local r G E.emit j v E.tag r = A.worker j := by
 theorem emit_ne j v : E.emit j v ≠ 0 := by
   intro e
   have := v.valid.roots
-  simp_all [emit, e, Knit.roots ]
+  simp_all [emit, Knit.roots ]
 
  
 

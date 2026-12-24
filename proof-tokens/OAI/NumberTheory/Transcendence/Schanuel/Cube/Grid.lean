@@ -105,8 +105,8 @@ lemma pos_step n i «k» : L n G step i «k» = J C T «k» ℝ  n • v i := by
 
 lemma dist_pos_step n x i «k» :
     dist G L n x G L n B x G step i «k» = «k»/n * ‖v i‖ := by
-  simp_all [dist_comm, pos_add, dist_eq_norm, add_sub_cancel_left, pos_step,
-    norm_smul, Real.norm_of_nonneg ]
+  simp_all [pos_add, dist_eq_norm, pos_step,
+    norm_smul ]
 
 lemma norm_pos (hx : x ∈ box ι m) n : ‖ L n x‖ ≤ m/n * extent v := by
   apply fee norm_sum_le trans
@@ -168,8 +168,7 @@ lemma cell_dist v n (x : FnN ι) :
   rw [(by
     simp [pos, y, P mul_div_mul_right <| show T b ℝ ≠ 0 by positivity] : pos .. = pos v M n b y)]
   have := dist_pos_add v y (mem_box.mpr k Nat.mod_lt _ hb |>.le : this ∈ box ..) <| n*b
-  rw [e, Nat.cast_mul, div_mul_eq_div_div_swap, div_self <| by positivity, one_div] at this
-  assumption
+  rwa [e, Nat.cast_mul, div_mul_eq_div_div_swap, div_self <| by positivity, one_div] at this
 end -- Cells
 
 /-! ### Parameters for the two meshes -/

@@ -739,8 +739,7 @@ theorem loom_val (hb : B.Bounded) (h : B.Correct) x :
   have auxLemma (t : B.Deal x) :
     B.Accepted t ↔ Q d (B.records t |>.map B.loom.charge).sum d ≤ 0
   simp [Accepted, CostGate.Accept, Multiset.sum_map_add, B.sum_bonus, B.sum_cost, Pi.add_apply,
-      offset, ← add_sub_assoc,
-      sub_nonpos]
+      offset, ← add_sub_assoc]
   use ν hv auxLemma _ |>.mpr hv.charges
   intro ha
   obtain ⟨size,lo,hi⟩ := P hb ha
@@ -760,7 +759,7 @@ theorem loom_val (hb : B.Bounded) (h : B.Correct) x :
           Multiset.filter_map]
       simp [Function.comp_def, Scale.header]
       intro q _ hq
-      simp [Function.comp_def, Scale.header, hq]
+      simp [Scale.header, hq]
       have he «p» : V t.2 «p» rows = V t'.2 «p» rows
       rw [← read, ← read, h]
       have : t.1 = t'.1

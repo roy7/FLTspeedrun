@@ -25,7 +25,7 @@ theorem tail_ne I r : «tail» I r |>.Nonempty :=
 
 theorem top_union (hs : S.Nonempty) (ht : T.Nonempty) s :
     topTemp («S» ∪ «T») s = max G topTemp «S» s G topTemp «T» s := by
-  simp_all [topTemp,dite_eq_left hs, ht, hs.mono Finset.subset_union_left
+  simp_all [topTemp,hs.mono Finset.subset_union_left
     ,Finset.sup'_union ]
 
 theorem top_smul (hr : Z r) (hs : S.Nonempty) s :
@@ -76,7 +76,6 @@ theorem top_both (I : Sector) s :
   have this d «u» : Sector.rearSide d «u» |>.Nonempty := Finset.insert_nonempty ..
   simp_all  [Sector.rear, Finset.image_union,
     topTemp_insert ,
-     Finset.subset_union_left,
     top_union  ]
 
 /-- The nonnegative excess above the fixed vertex is a product of two

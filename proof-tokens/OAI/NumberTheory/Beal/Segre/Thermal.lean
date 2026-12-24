@@ -1,3 +1,4 @@
+import OAI.NumberTheory.Beal.Packet.Laws
 import OAI.NumberTheory.Beal.Profile.Existence
 import OAI.NumberTheory.Beal.ScaledModel.Rate
 import OAI.NumberTheory.Beal.Segre.Content
@@ -40,23 +41,15 @@ lemma periods : 2 ≤ q → OVal «k» → Z t → ∃ D «E» : Band,
       div_lt_iff₀ hq0 K mpr by linear_combination mul_lt_mul_of_pos_right (lt_of_lt_of_le (by
         unfold  d; linarith [g.small])
     <| mul_le_mul_of_nonneg_left hq hc.le : d < c*q) this⟩
-  refine ⟨D,«E»,E.covers hq1 X mul_div_cancel₀ _ hq0.ne' le,J,J,J,J⟩
-  exact congrArg log <| show d*a/J C M d a  q = q by field_simp
-  rw [Band.len, (by grind : D.hi/D.lo = q/J C d c), log_div hq0.ne' X div_pos hd hc ne',
-    div_div_div_cancel_right₀ <| by norm_num]
-  linarith  [by
-    have := g.pos
-    have : OVal 1 - g.η
-    linarith [g.small]
-    calc
-      _ ≤ localVal/localVal' - 1 := log_le_sub_one_of_pos <| div_pos (by positivity) this
-      _ ≤ 6*g.η * J C 1 2 := by
-        rw [sub_le_iff_le_add, div_le_iff₀ this]
-        nlinarith [g.small]
-      _ ≤ _ := mul_le_mul_of_nonneg_left (calc
-      _ = 1 - 2⁻¹ := by norm_num
-      _ ≤ log 2 := one_sub_inv_le_log_of_pos <| by norm_num
-      _ ≤ _ := log_le_log (by norm_num) hq) <| by positivity]
+  have hE : E.len = log q := congrArg log <| show d*a/J C M d a  q = q by field_simp
+  refine ⟨D,«E»,E.covers hq1 X mul_div_cancel₀ _ hq0.ne' le,hE,J,J,J⟩
+  have := g.leaf_len_le D
+  rw [(by
+    ext
+    exact mul_div_cancel₀ _ hc.ne'
+    rfl : g.leaf D = «E»), hE] at this
+  nlinarith [mul_le_mul_of_nonneg_left (log_two_gt_d9.le.trans <| log_le_log two_pos hq)
+    g.pos.le, g.pos]
   intro r hr
   by_cases h : r ∈ D
   rw [P D.up_of_mem h, max_eq_right ht]

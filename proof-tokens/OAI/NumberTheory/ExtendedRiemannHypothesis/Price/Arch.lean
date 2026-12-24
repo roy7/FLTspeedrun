@@ -89,7 +89,7 @@ lemma trivAV_ultra «K» [Field «K»] : IsNonarchimedean <| trivAV «K» := by
   intro x y
   by_cases hx : x = 0
   simp [hx]
-  simp_all [ trivAV_le_one , trivAV_eq_one , le_max_left ]
+  simp_all [ trivAV_le_one , trivAV_eq_one  ]
 
 namespace FlexPrice
 variable («P» : FlexPrice «S» v)
@@ -260,7 +260,7 @@ lemma real_tpi {I } [Fintype I] {A : TyOn I} [Each Finite A]
     P.real F Layout.pi L F tpi «T» = S i P.real F L i F «T» i := by
   apply WithBot.coe_eq_coe.mp
   rw [← P.val_eq_real _ <| tpi_ne_zero hT, P.val_tpi, WithBot.coe_sum]
-  simp_all [ Finset.sum_congr , P.val_eq_real ]
+  simp_all [ P.val_eq_real ]
 end FlexPrice
 end
 

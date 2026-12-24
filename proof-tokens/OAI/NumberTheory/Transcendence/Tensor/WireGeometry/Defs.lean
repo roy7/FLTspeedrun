@@ -58,8 +58,6 @@ points and the laws from wire prices. -/
 structure Family where
   good : ∀ {I } [Fintype I] [Nonempty I], Distance I → Prop
   closed : ∀ I [Fintype I] [Nonempty I], IsClosed {d : Distance I | good d}
-  pull : ∀ {I «J» } [Fintype I] [Nonempty I] [Fintype «J»] [Nonempty «J»]
-    {d }, good d → ∀ f : I → «J», good <| d.pull f
   smul : ∀ {I } [Fintype I] [Nonempty I] {d : Distance I}, good d →
     ∀ s : ℝ, OVal s → good (s • d)
   insert : ∀ {I } [Fintype I] [Nonempty I] {d }, good d →

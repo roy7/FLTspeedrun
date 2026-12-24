@@ -18,7 +18,7 @@ theorem additive_down {A «B» : α → BProbe L I «X»} : V S.sup «B» «cap�
     _ ≤ V S.sup «B» defect _ := cap_sub_le_defect ..
     _ ≤ _ := defect_finset_sup ..
     _ = _ := by
-      simp_all [h, Finset.sum_congr, defect_of_ge]
+      simp_all [defect_of_ge]
       
 
 theorem additive_fiberwise [Fintype β] [DecidableEq β]

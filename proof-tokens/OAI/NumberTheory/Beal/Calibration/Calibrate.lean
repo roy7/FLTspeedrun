@@ -90,7 +90,7 @@ lemma has_trans i {t m } (hy : W.HasTapMod r.c t m
 lemma basis_change {a } (ha : IsUnit a.mat) {t m }
     (h : Q i W.HasTapMod r.c t m μ «k» «w» r.ans a G x «k» «w» i) b i :
     W.HasTapMod r.c t m μ «k» «w» r.ans b G x «k» «w» i :=
-  hasTapMod_mulVec b.mat F V hasTapMod_mulVec_iff ha mp h i
+  hasTapMod_mulVec b.mat G hasTapMod_mulVec_iff ha h i
 
 /-- Hybrid recoverability at any exact depth. -/
 lemma recover {t } (h : Q i W.HasTapMod r.c t 0 μ «k» «w» r.hybrid G x «k» «w» i)

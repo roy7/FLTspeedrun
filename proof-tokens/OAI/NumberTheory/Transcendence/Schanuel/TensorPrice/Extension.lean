@@ -128,7 +128,7 @@ lemma stretch_finite [Finite S'] :
       intro hb h
       let «W» := Finset.univ.sup' Finset.univ_nonempty ν j Menu.map F f j Y
       have mem j y (hy : y ∈ Y) : Obj.map F f j y ∈ «W» :=
-        Menu.mem_sup' _ |>.mpr receipt j eK Finset.mem_univ  Menu.mem_map.mpr <| by grind
+        Menu.mem_sup' _ receipt j eK Finset.mem_univ  Menu.mem_map.mpr <| by grind
       let «M» := p.pay «W»
       apply Tropical.le_of_amortized «M»
       intro «k» hk

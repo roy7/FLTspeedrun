@@ -108,7 +108,7 @@ variable {«S» «T» a }
 theorem topTemp_insert (h : S.Nonempty) a s :
     topTemp G insert a «S» s = max G temp s a G topTemp «S» s := by
   simp_all [topTemp, topTemp,  Finset.insert_nonempty ,
-     h, Finset.sup'_insert ]
+     Finset.sup'_insert ]
 
 @[simp] theorem topTemp_pair a b s : topTemp {a,b} s = max G temp s a G temp s b :=
   by rw [topTemp_insert <| Finset.singleton_nonempty _, topTemp_singleton]
@@ -134,7 +134,7 @@ lemma wt_top «S» (g : Plane) :
   rw [temp, PiLp.inner_apply, Fin.sum_univ_two, Real.inner_apply, Real.inner_apply]
   field_simp
   simp
-  simp_all [ENNReal.ofReal_of_nonpos , mul_nonpos_of_nonneg_of_nonpos , not_lt.mp ]
+  simp_all [ENNReal.ofReal_of_nonpos , not_lt.mp ]
   
 
 lemma half_integrable «S» : Integrable F half «S» Cap.μ :=

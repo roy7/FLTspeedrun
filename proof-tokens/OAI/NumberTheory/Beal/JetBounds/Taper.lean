@@ -207,7 +207,6 @@ def pack [Profiles] («C» : Chart b κ «B» H) c (h : Ready «T»)
     (hu : v.abv F discr «K» = 1) : L.SweepPack c «B» H where
   N := v.resPrime.val ^ b.n
   jet i t := fee probe raw
-  floor _ _ _ _ _ := floor _
   ceil _ _ _ ht _ := P T.ceil_jet _ J mk C.wants ht |>.pull ht _
   stable i _ a _ _ _ := P P T.stable_jet |>.pull T.literal _
   supply _ _ _ hx _ ht _ :=
@@ -320,7 +319,6 @@ theorem supply [Profiles] {l r } c
 
 def pack [Profiles] («S» : Taper «T» a D H N) : L.TaperPack a D H N where
   jet τ t «u» := fee S.probe raw
-  floor _ _ _ _ _ _ := floor _
   ceil τ _ _ hu h _ :=
     (P T.ceil_jet _ (S.C.wants <| hu.trans h).1 K sup P T.ceil_jet _ <|
         (S.C.wants hu).1.mono h).pull F hu.trans h _ |>.pull F hu.trans h _

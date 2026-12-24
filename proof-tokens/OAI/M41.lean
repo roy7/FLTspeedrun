@@ -187,7 +187,7 @@ theorem good : J.graft.Good J.legs where
     apply (List.nodup_cons.mp J.second.nodup).2.map (Sum.inr_injective.prodMap
         Function.injective_id) K append (List.nodup_cons.mp <|
       List.nodup_middle.mp J.first.nodup).2.map (Sum.inl_injective.prodMap Function.injective_id)
-    simp [List.Disjoint, left, right, onDart]
+    simp [List.Disjoint]
 
 theorem small {«w» } (ha : Q v A.rule v |>.Small «w») (hb : Q v B.rule v |>.Small «w») :
     Q v J.graft.rule v |>.Small «w»

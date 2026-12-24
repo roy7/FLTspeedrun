@@ -350,7 +350,7 @@ theorem pairing_left_inverse H :
   have := mul_ne_zero_iff.mp hn |>.1
   by_contra e
   apply this
-  simp [pascalMinor, stateMinor, e]
+  simp [pascalMinor, stateMinor]
   have := eq_or_weight_lt_of_pascalMinor_ne_zero this
   simp at hS
   have := label_weight_le i

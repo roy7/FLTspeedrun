@@ -22,7 +22,7 @@ theorem sees_taps {«B» h } :
   rw [taps, Test.read_sum, World.sees_finset_sup]
   apply and_congr_right
   simp_all [P.sees_tap, Finset.mem_univ,
-    forall_true_left, true_and]
+    true_and]
 
 variable {slots }
 theorem sees_markers_iff :

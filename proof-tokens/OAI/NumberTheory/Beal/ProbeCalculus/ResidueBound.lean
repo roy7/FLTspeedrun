@@ -94,6 +94,5 @@ lemma tapMod_grow : A.Typed c.I g → a ≤ b → «M» ≠ 0 → (tapMod c b «
   let : NeZero «M» := .«mk» hM
   have := tapMod_upgrade_probe («L» := «L») hg hab hM dvd_rfl le_rfl p Probe.tap_mono by simp
     [hab]
-  rw [cap_modO, sub_self, mul_zero, zero_mul, map_zero, sub_zero,
+  rwa [cap_modO, sub_self, mul_zero, zero_mul, map_zero, sub_zero,
       ← mask, ← tapMod_ne_zero, sup_idem] at this
-  assumption

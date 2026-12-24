@@ -170,7 +170,7 @@ theorem stable_le band (narrow : band.hi ≤ 2 * band.lo) «F»
   rw [hb, size_smul]
   constructor
   simp  [a, size, map_row, Q_row <| hw.map σ, map_mul, map_intCast,
-    map_ofNat, norm_mul, Complex.norm_ofNat, Complex.norm_intCast]
+    map_ofNat, Complex.norm_intCast]
   have : 1 ≤ |(d:ℝ)|
   exact_mod_cast Int.one_le_abs hd
   nlinarith
@@ -371,14 +371,14 @@ lemma total_primes «K» [NFld «K»]
     Weighted.Total (fun v : FinPlace «K» ↦ g v.resPrime * lp v) <| primeSum g :=
   total_resPrime «K» <| hg.mul_left ν «p» log p.val
 
-variable {«w» z : «K»} {«X» Y : ℤ} {A q}
+variable {«w» z : «K»} {«X» Y : ℤ} {A}
 def corr «w» z  (v : cap)  := Shape.corr F v.embedding «w» <| v.embedding z
 
 variable [ IsGalois ℚ «K» ] [ IsTotallyComplex «K» ]
 local notation "L" => ‖ T Y ℂ‖
 local notation "Res" => ‖ T «X» ℂ‖
 lemma single_bound
-    (hsi : SpectralInequality) (hlb : LocalBridge) (hq : 1 < q) (htop : q ≤ 2)
+    (hsi : SpectralInequality) (hlb : LocalBridge)
     (hy : Y ≠ 0) (hne : «X» ≠ Y) (hw : Root «w») (hz : z^4 * Y = T «X» «K»)
     (hp : ∀ v : cap, max ‖v.embedding «X»‖ ‖v.embedding Y‖ = 1)
     (hA : log (√ Res + √ L) ≤ A) (hbig : 9 ≤ A) {d : cap → ℝ}
@@ -396,7 +396,7 @@ lemma single_bound
       mt V div_eq_one_iff_eq (by exact_mod_cast hy) mp (by exact_mod_cast hne)
     constructor <;> intro e <;> apply h <;> simp [← hz4, e]
   have hh (v ) :=
-    hlb v.resPrime q hq F v.embedding «w» F v.embedding z F v.embedding J G z 2 F d v
+    hlb v.resPrime q one_lt_q F v.embedding «w» F v.embedding z F v.embedding J G z 2 F d v
       eK hw.map (by rw [map_pow])
       (by simpa using v.embedding.injective.ne h₁.1)
       (by simpa using v.embedding.injective.ne h₁.2) F hd v
@@ -408,7 +408,7 @@ lemma single_bound
       auxLemma u J G z 2 (by simpa  [← sub_neg_eq_add, ne_eq, sub_eq_zero]
         using h₁.2)] with v hv ha hb
     grind
-  have hF : Admissible q hq G row «w» z «F» (ν v d v * lp v - 2 * corr «w» z v) := by
+  have hF : Admissible q one_lt_q G row «w» z «F» (ν v d v * lp v - 2 * corr «w» z v) := by
     refine ⟨J, J, hc, hf.mono μ _ h h.2⟩
     · intro v
       rw [Flag.fits_iff]
@@ -453,7 +453,7 @@ lemma single_bound
   have := total_wsum' (f := ν v d v * lp v) (V hf.mono (μ v this this.1) mono μ v this by rw
       [this,zero_mul])
   refine receipt _ this J
-  linear_combination hF.bound hsi htop (by
+  linear_combination hF.bound hsi le_rfl (by
     refine receipt J rfl receipt «w» z receipt hw rfl J
     · exact Function.ne_iff.mpr mk 0 sub_ne_zero.mpr ν this h₁.1 (by rw [← this, one_pow])
     · rw [← pow_mul] at hz4
@@ -463,7 +463,7 @@ lemma single_bound
 
 /-- A single fourth root and its rotation supply the two local tests. -/
 theorem field_bound
-    (hsi : SpectralInequality) (hlb : LocalBridge) (hq : 1 < q) (htop : q ≤ 2)
+    (hsi : SpectralInequality) (hlb : LocalBridge)
     (hy : Y ≠ 0) (hne : «X» ≠ Y) (hw : Root «w») (hz : z^4 * Y = «X»)
     {g}: g.HasFiniteSupport → log (√ Res + √ L) ≤ A → (∀
         «p»: Nat.Primes,max ‖ T «X» F PadicAlgCl p.val‖ ‖ T Y F PadicAlgCl p.val‖ = 1 ∧
@@ -479,8 +479,8 @@ theorem field_bound
   rw [← map_pow, ← pow_mul, (eq_div_iff <| by exact_mod_cast hy).mpr hz, map_div₀, map_intCast,
     map_intCast]
   choose a b ha hb hs using fun v : FinPlace «K» ↦ hl v.resPrime |>.2 _ <| hr v
-  obtain ⟨_, h₁, ha⟩ := single_bound hsi hlb hq htop hy hne hw hz hp hA hbig ha
-  obtain ⟨_, h₂, hb⟩ := single_bound hsi hlb hq htop hy hne hw (by
+  obtain ⟨_, h₁, ha⟩ := single_bound hsi hlb hy hne hw hz hp hA hbig ha
+  obtain ⟨_, h₂, hb⟩ := single_bound hsi hlb hy hne hw (by
     rw [mul_pow,show «w»^4 = 1 by rw [show fee by decide,pow_mul, hw]; norm_num, one_mul, hz] :
       M «w» z^4 * Y = «X») hp hA hbig
      ν v by rw [mul_pow, hw, neg_one_mul, map_neg]; exact hb v

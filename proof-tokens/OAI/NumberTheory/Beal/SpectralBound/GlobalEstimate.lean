@@ -1,4 +1,5 @@
 import OAI.M149
+import OAI.M169
 import OAI.NumberTheory.Beal.Calibration.Fee
 import OAI.NumberTheory.Beal.Calibration.PrimedEval
 import OAI.NumberTheory.Beal.SpectralBound.PrimeErrors
@@ -250,7 +251,7 @@ structure Prepared {s : Input «K»} (z : Scene s)  where
   leaf v : v ∈ z.small → LeafReady s v z.low F z.loss v
   flagOverlap v : v ∈ z.small → HasOverlap s v z.t z.U F z.loss v z.M
 
-theorem exists_prepared [IsGalois ℚ «K»] [JetAPI «K»] : ∃ z : Scene s, Prepared z := by
+theorem exists_prepared [IsGalois ℚ «K»] [JetAPI «K»] [Profiles] : ∃ z : Scene s, Prepared z := by
   obtain ⟨«S», hS⟩ : E small Covers s small
   let «P» v := V s.flag v Null ∧ s.δ v = 0 ∧ v.abv F discr «K» = 1
   have : tail v cofinite «P» v :=
@@ -269,7 +270,7 @@ theorem exists_prepared [IsGalois ℚ «K»] [JetAPI «K»] : ∃ z : Scene s, P
     b/2).exists
   have ht v : V s.flag v «w» / 2 < t
   linarith [hb v]
-  choose loss _ leaf flagOverlap using ν v JetAPI.flagOverlap s v t V ht v le
+  choose loss _ leaf flagOverlap using ν v Jets.flagOverlap (Jets.jetLower _) s v t V ht v le
   obtain ⟨l,hlpos,hleaf⟩ := (eventually_gt_atTop 0 K and S.eventually_all.mpr Local v leaf
     v).exists
   obtain ⟨U,hU',htu,hu⟩ := ((S.eventually_all.mpr Local v flagOverlap v).and <|
@@ -411,11 +412,10 @@ theorem eventually_margin (s : Input «K») :
 def rangeOf (g : Rate) := Echo.primes F g.r 48000 <| g.r 71000
 
 variable [IsGalois ℚ «K»]
-theorem eventually_balanced : PrimeEstimate.Result → tail g atTop ∀ {q A } [Fintype A]
+theorem eventually_balanced : tail g atTop ∀ {q A } [Fintype A]
     [Nonempty A]
       («S» : State s q A) {ε }, ε ∈ Set.Icc (g.r <| -1) 1 → S.Regular g ε →
         Balanced z «S» g ε := by
-  intro hp
   filter_upwards [State.eventually_old_fee s, State.eventually_fee s,
     eventually_margin s, Rate.both z.low_pos, (z.small.eventually_all.mpr Local v Rate.big_r _ :
       tail g atTop J Local v z.small |z.change v| ≤ g.r 1), (by
@@ -426,26 +426,21 @@ theorem eventually_balanced : PrimeEstimate.Result → tail g atTop ∀ {q A } [
         apply not_lt.mpr <| (Echo.mem_primes.mp hv).1.trans h
         rates : tail g atTop Disjoint z.small <| overPrimes «K» <| rangeOf g),
     (by
-      filter_upwards [(by
-        obtain ⟨c,hc,h⟩ := Echo.eventually_clear hp
-        filter_upwards [(Rate.tendsto_atTop («k» := 48000) <| by decide).eventually h,
-          Rate.small hc] with g hg hc'
-        have : g.r 24000 ≤ √ F g.r 48000
-        apply le_sqrt_of_sq_le
-        rates
-        exact hg _ <| (g.exp_le_r <| by rates).trans <| by rates : ∀ᶠ g  in atTop, Echo.Clear
-            F g.r 48000 p g.r -1000000), eventually_margin s, Rate.both s.band.pos,
+      filter_upwards [(Rate.tendsto_atTop («k» := 48000) <| by decide).eventually
+          PrimeEstimate.mertens,
+        eventually_margin s, Rate.both s.band.pos,
         Rate.big_r <| log s.band.hi, Rate.big_r _,
         Rate.big_r s.band.len, Rate.both s.band.width_pos] with
         g hc hm hlo hhi hlog hlen hw q A _ _ «S» ε hε hr
       have := hm «S» hr
+      replace hc : Echo.Clear _ _ := hc
       have := hc.sum_depth s.band («w» := g.r 71000) <| by rates
       rw [Finset.sum_sub_distrib, ← Finset.mul_sum, backlog, rangeOf]
       linear_combination hr.sum_rebate hc («w» := g.r 71000) (by rates) (by
         apply add_le_add G add_le_add le_rfl hlog hlen |>.trans
         rates) + (by
         rates [hr.h_le] :
-          4 * s.band.width * g.r J M 1000000 * S.h +
+          4 * s.band.width * (3 * (g.r 48000)⁻¹) * S.h +
             margin «S» g * ∑ «p» ∈ Echo.primes F g.r 48000 <| g.r 71000,
                 Echo.depth s.band «p» ≤ ε) :
                 tail g atTop ∀ {q A } [Fintype A] [Nonempty A]
@@ -459,7 +454,7 @@ theorem eventually_balanced : PrimeEstimate.Result → tail g atTop ∀ {q A } [
         rates [hm «S» hr, hr.top, hc v hv],
       _, this, hs «S» hε.1 hr⟩
 
-theorem bound (hp : PrimeEstimate.Result) {«C» } : Source s «C» → Calibrated s «C» → s.Bound := by
+theorem bound {«C» } : Source s «C» → Calibrated s «C» → s.Bound := by
   rintro ⟨z,hz⟩ hcold
   rw [bound_iff]
   apply ge_of_tendsto <| by
@@ -485,7 +480,7 @@ theorem bound (hp : PrimeEstimate.Result) {«C» } : Source s «C» → Calibrat
   rates [hr.top]
   rates [hr.top]
   obtain ⟨g, ⟨q,A,_,_,«S»,m,hm,hM,hgood⟩, hε,hrdy,hbal⟩ :=
-    (hr.and <| Rate.small eK r.r_pos K and this.and <| eventually_balanced z hp).exists
+    (hr.and <| Rate.small eK r.r_pos K and this.and <| eventually_balanced z).exists
   have := hrdy «S» hgood.toRegular hm hM
   obtain ⟨«W»,hrecord⟩ := hz «S» m _ this
   exact (.«mk» this hrecord hgood <| hbal «S» ⟨hε, by rates ⟩ hgood.toRegular : Settled ..).bound

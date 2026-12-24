@@ -66,7 +66,7 @@ structure Soup (s : Scale) where
   Row : Type
   Coord : Type
   Key : Type
-  [row_fin : Finite Row] [coord_fin : Finite Coord] [coord_ne : Nonempty Coord]
+  [row_fin : Finite Row] [coord_fin : Finite Coord]
   [key_fin : Finite Key]
   /-- Sparse charges emitted by each row -/
   charge : Row → Coord → ℤ
@@ -82,7 +82,7 @@ structure Soup (s : Scale) where
   key : Row → Key
 
 namespace Soup
-attribute [instance] row_fin coord_fin coord_ne key_fin
+attribute [instance] row_fin coord_fin key_fin
 variable {s} («S» : Soup s)
 variable (m : Multiset S.Row)
 def charges := m.map S.charge |>.sum

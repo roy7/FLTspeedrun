@@ -83,9 +83,8 @@ lemma exists_fracIdeal {«R» } : HasFiniteSupport «R» → (Q «w» E x w.abv 
   have hf : tail v cofinite n v = 0
   filter_upwards [hR] with v hv
   have := hn v
-  rw [hv, exp_zero, ← zpow_zero v.step,
+  rwa [hv, exp_zero, ← zpow_zero v.step,
     zpow_right_strictMono₀ v.one_lt_step |>.injective.eq_iff, neg_eq_zero] at this
-  assumption
   let f v := T v.asIdeal F FracIdeal «K» ^ n v
   let := ∏ᶠ v, f v
   use Units.mk0 this <| finprod_ne_zero ν «w» zpow_ne_zero _ <| coeIdeal_ne_zero.mpr w.ne_bot

@@ -1932,7 +1932,7 @@ theorem step : Segre.Saturated L.series → V r.base.read «L» cost + Asymptoti
       intro a i «k»
       rw [mask, og_zero]
       apply World.hasTapMod_mulVec_iff
-          r.unit |>.mp (ν a r.large.sees_taps.mp h.2 |>.2 ..) a |>.send k fee P.L.clip
+          r.unit (ν a r.large.sees_taps.mp h.2 |>.2 ..) a |>.send k fee P.L.clip
             toAddMonoidHom
       intro _ _
       rw [map_nsmul, nsmul_eq_mul, P.L.prefix_char, zero_mul]
@@ -2208,7 +2208,7 @@ theorem solo_bound t (ht : Z t) (hh : t ≤ g.r 500000) n :
 
 theorem good : P.family.Good C.C.cost g D ε := by
   have hω := mul_nonneg P.angle.omega_pos.le <| Nat.cast_nonneg P.q
-  exact .«mk» hs.q_lo hs.q_hi ha P.L.dvd_delta_pow hs.width_zero ν n P.width n K trans by
+  exact .«mk» hs.q_lo ha P.L.dvd_delta_pow hs.width_zero ν n P.width n K trans by
         rw [Setup.family]; dsimp; rw [P.leaf_zero, P.S.width P.pos] hs.shaped hs.tame (by
         intro n hn t ht hh
         refine mul_le_mul_of_nonneg_left W absorb t V P.leaf n width J hω K trans solo_bound «C»

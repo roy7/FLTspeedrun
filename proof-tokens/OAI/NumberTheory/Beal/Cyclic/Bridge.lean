@@ -18,7 +18,7 @@ lemma exists_field {«S» } : S.Finite → ∃ («K» : Type) (_ : Field «K») 
   rfl
 
 theorem global_of_spectral : SpectralInequality → LocalBridge → Global Shape.Local := by
-  intro hsi hlb «X» Y q A g hy hne hq htop hg hA hl hbig
+  intro hsi hlb «X» Y A g hy hne hg hA hl hbig
   obtain ⟨«w», hw⟩ := (by
     apply IsAlgClosed.exists_pow_nat_eq
     decide : ∃ «w» : Qbar, Root «w»)
@@ -34,7 +34,7 @@ theorem global_of_spectral : SpectralInequality → LocalBridge → Global Shape
   intro v
   refine receipt v.embedding (ν hv J) v.mk_embedding
   exact hw'.map v.embedding K conj_ne RingHom.congr_fun hv w'
-  exact field_bound hsi hlb hq htop hy hne hw' (by
+  exact field_bound hsi hlb hy hne hw' (by
     apply f.injective
     rw [map_mul, map_pow, map_intCast, map_intCast, hz, div_mul_cancel₀ _ <| by exact_mod_cast hy] :
       z'^4 * Y = «X») hg hA hl hbig

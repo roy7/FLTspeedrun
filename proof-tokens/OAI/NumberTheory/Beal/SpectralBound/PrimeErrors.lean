@@ -1,5 +1,5 @@
 import OAI.M271
-import OAI.NumberTheory.Beal.PrimeEstimate.ErrorTerm
+import OAI.M171
 -- Revised for ShortFLT9, adapted from OpenAI.
 noncomputable section
 namespace OAI.NumberTheory.Beal
@@ -115,28 +115,14 @@ end
 
 /-- Primes in a half-open range, logarithmic units. -/
 def primes «u» «w»   :=
-  PrimeEstimate.primes «w» |>.filter ν «p» «u» ≤ log p.val ∧ log p.val < «w»
+  PrimeEstimate.primes «w» \ PrimeEstimate.primes «u»
 theorem mem_primes {«u» «w» «p» } : «p» ∈ primes «u» «w» ↔ «u» ≤ log p.val ∧ log p.val < «w» := by
-  rw [primes, Finset.mem_filter, PrimeEstimate.mem_primes]
-  grind
+  grind [primes, PrimeEstimate.mem_primes]
 
 /-- Uniform availability of a PNT estimate above u. -/
 def Clear «u» ε   :=
   R x y «u» ≤ x → x ≤ y →
     |∑ «p» ∈ primes x y, log p.val / p.val - C y x| ≤ ε
-
-theorem eventually_clear : PrimeEstimate.Result → ∃ c > 0, tail «u» atTop ∀ ε ≥ exp <| -c
-    * √«u», Clear «u» ε :=
-  by
-  intro hp
-  obtain ⟨c,hc,h⟩ := hp.mertens
-  use c, hc
-  filter_upwards [eventually_forall_ge_atTop.mpr h] with «u» hu ε he x y hx hxy
-  apply (hu x hx y hxy _
-    (names _ a b mem_primes.mpr mk a.le b)
-    μ _ h ⟨mem_primes.mp h |>.1, (mem_primes.mp h).2.le⟩).trans
-  exact V exp_le_exp.mpr G mul_le_mul_of_nonpos_left F sqrt_le_sqrt hx F neg_nonpos.mpr hc.le
-      trans he
 
 variable {«u» «w» ε} (D)
   (h : Clear «u» ε)

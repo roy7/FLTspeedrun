@@ -27,8 +27,6 @@ theorem join_eq_sup {«J»} [Fintype «J»] («V»: «J» → tail): join «V»
 /-! ## Signals held -/
 
 variable {«V»  : View «S» «X»} {s : «S»} {f : «X» → A}
-@[simp] theorem copies_le_iff {t } : copies t f ≤ «V» ↔ J Local s t V.Has s f :=
- by tauto
 local notation "L" => «X» → A
 theorem has_copies {t } (hs : s ∈ t) (f : L) : copies t f |>.Has s f :=
  by tauto

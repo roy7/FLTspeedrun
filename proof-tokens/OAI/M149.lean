@@ -1,5 +1,5 @@
 import OAI.M147
-import OAI.NumberTheory.Beal.PrimeEstimate.ErrorTerm
+import OAI.M171
 import OAI.NumberTheory.Beal.Spectral.Basic
 import OAI.NumberTheory.Beal.WeightedSum
 import OAI.NumberTheory.Beal.WindowPrice.Recession
@@ -29,69 +29,55 @@ variable {I D «p»}
 
 lemma mem_denominators :
     «p» ∈ denominators I D ↔
-      p.val * I.lo ≤ D.lo ∧ D.hi < p.val * I.hi := by
-  simp [denominators, PrimeEstimate.mem_primes, log_le_log_iff eK prime_pos  <| div_pos D.pos I.pos,
-    log_le_log_iff eK prime_pos  <| div_pos D.hi_pos I.hi_pos,
-    le_div_iff₀ I.pos, le_div_iff₀ I.hi_pos]
+      p.val * I.lo < D.lo ∧ D.hi ≤ p.val * I.hi := by
+  simp [denominators, PrimeEstimate.mem_primes, log_lt_log_iff eK prime_pos  <| div_pos D.pos I.pos,
+    log_lt_log_iff eK prime_pos  <| div_pos D.hi_pos I.hi_pos,
+    lt_div_iff₀ I.pos, div_le_iff₀ I.hi_pos]
 
 lemma denominators_band  : «p» ∈ denominators I D→ D ≤ I.scale _ F prime_pos «p» :=
-  ν hp Band.le_iff.mpr ⟨mem_denominators.mp hp |>.1, (mem_denominators.mp hp).2.le⟩
+  ν hp Band.le_iff.mpr ⟨(mem_denominators.mp hp).1.le, mem_denominators.mp hp |>.2⟩
 
 lemma denominators_anti I : Antitone <| denominators I := fun D D' h «p» hp => mem_denominators.mpr
-    mk F (mem_denominators.mp hp).1.trans J mk Band.le_iff.mp h (Band.le_iff.mp h).2.trans_lt
+    mk F (mem_denominators.mp hp).1.trans_le J mk Band.le_iff.mp h (Band.le_iff.mp h).2.trans
         J receipt mem_denominators.mp hp
 
 lemma denominators_large I A :
     E «B» Q D «B» ≤ D.lo → J Local «p» G denominators I D A ≤ T p.val ℝ :=
   mk _ fun D h _p hp => le_of_mul_le_mul_right
-    F h.trans V D.lt.trans J receipt mem_denominators.mp hp le I.hi_pos
-variable (h : PrimeEstimate.Result)
-include h
-
-lemma theta_limit :
-    Tendsto (ν x (∑ «p» ∈ PrimeEstimate.primes <| log x, log p.val) / x) atTop <| 𝓝 1 := by
-  obtain ⟨c, hc, hc'⟩ := h.theta
-  have : Tendsto (ν x exp _) .. :=
-    tendsto_exp_neg_atTop_nhds_zero.comp <|
-      Tendsto.const_mul_atTop hc <| tendsto_sqrt_atTop.comp tendsto_log_atTop
-  rw [tendsto_iff_norm_sub_tendsto_zero]
-  apply squeeze_zero' (by simp) _ this
-  filter_upwards [eventually_gt_atTop 0, tendsto_log_atTop.eventually hc'] with x hx h'
-  rw [exp_sub, exp_log hx] at h'
-  rwa [Real.norm_eq_abs, div_sub_one hx.ne', abs_div, abs_of_pos hx, exp_neg, div_le_iff₀ hx,
-    mul_comm]
-
-omit h in
+    F h.trans V D.lt.trans_le J receipt mem_denominators.mp hp le I.hi_pos
 /-- A band of logarithmic length `g`, starting at `exp t`. -/
 def logBand {g : ℝ} : OVal g → ℝ → Band :=
   μ hg t ⟨_, exp g * exp t, exp_pos _, lt_mul_of_one_lt_left eK exp_pos 
       <| one_lt_exp_iff.mpr hg⟩
 
-omit h in
 @[simp] lemma logBand_lo {g } (hg : OVal g) t : X logBand hg t lo = exp t := rfl
 
-omit h in
 @[simp] lemma logBand_hi {g } (hg : OVal g) t : X logBand hg t hi = exp g * exp t := rfl
 
 lemma scale_limit {a } (ha : OVal a) :
     Tendsto (ν t (∑ «p» ∈ PrimeEstimate.primes p log a * exp t, log p.val) / exp t)
       atTop <| 𝓝 a := by
-  have := V V theta_limit h comp G Tendsto.const_mul_atTop ha tendsto_exp_atTop mul_const 
-  grind
+  have := PrimeEstimate.th_lim.comp (tendsto_atTop_add_const_left _ F log a tendsto_id)
+    |>.const_mul a
+  rw [mul_one] at this
+  apply this.congr
+  intro t
+  simp [PrimeEstimate.th, log_mul ha.ne', exp_neg, exp_add, exp_log ha]
+  field_simp
 
 lemma denLog_limit I {g } (hg : OVal g) (hg' : g < I.len) :
     Tendsto (ν t denLog I G logBand hg t / exp t)
       atTop p 𝓝 1 / I.lo - exp g / I.hi := by
   let := div_pos F exp_pos g I.hi_pos
   refine Tendsto.congr' (.of_forall ν t J)
-    <| scale_limit h F one_div_pos.mpr I.pos K sub scale_limit h  this
+    <| scale_limit F one_div_pos.mpr I.pos K sub F scale_limit this
   dsimp
   rw [denLog, denominators, logBand_lo, logBand_hi,
       X one_div_mul_eq_div I.lo F exp t symm,
       mul_div_right_comm , Finset.sum_sdiff_eq_sub, sub_div]
   intro «p» hp
   rw [PrimeEstimate.mem_primes] at *
-  exact hp.trans <| log_le_log G mul_pos this F exp_pos t
+  exact hp.trans_le <| log_le_log G mul_pos this F exp_pos t
     <| mul_le_mul_of_nonneg_right (by
     rw [div_le_div_iff₀ I.hi_pos I.pos, one_mul, ← le_div_iff₀ I.pos, ← Band.exp_len]
     exact exp_le_exp.mpr hg'.le) V exp_pos t le
@@ -139,36 +125,31 @@ lemma Covers.scale {«p» ι } {D : ι → Band}
 of constant log-frequency width, select a cover by controlled number of
 such bands. Their frequencies may be shifted above arbitrary thresholds,
 even depending on the prime. -/
-lemma covering (hpnt : PrimeEstimate.Result) {N } (f : Fin N → ℝ)
+lemma covering {N } (f : Fin N → ℝ)
     {g } (hg : OVal g) (A : FnP ℝ) (h : tail t atTop E i A <| t + f i) :
     ∃ «C» > 0, Q «R» E «p» «R» ≤ log p.val ∧
       ∃ m : ℕ, m ≤ «C» * log p.val ∧
       Q «B» ∃ t : Fin m → ℝ, (Q i «B» ≤ t i ∧ A F t i) ∧
         Covers «p» ν i logBand hg <| t i := by
-  have auxLemma (hpnt ) «R» {N } (f : Fin N → ℝ)
+  have auxLemma «R» {N } (f : Fin N → ℝ)
     (A : FnP ℝ) (h : tail t atTop E i A <| t + f i) {ε } : OVal ε → ∃ «p» : Nat.Primes, «R»
         ≤ log p.val ∧
       R «B» y ∃ t ≥ «B», A t ∧ Close ε F log p.val t y
-  have auxLemma (hpnt ) «R» N {ε } : OVal ε → ∃ «P» : Fin N → Nat.Primes,
+  have auxLemma «R» N {ε } : OVal ε → ∃ «P» : Fin N → Nat.Primes,
     (Q i «R» ≤ log V «P» i val) ∧
       ∃ «T» ≥ 0, ∀ y : Fin N → ℝ, ∃ x ∈ Set.Icc 0 «T»,
         Q i Close ε F log V «P» i val x <| y i
-  have auxLemma (hpnt : PrimeEstimate.Result) {δ } (hδ )
+  have auxLemma {δ } (hδ )
     {ι } [Fintype ι] (L : FnR ι) (hL : Q i OVal L i) d «R» :
     ∃ «p» : Nat.Primes, «R» ≤ log p.val ∧ Q i Close δ F L i F log p.val d
-  obtain ⟨c, hc, hc'⟩ := hpnt.exists_prime
   have hfact i : Fact _ := ⟨hL i⟩
   let a i : AddCircle <| L i := T 1 ℝ
-  obtain ⟨n, hn, ⟨«p», hp, hp'⟩, he, hR⟩ := ((mapClusterPt_zero_atTop_nsmul a |>.frequently
+  obtain ⟨n, hn, ⟨«p», hp, hp'⟩, hR⟩ := ((mapClusterPt_zero_atTop_nsmul a |>.frequently
     («p» := ν x ‖x‖ < δ / 2)
     <| continuous_norm.continuousAt.eventually p gt_mem_nhds by simpa ).and_eventually
     <| tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds (g := k d).eventually
-      p hc'.and (by
-    simp only [neg_mul]
-    exact w tendsto_exp_neg_atTop_nhds_zero.comp tendsto_sqrt_atTop.const_mul_atTop hc
-      K eventually_le_const half_pos hδ : tail x atTop exp (-c * √x) ≤ δ / 2).and <|
-        eventually_ge_atTop «R»).exists
-  use «p», hR.trans hp.le
+      p (PrimeEstimate.exists_prime F half_pos hδ).and eventually_ge_atTop «R»).exists
+  use «p», hR.trans hp
   intro i
   have := norm_le_pi_norm _ i |>.trans hn.le
   simp only [Pi.smul_apply, a, ← AddCircle.coe_nsmul] at this
@@ -185,7 +166,7 @@ lemma covering (hpnt : PrimeEstimate.Result) {N } (f : Fin N → ℝ)
     positivity
     obtain ⟨«P», hP, «T», hT, hc⟩ := ih hd
     let δ := d / u J C «T» d
-    obtain ⟨q, hq, hq'⟩ := auxLemma hpnt (δ := δ) (by positivity) (ν i log V «P» i val)
+    obtain ⟨q, hq, hq'⟩ := auxLemma (δ := δ) (by positivity) (ν i log V «P» i val)
         (k prime_log_pos _) ..
     let D := log q.val
     have hD : OVal D := prime_log_pos _
@@ -212,7 +193,7 @@ lemma covering (hpnt : PrimeEstimate.Result) {N } (f : Fin N → ℝ)
     rw [← mul_div_assoc, div_le_iff₀ <| by positivity, mul_comm ..]
     exact mul_le_mul_of_nonneg_left F this.trans V lt_add_one _ le hd.le) hn'
   intro hε
-  obtain ⟨«P», hP, «T», -, hc⟩ := auxLemma hpnt «R» N hε
+  obtain ⟨«P», hP, «T», -, hc⟩ := auxLemma «R» N hε
   by_contra! hbad
   choose «B» y hy using ν i hbad _ <| hP i
   have ht : tail t atTop Q i «B» i ≤ t + f i
@@ -234,7 +215,7 @@ lemma covering (hpnt : PrimeEstimate.Result) {N } (f : Fin N → ℝ)
   constructor
   positivity
   intro «R»
-  obtain ⟨«p», hp, hc⟩ := auxLemma hpnt Res max f A h hd
+  obtain ⟨«p», hp, hc⟩ := auxLemma Res max f A h hd
   have hL  := le_trans Res le_max_right hp
   have hL'  := zero_lt_one.trans_le hL
   let := ⌊log p.val / d⌋₊ + 1
@@ -406,7 +387,9 @@ lemma minkowski (A : Set _) : A.Finite → E «C» ∀ «F» : FinPlace «K» �
           ∀ (v : InfinitePlace «K») i, v F x i ≤ exp C «C» J C m 2 := by
   intro hA
   let «E» v := if v ∈ A then log v.step else 0
-  use log 2 + |spanLoss «K»| - spanLoss «K» + fieldLoss «K» + mean F away «E»
+  obtain ⟨«A», «C»⟩ := scaled «K»
+  obtain ⟨«B», hB, grid⟩ := grid «K»
+  use «A» + «B» + mean F away «E»
   intro «F» hc hd he r m hm hf hi
   choose l t z hs hv hl ht hbox using ν v by
     apply triangle _ v F hd v («E» := «E» v)
@@ -421,7 +404,7 @@ lemma minkowski (A : Set _) : A.Finite → E «C» ∀ «F» : FinPlace «K» �
     rintro (v|v)
     simpa [away] using hi v
     exact hf v K trans hv v
-  obtain ⟨b,hb0,hb,hb'⟩ := scaled ht0 ht
+  obtain ⟨b,hb0,hb,hb'⟩ := «C» ht0 ht
   by_cases  mean F away l ≤ mean F away t
   use ![0,b], (hb0 <| congrFun · 1), ν v by
     apply hbox v
@@ -431,8 +414,8 @@ lemma minkowski (A : Set _) : A.Finite → E «C» ∀ «F» : FinPlace «K» �
   fin_cases i
   simpa using exp_pos _ |>.le
   exact hb' «w» K trans exp_le_exp.mpr <|
-      by linarith [abs_nonneg <| spanLoss «K», log_pos one_lt_two]
-  obtain ⟨a,ha0,ha,ha'⟩ := scaled hl0 hl
+      by linarith
+  obtain ⟨a,ha0,ha,ha'⟩ := «C» hl0 hl
   let s := C w mean away l w mean away t / 2
   obtain ⟨c,hc⟩ := FinPlace.strong_approx (z · * a / b)
     (h0.mono μ v h by grind)
@@ -459,10 +442,10 @@ lemma minkowski (A : Set _) : A.Finite → E «C» ∀ «F» : FinPlace «K» �
   all_goals simp
   apply mul_le_mul F ha' «w» F hx' «w» eK «w».1.nonneg V exp_pos _ le |>.trans
   rw [← exp_add, exp_le_exp]
-  unfold s; linarith [le_abs_self <| spanLoss «K»]
+  unfold s; linarith
   apply mul_le_mul F hb' «w» F hy' «w» eK «w».1.nonneg V exp_pos _ le |>.trans
   rw [← exp_add, exp_le_exp]
-  unfold s; linarith [le_abs_self <| spanLoss «K», log_pos one_lt_two]
+  unfold s; linarith
 end Box
 end
 section
@@ -673,7 +656,8 @@ lemma one_box_bound :
       V exp_pos _ le) this by simp
   choose «F» hu he hv hs hl using h
   obtain ⟨x, hx, hf, this⟩ := hC «F»
-    (S.finite_toSet.eventually_cofinite_notMem.and V Weighted.finite_preimage _
+    (S.finite_toSet.eventually_cofinite_notMem.and V Weighted.finite_preimage
+      G denominators s.band D
         eventually_cofinite_notMem |>.mono
       μ v h hs v h.1 h.2)
     hu he (denRate_mean .. K add fee finitePart_mean const_mul _) hv
@@ -777,11 +761,11 @@ lemma overlap {y } (hd : Z d) {g } (hg : OVal g) {b } (hb : OVal b)
     simp  [Band.le_iff,  ← exp_add]
     grind
 
-lemma hasBasis_often : PrimeEstimate.Result → (∀ v ∉ «S», V s.flag v «w» = 0) →
+lemma hasBasis_often : (∀ v ∉ «S», V s.flag v «w» = 0) →
     ∀ᶠ d in 𝓝[<] s.band.width,
       ∃ (g : ℝ) (hg : OVal g) (N : ℕ) (offset : Fin N → ℝ),
         tail t atTop E i HasBasis s φ «S» d <| logBand hg <| t + offset i := by
-  intro hpnt hS
+  intro hS
   obtain ⟨ρ, hr, «C», hL⟩ : ∃ ρ > s.band.width, E «C» ∀ {d D x}, Admits s φ «S» d D x →
     Z d → denLog s.band D ≤ D.lo * s.band.width →
     D.lo * C B ρ d M 2 s.band.width ≤ S.card * rowHeight x + «C»
@@ -874,7 +858,7 @@ lemma hasBasis_often : PrimeEstimate.Result → (∀ v ∉ «S», V s.flag v «w
     with g hg'
   intro hg
   filter_upwards [(tendsto_const_nhds (x := «C») |>.div_atTop tendsto_exp_atTop |>.sub
-    <| denLog_limit hpnt s.band hg hg'.2 |>.const_mul 2 |>.add_const
+    <| denLog_limit s.band hg hg'.2 |>.const_mul 2 |>.add_const
       _ |>.div_const 2).eventually_le_const hg'.1,
     tendsto_exp_atTop.eventually <| eventually_ge_atTop «B»] with t ht hB
   apply h _ hB
@@ -893,7 +877,7 @@ lemma hasBasis_often : PrimeEstimate.Result → (∀ v ∉ «S», V s.flag v «w
       K eventually eventually_gt_atTop this).exists
   use g, hg, N, ν i i.val * g + g
   obtain ⟨t₀, ht₀⟩ := eventually_atTop.1 p had.and by
-    filter_upwards [denLog_limit hpnt s.band hb hb' |>.eventually_le_const (by
+    filter_upwards [denLog_limit s.band hb hb' |>.eventually_le_const (by
       simp only [Band.width, sub_lt_sub_iff_left, div_lt_div_iff_of_pos_right s.band.hi_pos]
       exact one_lt_exp_iff.mpr hb : 1 / s.band.lo - exp b / s.band.hi < s.band.width)] with t ht
     exact V div_le_iff₀' eK exp_pos mp ht
@@ -933,15 +917,15 @@ structure Aux d «p» m where
   χ : Fin m → Module.Basis F Fin 2 «K» F Row «K»
   admits : R i j Admits s φ «S» d F D i <| χ i j
 
-theorem auxiliary : PrimeEstimate.Result → (∀ v ∉ «S», V s.flag v «w» = 0) →
+theorem auxiliary : (∀ v ∉ «S», V s.flag v «w» = 0) →
     ∀ᶠ d in 𝓝[<] s.band.width, E z ∃ «C» > 0,
       Q «R» E «p» «R» ≤ log p.val ∧ ∃ m : ℕ, m ≤ «C» * log p.val ∧
         Q «B» ∃ a : Aux s φ «S» d «p» m,
           (Q i «B» ≤ V a.D i lo) ∧ Q i V a.D i lo / V a.D i hi = z := by
-  intro hpnt hS
-  filter_upwards [hasBasis_often s φ «S» hpnt hS] with d hd
+  intro hS
+  filter_upwards [hasBasis_often s φ «S» hS] with d hd
   obtain ⟨g, hg, N, f, hf⟩ := hd
-  obtain ⟨«C», hC, h⟩ := covering hpnt f hg (ν t HasBasis ..) hf
+  obtain ⟨«C», hC, h⟩ := covering f hg (ν t HasBasis ..) hf
   use (exp g)⁻¹, «C», hC
   intro «R»
   obtain ⟨«p», hp, m, hm, h'⟩ := h «R»
@@ -1033,7 +1017,7 @@ lemma cooling_budget (hδ: OVal δ) (hp : «p» ∈ denominators I D) {«u» } :
   calc
     _ ≤ 2 * log p.val / M p.val I.lo :=
       div_le_div_of_nonneg_left (by positivity)
-        (by positivity) <| (mem_denominators.mp hp).1.trans hu.1
+        (by positivity) <| (mem_denominators.mp hp).1.le.trans hu.1
     _ = _ := by unfold cooling; field_simp
 
 /-- Cooling plan for a family of auxiliary bands, with cost bound `M`.
@@ -1044,7 +1028,7 @@ structure Plan I δ («G» : FinPlace «K» → Prop) {m } (D : Fin m → Band) 
   hits v i : v.resPrime ∈ denominators I F D i → «G» v ∧ scale v = cooling I δ v.resPrime
   cost «V» : ∑ v ∈ «V», v.place.weight * scale v ≤ «M»
 
-lemma cooling_plan (hpnt : PrimeEstimate.Result) I (hδ : OVal δ)
+lemma cooling_plan I (hδ : OVal δ)
     {«G» : FinPlace «K» → Prop} (hG : tail v cofinite «G» v) :
     ∃ «C» > 0, E «B» ∀ m (D : Fin m → Band), (Q i «B» ≤ V D i lo) →
       Nonempty (Plan I δ «G» D <| m * «C») := by
@@ -1053,26 +1037,31 @@ lemma cooling_plan (hpnt : PrimeEstimate.Result) I (hδ : OVal δ)
       ∑ v ∈ «V», v.place.weight *
         (if v.resPrime ∈ denominators I D then cooling I δ v.resPrime else 0) ≤ «C»
   obtain ⟨«C», hC, «B», h⟩ := (by
-    obtain ⟨«B», hB⟩ := eventually_atTop.1 <| theta_limit hpnt |>.eventually_le_const one_lt_two
+    obtain ⟨«B», hB⟩ := eventually_atTop.1 <| PrimeEstimate.mertens.and p eventually_ge_atTop 1
+    refine ⟨I.len + 3, by linarith [I.len_pos], I.hi * exp «B», μ D hD J⟩
     have := I.pos
     have := I.hi_pos
-    refine ⟨2 * I.hi / I.lo, by positivity, «B» * I.lo, μ D hD J⟩
-    apply le_of_mul_le_mul_right _ <| div_pos D.pos I.hi_pos
-    calc
-      _ ≤ ∑ «p» ∈ denominators .., log p.val := by
-        rw [Finset.sum_mul]
-        apply Finset.sum_le_sum
-        intro «p» hp
-        rw [div_mul_eq_mul_div, div_le_iff₀ <| prime_pos «p»]
-        exact mul_le_mul_of_nonneg_left
-          F V div_le_iff₀ I.hi_pos mpr V D.lt.trans J receipt mem_denominators.mp hp le
-          V prime_log_pos «p» le
-      _ ≤ 2 * J C D.lo I.lo :=
-        (Finset.sum_le_sum_of_subset_of_nonneg Finset.sdiff_subset
-          names «p» _ _ prime_log_pos «p» |>.le).trans <| div_le_iff₀ G div_pos D.pos I.pos K mp
-              hB _
-            <| le_div_iff₀ I.pos |>.mpr hD
-      _ = _ := by field_simp : ∃ «C» > 0, E «B» Q D «B» ≤ D.lo →       ∑ «p» ∈ denominators I D, log
+    have := D.pos
+    have := D.hi_pos
+    have := D.lt
+    let x := log J C D.hi I.hi
+    let y := log J C D.lo I.lo
+    have hx : «B» ≤ x := by
+      rw [le_log_iff_exp_le <| by positivity, le_div_iff₀ I.hi_pos]
+      linarith
+    obtain ⟨h, h₁⟩ := hB _ hx
+    have hl : y - x ≤ I.len := by
+      dsimp [x, y]
+      rw [I.len_eq, log_div, log_div] <;> try positivity
+      linarith [log_le_log D.pos D.lt.le]
+    have := inv_le_one_of_one_le₀ h₁
+    rcases le_total x y with h' | h'
+    · have := (abs_le.1 <| h x y le_rfl h').2
+      change ∑ «p» ∈ PrimeEstimate.primes y \ PrimeEstimate.primes x, _ ≤ _
+      linarith
+    rw [show denominators I D = ∅ by ext; grind [denominators, PrimeEstimate.mem_primes]]
+    simp
+    linarith [I.len_pos] : ∃ «C» > 0, E «B» Q D «B» ≤ D.lo →       ∑ «p» ∈ denominators I D, log
           p.val / p.val ≤ «C»)
   have  := div_pos zero_lt_two <| mul_pos I.pos hδ
   refine receipt _ (mul_pos this hC) mk «B» names D hD «V» J
@@ -1238,15 +1227,15 @@ variable {«X» } [Finite «X»] [Nonempty «X»] {A : Env «X»}
 
 /-- The choice of a family of bands can accommodate a number of
 requirements simultaneously. -/
-lemma selection (hpnt : PrimeEstimate.Result) (hS : ∀ v ∉ «S», V s.flag v «w» = 0)
+lemma selection (hS : ∀ v ∉ «S», V s.flag v «w» = 0)
     {κ δ } (hκ : OVal κ) (hδ : OVal δ) {«G» : FinPlace «K» → Prop} (hG : tail v cofinite «G» v) :
     ∀ᶠ d in 𝓝[<] s.band.width,
       E hd ∃ «C» > 0, J OVal ε  Q «R» E «p» «R» ≤ log p.val ∧
           ∃ (m : ℕ) (a : Aux s φ «S» d «p» m),
             κ * (Y.star a hd hκ).«fee» ≤ ε ∧
               Nonempty (Plan s.band δ «G» a.D <| «C» * log p.val) := by
-  obtain ⟨c, hc, «B», hB⟩ := cooling_plan hpnt s.band hδ hG
-  filter_upwards [auxiliary s φ «S» hpnt hS,
+  obtain ⟨c, hc, «B», hB⟩ := cooling_plan s.band hδ hG
+  filter_upwards [auxiliary s φ «S» hS,
     mem_nhdsWithin_of_mem_nhds <| lt_mem_nhds s.band.width_pos] with d h hd'
   obtain ⟨z, «C», hC, h⟩ := h
   use hd'.le, c * «C», mul_pos hc hC

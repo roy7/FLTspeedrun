@@ -343,7 +343,7 @@ theorem NDigits.ofBits_iff {a : σ → Fin n → Bool} :
   change Bit «w» «S» «k» ν s Nat.ofBits _ |>.testBit i
   by_cases hi : i < n
   simpa [hi] using h _
-  simp_all [Nat.testBit_ofBits, Bit.const] 
+  simp_all [Bit.const] 
 
 namespace Codec
 

@@ -1,6 +1,5 @@
 import OAI.M150
 import OAI.M169
-import OAI.M171
 import OAI.M185
 import OAI.M224
 import OAI.NumberTheory.Beal.Calibration.Calibrate
@@ -94,8 +93,8 @@ theorem inequality : OAI.NumberTheory.Transcendence.Tensor.Diagonal.NoCrossing �
   have := Degree.penaltyTheory
   obtain ⟨«P»⟩ := WindowPrice.from_inputs F Gauss.existence hc «K»
   have := Jets.jets 
-  exact SpectralBound.bound PrimeEstimate.result W SpectralBound.source «P» s W
-      NeutralSubstitution.rule PrimeEstimate.result «P» s <| by
+  exact SpectralBound.bound W SpectralBound.source «P» s G
+      NeutralSubstitution.rule «P» s <| by
         have  := Degree.segreTheory
         exact Tree.calibration_of_selection W Tree.selection s G Width.of_saturated «P» F
             Segre.saturated «P» Res sweepUpper

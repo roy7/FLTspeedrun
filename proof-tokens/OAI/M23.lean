@@ -742,7 +742,7 @@ def refines : p.deck.full.Refines U where
     simp at this
     obtain ⟨t,⟨ha,ht⟩,hu⟩ := p.unique_lift J W p.profile f (hv.sound rfl hm).2 this
     use (receipt _ _ ha ·), ⟨k rfl,
-      p.deck.toDeck.match_full.mpr mk ht SameMatches.match_iff p.same |>.mp hm⟩
+      p.deck.toDeck.match_full.mpr mk ht SameMatches.match_iff p.same hm⟩
     rintro g ⟨hf,hg⟩
     have  := hu _ ⟨
       by

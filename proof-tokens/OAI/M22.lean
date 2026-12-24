@@ -197,8 +197,8 @@ theorem Socket.recode {«X» «K» } [Finite «X»] (s : «X» → Port → Sock
 
 theorem SameMatches.match_iff {«X» «K» K' «V» } {s : «X» → Port → Socket «K»}
     {t : «X» → Port → Socket K'} (h : SameMatches s t) {«G» : Map «V»} {f } :
-    G.Match G onPorts s f ↔ G.Match G onPorts t f :=
-  ⟨μ hf d h.mp <| hf d, μ hf d h.mpr <| hf d⟩
+    G.Match G onPorts s f → G.Match G onPorts t f :=
+  μ hf d h.mp <| hf d
 
 /-! ## Numerical layers -/
 

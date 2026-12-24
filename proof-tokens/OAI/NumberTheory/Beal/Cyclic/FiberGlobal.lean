@@ -5,8 +5,6 @@ noncomputable section
 namespace OAI.NumberTheory.Beal.Cyclic
 open Real Shape
 namespace Fiber
-def q : ℝ := 2
-lemma one_lt_q : 1 < q := by norm_num [q]
 def unitGain short   := score q F weightLog short 1 <| 4/5
 
 section

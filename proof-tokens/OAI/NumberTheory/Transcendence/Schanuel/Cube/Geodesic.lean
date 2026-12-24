@@ -58,8 +58,6 @@ end
 def family «K» [Field «K»] : Family := ⟨fun {«S»} _ _ d => ∃ «p» : Price «K» «S», p.d = d,
     J P _ proper.isClosed_range,
     by
-        rintro _ _ _ _ _ _ _ ⟨«p», rfl⟩ f; exact mk _ dist_pull ..,
-    by
         rintro _ _ _ _ ⟨«p», rfl⟩ s hs; exact mk G p.scale s hs.le rfl,
     by
         rintro _ _ _ _ ⟨«p», rfl⟩ a b t ht

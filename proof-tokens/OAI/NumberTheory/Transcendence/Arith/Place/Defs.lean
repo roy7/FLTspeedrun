@@ -125,13 +125,11 @@ def IsInf  := v.base = none
 def weight  := v.deg / T G Module.finrank ℚ «K» ℝ
 variable («w» : InfinitePlace «K») (z : FinPlace «K»)
 @[simp] lemma abv_fin : V fin z abv = z.abv := rfl
-@[simp] lemma deg_inf : V inf «w» deg = w.mult := rfl
 @[simp] lemma deg_fin : V fin z deg = z.deg := rfl
 @[simp] lemma base_inf : V inf «w» base = none := rfl
 @[simp] lemma base_fin : V fin z base =  z.resPrime := rfl
 @[simp] lemma isInf_inf : inf «w» |>.IsInf := rfl
 @[simp] lemma not_isInf_fin : ¬ V fin z IsInf := Option.some_ne_none _
-@[simp] lemma _root_.OAI.NumberTheory.Transcendence.Arith.FinPlace.place_eq : z.place = fin z := rfl
 
 lemma weight_pos : OVal v.weight :=
   div_pos (Nat.cast_pos.mpr <| by

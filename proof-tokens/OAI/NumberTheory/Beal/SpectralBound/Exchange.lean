@@ -124,7 +124,7 @@ theorem Flagged.left (h: L <| x+y)
   exact h i K sub hy i
 
 theorem Flagged.basal  : L x→ L B 0 x :=
-  ν h V World.hasTapMod_mulVec_iff Res cipherFlag_unit mp
+  ν h World.hasTapMod_mulVec_iff Res cipherFlag_unit
     ν i h i K mono le_add_of_nonneg_right J mk z.flagH_mem i
 
 theorem flagged_iff :

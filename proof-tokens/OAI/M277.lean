@@ -1011,7 +1011,6 @@ theorem Chosen.regular (hx : r.Chosen l x) : r.snap l x |>.Regular g ε where
     use g.r_pos _ |>.le.trans h, h'
   top := rfl
   q_lo := r.good.q_lo
-  q_hi := r.good.q_hi
   eta := r.good.eta_eq
   width_le i := (r.width_bounds hx.room <| ix_step F hx.ix i.1 i.2).2
   width_flat _ _ _ := rfl

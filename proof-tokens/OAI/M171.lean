@@ -1,5 +1,4 @@
 import OAI.M170
-import OAI.NumberTheory.Beal.PrimeEstimate.ErrorTerm
 import OAI.NumberTheory.Primes
 -- From OAI/NumberTheory/Beal/PrimeEstimate/Disk.lean:
 /-
@@ -702,199 +701,145 @@ lemma psi_estimate : |error x| ≤ 3 * exp L := by
   rw [← exp_add,exp_le_exp]
   linarith
 
-lemma theta_estimate : |θ F exp x - exp x| ≤ exp C x «L» := by
+lemma theta_estimate : |θ F exp x - exp x| ≤ exp x / x^2 := by
   have := h.one
   have hz := abs_psi_sub_theta_le_sqrt_mul_log p one_le_exp by nlinarith
-  let := exp x
-  rw [(by
-    rw [sqrt_eq_rpow,rpow_def_of_pos <| exp_pos x,log_exp]
-    ring_nf : √this = exp J C x 2),log_exp,mul_right_comm] at hz
-  let localVal := L
-  have : |ψ this - θ this| ≤ exp localVal
-  apply (hz.trans <| mul_le_mul_of_nonneg_right
-    (show 2*x ≤ exp «L» by nlinarith [h.big]) <| by positivity).trans
+  rw [← exp_half, log_exp] at hz
+  have hb : 2*x ≤ exp «L» := by nlinarith [h.big]
+  have e : exp (x/2) * exp «L» ≤ exp L
   rw [← exp_add, exp_le_exp]
   nlinarith
-  calc
-    _ ≤ |θ _ -  _| + |error x| := abs_sub_le ..
-    _ ≤ exp localVal +  _ := add_le_add (by grind) <| psi_estimate h hx
-    _ = 4 *  _ := by ring
-    _ ≤ exp «L» *  _ := mul_le_mul_of_nonneg_right (by linarith [h.exp]) <| by positivity
-    _ = _ := by rw [← exp_add]; grind
+  have f : exp L * exp «L»^2 = exp x
+  rw [← exp_nat_mul, ← exp_add]
+  grind
+  have : |θ F exp x - exp x| ≤ 4 * exp L
+  have := psi_estimate h hx
+  have := mul_le_mul_of_nonneg_left hb <| exp_nonneg <| x/2
+  unfold error at *
+  grind
+  rw [le_div_iff₀ <| by subst x; positivity]
+  have : (2*x)^2 ≤ exp «L»^2 := by gcongr; nlinarith
+  nlinarith [exp_pos L]
 end
-noncomputable def th x := ∑ «p» ∈ primes x, log p.val
+-- From OAI/NumberTheory/Beal/PrimeEstimate/ErrorTerm.lean:
+-- Revised for ShortFLT9, adapted from OpenAI.
+def primes (x : ℝ) : Finset Nat.Primes := (Finset.range ⌈exp x⌉₊).subtype Nat.Prime
+variable {«p» : Nat.Primes}
+lemma mem_primes {x } : «p» ∈ primes x ↔ log p.val < x := by
+  rw [log_lt_iff_lt_exp <| prime_pos «p», ← Nat.lt_ceil, ← Finset.mem_range]
+  exact Finset.mem_subtype
+def th x := ∑ «p» ∈ primes x, log p.val
 
-lemma th_eq x : th x = θ F exp x := by
-  refine Finset.sum_bij _ J (cap cap Subtype.ext) J <| by simp
-  intro «p» hp
-  exact Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr mk p.property.pos Nat.le_floor <|
-      (log_le_iff_le_exp <| by exact_mod_cast p.property.pos).mp
-      <| mem_primes.mp hp, p.property⟩
-  intro «p» hp
-  rcases Finset.mem_filter.mp hp with ⟨h,hp⟩
-  exact receipt G .«mk» «p» hp w mem_primes.mpr (log_le_iff_le_exp
-    <| by simp_all).mpr ((Nat.le_floor_iff <| by positivity).mp <| by grind) rfl
+/-- Primes below `exp x`, against the Chebyshev function on both sides. -/
+lemma th_bounds : (∀ t < x, θ F exp t ≤ th x) ∧ th x ≤ θ F exp x := by
+  have e : th x = J S «p» (Finset.range ⌈exp x⌉₊ |>.filter Nat.Prime) log «p» :=
+    Finset.sum_subtype_eq_sum_filter fun n : ℕ => log n
+  rw [e]
+  constructor
+  intro t ht
+  all_goals
+    apply Finset.sum_le_sum_of_subset_of_nonneg _ <| by intros; positivity
+    intro q
+    simp +contextual [Nat.le_floor_iff, exp_nonneg, Nat.lt_ceil]
+  · intro _ h _
+    exact h.trans_lt <| exp_lt_exp.mpr ht
+  intro h hq
+  exact ⟨hq.pos, h.le⟩
 
-lemma th_mono : Monotone th :=
-  by
-  intro _ _ h
-  rw [th_eq, th_eq]; gcongr
-
-theorem pnt : J E c  tail x atTop |th x - exp x| ≤ exp (x - c * √x) := by
-  have : T 0 ℝ < 1/10^6
-  norm_num
-  refine receipt _ this J
-  filter_upwards [tendsto_sqrt_atTop.const_mul_atTop this  eventually_large,
-    eventually_ge_atTop 0] with  
-  rw [th_eq]
-  grind [theta_estimate]
-end
-open Real Filter MeasureTheory Set
-abbrev «P» := Nat.Primes
-variable («p» : «P»)
-def lp := log p.val
-def wt  := lp «p» / p.val
-
-lemma lp_pos  : OVal lp «p» := by
-  apply log_pos
-  exact_mod_cast p.property.one_lt
-def wt_nonneg  := div_nonneg V lp_pos «p» le V prime_pos «p» le
-def e t := th t * exp J M t - 1
-
-lemma e_ii a b : IntervalIntegrable e volume a b :=
-  th_mono.intervalIntegrable.mul_continuousOn
-    continuous_id'.neg.rexp.continuousOn |>.sub intervalIntegrable_const
+theorem pnt : tail x atTop OVal x ∧ |th x * exp J M x - 1| ≤ 1 / x^2 := by
+  have : tail x atTop |θ F exp x - exp x| ≤ exp x / x^2
+  filter_upwards [tendsto_sqrt_atTop.const_mul_atTop (by norm_num : T 0 ℝ < 1/10^6)
+    eventually_large, eventually_ge_atTop 0] with x h h₀
+  exact theta_estimate h <| by grind
+  obtain ⟨a, h⟩ := eventually_atTop.1 this
+  filter_upwards [eventually_gt_atTop a, eventually_gt_atTop 0] with x hx h₀
+  have l : exp x - exp x / x^2 ≤ th x := by
+    apply le_of_tendsto (f := ν t exp t - exp t / t^2) (x := nhdsWithin x F Set.Iio x)
+    exact ContinuousAt.continuousWithinAt <| by fun_prop (disch := positivity)
+    filter_upwards [Ioo_mem_nhdsLT hx] with t ht
+    linarith [th_bounds.1 t ht.2, abs_le.1 <| h t ht.1.le]
+  use h₀
+  rw [← mul_le_mul_iff_left₀ F exp_pos x, ← abs_of_pos F exp_pos x, ← abs_mul]
+  simp [sub_mul, mul_assoc, ← exp_add]
+  have := h x hx.le
+  have := th_bounds (x := x) |>.2
+  grind
+open MeasureTheory Set
+lemma th_ii a b : IntervalIntegrable (ν t th t * exp J M t) volume a b :=
+  (monotone_iff_forall_lt.2 names _ _ h th_bounds.2.trans <| th_bounds.1 _ h).intervalIntegrable
+    |>.mul_continuousOn <|
+    by fun_prop
 
 /-- Integrate the finite step function directly. Each prime contributes
 the integral of exp(-t) from its logarithm to x. -/
-lemma cum {x } : Z x → ∑ «p» ∈ primes x, wt «p» = u x + e x + ∫ t in 0..x, e t := by
+lemma cum {x } : Z x → ∑ «p» ∈ primes x, log p.val / p.val = th x * exp J M x + ∫ t in 0..x,
+    th t * exp J M t := by
   intro hx
-  let f «p» := V Ici F lp «p» indicator ν t lp «p» * exp J M t
-  let := primes x
-  have eq t (ht : t ∈ Ioc 0 x) : th t *  _ = J S «p»  this f ..
-  have : primes t = this.filter (lp · ≤ t)
+  let f («p» : Nat.Primes) := V Ioi F log p.val indicator ν t log p.val * exp J M t
+  have eq t (ht : t ∈ Ioc 0 x) : th t *  exp J M t = J S «p» F primes x f «p» t
+  have : primes t = (primes x).filter (log ·.val < t)
   ext
   rw [Finset.mem_filter, mem_primes, mem_primes]
-  use ν h mk F h.trans ht.2 h, And.right
+  use ν h mk F h.trans_le ht.2 h, And.right
   rw [th, this, Finset.sum_mul, Finset.sum_filter]
   rfl
-  have int «p» (_ : «p» ∈ this) : IntegrableOn F f «p» _ :=
+  have int «p» (_ : «p» ∈ primes x) : IntegrableOn F f «p» _ :=
     (continuous_const.mul continuous_id'.neg.rexp |>.intervalIntegrable 0 x).1.integrable.indicator
-      measurableSet_Ici
-  unfold e
-  rw [intervalIntegral.integral_sub (f := ν t th t * exp J M t)
-    F th_mono.intervalIntegrable.mul_continuousOn continuous_id'.neg.rexp.continuousOn
-    intervalIntegrable_const, (by
-    rw [intervalIntegral.integral_of_le hx, setIntegral_congr_fun measurableSet_Ioc eq,
-      integral_finsetSum _ int, th, Finset.sum_mul, ← Finset.sum_sub_distrib]
-    apply Finset.sum_congr rfl
-    intro «p» hp
-    have : lp «p» ≤ x := mem_primes.mp hp
-    rw [setIntegral_indicator measurableSet_Ici, (by
-      grind [lp_pos] : Ioc 0 x ∩  _ = Icc F lp «p» x), integral_const_mul,
-      integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le this,
-      intervalIntegral.integral_comp_neg, integral_exp, exp_neg , lp, exp_log <| prime_pos «p»]
-    unfold wt lp
-    ring : ∫ t in 0..x,   _ = J S «p»  this wt «p» - th x *  _),
-      intervalIntegral.integral_const]
+      measurableSet_Ioi
+  rw [intervalIntegral.integral_of_le hx, setIntegral_congr_fun measurableSet_Ioc eq,
+    integral_finsetSum _ int, th, Finset.sum_mul, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro «p» hp
+  have := mem_primes.mp hp
+  rw [setIntegral_indicator measurableSet_Ioi, Ioc_inter_Ioi, sup_eq_right.2 <| by positivity,
+    integral_const_mul,
+    ← intervalIntegral.integral_of_le this.le,
+    intervalIntegral.integral_comp_neg, integral_exp, exp_neg F log _, exp_log <| prime_pos «p»]
   ring
-def δ d t := exp <| -d * √t
-def major d t := δ d t * J C d (4 * √t)
-def interval x y := primes y \ primes x
 
-lemma interval_mem {x y } {«p» : «P»} : «p» ∈ interval x y ↔ lp «p» ≤ y ∧ x < lp «p» := by
-  rw [interval,Finset.mem_sdiff,mem_primes,mem_primes,not_le]
-  rfl
-
-/-- Prime number theorem estimates used for Beal. -/
-theorem result : Result := by
-  have :
-    J E d tail x atTop Q y x ≤ y → Q s (Q «p» x < lp «p» → lp «p» < y → «p» ∈ s) →
-      (J Local «p» s x ≤ lp «p» ∧ lp «p» ≤ y) →
-      |J S «p»  s wt «p» - C y x| ≤ δ d x
-  obtain ⟨d,hd,a,h⟩ : J E d E a R x y a ≤ x → x ≤ y →
-    |∑ «p» ∈ interval x y, wt «p» - C y x| ≤ δ d x
-  obtain ⟨d,hd,h⟩ : J E d tail t atTop OVal t ∧ |e t| ≤ major d t ∧ |e t| ≤ δ d t / 2
-  obtain ⟨c,hc,h⟩ := pnt
-  let d := c/2
-  have hd : OVal d
-  positivity
-  use d, hd
-  filter_upwards [h, tendsto_sqrt_atTop.eventually <| eventually_ge_atTop d,
-    eventually_gt_atTop 0, tendsto_sqrt_atTop.eventually
-      <| tendsto_exp_mul_div_rpow_atTop 1 d hd K eventually eventually_ge_atTop <| 4/d]
-    with t he ht ht₀ hb
-  simp at hb
-  have : |e t| ≤ major .. := (by
-    rw [← mul_le_mul_iff_left₀ <| exp_pos t, δ, ← exp_sub, ← exp_add,
-      show -d * √t - d * √t + t = t - c * √t by ring, ← abs_of_pos <| exp_pos t, ← abs_mul, e,
-        sub_mul, one_mul, mul_assoc, ← exp_add,
-      neg_add_cancel, exp_zero, mul_one]
-    assumption : |e t| ≤ δ .. / exp _).trans <| by
-    apply mul_le_mul_of_nonneg_left _ V exp_pos _ le
-    field_simp at hb ⊢
-    linarith
-  use ht₀, this, this.trans J
-  apply mul_le_mul_of_nonneg_left _ V exp_pos _ le
-  rw [div_le_iff₀ <| by positivity]
-  linarith
-  obtain ⟨a,ha⟩ := eventually_atTop.1 h
-  use d, hd, a
-  intro x y hx hy
-  obtain ⟨hx₀,_,hx'⟩ := ha x hx
-  have hy' := (ha y <| hx.trans hy).2.2
-  have : IntervalIntegrable F major d volume x y
+/-- Prime number theorem estimate for reciprocal sums, on `[x, y)`. -/
+theorem mertens : tail «u» atTop R x y «u» ≤ x → x ≤ y →
+    |∑ «p» ∈ primes y \ primes x, log p.val / p.val - C y x| ≤ 3 * «u»⁻¹ := by
+  obtain ⟨a, h⟩ := eventually_atTop.1 pnt
+  filter_upwards [eventually_ge_atTop a, eventually_ge_atTop 1] with «u» ha h₁ x y hx hy
+  have ⟨h₀, hu⟩ := h _ <| ha.trans hx
+  have ⟨h₂, hv⟩ := h _ <| (ha.trans hx).trans hy
+  have : IntervalIntegrable (ν t 1/t^2) volume x y
   apply ContinuousOn.intervalIntegrable
   rw [uIcc_of_le hy]
-  unfold major δ
-  fun_prop (disch := grind)
-  have hi := intervalIntegral.norm_integral_le_of_norm_le hy (f := e)
-    (Eventually.of_forall μ t ht (ha t <| hx.trans ht.1.le).2.1) this
-  rw [Real.norm_eq_abs, intervalIntegral.integral_eq_sub_of_hasDerivAt _ this
-    (f := ν t -J C G δ d t 2)] at hi
-  rw [interval, Finset.sum_sdiff_eq_sub μ _ hp mem_primes.mpr <| mem_primes.mp hp |>.trans hy,
-    cum hx₀.le, cum <| hx₀.le.trans hy, abs_le]
-  have := intervalIntegral.integral_add_adjacent_intervals G e_ii 0 x <| e_ii x y
-  rw [abs_le] at hx' hy' hi
+  fun_prop (disch := grind [pow_ne_zero])
+  have hi := intervalIntegral.norm_integral_le_of_norm_le (f := ν t th t * exp J M t - 1)
+    hy (Eventually.of_forall μ t ht (h t <|
+      (ha.trans hx).trans ht.1.le).2) this
+  rw [intervalIntegral.integral_sub G th_ii _ _ intervalIntegrable_const,
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (f := ν t -t⁻¹) _ this,
+    intervalIntegral.integral_const, smul_eq_mul, mul_one, norm_eq_abs, abs_le] at hi
+  rw [Finset.sum_sdiff_eq_sub μ _ hp mem_primes.mpr <| mem_primes.mp hp |>.trans_le hy,
+    cum h₀.le, cum h₂.le, abs_le]
+  have := intervalIntegral.integral_add_adjacent_intervals G th_ii 0 x <| th_ii x y
+  have : 1/x^2 ≤ «u»⁻¹ := by rw [one_div]; exact inv_anti₀ (by linarith) <| by nlinarith
+  have : 1/y^2 ≤ «u»⁻¹ := by rw [one_div]; exact inv_anti₀ (by linarith) <| by nlinarith
+  have : x⁻¹ ≤ «u»⁻¹ := by gcongr
+  have := inv_pos.2 h₂
+  rw [abs_le] at hu hv
   constructor <;> linarith
-  rw [uIcc_of_le hy]
   intro t ht
-  convert! (hasDerivAt_sqrt V hx₀.trans_le ht.1 ne' |>.const_mul _ |>.exp.div_const 2).neg using 1
-  unfold major δ
-  ring
-  use d, hd
-  filter_upwards [eventually_gt_atTop a] with x hx y hy s h₁ h₂
-  refine abs_le.mpr mk J J
-  rcases hy.eq_or_lt with rfl|hy
-  simp
-  exact neg_nonpos.mpr V exp_pos _ le K trans Finset.sum_nonneg Local «p» wt_nonneg «p»
-  have : Continuous ν t J S «p»  s wt «p» - C t x
-  fun_prop
-  apply ge_of_tendsto <| this.continuousWithinAt (s := Iio y)
-  filter_upwards [Ioo_mem_nhdsLT hy] with t ht
-  refine (abs_le.mp <| by grind).1.trans <| sub_le_sub
-      (Finset.sum_le_sum_of_subset_of_nonneg (μ «p» hp h₁ «p» J receipt interval_mem.mp hp <|
-          (interval_mem.mp hp).1.trans_lt ht.2) names «p» _ _ wt_nonneg
-        «p») le_rfl
-  have : Continuous <| δ d
-  unfold δ; fun_prop
-  apply le_of_tendsto_of_tendsto ((by fun_prop : Continuous _).continuousWithinAt (s := Iio x) (x :=
-    x))
-    this.continuousWithinAt
-  filter_upwards [Ioo_mem_nhdsLT hx] with t ht
-  exact sub_le_sub (Finset.sum_le_sum_of_subset_of_nonneg
-      (μ «p» hp interval_mem.mpr ⟨h₂ «p» hp |>.2,ht.2.trans_le
-        (h₂ «p» hp).1⟩) names «p» _ _ wt_nonneg «p») le_rfl |>.trans
-      (abs_le.mp <| h t y ht.1.le <| ht.2.le.trans hy).2
-  use pnt, this
-  obtain ⟨d,hd,h⟩ := this
-  use d/2
-  constructor
-  positivity
-  filter_upwards [h,eventually_gt_atTop 0] with x h hx
-  let y := x + δ J C d 2 x
+  rw [uIcc_of_le hy] at ht
+  simpa using hasDerivAt_inv (V h₀.trans_le ht.1 ne') |>.fun_neg
+
+lemma exists_prime {δ } : OVal δ → tail x atTop ∃ «p» : Nat.Primes,
+    x ≤ log p.val ∧ log p.val < x + δ := by
+  intro hδ
+  filter_upwards [mertens,
+    tendsto_inv_atTop_zero.eventually_lt_const (by positivity : 0 < δ/3)] with x h hx
   by_contra! hn
-  have := (abs_le.mp <| h y F le_add_of_nonneg_right V exp_pos _ le ∅
-  (names «p» hp hq V hq.not_ge G hn «p» hp elim) <| by simp).1
-  simp [y, δ] at this
-  nlinarith [sqrt_pos.2 hx]
+  have := h x (x + δ) le_rfl <| by linarith
+  rw [show primes (x + δ) \ primes x = ∅ by ext; grind [mem_primes]] at this
+  simp [abs_of_pos hδ] at this
+  linarith
+
+lemma th_lim : Tendsto (ν x th x * exp J M x) atTop F nhds 1 := by
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  exact squeeze_zero' (by simp) (pnt.mono k And.right)
+    <| tendsto_const_nhds.div_atTop F tendsto_pow_atTop two_ne_zero
+end

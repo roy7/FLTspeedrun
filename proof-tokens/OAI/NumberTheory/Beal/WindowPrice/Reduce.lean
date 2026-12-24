@@ -148,7 +148,7 @@ lemma ok_grow h [NeZero a.m]
   apply hb.eq eK .cost <| by tauto
   intro L
   rw [← Asymptotic.const_inj , map_add, L.const_testPrice, L.const_testPrice]
-  simp  [Test.read_add, Test.read_tap, Test.read_pull]
+  simp  [Test.read_add, Test.read_pull]
   rcases le_total h 0 with hh|hh
   rw [P Tap.read_bot hh, P Tap.read_bot hh]
   simpa [hh] using Read.cost_left ..

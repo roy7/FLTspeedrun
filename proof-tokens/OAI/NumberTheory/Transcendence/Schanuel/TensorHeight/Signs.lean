@@ -191,7 +191,7 @@ theorem mask_pow {m } (hm : L.Pure m) n :
   intro s x y e
   have : g .. = g .. := Finset.prod_congr rfl Local j hf s _ _ <| e j
   grind
-  simp  [gate, Fintype.prod_boole, one_mul]
+  simp  [gate, Fintype.prod_boole]
   exact if_congr F Subtype.ext_iff.trans funext_iff rfl rfl
 
 variable [Nonempty «X»]

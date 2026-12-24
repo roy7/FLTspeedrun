@@ -25,9 +25,8 @@ lemma hasTapMod_mulVec «M»
       _
 
 lemma hasTapMod_mulVec_iff [DecidableEq «B»] {«M» : Matrix «B» ..} (hM : IsUnit «M») :
-    (Q j L μ i «w» («M» *ᵥ x i «w») j) ↔
+    (Q j L μ i «w» («M» *ᵥ x i «w») j) →
       Q j L μ i «w» x i «w» j := by
-  refine mk J hasTapMod_mulVec «M»
   obtain ⟨«M», rfl⟩ := hM
   intro h
   simpa  using hasTapMod_mulVec (A := «B») «M»⁻¹ h

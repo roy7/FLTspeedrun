@@ -374,10 +374,6 @@ section
 variable {f : Q i Y i → «X» i}
     (hf : tail i «u» V «B» i «Local» F A i F f i)
 include hf
-theorem comap_mk «p» : («mk» A «p» |>.comap f : names) = «mk» «B» F p.comap f := by
-  apply ext
-  intro «W» x hx
-  simp  [sees_comap hf,  hx.map hf]
 
 theorem comap_bot : ((⊥ : L).comap f : names) = ⊥ := by
   apply ext

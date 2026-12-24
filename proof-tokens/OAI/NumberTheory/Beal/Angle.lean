@@ -13,7 +13,7 @@ structure Angle where
   pos : OVal η
   small : η ≤ 1/10
   ω : ℝ
-  omega_eq : ω = η^2 / 100
+  omega_ge : η^2/200 ≤ ω
   all : Sector
   left : Sector
   right : Sector

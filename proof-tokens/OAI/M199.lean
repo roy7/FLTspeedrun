@@ -605,7 +605,6 @@ instance : Max <| L :=
 
 instance : SemilatticeSup <| L :=
   SetLike.coe_injective.semilatticeSup _ Iff.rfl Iff.rfl cap rfl
-lemma le_iff {m n : L} : m ≤ n ↔ T m F Set tail ⊆ n := Iff.rfl
 
 def single (x: tail) : x ≠ 0→ L:= ν h receipt _ eK Set.finite_singleton 
     Live.singleton h
@@ -687,14 +686,13 @@ lemma pay_single h : p.pay G Menu.single x h = «p» x :=
 lemma pay_nonneg m : Z p.pay m :=
   let .intro x h := m.nonempty; p.nonneg x K trans p.le_pay h
 
-lemma pay_le_pay {m n } : p.pay m ≤ p.pay n ↔ J Local x m ∃ y ∈ n, «p» x ≤ «p» y := by
-  obtain ⟨y,hy,_,e⟩ := p.pay_achieve n
-  use names h _ hx receipt y hy p.le_pay hx K trans h.trans e.le, ν h p.pay_le.mpr μ x hx J
+lemma pay_le_pay {m n } (h : J Local x m ∃ y ∈ n, «p» x ≤ «p» y) : p.pay m ≤ p.pay n := by
+  apply p.pay_le.mpr μ x hx J
   obtain ⟨_,hz,«k»⟩ := h x hx
   exact k.trans <| p.le_pay hz
 
 lemma pay_tx {m n : Menu ..}  : AsymptoticOrder T m F Set L n→ p.pay m ≤ p.pay n :=
-  ν h p.pay_le_pay.mpr μ _ hx p.tx n.finite n.live p h.smaller Set.singleton_subset_iff.mpr hx
+  ν h p.pay_le_pay μ _ hx p.tx n.finite n.live p h.smaller Set.singleton_subset_iff.mpr hx
 lemma pay_mono : Monotone p.pay := J P h p.pay_tx <| AsymptoticOrder.of_sub h
 
 @[simp] lemma pay_mul m n : p.pay M m n = p.pay m + p.pay n := by
@@ -816,12 +814,8 @@ lemma Menu.compare_of_unit {g : L} hg
   grind
 
 lemma Menu.mem_sup' {«J» } {s : Finset «J»} hs {f : «J» → Menu ..} {x : L} :
-    x ∈ s.sup' hs f ↔ ∃ i ∈ s, x ∈ f i := by
-  constructor
-  apply Finset.sup'_induction  («p» := ν m x ∈ m → ∃ i ∈ s, x ∈ f i)
-  exact names _ a _ Or.rec a
-  grind
-  exact fun receipt i hi hx =>  Finset.le_sup' f hi hx
+    (∃ i ∈ s, x ∈ f i) → x ∈ s.sup' hs f :=
+  fun receipt i hi hx =>  Finset.le_sup' f hi hx
 end
 open Topology
 section
@@ -994,7 +988,7 @@ lemma AsymptoticOrder.of_prices U «V» : U.Finite → Live U → V.Finite → L
     C) x, x ∈ U → ∃ y ∈ «V», «p» x ≤ «p» y) → AsymptoticOrder U «V» :=
   fun hu hu' hv hv' h => Menu.compare_of_unit coin_ne coin_unit (m := .«mk» U hu hu') (n :=
       .«mk» «V» hv hv')
-    ν «p» p.pay_le_pay.mpr <| h «p»
+    ν «p» p.pay_le_pay <| h «p»
 
 /-- Tropical comparison for a single purchase. -/
 lemma buy_of_prices [Nonempty «S»] x «V»:

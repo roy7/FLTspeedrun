@@ -20,11 +20,13 @@ def primeSum (g : FnR Nat.Primes)  := ∑ᶠ «p» , g «p» * log p.val
 /-- Budget, ex δ and frame size. Uses numerical upper bound
 −2γ − 2 log (2π) < −4.65. -/
 def budget q   := 2 * log q + 2 * (q / C q 1 * log q - log C q 1) - 4.65
+def q : ℝ := 2
+lemma one_lt_q : 1 < q := by norm_num [q]
 abbrev LocalPred := («p» : Nat.Primes) → ℝ → PadicAlgCl p.val → FnP ℝ
 /-- A pair of conjugate local tests on the primitive rational ratio X/Y. -/
 def Global («Local» : LocalPred)  :=
-  ∀ («X» Y : ℤ) q A g,
-    Y ≠ 0 → «X» ≠ Y → 1 < q → q ≤ 2 → g.HasFiniteSupport →
+  ∀ («X» Y : ℤ) A g,
+    Y ≠ 0 → «X» ≠ Y → g.HasFiniteSupport →
     log (√‖ T «X» ℂ‖ + √‖ T Y ℂ‖) ≤ A →
     (∀ «p» : Nat.Primes, max ‖ T «X» F PadicAlgCl p.val‖ ‖ T Y F PadicAlgCl p.val‖ = 1 ∧
       ∀ r : PadicAlgCl p.val, r^2 = «X» / Y →

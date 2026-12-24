@@ -1544,7 +1544,7 @@ theorem integral_hinge a : OVal b → OVal s → ∫ r, max C a J C s r 0 ∂ zo
                 continuous_const.sub continuous_id').intervalIntegrable ..,h.nonpos]
   intro hb hs
   rw [zoom, ite_eq_left hb, integral_map (by fun_prop) <| by fun_prop]
-  simp_all [hinge_id , div_pos , integral_const_mul]
+  simp_all [hinge_id , integral_const_mul]
 
   
 
@@ -1565,7 +1565,7 @@ theorem ν_Ioc x y :
   rw [«ν», Measure.map_apply (by fun_prop) measurableSet_Ioc, ← h.Ioc_eq]
   apply measure_congr
   filter_upwards [h.pos] with z hz
-  simp_all [mem_Ioc, lt_log_iff_exp_lt,  div_pos , log_le_iff_le_exp ,
+  simp_all [mem_Ioc, lt_log_iff_exp_lt,  log_le_iff_le_exp ,
     lt_div_iff₀' , div_le_iff₀' ]
 
 theorem ν_real {x y}: x ≤ y → X «ν» «F» b real G Ioc x y

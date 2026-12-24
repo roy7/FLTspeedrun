@@ -282,7 +282,7 @@ theorem clip_apply  : OVal r→
     clip b φ hφ r = min F φ r J C b.energy r := ν hr ite_eq_left hr
 
 theorem clip_of_low : OVal r → r * φ r ≤ b.energy → clip b φ hφ r = φ r := by
-  simp_all [clip_apply , min_eq_left , le_div_iff₀' ]
+  simp_all [clip_apply , le_div_iff₀' ]
 
 /-- Rectangle on a band, with clipping. -/
 def rect (b : Budget «p») (D : Band) t   := clip b G D.up 0 t <| D.window_up ..
@@ -374,7 +374,7 @@ def cut (D : Band)  :=
   intro r _
   by_cases hd : r ∈ D
   rw [Set.indicator_of_mem hd]; use g.nonneg _
-  simp_all [Set.indicator_of_notMem , le_rfl, g.nonneg ]
+  simp_all [Set.indicator_of_notMem , g.nonneg ]
 theorem cut_on D : g.cut D |>.On D := μ _ hd Set.indicator_of_notMem hd _
 
 theorem cut_of_mem  : r ∈ D→ g.cut D r = g r :=

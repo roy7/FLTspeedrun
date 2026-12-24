@@ -344,7 +344,7 @@ theorem antitone_of_convex_bdd {f : FnR ℝ} : ConvexOn ℝ Set.univ f → atTop
     filter_upwards [hM, eventually_gt_atTop y] with z hz hyz
     exact hf.slope_mono_adjacent trivial trivial h hyz K trans
       div_le_div_of_nonneg_right G sub_le_sub_right hz _ <| sub_nonneg.mpr hyz.le
-  simp_all [div_le_iff₀ , sub_pos.mpr , zero_mul, sub_nonpos] 
+  simp_all [div_le_iff₀ , sub_pos.mpr , zero_mul] 
 
 variable {«X» Y} [Finite «X»]
 theorem Body.taps_eq_sum L s (f : «X» → Y) :

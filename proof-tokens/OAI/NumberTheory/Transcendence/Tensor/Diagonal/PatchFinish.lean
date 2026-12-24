@@ -162,7 +162,7 @@ lemma simultaneous [Nonempty «G»] (L: «G»→FnR «X»)
     rw [prod_insert hx, mul_comm Res ker _, mul_assoc,auxLemma]
     simp  [
       mul_sum, g, Int.cast_add, Int.cast_ite, Int.cast_sub, Int.cast_natCast,
-      Int.cast_zero, add_mul, sum_add_distrib, ite_mul,zero_mul,sum_ite_eq',mem_univ, ite_true] : m
+      Int.cast_zero, add_mul, sum_add_distrib, ite_mul,zero_mul,sum_ite_eq',mem_univ] : m
         Res insert f = ∑ i ∈ range «T»,∑ j ∈ range «T»,m s G g i j),← nsmul_eq_mul,← card_range «T»,
           ← sum_const, card_range]
   exact sum_le_sum μ i hi le_trans (by simp [show g i i = f by simp [g]])

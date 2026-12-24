@@ -32,7 +32,6 @@ variable [NumberField «K»]
 width step `log D`, and shaping slack `ε`. -/
 structure Good (c : Cost «K») (g : Rate) (D : ℕ) ε  where
   q_lo : g.n 10000000 ≤ F.q
-  q_hi : F.q ≤ g.n 100000000
   eta_eq : F.angle.η = g.r (-1000000000)
   dvd_pow : E «k» T D F 𝓞 «K» ∣ F.stage.δ ^ «k»
   width_zero : V F.leaf 0 width ≤ g.r 10

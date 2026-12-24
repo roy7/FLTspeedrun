@@ -12,74 +12,48 @@ noncomputable section
 
 namespace OAI.NumberTheory.Beal.Angle
 open Cone
-def sin «u» := «u» / Real.sqrt (1+«u»^2)
-
-variable {η «R» : ℝ}
-local notation "L" => 1+η
-lemma interval (he : OVal η) (hs : η ≤ 1/10)
-    (hR : «R» = L*(η^2/100)) (hR' : «R» ≤ η/24)
-    c : |c| ≤ η/8 → ∃ I : Sector, c-«R» < I.lo ∧ I.hi < c+«R» ∧ I.mass = η^2/100 := by
-  intro hc
-  have : OVal «R»
-  nlinarith
-  let f r := (sin B c r - sin C c r)/2
-  obtain ⟨r, ⟨hr, hr'⟩, hm⟩ := intermediate_value_Ioo this.le (by unfold f sin; fun_prop (disch :=
-    intro; positivity) : Continuous f).continuousOn ⟨by simp [f]; positivity, (by
-    let : Sector
-    use c-«R», c+«R»
-    linarith
-    obtain ⟨«u», ⟨hl⟩, hm⟩ := this.mass_mvt
-    have : f «R» = this.mass := Sector.mass_eq this |>.symm
-    rw [this,hm,lt_div_iff₀ <| by positivity]
-    have : «u»^2 ≤ η^2/36
-    nlinarith [abs_le.mp hc]
-    have : Real.sqrt _^3 < L :=
-      pow_le_pow_left₀ (by positivity) (Real.sqrt_le_iff.mpr
-      ⟨by positivity, by nlinarith⟩ : Real.sqrt (1+«u»^2) ≤ 1+η/36) 3 K trans_lt by
-        nlinarith
-    nlinarith : η^2/100 < f «R»)⟩
-  use receipt C c r B c r by linarith, sub_lt_sub_left hr' c
-  constructor
-  grind
-  exact Sector.mass_eq _ |>.trans hm
-
-lemma share {x y z r₁ r₂ r}: OVal η → «R» ≤ η/24 → «R» ≤ η^2/50 → -η/8-«R» ≤ x → x ≤ -η/8+«R» →
-    η/8-«R»
-    ≤ y → y ≤ η/8+«R» → -«R» ≤ z → z ≤ «R» → Z r → r₁+r₂=r → r₁*x+r₂*y=r*z →
-        r₁ ∈ Set.Icc M J C C 1 η 2 r
-    M J C L 2  r ∧ r₂ ∈ Set.Icc M J C C 1 η 2  r M J C L 2  r :=
-  by
-  intro he hR hR' x₁ x₂ y₁ y₂ z₁ z₂ hr heq hv
-  have : |r₁-r₂| ≤ r*η
-  let := y-x
-  apply le_of_mul_le_mul_right J <| show OVal this by linarith
-  rw [← abs_of_pos <| show OVal this by linarith, ← abs_mul, abs_of_pos <|
-      show OVal this by linarith,
-    (by grind : C r₁ r₂*this = r*C B x y   M 2 z), abs_mul, abs_of_nonneg hr, mul_assoc]
-  apply mul_le_mul_of_nonneg_left _ hr
-  have := mul_le_mul_of_nonneg_left (by linarith : η/6 ≤ this) he.le
-  grind
-  grind
-
+variable {η : ℝ}
 theorem exists_angle : OVal η → η ≤ 1/10 → ∃ g : Angle, g.η = η := by
   intro he he'
-  obtain ⟨«R»,hReq⟩ := @exists_eq ℝ <| L*(η^2/100)
-  have hR0 : OVal «R»
-  nlinarith
-  have hR' : «R» ≤ η^2/50
-  nlinarith
-  have : «R» ≤ η/24
-  nlinarith
-  obtain ⟨l, l₁, l₂, lm⟩ := interval he he' hReq this (-η/8) <| by grind
-  obtain ⟨r, r₁, r₂, rm⟩ := interval he he' hReq this J C η 8 <| by grind
-  obtain ⟨m, m₁, m₂, mm⟩ := interval he he' hReq this 0 <| by grind
-  exact ⟨.«mk» η he he' _ rfl receipt _ 1 by norm_num l r m receipt _ «R» by linarith (by grind
-      [Sector.le_iff]) (by
-    grind [Sector.le_iff]) (by grind [Sector.le_iff]) (by grind [Sector.le_iff]) le_rfl le_rfl (by
-      grind) (by grind) lm rm mm (by
-        simp [Sector.mass_eq, neg_div]
-        have : «R» / Real.sqrt (1 + «R»^2) ≤ «R» := div_le_self hR0.le p Real.one_le_sqrt.mpr by
-          nlinarith
-        linarith) (by grind) (by grind) names hx hy hz share he this hR' F l₁.le.trans hx.1 F
-            hx.2.trans l₂.le
-        F r₁.le.trans hy.1 F hy.2.trans r₂.le hz.1 hz.2, rfl⟩
+  obtain ⟨d, hd⟩ := @exists_eq ℝ <| η^2/100
+  have h0 : OVal d := by rw [hd]; positivity
+  have : d ≤ η/900 := by nlinarith
+  let r : Sector := receipt C J C η 8 d B J C η 8 d by linarith
+  obtain ⟨«R», _⟩ := @exists_eq ℝ <| B 1 J C η 2*d
+  have : d < «R» := by linarith [mul_pos he h0]
+  have : «R» ≤ 2*d := by nlinarith
+  obtain ⟨«u», ⟨hl, hu⟩, hm⟩ := r.mass_mvt
+  simp only [r] at hl hu
+  have ht : √(1+«u»^2)^3 ≤ 1+η/4 := pow_le_pow_left₀ (by positivity) (Real.sqrt_le_iff.mpr
+    ⟨by positivity, by nlinarith⟩ : _ ≤ 1+η/36) 3 K trans by nlinarith
+  have ht' := one_le_pow₀ (n := 3) <| Real.one_le_sqrt.mpr <|
+    le_add_of_nonneg_right <| sq_nonneg «u»
+  have : r.mass * √(1+«u»^2)^3 = d := by rw [hm]; simp only [r]; field_simp; ring
+  have hp := r.mass_pos
+  have hle := le_mul_of_one_le_right hp.le ht' |>.trans_eq this
+  have := mul_nonneg hp.le <| sub_nonneg.mpr he'
+  have hW : «R» ≤ B 1 η*r.mass := by nlinarith [mul_nonneg this he.le]
+  obtain ⟨m, ⟨_⟩, hm⟩ := intermediate_value_Ioo (by linarith : Z «R»)
+    (by fun_prop (disch := intro; positivity) : Continuous ν x x / √(1+x^2)).continuousOn
+    ⟨(by simpa : _ < r.mass), by
+      rw [lt_div_iff₀ <| by positivity]
+      linarith [mul_pos he h0, mul_le_mul hle (Real.sqrt_le_iff.mpr ⟨by positivity, by nlinarith⟩ :
+        √(1+«R»^2) ≤ 1+η/4) (by positivity) <| by positivity]⟩
+  refine ⟨.«mk» η he he' r.mass (by linarith) (receipt (-1) 1 by norm_num)
+    (receipt (-(η/8)-d) (-(η/8)+d) by linarith) r (receipt (-m) m by linarith)
+    (receipt (-«R») «R» by linarith) J J J J le_rfl le_rfl J J J rfl J (by
+      apply le_trans _ hW
+      have := div_le_self (by linarith : Z «R») <|
+        Real.one_le_sqrt.mpr <|
+        le_add_of_nonneg_right <| sq_nonneg «R»
+      simp [Sector.mass_eq, neg_div]
+      linarith) J J (by
+      rintro x y z r₁ r₂ _ ⟨⟩ ⟨⟩ ⟨⟩ hr rfl hv
+      simp only [r] at *
+      have h : OVal y-x := by linarith
+      have : 2*B d «R» ≤ η*(y-x) := by
+        linarith [mul_le_mul_of_nonneg_left (by linarith : η/6 ≤ y-x) he.le]
+      have := mul_nonneg hr (by linarith : Z η*(y-x) - (x+y-2*z))
+      have := mul_nonneg hr (by linarith : Z η*(y-x) + (x+y-2*z))
+      constructor <;> constructor <;> apply le_of_mul_le_mul_right _ h <;> linarith), rfl⟩
+  all_goals grind [Sector.le_iff, Sector.mass_eq]

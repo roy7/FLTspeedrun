@@ -605,7 +605,7 @@ theorem val_scale (f g : Lines L «X» D) (a : «J» → L.K) (ha : Q j a j ≠ 
         Finset.mul_sum, mul_left_comm] : V S.fam g total
       = (∏ j, a j) • V S.fam f total), FlexPrice.val_smul, add_comm]
   congr
-  simp_all [map_prod, logBot_prod, WithBot.coe_sum, Finset.sum_congr, logBot_of_ne_zero ]
+  simp_all [map_prod, logBot_prod, WithBot.coe_sum, logBot_of_ne_zero ]
 
   
 
@@ -736,12 +736,11 @@ theorem val_mid f (r m : J Q j D L.Kˣ)
     intro j i
     simp  [ sp_inv, sp_mul, hm]
     ring
-  rw [← Lines.act_mul, ← Lines.act_mul, show (ν j  _) *  _ = 1 by
+  rwa [← Lines.act_mul, ← Lines.act_mul, show (ν j  _) *  _ = 1 by
         funext; simp,
       show  _ *  _ = J w dia r by
         funext; simp,
       Lines.act_one] at this
-  assumption
 variable {«W» : Type} (f : «W» → Lines L «X» D)
 
 /--

@@ -1,3 +1,4 @@
+import OAI.M169
 import OAI.M269
 import OAI.NumberTheory.Beal.JetBounds.MarkerReadings
 import OAI.NumberTheory.Beal.Packet.Bounds
@@ -283,7 +284,7 @@ theorem dither : s.Valid g → t.Valid n H → L → receipt →
   rw [(by
     rw [winnings, Read.pi_cost, noiseTap, Read.cost_tap_id_pi]
     simp only [ht.joint]
-    simp [Finset.sum_add_distrib, atomTap, add_right_inj, ← map_sum,
+    simp [Finset.sum_add_distrib, atomTap, ← map_sum,
         Fintype.sum_prod_type,Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
        Finset.mul_sum,  mul_assoc, reward] : X t.winnings n H cost =
       (s.noiseTap n «L» s.base).cost + Asymptotic.const «u» F s.reward H)] at this
@@ -322,13 +323,12 @@ variable [Nonempty A]
 
 /-- Bill the dither inequality. -/
 theorem dither_testPrice (hs : s.Valid g) (ht : s.base ≤ s.top)
-    (hL : Q D V s.P.angle.leaf D len ≤ D.len + 4 * s.P.angle.η)
     {c e H cost } : Z c → cost + s.reward H ≤ s.leafCost + s.markerCost + s.entropy c e
         + s.padding H → cost / M M q s.P.angle.ω F Fintype.card A ≤
       s.pred +
       (g.r J M 9_000_000 * (finrank ℚ «K» * g.r 600000) +
         (g.r 6000 + g.r J M 9_000_000) * c +
-        Fintype.card «J» * M M 8 s.P.angle.η C s.top s.base +
+        Fintype.card «J» * M M 6 s.P.angle.η C s.top s.base +
         e / s.P.angle.ω) := by
   have auxLemma  H c e :
     (s.leafCost + s.markerCost + s.entropy c e + s.padding H - s.reward H) /
@@ -343,7 +343,7 @@ theorem dither_testPrice (hs : s.Valid g) (ht : s.base ≤ s.top)
       Embeddings.card]
     have : OVal q := Nat.cast_pos.mpr hs.q_pos
     have : OVal finrank ℚ «K» := Nat.cast_pos.mpr Module.finrank_pos
-    simp only [ Finset.mul_sum, Leaf.width,  Finset.sum_div]
+    simp only [ Finset.mul_sum, Leaf.width]
     field_simp : s.leafCost = q * s.P.angle.ω * S a s.leafTerm a)]
   unfold markerCost markerTerm  padding padTerm reward rewardTerm
   simp only [Finset.expect_eq_sum_div_card, Finset.card_univ,
@@ -381,11 +381,12 @@ theorem dither_testPrice (hs : s.Valid g) (ht : s.base ≤ s.top)
       rw [← nsmul_eq_mul, ← Finset.sum_const, ← Finset.sum_add_distrib]
       apply Finset.sum_le_sum
       intro j _
-      linear_combination 2 * mul_le_mul_of_nonneg_right w hL s.band j F sub_nonneg.mpr ht + 2 *
+      linear_combination 2 * mul_le_mul_of_nonneg_right (s.P.angle.leaf_len_le <| s.band j)
+        F sub_nonneg.mpr ht + 2 *
         mul_le_mul_of_nonneg_left
         (show V s.reb j f a ≤ s.level .. from le_max_right ..) V s.band j len_pos.le :
             s.markerTerm a + s.padTerm H a - s.rewardTerm H a ≤
-        s.bandTerm a + Fintype.card «J» * M M 8 s.P.angle.η C s.top s.base)) le_rfl
+        s.bandTerm a + Fintype.card «J» * M M 6 s.P.angle.η C s.top s.base)) le_rfl
   rw [Finset.expect_add_distrib, Finset.expect_add_distrib,
     ← Finset.expect_mul, ← Finset.expect_mul, Finset.expect_add_distrib, Finset.expect_const
       Finset.univ_nonempty]
@@ -496,20 +497,18 @@ theorem sweepUpper «K» [NFld «K»] [IsGalois ℚ «K»]
     .. |>.mpr mk G s.P.markers_pure _ _ s.P.taps_taps _ _ _ |>.pure
   apply S.W_transfer v hk |>.le G .div_const F .cost s.test _ <| .const _
   intro L
-  obtain ⟨r⟩ := JetAPI.sweep L hk hu s.P.angle.cut _ F span_simple hp _ <| g.r_pos _
+  obtain ⟨r⟩ := Jets.sweep (Jets.jetLower _) L hk hu s.P.angle.cut _ F span_simple hp _ <| g.r_pos _
   let localVal := -g.r 11 / 4
-  refine dither_testPrice hs hs.base_le_top J (H := g.r 12000)
+  refine dither_testPrice hs hs.base_le_top (H := g.r 12000)
     (e := g.r 11 * g.r 12000 * g.r 510001 * Real.exp localVal)
     w sq_nonneg g.r 11 J |>.trans
     <| add_le_add le_rfl J
-  intro D
-  apply s.P.angle.leaf_len_le D |>.trans
-  linarith [s.P.angle.pos]
   have hw := Tags.dither hs G tags_valid r hs (noiseBound L.series hs hp _ F g.r 510001 (by
     rates) (by rates) (by rates) hent) le_rfl
   rwa [← Asymptotic.const_le , map_add, L.const_testPrice, test, Test.read_add, (by
     simp  [Packet.taps, Packet.tap, Test.read_sum]
     rfl : (s.P.taps ..).read L = s.raw L.series)]
-  rw [s.P.angle.omega_eq]
+  have := s.P.angle.pos
+  grw [← s.P.angle.omega_ge]
   have : Real.exp localVal ≤ g.r _ := g.exp_le_r <| by rates
   rates [hs.angle, hs.top, hs.count, hs.base, Real.exp_pos <| localVal]

@@ -120,7 +120,7 @@ lemma scaled g : (P.scale g 1 one_pos).cost L 0 = L.testPrice.cost F t.scale g :
   clear h
   induction t using Test.induct <;> simp_all
   have := h.read L g 0
-  simp_all [e,solo_cost, ScaledModel.testPrice, solo_read, windows]
+  simp_all [solo_cost, ScaledModel.testPrice, solo_read, windows]
 
 lemma cost₀ : P.cost L 0 = L.testPrice.cost t := by
   simpa  [solo_scale_one] using h.scaled L 1

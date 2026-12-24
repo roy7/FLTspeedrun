@@ -1077,10 +1077,9 @@ theorem Adm.pair  : W.Adm y→ W.Adm μ i «w» (x i «w», y i «w») :=
 end
 
 theorem adm_pi {κ : Type} [Finite κ] {«X» : κ → TyOn ι} {x : W.Val ν i Q j «X» j i} :
-    W.Adm x ↔ Q j W.Adm μ i «w» x i «w» j :=
-  ⟨μ h j h.map μ _ x x j,
+    (Q j W.Adm μ i «w» x i «w» j) → W.Adm x :=
    ν h eventually_all.mpr h |>.mono μ _ hc eventually_all.mpr hc |>.mono names _ h ω funext ν j h
-       ..⟩
+       ..
 
 theorem Local.map (hx : u) {f : J Q i «X»  Y i}
     (hf : tail i «u» V A i «Local» F «B» i <| f i) : W.Local «B» μ i «w» f i <| x i «w» :=
@@ -1102,7 +1101,7 @@ theorem local_pi {κ } [Finite κ] {«X» : κ → TyOn ι}
       Q j W.Local F A j μ i «w» x i «w» j := by
   use μ h j h.map <| .of_forall cap cap ν r r j
   intro h
-  use adm_pi.mpr J T h,eventually_all.mpr
+  use adm_pi J T h,eventually_all.mpr
       J X h |>.mono μ _ hc eventually_all.mpr hc |>.mono fun _ hi _ _ _ r j => hi j r
 
 theorem local_atom : W.Local (ν i Env.atom I _) x ↔ W.Typed I x := by
@@ -1150,7 +1149,7 @@ theorem known_pi :
     L x ↔ Q j L μ i «w» x i «w» j := by
   use μ h j h.map μ _ x x j
   intro h
-  use adm_pi.mpr J T h, eventually_all.mpr J X h |>.mono μ _ hc J
+  use adm_pi J T h, eventually_all.mpr J X h |>.mono μ _ hc J
   cases «k»
   exact eventually_all.mpr hc |>.mono fun _ hi _ _ r => funext J F hi r
   exact Ctx.at_pi.mpr hc
@@ -1447,6 +1446,6 @@ theorem supplies_pi {κ } [Fintype κ] {«X» : κ → TyOn ι}
   exact μ ⟨y, hy, hf⟩ j  receipt _ G local_pi.mp hy j (free_comap.mp <| free_sum.mp hf |>.2 j).2
   intro h
   choose y hy hf using h
-  have had := adm_pi (x := x).mpr ν j (hf j).1.map k Prod.fst
+  have had := adm_pi (x := x) ν j (hf j).1.map k Prod.fst
   have  := local_pi.mpr hy
   exact receipt _ this free_sum.mpr ⟨had.pair this.1, (free_comap.mpr ⟨had.pair this.1, hf ·⟩)⟩

@@ -80,7 +80,7 @@ lemma sees_outputs :
       ∀ «k» : Fin <| 2*n-1, W.Has «P» <| prodCoeff «W» x «k» := by
   rw [outputs, World.sees_finset_sup]
   apply and_congr_right
-  simp_all [World.sees_read , typed_output , true_and, Finset.mem_univ, forall_true_left]
+  simp_all [World.sees_read , typed_output , true_and, Finset.mem_univ]
 
 lemma sees_inputs {A } :
     W.Sees W inputs g n A x ↔ W.Assigns L x ∧

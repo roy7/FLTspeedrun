@@ -280,8 +280,6 @@ def tap «L» (v : «X» → Y) : Leg «L» «X» := ⟨tapSpace «L» v,
     by rw [← tapSpace_span]; exact Submodule.fg_span <| Set.finite_range _,
     Function.const _ L.int.one_mem, k cap rfl⟩
 
-theorem mem_tap {«u» } :
-    «u» ∈ X tap «L» v space ↔ (Q x «u» x ∈ L.int) ∧ R x x' v x = v x' → «u» x = «u» x' := Iff.rfl
 
 theorem gen_tap_range : tap «L» v |>.Gen fun i : Set.range v => (if v · = i then 1 else 0) :=
   tapSpace_span

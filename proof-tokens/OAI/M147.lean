@@ -50,7 +50,6 @@ all the capacities above d in every slot simultaneously. -/
 structure TaperPack («L» : L) (a : Angle) D H (N : ℕ) [NeZero N] where
   /-- First height: one layer. Second height: both layers. -/
   jet : Gal(«K»/ℚ) → ℝ → ℝ → Probe L.series a.mid k ModO «K» N
-  floor τ {t «u»} : Z «u» → «u» ≤ t → t ≤ H → Probe.tap 0 ≤ jet τ t «u»
   ceil τ {t «u»} : Z «u» → «u» ≤ t → t ≤ H → jet τ t «u» ≤ Probe.tap F up t
   stable τ {t «u»} c : Z «u» → «u» ≤ t → t ≤ H →
     (jet τ t «u»).pull 0 (k .mulLeft c) ≤ jet τ t «u»
@@ -83,7 +82,6 @@ structure SweepPack («L» : L) (c : Cut) «P» H where
   N : ℕ
   [ne : NeZero N]
   jet : Slot «K» → ℝ → Probe L.series c.J k ModO «K» N
-  floor s {t} : s.band ≤ «P» → Z t → t ≤ H → Probe.tap 0 ≤ jet s t
   ceil s {t} : s.band ≤ «P» → Z t → t ≤ H → jet s t ≤ Probe.tap F up t
   stable s {t} a : s.band ≤ «P» → Z t → t ≤ H →
     X jet s t pull 0 (k .mulLeft a) ≤ jet s t
@@ -129,7 +127,6 @@ attribute [instance] LeafPack.ne
 structure FlagOverlap («L» : L) hk (s : Spectral.Input «K»)
     (c : Cut) d U₀ U loss (N : ℕ) [NeZero N] where
   probe : Probe L.series c.J k overlapCoords s → ModO «K» N
-  floor : Probe.tap F up d ≤ probe
   ceil : probe ≤ Probe.tap F up B d U
   le_cap: Asymptotic.const L.U M c.J.mass (Module.finrank ℚ «K» * (2 * s.band.len * U₀
       + V s.flag v psi s.band +
@@ -150,21 +147,6 @@ end ScaledModel
 /-! ### Interface -/
 
 class JetAPI «K» [NFld «K»] [IsGalois ℚ «K»]  where
-  taper {v : FinPlace «K»} {κ } («L» : ScaledModel v κ) (hk : OVal κ)
-      (hu : v.abv F discr «K» = 1) a (D : Band) (simple : D.hi ≤ v.resPrime.val * D.lo)
-      H (pos : OVal H) (low : H * D.hi ≤ κ * Real.log v.resPrime.val)
-      N [NeZero N] : v.resPrime.val ^ 2 ∣ N → Nonempty (L.TaperPack a D H N)
-  sweep {v : FinPlace «K»} {κ } («L» : ScaledModel v κ) (hk : OVal κ)
-      (hu : v.abv F discr «K» = 1) c («P» : Band) (simple : P.hi ≤ v.resPrime.val * P.lo)
-      H : OVal H → Nonempty W L.SweepPack c «P» H
-  flagOverlap s (v : FinPlace «K»)
-      U₀ : V s.flag v «w» /2 ≤ U₀ → E loss Z loss ∧
-    (tail t atTop ∀ {κ } («L» : ScaledModel v κ) hk I,
-      Nonempty <| L.LeafPack hk s I t loss) ∧
-    tail U atTop E q OVal q ∧
-      ∀ {κ } («L» : ScaledModel v κ) hk
-        N [NeZero N] (_ : q ∣ N) c d (_ : Z d),
-        Nonempty <| L.FlagOverlap hk s c d U₀ U loss N
   /-- Frobenius shift of ordinary windows at low energy. -/
   realizesProfile_frob {v : FinPlace «K»} {κ } {«L» : ScaledModel v κ} (hk : OVal κ)
       (hu : v.abv F discr «K» = 1) {g } (hg : Window 0 g)
