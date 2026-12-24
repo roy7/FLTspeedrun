@@ -80,12 +80,12 @@ theorem _root_.Cyclic.psi_freq («F» : Spectral.Flag) hq :
       Min.min F.w G Min.min C M M 2 F.c F Real.exp J M t F.w M F.d F Real.exp J M t := by
   rw [Spectral.Flag.psi, MeasureTheory.setIntegral_map (by exact measurableSet_Ico)
     (by fun_prop) <| by fun_prop, (by
-    ext t
-    simp [Real.cyclicFreq, Band.mem_iff, ← Real.exp_zero]
+    ext 
+    simp [Real.cyclicFreq, Band.mem_iff]
     intro
     rw [← Real.exp_le_exp (x := -q.log), Real.exp_neg, Real.exp_log F zero_lt_one.trans hq] :
         Real.exp ⁻¹'
-        Real.cyclicFreq .. = Set.Ico (-Real.log q) 0),
+        Real.cyclicFreq .. = Set.Ico _ 0),
         MeasureTheory.integral_Ico_eq_integral_Ioc,
     intervalIntegral.integral_of_le <| by linarith [hq.log_pos]]
   simp  [div_eq_mul_inv, Real.exp_neg]
@@ -122,16 +122,17 @@ open Classical BigOperators
 * Computing each rational-place contribution as a finite average.
 -/
 
-variable {«K» «L» : Type*} [Field «K»] [NumberField «K»] [Field L] [NumberField L]
+variable {«K» «L» : Type*} [NFld «K»] [NFld L]
 def _root_.Place.fin_injective : Function.Injective <| Place.fin («K» := «K») := cap Place.fin.inj
 
+local notation "L" => Place «K»
 @[to_additive]
-lemma _root_.Place.finprod_split {«M» } [CommMonoid «M»] {f : Place «K» → «M»} :
+lemma _root_.Place.finprod_split {«M» } [CommMonoid «M»] {f : L → «M»} :
     f.HasFiniteMulSupport →
     ∏ᶠ v, f v = (∏ «w» , f F Place.inf «w») * ∏ᶠ «w» , f F Place.fin «w» :=
   by
   intro hf
-  rw [← finprod_mem_univ f, ← (by
+  rw [← finprod_mem_univ , ← (by
     apply Set.eq_univ_of_forall
     rintro (_ | _)
     tauto
@@ -141,20 +142,20 @@ lemma _root_.Place.finprod_split {«M» } [CommMonoid «M»] {f : Place «K» �
         Place.fin_injective,
     finprod_eq_prod_of_fintype]
 
-lemma _root_.Place.product_formula x : ∑ᶠ v : Place «K», v.weight * Real.log F v.abv x = 0 := by
+lemma _root_.Place.product_formula x : ∑ᶠ v : L, v.weight * Real.log F v.abv x = 0 := by
   by_cases hx : x = 0
   simp_all
   have := congrArg Real.log (by
     rw [Place.finprod_split <| by
       apply V Filter.eventually_cofinite.mp hx.eventually_one subset
-      exact names v hv (e : v.abv x = 1)  by
+      exact names v hv _  by
         simp_all]
     simp_rw [Place.abv_fin, Place.deg_fin, FinPlace.abv_pow_deg]
     exact finprod_comp_equiv NumberField.FinitePlace.equivHeightOneSpectrum.symm (f := (· x)) ▸
       NumberField.prod_abs_eq_one hx : ∏ᶠ v : Place «K», v.abv x ^ v.deg = 1)
-  rw [Real.log_one, Real.log_finprod <| by simp_all] at this
+  rw [ Real.log_finprod <| by simp_all] at this
   calc
-    _ = (∑ᶠ v : Place «K», Real.log (v.abv x ^ v.deg)) *
+    _ = (∑ᶠ v : L, Real.log (v.abv x ^ v.deg)) *
         (Module.finrank ℚ «K» : ℝ)⁻¹ := by
           rw [finsum_mul]
           grind [Place.weight, Real.log_pow]
@@ -166,7 +167,7 @@ lemma _root_.Arith.finsum_fiber {α β «M» : Type*} [DecidableEq β] [AddCommM
   intro hf
   rw [finsum_eq_sum f hf, ← finsum_sum_filter «p»]
   apply finsum_congr
-  intro b
+  intro 
   rw [Finset.sum_filter]
   apply finsum_eq_sum_of_support_subset
   intro a h
@@ -174,11 +175,11 @@ lemma _root_.Arith.finsum_fiber {α β «M» : Type*} [DecidableEq β] [AddCommM
   simp_all
 
 /-- Place induced by an embedding. -/
-def _root_.Option.embPlace : (b : Option Nat.Primes) → («K» →+* b.closureAt) → Place «K»
+def _root_.Option.embPlace : (b : Option Nat.Primes) → («K» →+* b.closureAt) → L
   | Option.none, σ => .inf <| .«mk» σ
   | Option.some _, σ => σ.ofEmb.place
 
-lemma _root_.Option.expect_place b (f : Place «K» → ℝ) :
+lemma _root_.Option.expect_place b (f : L → ℝ) :
     𝔼 σ , f F b.embPlace σ =
       ∑ᶠ v , if v.base = b then v.weight * f v else 0 := by
   rw [Finset.expect_eq_sum_div_card, Finset.card_univ, NumberField.Embeddings.card,
@@ -211,7 +212,7 @@ lemma _root_.Option.expect_place b (f : Place «K» → ℝ) :
     rfl
     exact congrArg Option.some F Subtype.ext σ.ofEmb.property) elim
 
-lemma _root_.RingHom.weighted_comap i {f : Place «K» → ℝ} : f.HasFiniteSupport → ∑ᶠ «w» : Place L,
+lemma _root_.RingHom.weighted_comap i {f : L → ℝ} : f.HasFiniteSupport → ∑ᶠ «w» : Place «L»,
     w.weight * f
     F w.comap i = ∑ᶠ v, v.weight * f v :=
   by
@@ -222,16 +223,16 @@ lemma _root_.RingHom.weighted_comap i {f : Place «K» → ℝ} : f.HasFiniteSup
     ← Arith.finsum_fiber (f := ν v v.weight * f v) Place.base <| hf.mul_right Place.weight]
   apply finsum_congr
   intro b
-  rw [← Option.expect_place .., ← Option.expect_place .., ← i.expect_comp]
-  have aux (σ : L →+* b.closureAt) : b.embPlace F σ.comp i = V b.embPlace σ comap i
+  rw [← Option.expect_place , ← Option.expect_place , ← i.expect_comp]
+  have aux σ  : b.embPlace F σ.comp i = V b.embPlace σ comap i
   cases b
   rfl
-  refine congrArg Place.fin w FinPlace.abv_injective AbsoluteValue.ext ν x J
+  refine congrArg Place.fin w FinPlace.abv_injective AbsoluteValue.ext  J
   simp_all
   simp_all
 
-lemma _root_.RingHom.sum_weight_comap [DecidableEq <| Place «K»] i (v : Place «K») :
-    (∑ᶠ «w» : Place L, if w.comap i = v then w.weight else 0) = v.weight := by
+lemma _root_.RingHom.sum_weight_comap [DecidableEq <| L] i (v : L) :
+    (∑ᶠ «w» : Place «L», if w.comap i = v then w.weight else 0) = v.weight := by
   have:= i.weighted_comap (Set.finite_singleton v K subset by
       simp: Function.HasFiniteSupport ν «u» if
       «u» = v then T 1 ℝ
@@ -242,8 +243,8 @@ lemma _root_.RingHom.sum_weight_comap [DecidableEq <| Place «K»] i (v : Place 
 section
 variable («K»)
 lemma _root_.Option.sum_weight_base b :
-    (∑ᶠ v : Place «K», if v.base = b then v.weight else 0) = 1 := by
-  simpa  using (Option.expect_place b fun _ : Place «K» => 1).symm
+    (∑ᶠ v : L, if v.base = b then v.weight else 0) = 1 := by
+  simpa  using (Option.expect_place b fun _ : L => 1).symm
 
 end
 lemma _root_.Place.base_surjective : Function.Surjective <| Place.base («K» := «K») := by
@@ -341,9 +342,9 @@ theorem _root_.Layout.SignExpansion.prod : L.SignExpansion a → «M».SignExpan
   have row m n : «C» fee m n * D fee m n fee x y = c m * d .. * («u» .. * v ..)
   unfold  D Function.tensorTmul
   ring
-  simpa  [row, ← Finset.mul_sum, hu, mul_one] using hc y
+  simpa  [row, ← Finset.mul_sum, hu] using hc y
   rintro j
-  obtain ⟨⟨m,n⟩, rfl⟩ := this.surjective j
+  obtain ⟨⟨m⟩, rfl⟩ := this.surjective j
   simp
   use hv .. |>.1 |>.tmul F hd m
   simp only [Fintype.sum_prod_type, D, Function.tensorTmul, Int.cast_mul, mul_assoc, ←
@@ -375,7 +376,7 @@ theorem _root_.TensorHeight.tint_pi {A : TyOn I} [Fintype.Each A] [DecidableEq I
   induction n generalizing I
   have := Fintype.card_eq_zero_iff.mp hn
   simp_all [ TensorHeight.tint_subsingleton]
-  rename_i n ih _ _ _
+  rename_i  ih _ _ _
   obtain ⟨i⟩ := Fintype.card_pos_iff.mp <| show OVal Fintype.card I by omega
   apply V V h i prod W ih _ (by tauto) (by simp [ hn]) pull Res Equiv.piSplitAt
   tauto
@@ -448,6 +449,7 @@ places therefore forces that pairing to vanish.
 -/
 
 open Classical
+local notation "C" => T 2 ℝ
 section
 
 /-- The finite places under consideration for the current height estimate. -/
@@ -456,7 +458,7 @@ class _root_.TensorHeight.Places («K» : Type) [Field «K»] [NumberField «K»
 
 abbrev _root_.TensorHeight.LocalIndex «K» [Field «K»] [NumberField «K»]
     [«p» : TensorHeight.Places «K»] :=
-  ↥p.selected ⊕ NumberField.InfinitePlace «K»
+ p.selected ⊕ NumberField.InfinitePlace «K»
 variable {«K»} [Field «K»] [NumberField «K»] [«p» : TensorHeight.Places «K»]
 def _root_.TensorHeight.LocalIndex.tensorHeightPlace : TensorHeight.LocalIndex «K» → Place «K» :=
     Sum.elim (·.val.place) Place.inf
@@ -471,7 +473,7 @@ theorem _root_.Real.tax_const x : Function.tensorHeightTax («K»:=«K») J k x 
   rw [Function.tensorHeightTax, ← Finset.sum_mul, mul_comm, mul_div_cancel_right₀ _
       (Finset.univ_nonempty.sum_pos Local t t.tensorHeightPlace.weight_pos).ne']
 
-theorem _root_.TensorHeight.tax_add («u» v : TensorHeight.LocalIndex «K» → ℝ) :
+theorem _root_.TensorHeight.tax_add ( v : TensorHeight.LocalIndex «K» → ℝ) :
     Function.tensorHeightTax (ν t «u» t + v t) =
     «u».tensorHeightTax + v.tensorHeightTax := by
   simp only [Function.tensorHeightTax, mul_add, Finset.sum_add_distrib, add_div]
@@ -482,7 +484,7 @@ theorem _root_.Function.tax_neg_iff : «u».tensorHeightTax < 0 ↔ S t t.tensor
       t.tensorHeightPlace.weight_pos,
       MulZeroClass.zero_mul]
 
-theorem _root_.TensorHeight.exit_zero «u» (x : «K») :
+theorem _root_.TensorHeight.exit_zero  (x : «K») :
     IsIntegral ℤ x → Function.tensorHeightTax «u» <
     0 → (Q t
     t.tensorHeightPlace.abv x ≤ 2 ^ «u» t) → x
@@ -517,10 +519,10 @@ theorem _root_.TensorHeight.exit_zero «u» (x : «K») :
   rw [mul_assoc]
   exact this.mul_le_mul_of_nonneg_left t.tensorHeightPlace.weight_pos.le
 variable {«X» Y : Type} [Fintype «X»] [Fintype Y]
-theorem _root_.TensorHeight.two_add (a b : ℝ) : T 2 ℝ ^ B a b = J B a * J B b := Real.rpow_add (by
+theorem _root_.TensorHeight.two_add (a b : ℝ) : C ^ B a b = J B a * J B b := Real.rpow_add (by
     norm_num) ..
 
-theorem _root_.LE.le.two_mono {a b : ℝ} : a ≤ b → T 2 ℝ ^ a ≤ J B b :=
+theorem _root_.LE.le.two_mono {a b : ℝ} : a ≤ b → C ^ a ≤ J B b :=
  by simp
 
 def _root_.FinPlace.finite_sum (v : FinPlace «K») {I : Type}
@@ -532,8 +534,9 @@ def _root_.FinPlace.finite_sum (v : FinPlace «K») {I : Type}
   let receipt i _ hi := v.isNonarchimedean.finset_image_add_of_nonempty f Finset.univ_nonempty
   exact hi.trans <| h i
 
+local notation "L" => «X» → «K»
 /-- Supremum at finite places and Frobenius norm at infinity. -/
-def _root_.TensorHeight.LocalIndex.LocalBound (t : TensorHeight.LocalIndex «K») (v : «X» → «K») (a :
+def _root_.TensorHeight.LocalIndex.LocalBound (t : TensorHeight.LocalIndex «K») (v : L) (a :
     ℝ)  :=
   match t with
   | .inl «w» => Q x w.val.abv F v x ≤ J B a
@@ -562,17 +565,17 @@ def _root_.TensorHeight.LocalIndex.LocalBound.mono (e : a ≤ b) : t.LocalBound 
 
 end
 
-theorem _root_.TensorHeight.LocalIndex.LocalBound.sum {«u» : Y → «X» → «K»} (h : Q y t.LocalBound F
+theorem _root_.TensorHeight.LocalIndex.LocalBound.sum {«u» : Y → L} (h : Q y t.LocalBound F
     «u» y a) :
     TensorHeight.LocalIndex.LocalBound t S y «u» y <| a + bits Y := by
   cases t
-  intro x
+  intro 
   rw [Finset.sum_apply]
   exact FinPlace.finite_sum _ ν y h .. R LE.le.two_mono w le_add_of_nonneg_right Tensor.bits_nonneg
       _
   rename_i v
   refine le_trans J <| (Finset.sum_le_sum (s:=Finset.univ) Local y h y).trans J
-  have auxLemma («T» : «X» → «K») : v.archEu «T» = ‖WithLp.toLp 2 <| v.embedding ∘ «T»‖ := by
+  have auxLemma («T» : L) : v.archEu «T» = ‖WithLp.toLp 2 <| v.embedding ∘ «T»‖ := by
     simp [NumberField.InfinitePlace.archEu, finsum_eq_sum_of_fintype, EuclideanSpace.norm_eq,
         NumberField.InfinitePlace.norm_embedding_eq]
   simp_rw [auxLemma, (by
@@ -582,7 +585,7 @@ theorem _root_.TensorHeight.LocalIndex.LocalBound.sum {«u» : Y → «X» → �
   apply mul_le_mul_of_nonneg_left <| Tensor.card_le_rpow_bits _
   positivity
 
-theorem _root_.TensorHeight.LocalIndex.LocalBound.pi [DecidableEq Y] {«u» : Y → «X» → «K»}
+theorem _root_.TensorHeight.LocalIndex.LocalBound.pi [DecidableEq Y] {«u» : Y → L}
     {b : FnR Y}
     (h : Q y t.LocalBound F «u» y F b y) : TensorHeight.LocalIndex.LocalBound t F tpi «u» S y b y
         := by
@@ -598,12 +601,12 @@ section
 omit [NumberField «K»]
 
 /-- Integral throughout. -/
-def _root_.Function.IntegralEntries (v : «X» → «K») := Q x IsIntegral ℤ <| v x
+def _root_.Function.IntegralEntries (v : L) := Q x IsIntegral ℤ <| v x
 variable {v : «X» → «K»}
 
 end
 
-def _root_.Function.IntegralEntries.fits {v : «X» → «K»} : v.IntegralEntries → E a Q t
+def _root_.Function.IntegralEntries.fits {v : L} : v.IntegralEntries → E a Q t
     TensorHeight.LocalIndex.LocalBound t v a := by
   intro h
   let mk c hc := Set.finite_range J F NumberField.InfinitePlace.archEu v |>.bddAbove
@@ -635,7 +638,7 @@ variable (L ) (v : «X» → «K») (a b : ℝ) («W» : TensorHeight.WeightTest
 def _root_.TensorHeight.WeightTest.LocalExpansion :=
   v.IntegralEntries ∧ E «u» Function.tensorHeightTax «u» ≤ a ∧
   Q t ∃ (I : Type) (_ : Fintype I),
-    Fintype.card I ≤ T 2 ℝ ^ b ∧
+    Fintype.card I ≤ C ^ b ∧
     ∃ («w» : I → «X» → «K») (j : FnZ I),
       (Q x v x = S i «w» i x) ∧
       Q i TensorHeight.LocalIndex.LocalBound t F «w» i («u» t + j i) ∧
@@ -645,7 +648,7 @@ def _root_.TensorHeight.WeightTest.LocalExpansion :=
 The allowed mass increases by the logarithm of the dimension. -/
 def _root_.Layout.SpanBound :=
   ∃ (I : Type) (_ : Fintype I),
-    Fintype.card I ≤ T 2 ℝ ^ b ∧
+    Fintype.card I ≤ C ^ b ∧
     ∃ (c : I → «K») (y : I → «X» → «K»),
       (Q x v x = S i c i * y i x) ∧
       Q i «W».LocalExpansion L F y i B a F bits «X» b
@@ -659,10 +662,11 @@ def _root_.TensorPrice.Obj.HasSpanBound (r : TensorPrice.Obj «K» «S») a b «
 variable {L : Layout «S» «X»} {«M» v } {z : Y → «K»}
   {a b a' b' : ℝ} {«W» W' W'' : TensorHeight.WeightTest «K» «S»}
 
-theorem _root_.TensorHeight.WeightTest.LocalExpansion.mono : «W».LocalExpansion L v a b → a ≤ a' →
+local notation "L" => «W».LocalExpansion «L» v a b
+theorem _root_.TensorHeight.WeightTest.LocalExpansion.mono : L → a ≤ a' →
     b ≤ b' →
     (Q r Q j «W» r j → W' r j) →
-    W'.LocalExpansion L v a' b' :=
+    W'.LocalExpansion «L» v a' b' :=
   by
   rintro ⟨hv, «u», hu, h⟩ ea eb ew
   use hv, «u», hu.trans ea
@@ -673,11 +677,11 @@ theorem _root_.TensorHeight.WeightTest.LocalExpansion.mono : «W».LocalExpansio
 theorem _root_.TensorHeight.WeightTest.LocalExpansion.trivial : v.IntegralEntries → (Q t
     TensorHeight.LocalIndex.LocalBound t v a) → «W» V L.rawOf v obj 0
     →
-    «W».LocalExpansion L v a 0 :=
+    «W».LocalExpansion «L» v a 0 :=
   names hv h hw receipt hv _ mk a.tax_const.le ν t receipt Unit inferInstance receipt (by simp) _
       receipt _ (by simp) k ⟨by grind, k hw⟩
 
-theorem _root_.TensorHeight.WeightTest.LocalExpansion.prod : «W».LocalExpansion L v a b →
+theorem _root_.TensorHeight.WeightTest.LocalExpansion.prod : L →
     W'.LocalExpansion «M» z a' b' →
     (∀ r j s i, «W» r j →
     W' s i → r*s ≠ 0 → W'' M r s B j i) →
@@ -711,8 +715,8 @@ theorem _root_.TensorHeight.WeightTest.LocalExpansion.prod : «W».LocalExpansio
   change (Layout.rawOf ..).obj * (Layout.rawOf ..).obj ≠ 0 at hn
   exact P P hw F J receipt g _ hn.left_ne_zero_of_mul F J receipt g' _ hn.right_ne_zero_of_mul hn
 
-theorem _root_.TensorHeight.WeightTest.LocalExpansion.comap (h : «W».LocalExpansion L v a b) (e : Y
-    ≃ «X») : M.Local L e →
+theorem _root_.TensorHeight.WeightTest.LocalExpansion.comap (h : L) (e : Y
+    ≃ «X») : M.Local «L» e →
     «W».LocalExpansion «M» J W v e a b :=
   by
   intro he
@@ -725,17 +729,17 @@ theorem _root_.TensorHeight.WeightTest.LocalExpansion.comap (h : «W».LocalExpa
   cases t
   tauto
   rw [TensorHeight.LocalIndex.LocalBound.arch_iff] at this ⊢
-  simpa [← e.sum_comp] using this
+  simpa [← e.sum_comp] 
   simpa  [(TensorPrice.Raw.obj_eq.mpr <| .inl receipt e he _ : (Layout.rawOf ..).obj = (Layout.rawOf
       ..).obj)] using g «k» |>.2
 
 theorem _root_.Layout.SpanBound.zero : L.SpanBound 0 a b «W» :=
-  receipt Empty inferInstance receipt (by simp; positivity) Empty.elim mk Empty.elim by simp
+  receipt Empty inferInstance receipt (by simp; positivity) Empty.elim  by simp
 
 theorem _root_.Layout.SpanBound.liquid : L.SpanBound v a b «W» → TensorPrice.Obj.HasSpanBound V
     L.rawOf v obj a b «W» := by
   intro h Y _ «M» z eq
-  rcases TensorPrice.Raw.obj_eq.mp eq with ⟨e, he, hz⟩|⟨hz, _⟩
+  rcases TensorPrice.Raw.obj_eq.mp eq with ⟨e, he, hz⟩|⟨hz⟩
   exact (show z = v ∘ e from funext hz) ▸ by
     let receipt I tI receipt hi c receipt y f g := h
     use I, tI, hi, c, (y · ∘ e), k f _
@@ -748,12 +752,12 @@ variable {x y}
 theorem _root_.TensorPrice.Obj.HasSpanBound.mono : x.HasSpanBound a b «W» → a ≤ a' → b ≤ b' → (Q r
     Q j «W» r j → W' r j) →
     TensorPrice.Obj.HasSpanBound x a' b' W' :=
-  fun h ea eb ew ⦃_⦄ _ L v e => by
-    let receipt I tI receipt hi c receipt y e g := h L v e
+  fun h ea eb ew _ _ «L» v e => by
+    let receipt I tI receipt hi c receipt y e g := h «L» v e
     use I, tI, hi.trans eb.two_mono, c, y, e, ν i g i |>.mono (by gcongr) eb ew
 
 theorem _root_.TensorPrice.Obj.HasSpanBound.zero: TensorPrice.Obj.HasSpanBound 0 a b «W»:= fun «X»
-    _ L v e => (show v = 0 from TensorPrice.Raw.obj_zero.mp e) ▸
+    _ «L» v e => (show v = 0 from TensorPrice.Raw.obj_zero.mp e) ▸
   Layout.SpanBound.zero
 
 end
@@ -763,9 +767,10 @@ variable {I} {«V» : I → TensorHeight.WeightTest «K» «S»} {l}
 variable {c A}
 
 /-- From a sufficiently negative-mass vault we can exit with a ticket. -/
-theorem _root_.TensorHeight.WeightTest.LocalExpansion.exit : «W».LocalExpansion L v a b → Z b → Z c
+theorem _root_.TensorHeight.WeightTest.LocalExpansion.exit : L → Z b → Z c
     → a + B B b c F bits «X» < 0 →
-    (Q r Q j «W» r j → r ≠ 0 → Z j → r ∈ A) → Set.Tests A c B w bits TensorHeight.LocalIndex «K» b L
+    (Q r Q j «W» r j → r ≠ 0 → Z j → r ∈ A) → Set.Tests A c B w bits TensorHeight.LocalIndex «K» b
+        «L»
         v :=
   by
   rintro ⟨hv, «u», hu, h⟩ _ _ _ _
@@ -846,10 +851,10 @@ def _root_.Nat.tensorHeightCharge (d n : ℕ)  := d * bits F Fin u n
 theorem _root_.Nat.tensorHeightCharge_nonneg d n : Z Nat.tensorHeightCharge d n :=
     mul_nonneg eK Nat.cast_nonneg <| Tensor.bits_nonneg _
 
-theorem _root_.TensorHeight.two_charge d n : T 2 ℝ ^ Nat.tensorHeightCharge d n = ↑ u n ^ d := by
+theorem _root_.TensorHeight.two_charge d n : C ^ Nat.tensorHeightCharge d n = ↑ u n ^ d := by
   rw [Nat.tensorHeightCharge, mul_comm, Real.rpow_mul_natCast <| by
       norm_num, Tensor.rpow_bits, Fintype.card_fin]
-def _root_.Function.tensorHeightAct (d : «X» × Y → ℤ) (v : «X» → «K») (y : Y)  :=
+def _root_.Function.tensorHeightAct (d : «X» × Y → ℤ) (v : «X» → «K») y   :=
     S x v x * d fee x y
 variable {σ : NumberField.InfinitePlace «K»}
 
@@ -858,7 +863,7 @@ theorem _root_.TensorHeight.fits_scaled {v : «X» → «K»} a g :
       S x ‖↑J G T 2 ℝ J M a * σ.embedding F v x‖ ^ 2 ≤ J B g ^ 2 := by
   simp [TensorHeight.LocalIndex.LocalBound.arch_iff, mul_pow, ← Finset.mul_sum]
   rw [Real.rpow_neg <| by norm_num, inv_pow, inv_mul_le_iff₀ <| by positivity, TensorHeight.two_add,
-    mul_pow, mul_comm _]
+    mul_pow, mul_comm ]
 
 variable {L : Layout «S» «X»} {«M» v } {z : Y → «K»}
   {«W» }
@@ -918,10 +923,10 @@ lemma _root_.TensorHeight.WeightedPrices.PowerBound.mul : «P».PowerBound x a b
   let l := L.rawOf v
   let := «M».rawOf z
   have ne : V V l.prod this power n obj ≠ 0
-  simpa [l,this] using pow_ne_zero n <| r.mul s |>.ne hn
+  simpa  using pow_ne_zero n <| r.mul s |>.ne hn
   let receipt e he eq := ne.iso_of (by
       simp [mul_pow] : V V l.prod this power n obj = V V l.power n prod F this.power n obj)
-  rw [show n.tpow F v.tensorTmul z = _ ∘ e from funext eq]
+  rw [show n.tpow F v.tensorTmul z = _  from funext eq]
   refine TensorHeight.WeightTest.LocalExpansion.prod F g n F h n J |>.comap e he
   intro x j y «k» hx hy _ i
   simp
@@ -957,7 +962,7 @@ section
 Basic lemmas on spectral input data (`OAI.NumberTheory.Beal.Spectral`).
 -/
 
-variable {«K» : Type} [Field «K»] [NumberField «K»] («F» : Spectral.Flag) {«R»} [CommRing «R»]
+variable {«K» : Type} [NFld «K»] («F» : Spectral.Flag) {«R»} [CommRing «R»]
     (a : «R»)
 theorem _root_.Spectral.Flag.det_cast : T F F.α 0 «R» * F.β 1 - F.α 1 * F.β 0 = 1 := by
   have := F.det
@@ -999,36 +1004,36 @@ theorem _root_.Spectral.Flag.abv_int_mul_le x (i : ℤ) : v.abv M x i ≤ v.abv 
     <| v.isNonarchimedean.apply_intCast_le_one Res map_zero_le F map_one v.abv v.abv.map_neg
 
 variable (z)
+local notation "L" => v.abv F F.pivot z
+local notation "receipt" => Max.max w v.abv z 0 w v.abv z 1
 theorem _root_.Spectral.Flag.abv_pivot_le :
-    v.abv F F.pivot z ≤ Max.max w v.abv z 0 w v.abv z 1 := by
+    L ≤ receipt := by
   rw [Spectral.Flag.pivot, sub_eq_add_neg]
   apply v.isNonarchimedean .. |>.trans
   rw [v.abv.map_neg]
   exact max_le_max Res Spectral.Flag.abv_int_mul_le Res Spectral.Flag.abv_int_mul_le
 
 theorem _root_.Spectral.Flag.abv_cross_le :
-    v.abv F F.cross z ≤ Max.max w v.abv z 0 w v.abv z 1 := by
+    v.abv F F.cross z ≤ receipt := by
   rw [Spectral.Flag.cross, sub_eq_add_neg, max_comm]
   apply v.isNonarchimedean .. |>.trans
-  rw [v.abv.map_neg, mul_comm _ <| z 0, mul_comm ..]
+  rw [v.abv.map_neg, mul_comm _ <| z 0, mul_comm ]
   exact max_le_max Res Spectral.Flag.abv_int_mul_le Res Spectral.Flag.abv_int_mul_le
 
 variable {«F» v z}
 theorem _root_.Spectral.Flag.Fits.abv_cross (h : F.Fits v z) : v.abv F F.cross z ≤ Real.exp J M F.c
-    * v.abv F F.pivot
-    z :=
+    * L :=
   by
   apply V div_le_iff₀ F v.abv.pos h.1 mp
   have : 1 < T v.resPrime.val ℝ := by exact_mod_cast v.resPrime.prop.one_lt
-  simpa [Spectral.Flag.slope, Nat.VBound, Real.rpow_def_of_pos F zero_lt_one.trans this, mul_neg,
+  simpa [Spectral.Flag.slope, Nat.VBound, Real.rpow_def_of_pos F zero_lt_one.trans this, 
       this.log_pos.ne'.mul_div_cancel₀] using h.2.val
 
-theorem _root_.Spectral.Flag.Fits.delta_eq : F.Fits v z → z.spectralDelta v = -Real.log w v.abv
-    F.pivot z := by
+theorem _root_.Spectral.Flag.Fits.delta_eq : F.Fits v z → z.spectralDelta v = -Real.log L := by
   have :
-    Max.max .. = Max.max w v.abv F.pivot z ..
+    Max.max .. = Max.max L ..
   have h i : v.abv F z i ≤ Max.max ..
-  exact (F.coords z i ▸ v.isNonarchimedean ..) R max_le_max Res Spectral.Flag.abv_int_mul_le Res
+  exact F.coords z i ▸ v.isNonarchimedean .. R max_le_max Res Spectral.Flag.abv_int_mul_le Res
       Spectral.Flag.abv_int_mul_le
   exact le_antisymm G max_le F h 0 F h 1 G max_le Res F.abv_pivot_le Res F.abv_cross_le
   intro h
@@ -1047,19 +1052,22 @@ theorem _root_.Spectral.Input.finite_psi : Function.HasFiniteSupport ν v s.flag
 end
 
 section
+local notation "L" => Fin 2
+section
 -- Revised for ShortFLT9, adapted from OpenAI.
 
 /-!
 Basic identities for fourth roots of unity.
 -/
 
-variable {«K» «L»} [Field «K»] [Field L]
-lemma _root_.RingHom.map_row (σ : «K» →+* L) «w» z i : σ G i.shapeRow «w» z = Fin.shapeRow F σ «w» F
+variable {«K» «L»} [Field «K»] [Field «L»]
+lemma _root_.RingHom.map_row (σ : «K» →+* «L») «w» z i : σ G i.shapeRow «w» z = Fin.shapeRow F σ «w»
+    F
     σ z i := by
   rcases show i = 0 ∨ i = 1 by omega with rfl | rfl <;> simp [Fin.shapeRow]
 
 variable {«w» z : «K»}
-lemma _root_.Cyclic.Shape.Root.map (h : Cyclic.Shape.Root «w») (σ : «K» →+* L) :
+lemma _root_.Cyclic.Shape.Root.map (h : Cyclic.Shape.Root «w») (σ : «K» →+* «L») :
     Cyclic.Shape.Root <|
     σ «w» := by simpa [Cyclic.Shape.Root] using congrArg σ h
 
@@ -1085,7 +1093,7 @@ def _root_.Cyclic.Shape.Root.conj :=
 
 end
 
-def _root_.Function.shapeQ (y : Fin 2 → ℂ)  := ‖y 0‖^2 + ‖y 1‖^2
+def _root_.Function.shapeQ (y : L → ℂ)  := ‖y 0‖^2 + ‖y 1‖^2
 
 lemma _root_.Ne.Q_pos {y } : y ≠ 0 → OVal Function.shapeQ y := by
   intro hy
@@ -1137,7 +1145,7 @@ theorem _root_.Cyclic.Shape.Root.jet_det : p.wild.JExact F Cyclic.Shape.det «w�
 
 end
 /-- A spectral flag with only its matrix specified. -/
-def _root_.Matrix.shapeBare («M»: Matrix _ F Fin 2 ℤ) : M.det = 1 → Spectral.Flag := ν hM .«mk» «M»
+def _root_.Matrix.shapeBare («M»: Matrix _ L ℤ) : M.det = 1 → Spectral.Flag := ν hM .«mk» «M»
     hM 0 0 0 le_rfl le_rfl le_rfl
 
 /-- Square of the content has good jet bounds even at a square long
@@ -1198,8 +1206,8 @@ def _root_.Real.Total.congr (he : Q v f v = g v) := funext he ▸ h
 section
 variable (hf : Real.Total f a)
 include hf
-lemma _root_.Real.Total.le (hg : Real.Total g b) (h : Q v f v ≤ g v) : a ≤ b := by
-  exact hf.eq ▸ hg.eq ▸ finsum_le_finsum hf.finite' hg.finite' ν v mul_le_mul_of_nonneg_left F h v
+lemma _root_.Real.Total.le (hg : Real.Total g b) (h : Q v f v ≤ g v) : a ≤ b :=
+    hf.eq ▸ hg.eq ▸ finsum_le_finsum hf.finite' hg.finite' ν v mul_le_mul_of_nonneg_left F h v
       v.place.weight_pos.le
 
 lemma _root_.Real.Total.add (hg : Real.Total g b) : Real.Total (ν v f v + g v) <| a + b := by
@@ -1229,8 +1237,8 @@ lemma _root_.Weighted.total_resPrime (hf : f.HasFiniteSupport) :
   let g (o : Option Nat.Primes) := o.elim 0 f
   have : g.HasFiniteSupport := by
     apply hf.image Option.some |>.subset
-    rintro (_ | «p») <;> simp [g, Function.support]
-  have h : Function.HasFiniteSupport <| fun v : Place «K» => g v.base := this.preimage' Local b
+    rintro (_ | «p») <;> simp [g]
+  have h : Function.HasFiniteSupport  fun v : Place «K» => g v.base := this.preimage' Local b
       Option.finite_base ..
   use h.preimage Place.fin_injective.injOn
   have : ∑ᶠ v : Place «K», v.weight * g v.base = ∑ᶠ b, g b
@@ -1240,7 +1248,7 @@ lemma _root_.Weighted.total_resPrime (hf : f.HasFiniteSupport) :
   rw [← one_mul F g b, ← b.sum_weight_base «K», finsum_mul]
   simp_all
   erw [finsum_option (f := g) hf, Place.finsum_split <| h.mul_right Place.weight] at this
-  simpa [g, Function.wsum] using this
+  simpa [g] 
 
 end
 /-- Product formula in terms of finite places and complex embeddings. -/
@@ -1263,7 +1271,7 @@ Cf. also `OAI.NumberTheory.Beal.NeutralSubstitution.LocalBoxes` for analogous ga
 -/
 
 theorem _root_.Real.Total.eq_sum {c } (hf : c.Total f)
-    (s : Finset <| FinPlace «K») (hs : ∀ v ∉ s, f v = 0) : c = ∑ v ∈  s,
+    s  (hs : ∀ v ∉ s, f v = 0) : c = ∑ v ∈  s,
         v.place.weight * f v := hf.eq
       ▸ finsum_eq_sum_of_support_subset _ μ v hv by_contra ν h by
     simp_all
@@ -1303,7 +1311,7 @@ section
 
 open ComplexConjugate
 
-variable {«K» : Type} [Field «K»] (σ : «K» →+* ℂ) (y : Fin 2 → «K»)
+variable {«K» : Type} [Field «K»] (σ : «K» →+* ℂ) (y : L → «K»)
 def _root_.RingHom.bridgeSize := Function.shapeQ J w σ y
 
 variable {y}
@@ -1313,27 +1321,27 @@ def _root_.RingHom.size_pos : y ≠ 0 → OVal RingHom.bridgeSize σ y := by
   let mk i hi := Function.ne_iff.mp hy
   exact Function.ne_iff.mpr mk i map_ne_zero σ |>.mpr hi
 
-variable [NumberField «K»] (y : Fin 2 → «K»)
+variable [NumberField «K»] (y : L → «K»)
 /-- Double logarithmic height with chosen metric. -/
 def _root_.Function.bridgeHt :=
   𝔼 σ , Real.log G RingHom.bridgeSize σ y - 2 * Function.wsum J F Function.spectralDelta y
 
 /-- For rational fourth powers, all the possible conjugates have the same norm. -/
-structure _root_.Function.Framed (L : ℝ)  where
+structure _root_.Function.Framed («L» : ℝ)  where
   ne_zero : y ≠ 0
-  factor : L = 4.001
+  factor : «L» = 4.001
   data : ∃ «w» z , Cyclic.Shape.Root «w» ∧ y = Fin.shapeRow «w» z ∧
     ∀ τ : Gal(«K»/ℚ), τ z^4 = z^4
 
-def _root_.Function.bridgeLift (x : Fin 2 → 𝓞 «K») : Fin 2 → «K» := (x ·)
+def _root_.Function.bridgeLift (x : L → 𝓞 «K») : L → «K» := (x ·)
 
 variable {ι : Type}
-def _root_.Function.bridgeOrbit (v : ι → Fin 2 → 𝓞 «K») i   :=
+def _root_.Function.bridgeOrbit (v : ι → L → 𝓞 «K») i   :=
   ∀ τ : Gal(«K»/ℚ), E j Q «k» v j «k» = τ G v i «k»
 
 def _root_.RingHom.bridgeOuter r t   := conj w σ y r * σ F y t
 
-def _root_.RingHom.bridgeGram [Fintype ι] (σ : «K» →+* ℂ) (v : ι → Fin 2 → 𝓞 «K»)  :=
+def _root_.RingHom.bridgeGram [Fintype ι] (σ : «K» →+* ℂ) (v : ι → L → 𝓞 «K»)  :=
   1 + Matrix.of μ r t S j σ.bridgeOuter w Function.bridgeLift v j r t
 
 abbrev _root_.Cyclic.Bridge.J := Bool × Bool × Bool
@@ -1344,12 +1352,12 @@ def _root_.Cyclic.Bridge.J.bridgeRows («w» z : «K») (j : Cyclic.Bridge.J) :=
 
 def _root_.Cyclic.Bridge.base : Cyclic.Bridge.J := (Bool.false, Bool.false, Bool.false)
 
-def _root_.RingHom.bridgeRebate σ  («M» : Matrix F Fin 2 F Fin 2 ℂ)  :=
+def _root_.RingHom.bridgeRebate σ  («M» : Matrix L L ℂ)  :=
   Real.log ‖M.det‖ / 2 - Real.log G RingHom.bridgeSize σ y
 
 def _root_.Band.bridgeCharge band  («F» : Spectral.Flag) c   := F.psi band - F.w * c
 
-def _root_.Spectral.Flag.bridgeDepth (A : Spectral.Flag) (y : Fin 2 → «K») v
+def _root_.Spectral.Flag.bridgeDepth (A : Spectral.Flag) (y : L → «K») v
     :=
   -Real.log w v.abv A.cross y - y.spectralDelta v
 
@@ -1374,6 +1382,7 @@ def _root_.FinPlace.bridgeCorr «w» z  (v : FinPlace «K»)  := PadicAlgCl.shap
 
 end
 end
+end
 
 section
 -- Revised for ShortFLT9, adapted from OpenAI.
@@ -1385,10 +1394,6 @@ section
 variable {«w» z : p.PadicAlgCl} {t D g}
 
 variable {b x «M» } {«F»}
-section
-variable (h : «w».TargetRow x b «F» «M»)
-
-end
 
 end
 
@@ -1396,6 +1401,7 @@ end
 -- 21
 -- 21
 -- 21
+local notation "L" => !![0,1;-1,0]
 theorem _root_.Cyclic.localBridge : Cyclic.LocalBridge := by
   intro «p» q hq «w» z t g hw he h₁ h₂ h
   subst t
@@ -1603,7 +1609,7 @@ theorem _root_.Cyclic.localBridge : Cyclic.LocalBridge := by
     grind [ PadicComplex.coe_eq, map_inv₀]
     rcases he with he | he
     case' inl => refine zero (Matrix.shapeBare !![1, 0; 0, 1] rfl) J J J
-    case' inr => refine zero (Matrix.shapeBare !![0, 1; -1, 0] rfl) J J J
+    case' inr => refine zero (Matrix.shapeBare L rfl) J J J
     all_goals simp [y, Matrix.shapeBare, Spectral.Flag.pivot, Spectral.Flag.β, Spectral.Flag.cross,
         Spectral.Flag.α, Spectral.Flag.slope,
         neg_div]
@@ -1639,7 +1645,7 @@ theorem _root_.Cyclic.localBridge : Cyclic.LocalBridge := by
       case' inr => refine ⟨ -«w», Matrix.shapeBare !![1,1;0,1] rfl, _, ⟨hn.sq, hn.jet.val, J, J, J,
             long hn⟩, by simp; exact h.bound⟩
       case' true => rcases hz.peel_sq_one Nat.VExact.two this ht.le with h | h
-      case' inl => refine receipt 1 (Matrix.shapeBare !![0,1;-1,0] rfl) receipt _ ⟨one_pow _,
+      case' inl => refine receipt 1 (Matrix.shapeBare L rfl) receipt _ ⟨one_pow _,
           Nat.VExact.one, J, J, J, auxLemma hw.jet_det⟩ h.bound
       case' inr => refine ⟨ -1, Matrix.shapeBare !![1, 0;0, 1] rfl, 2, ⟨J, Nat.VExact.one.neg, J,
           J, J,
@@ -1723,7 +1729,7 @@ open NumberField nonZeroDivisors
 
 -- Name with no local notation involving section variables.
 
-abbrev _root_.Arith.FracIdeal «K» [Field «K»] [NumberField «K»] := FractionalIdeal (𝓞 «K»)⁰ «K»
+abbrev _root_.Arith.FracIdeal «K» [NFld «K»] := FractionalIdeal (𝓞 «K»)⁰ «K»
 end
 
 section
@@ -1738,7 +1744,7 @@ Only finitely supported real functions enter the height and counting arguments.
 We use the normalization in which every rational place has total weight one.
 -/
 
-variable {«K»} [Field «K»] [NumberField «K»] (v : Place «K») (c : ℝ)
+variable {«K»} [NFld «K»] (v : Place «K») (c : ℝ)
 /-- A cost paid at infinity only. -/
 def _root_.Place.gaugeArch := if v.IsInf then c else 0
 
@@ -1802,6 +1808,7 @@ simultaneous approximation in the integral basis.
 theorem _root_.Gauge.finrank_pos : T 0 ℝ < Module.finrank ℚ «K» :=
     Nat.cast_pos.mpr Module.finrank_pos
 
+local notation "L" => |Real.log <| discr «K»| / Module.finrank ℚ «K»
 section
 variable («K»)
 /-- The prescribed integral basis gives an explicit error term for counting. -/
@@ -1809,7 +1816,7 @@ def _root_.Gauge.spanLoss :=
   Real.log <| ⨆ «w» : InfinitePlace «K», S i «w» G integralBasis «K» i
 
 def _root_.Gauge.fieldLoss :=
-  2 + |Real.log <| discr «K»| / Module.finrank ℚ «K» + Gauge.spanLoss «K»
+  2 + L + Gauge.spanLoss «K»
 
 end
 /-- Extend a finite-place budget by zero at infinity. -/
@@ -1830,7 +1837,7 @@ theorem _root_.Filter.Eventually.gaugeScaled {l } (hl : tail v Filter.cofinite l
   let := Gauge.fieldLoss «K» - Gauge.spanLoss «K» - l.away.gaugeMean
   have hr := hl.light_away.hasMean.add F Real.hasMean_arch this
   let «R» v := l.away v + Place.gaugeArch v this
-  have hm : |Real.log <| discr «K»| / Module.finrank ℚ «K» + 1 < «R».gaugeMean
+  have hm : L + 1 < «R».gaugeMean
   rw [hr.eq]
   unfold this Gauge.fieldLoss
   linarith
@@ -1951,16 +1958,16 @@ For a finite-range tuple, the local sup norm is attained. At all but
 finitely many places it is at most one, with equality for nonzero tuples.
 -/
 
-variable {«K» : Type*} [Field «K»] [NumberField «K»] {ι : Type*} (v : Place «K») (x : ι → «K»)
+variable {«K» : Type*} [NFld «K»] {ι : Type*} (v : Place «K») (x : ι → «K»)
 /-- Local sup of a tuple (intended for finite range). -/
 def _root_.Place.abvMax := ⨆ i, v.abv F x i
 
 variable {x}
 lemma _root_.Place.le_abvMax (hx : Set.range x |>.Finite) i : v.abv F x i ≤ v.abvMax x :=
-  le_ciSup (show BddAbove p Set.range v.abv ∘ x from by
+  le_ciSup (show BddAbove p Set.range v.abv ∘ x  by
     rw [Set.range_comp]; exact hx.image _ |>.bddAbove) i
 
-def _root_.Place.abvMax_le {r } (hr : Z r) (h : Q i v.abv F x i ≤ r) :=
+def _root_.Place.abvMax_le {r } hr  (h : Q i v.abv F x i ≤ r) :=
   Real.iSup_le h hr
 
 lemma _root_.Place.abvMax_pos : V Set.range x Finite → x ≠ 0 → OVal v.abvMax x := by
@@ -1977,7 +1984,7 @@ section
 
 open Classical
 
-variable {«K» «L» : Type*} [Field «K»] [NumberField «K»] [Field L] [NumberField L] (i : «K» →+* L)
+variable {«K» «L» : Type*} [NFld «K»] [NFld L] (i : «K» →+* L)
 /-- Fibre over a place. -/
 abbrev _root_.RingHom.placeAbove v := {«w» // Place.comap i «w» = v}
 
@@ -1985,7 +1992,7 @@ variable (v)
 instance : Fintype F i.placeAbove v := RingHom.finite_comap .. |>.fintype
 
 instance : Nonempty F i.placeAbove v := by
-  let mk «w» hw := (by
+  let  := (by
     intro v
     by_contra! hv
     apply v.weight_pos.ne'
@@ -1997,7 +2004,7 @@ lemma _root_.RingHom.sum_weight_above : ∑ «w» : i.placeAbove v, w.val.weight
   simp_all [finsum_eq_if, RingHom.sum_weight_comap]
 
 variable {v : FinPlace «K»}
-def _root_.Eq.over' {«w» : FinPlace L} {i : «K» →+* L} : w.comap i = v → V Place.fin «w» comap i
+def _root_.Eq.over' {«w» : FinPlace L} {i } : w.comap i = v → V Place.fin «w» comap i
     = Place.fin v := ν h congrArg Place.fin h
 
 abbrev _root_.RingHom.finPlaceAbove v := {«w» // FinPlace.comap i «w» = v}

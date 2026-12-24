@@ -11,7 +11,7 @@ open ProbabilityTheory
   hi : ℝ
   lt : lo < hi
 
-instance : Inhabited Cone.Sector := .«mk» receipt 0 1 zero_lt_one
+instance : Inhabited Cone.Sector :=  receipt 0 1 zero_lt_one
 
 instance : SetLike Cone.Sector ℝ where
   coe I := Set.Icc I.lo I.hi
@@ -40,7 +40,7 @@ instance : SemilatticeSup Cone.Sector where
       I.lt.lt_of_lt_of_le by simp
   le_sup_left _ _ := Cone.Sector.le_iff.mpr <| by simp
   le_sup_right _ _ := Cone.Sector.le_iff.mpr <| by simp
-  sup_le _   := by simp_all [Cone.Sector.le_iff]
+  sup_le    := by simp_all [Cone.Sector.le_iff]
 
 end
 @[simp] theorem _root_.Cone.Sector.lo_sup : (I ⊔ «J»).lo = Min.min I.lo J.lo := rfl
@@ -70,7 +70,7 @@ def _root_.Cone.Sector.mass := Cone.slopeVol.real I
 def _root_.Cone.Sector.width (f : FnR ℝ)  := ∫ s in I, f s ∂Cone.slopeVol
 
 /-- Sectorial width of a finite set of sites. -/
-def _root_.Cone.Sector.w «S»   := I.width <| Real.topTemp «S»
+def _root_.Cone.Sector.w    := I.width <| Real.topTemp «S»
 
 def _root_.Cone.Sector.dot a   := I.width J F Real.temp a
 
@@ -119,7 +119,7 @@ two-point width (integral of an absolute value) and its derivative.
 
 @[fun_prop] theorem _root_.Cone.continuous_topTemp : Continuous <| Real.topTemp «S» := by
   by_cases h : S.Nonempty
-  unfold Real.topTemp; simp  [dite_eq_left h]
+  unfold Real.topTemp; simp  [ h]
   fun_prop
   unfold Real.topTemp; simp_all [ continuous_const]
 
@@ -144,7 +144,7 @@ theorem _root_.Finset.Nonempty.topTemp_mono {«T»} (h : S.Nonempty) (ht : «S»
   h.topTemp_le μ _ ha s.le_topTemp F ht ha
 
 end
-def _root_.Finset.half : FnR Plane :=
+def _root_.Finset.half  :=
   {g  | OVal g 1}.indicator <| Plane.capSupport «S»
 
 lemma _root_.Cone.wt_top (g : Plane) :
@@ -157,8 +157,8 @@ lemma _root_.Cone.wt_top (g : Plane) :
       positivity, mul_assoc, Plane.capSupport, Real.topTemp]
   split
   rw [hg.le.mul₀_sup']
-  congr with i
-  simp [Real.temp, PiLp.inner_apply, Fin.sum_univ_two]
+  congr with 
+  simp [Real.temp, PiLp.inner_apply]
   field_simp
   simp
   rename_i hg
@@ -214,7 +214,7 @@ lemma _root_.Cone.integral_abs_temp : ∫ s, |s.temp a| ∂Cone.slopeVol = ‖a�
 instance : MeasureTheory.IsProbabilityMeasure Cone.slopeVol := by
   have := Cone.integral_abs_temp <| Real.coneUp 1
   simp at this
-  simp [Real.coneUp, MeasureTheory.Measure.real] at this
+  simp [Real.coneUp] at this
   exact ⟨ENNReal.toReal_eq_one_iff _ this⟩
 
 lemma _root_.Real.normDeriv «u» : HasDerivAt (ν x √(1+x^2)) («u» / √(1+«u»^2)) «u» := by
@@ -276,7 +276,7 @@ theorem _root_.Cone.Sector.mass_mvt : ∃ s ∈ I, I.mass = C I.hi I.lo/(2*√(1
 lemma _root_.Cone.Sector.mass_pos : OVal I.mass := by
   let receipt s _ he := I.mass_mvt
   rw [he]
-  have := sub_pos.mpr I.lt
+  have :=  I.lt
   positivity
 
 lemma _root_.Cone.Sector.mass_le_one : I.mass ≤ 1 := MeasureTheory.measureReal_le_one
@@ -288,7 +288,6 @@ lemma _root_.Cone.Sector.measurableSet : MeasurableSet T I F Set ℝ := measurab
 section
 variable {I}
 lemma _root_.Eq.mass_add : I.hi = J.lo → (I ⊔ «J»).mass = I.mass + J.mass := by
-  intro h
   have := I.lt
   have := J.lt
   unfold Cone.Sector.mass
@@ -303,7 +302,7 @@ end
 -- 95
 
 lemma _root_.Cone.Sector.dot_add : I.dot B a b = I.dot a + I.dot b := by
-  simp [Cone.Sector.dot, Cone.Sector.width]
+  simp [Cone.Sector.dot]
   exact MeasureTheory.integral_add G ContinuousOn.integrableOn_compact
       CompactIccSpace.isCompact_Icc (by fun_prop) <| ContinuousOn.integrableOn_compact
       CompactIccSpace.isCompact_Icc <| by fun_prop
@@ -321,7 +320,7 @@ lemma _root_.Cone.Sector.dot_smul : I.dot (c • a) = c * I.dot a := by
 -- 102
 
 lemma _root_.Cone.Sector.w_pair_sub : I.w {a,b} - I.dot b = I.w {a-b, 0} := by
-  simp only [Cone.Sector.w,Cone.Sector.dot,Cone.Sector.width,Cone.topTemp_pair]
+  simp  [Cone.Sector.w,Cone.Sector.width]
   erw [← MeasureTheory.integral_sub G ContinuousOn.integrableOn_compact
       CompactIccSpace.isCompact_Icc (by fun_prop) <| ContinuousOn.integrableOn_compact
       CompactIccSpace.isCompact_Icc <| by fun_prop]
@@ -351,8 +350,9 @@ variable (t : Cone.Fam «K» «X»)
 /-- Pull back in assignments. -/
 abbrev _root_.Cone.Fam.comap (f : Y → «X») : Cone.Fam «K» Y := .«mk» t.idx t.lay J w t.coeff f
 
+local notation "L" => Cone.Fam «K» «X»
 /-- Change sites. -/
-abbrev _root_.Cone.Fam.map (f : Plane → Plane) : Cone.Fam «K» «X» :=
+abbrev _root_.Cone.Fam.map (f : Plane → Plane) : L :=
     .«mk» t.idx F t.lay.map f t.coeff
 
 /-- Change coefficients. -/
@@ -362,12 +362,12 @@ abbrev _root_.Cone.Fam.unit «K» «X» [One «K»] : Cone.Fam «K» «X» :=
     receipt Unit Res .subsingle cap 1
 
 /-- Place a list of observations, indexed by `I`, at a single site. -/
-abbrev _root_.Plane.atom [Finite I] : Plane → (I → «X» → «K») → Cone.Fam «K» «X» :=
+abbrev _root_.Plane.atom [Finite I] : Plane → (I → «X» → «K») → L :=
     μ a f receipt I G
     .atom a I μ x i f i x
 
 abbrev _root_.Function.famBasis [Zero «K»] [One «K»] [Finite I] :
-    Layout Plane I → («X» → I) → Cone.Fam «K» «X» := μ D e .«mk» I D μ x i if e x = i then 1 else 0
+    Layout Plane I → («X» → I) → L := μ D e .«mk» I D μ x i if e x = i then 1 else 0
 
 /-- Place taps as specified by a view. -/
 abbrev _root_.ExtendedRiemannHypothesis.View.famView «K» [Zero «K»] [One «K»] [Finite
@@ -375,26 +375,26 @@ abbrev _root_.ExtendedRiemannHypothesis.View.famView «K» [Zero «K»] [One «K
         ν «V» V.encode.famBasis V.layout
 
 /-- Juxtapose two families, sharing assignments. -/
-abbrev _root_.Cone.Fam.tmul [Mul «K»] (t «u» : Cone.Fam «K» «X») : Cone.Fam «K» «X» :=
+abbrev _root_.Cone.Fam.tmul [Mul «K»] (t «u» : L) : L :=
   receipt _ F t.lay.prod u.lay μ x «p» t.coeff x «p».1 * u.coeff x «p».2
 
-abbrev _root_.Function.famTpi [Fintype I] [CommMonoid «K»] (t : I → Cone.Fam «K» «X») :
-    Cone.Fam «K» «X»
+abbrev _root_.Function.famTpi [Fintype I] [CommMonoid «K»] (t : I → L) :
+    L
     :=
   ⟨_, Layout.pi J V t lay, μ x «p» ∏ i, V t i coeff x F «p» i⟩
 section
 variable [AddCommMonoid «K»]
 
 /-- The total, intended for finite `X`. -/
-def _root_.Cone.Fam.total (t : Cone.Fam «K» «X») : t.idx → «K» := (∑ᶠ x, t.coeff x ·)
+def _root_.Cone.Fam.total (t : L)  := (∑ᶠ x, t.coeff x ·)
 
-theorem _root_.Cone.Fam.total_apply [Fintype «X»] (t : Cone.Fam «K» «X») i :
+theorem _root_.Cone.Fam.total_apply [Fintype «X»] (t : L) i :
     t.total i = S x t.coeff x i := finsum_eq_sum_of_fintype _
 end
 variable [CommRing «K»] {«R»} {t «u» v : Cone.Fam «K» «X»}
 
 /-- Simultaneous local simulation over `R`. -/
-def _root_.Cone.Fam.Sim («R» : Subring «K») (t «u» : Cone.Fam «K» «X»)  :=
+def _root_.Cone.Fam.Sim («R» : Subring «K») (t «u» : L)  :=
   ∃ f : t.idx × u.idx → «R», V t.lay.prod u.lay Pure f ∧
     Q x Q j u.coeff x j = ∑ᶠ i, t.coeff x i * f fee i j
 
@@ -405,8 +405,8 @@ theorem _root_.Cone.Fam.sim_iff [Fintype t.idx] :
 
 theorem _root_.Cone.Fam.Sim.trans : t.Sim «R» «u» → u.Sim «R» v → t.Sim «R» v := by
   intro h «k»
-  let := Fintype.ofFinite t.idx
-  let := Fintype.ofFinite u.idx
+  let :=  t.idx
+  let := Fintype.ofFinite 
   rw [Cone.Fam.sim_iff] at h «k» ⊢
   let receipt f hf e := h
   let receipt g hg e' := «k»
@@ -420,13 +420,13 @@ theorem _root_.Cone.Fam.Sim.trans : t.Sim «R» «u» → u.Sim «R» v → t.Si
 theorem _root_.Function.sim_pull e: u.lay.Local t.lay e → (Q x Q j u.coeff x j = t.coeff x F e j) →
     t.Sim «R» «u»:= by
   intro hl hc
-  let := Fintype.ofFinite t.idx
+  let := Fintype.ofFinite 
   refine Cone.Fam.sim_iff.mpr receipt _ G Layout.Local.layoutPure_eq F t.lay.local_fst u.lay w
       hl.comp t.lay.local_snd
-      u.lay μ x j J
-  simp [hc, apply_ite _]
+      u.lay  J
+  simp [hc, apply_ite ]
 
-@[refl] theorem _root_.Cone.Fam.sim_refl (t : Cone.Fam «K» «X») : t.Sim «R» t :=
+@[refl] theorem _root_.Cone.Fam.sim_refl (t : L) : t.Sim «R» t :=
   id.sim_pull (by tauto) cap rfl
 section
 variable (h : t.Sim «R» «u»)
@@ -443,7 +443,7 @@ theorem _root_.Cone.Fam.Sim.map f : t.map f |>.Sim «R» <| u.map f := by
   tauto
 end
 
-theorem _root_.Cone.Fam.Sim.tmul {v «w» } : t.Sim «R» «u» → v.Sim «R» «w» → V t.tmul v Sim «R» F
+theorem _root_.Cone.Fam.Sim.tmul { «w» } : t.Sim «R» «u» → v.Sim «R» «w» → V t.tmul v Sim «R» F
     u.tmul «w» := by
   intro h «k»
   let := Fintype.ofFinite t.idx
@@ -459,7 +459,7 @@ theorem _root_.Cone.Fam.Sim.tmul {v «w» } : t.Sim «R» «u» → v.Sim «R» 
   grind
 
 /-- The body is allowed to be dropped: can simulate the constant 1. -/
-def _root_.Cone.Fam.Init «R»  (t : Cone.Fam «K» «X»)  := t.Sim «R» Res Cone.Fam.unit
+def _root_.Cone.Fam.Init «R»  (t : L)  := t.Sim «R» Res Cone.Fam.unit
 
 theorem _root_.Cone.Fam.init_coord i (h : Q x t.coeff x i = 1) : t.Init «R» :=
   Function.sim_pull _ (by tauto) Local x h x |>.symm
@@ -495,44 +495,45 @@ Addition corresponds to juxtaposition, i.e., multiplication of modules. -/
   one : 1 ∈ space
 section
 variable {L } {«X» Y I «J» : Type}
-instance : PartialOrder <| Cone.PriceModel.Leg L «X» := PartialOrder.lift Cone.PriceModel.Leg.space
+local notation "L" => Cone.PriceModel.Leg «L» «X»
+instance : PartialOrder <| L := PartialOrder.lift Cone.PriceModel.Leg.space
     cap Cone.PriceModel.Leg.ext
-theorem _root_.Cone.PriceModel.Leg.le_iff {«M» N : Cone.PriceModel.Leg L «X»} : «M» ≤ N ↔ M.space ≤
+theorem _root_.Cone.PriceModel.Leg.le_iff {«M» N : L} : «M» ≤ N ↔ M.space ≤
     N.space := Iff.rfl
 
-instance : Zero <| Cone.PriceModel.Leg L «X» :=
-  .«mk» receipt 1 (by rw [Submodule.one_eq_span]; exact Submodule.fg_span_singleton _)
+instance : Zero <| L :=
+  receipt 1 (by rw [Submodule.one_eq_span]; exact Submodule.fg_span_singleton _)
       Submodule.one_le.mp le_rfl
 
-instance : Add <| Cone.PriceModel.Leg L «X» :=
+instance : Add <| L :=
   ⟨μ «M» N by
   use M.space * N.space, M.fg.mul N.fg
   simpa using Submodule.mul_mem_mul M.one N.one⟩
-@[simp] theorem _root_.Cone.PriceModel.Leg.space_zero : (0 : Cone.PriceModel.Leg L «X»).space = 1
+@[simp] theorem _root_.Cone.PriceModel.Leg.space_zero : (0 : L).space = 1
     := rfl
-@[simp] theorem _root_.Cone.PriceModel.Leg.space_add («M» N : Cone.PriceModel.Leg L «X») : («M» +
+@[simp] theorem _root_.Cone.PriceModel.Leg.space_add («M» N : L) : («M» +
     N).space = M.space * N.space := rfl
 
-instance : AddCommMonoid <| Cone.PriceModel.Leg L «X» where
+instance : AddCommMonoid <| L where
   add_assoc «M» N «P» := Cone.PriceModel.Leg.ext Res mul_assoc
   zero_add «M» := Cone.PriceModel.Leg.ext <| one_mul M.space
   add_zero «M» := Cone.PriceModel.Leg.ext <| mul_one M.space
   add_comm «M» N := Cone.PriceModel.Leg.ext <| mul_comm M.space N.space
   nsmul := nsmulRec
 
-instance : IsOrderedAddMonoid <| Cone.PriceModel.Leg L «X» where
+instance : IsOrderedAddMonoid <| L where
   add_le_add_left _ _ h _ := Submodule.mul_le.mpr
     names _ hm _ Submodule.mul_mem_mul <| h hm
-variable («M» : Cone.PriceModel.Leg L «X»)
+variable («M» : Cone.PriceModel.Leg «L» «X»)
 @[simp] theorem _root_.Cone.PriceModel.Leg.nonneg : Z «M» := Submodule.one_le.mpr M.one
 
-def _root_.Cone.PriceModel.Leg.precompHom (L : Cone.PriceModel) (g : Y → «X») : («X» → L.K)
+def _root_.Cone.PriceModel.Leg.precompHom («L» : Cone.PriceModel) (g : Y → «X») : («X» → L.K)
     →ₐ[L.int] Y → L.K :=
   .pi J w P Pi.evalAlgHom g
 
 /-- Pull a leg back along a function on assignments. -/
 def _root_.Cone.PriceModel.Leg.comap (g : Y → «X») : L.Leg Y := ⟨M.space.map X
-    Cone.PriceModel.Leg.precompHom L g toLinearMap,
+    Cone.PriceModel.Leg.precompHom «L» g toLinearMap,
     M.fg.map _,
     1, M.one, rfl⟩
 
@@ -540,8 +541,8 @@ def _root_.Cone.PriceModel.Leg.comap (g : Y → «X») : L.Leg Y := ⟨M.space.m
 def _root_.Cone.PriceModel.Leg.Gen (f : I → «X» → L.K)  := Submodule.span L.int F Set.range f =
     M.space
 
-def _root_.Cone.PriceModel.legSpan L [Finite I] (f : I → «X» → L.K) : 1 ∈
-    Submodule.span L.int F Set.range f → Cone.PriceModel.Leg L «X» :=
+def _root_.Cone.PriceModel.legSpan «L» [Finite I] (f : I → «X» → L.K) : 1 ∈
+    Submodule.span L.int F Set.range f → Cone.PriceModel.Leg «L» «X» :=
   .«mk» _ w Submodule.fg_span Set.finite_range f
 variable {«M» N : L.Leg «X»} {f : I → «X» → L.K} {g}
 section
@@ -562,7 +563,7 @@ theorem _root_.Cone.PriceModel.Leg.exists_gen («M» : Cone.PriceModel.Leg ..) :
 theorem _root_.Cone.PriceModel.Leg.Gen.add : M.Gen f → N.Gen g → («M» + N).Gen fun i : I × «J» => f
     i.1 * g i.2 := by
   intro h «k»
-  rw [Cone.PriceModel.Leg.Gen]
+  rw []
   change _ = M.space * N.space
   rw [ ← h, ← «k», Submodule.span_mul_span, ← Set.image2_range]
   rfl
@@ -576,7 +577,7 @@ theorem _root_.Cone.PriceModel.Leg.Gen.comap (h : M.Gen f) (g : Y → «X») : M
 
 /-! ### A tap leg -/
 
-def _root_.Cone.PriceModel.tapSpace (L : Cone.PriceModel) (v : «X» → Y) :
+def _root_.Cone.PriceModel.tapSpace («L» : Cone.PriceModel) (v : «X» → Y) :
     Submodule L.int <| «X» → L.K where
   carrier := {f | (Q x f x ∈ L.int) ∧ Q x Q x' v x = v x' → f x = f x'}
   zero_mem' := by simp
@@ -593,12 +594,12 @@ theorem _root_.Cone.PriceModel.Leg.tapSpace_span :
       = L.tapSpace v := by
   apply le_antisymm
   rw [Submodule.span_le, Set.range_subset_iff]
-  intro i
+  intro 
   constructor
   intro; dsimp; split <;> simp
   simp_all
   intro «u» hu
-  let := Fintype.ofFinite <| Set.range v
+  let := Fintype.ofFinite 
   choose r hr using fun i : Set.range v => i.2
   let c i : L.int := mk w «u» r i hu.1 _
   refine Submodule.mem_span_range_iff_exists_fun _ |>.mpr mk c J
@@ -609,10 +610,10 @@ theorem _root_.Cone.PriceModel.Leg.tapSpace_span :
   exact mul_one _ R hu.2 _ x eK hr
 
 /-- The leg tapping `v`. -/
-def _root_.Cone.PriceModel.legTap L (v : «X» → Y) : Cone.PriceModel.Leg L «X» := ⟨L.tapSpace
+def _root_.Cone.PriceModel.legTap «L» (v : «X» → Y) : Cone.PriceModel.Leg «L» «X» := ⟨L.tapSpace
     v,
     by rw [← Cone.PriceModel.Leg.tapSpace_span]; exact Submodule.fg_span <| Set.finite_range _,
-    Function.const _ L.int.one_mem, k cap rfl⟩
+  L.int.one_mem, k cap rfl⟩
 
 end
 
@@ -630,14 +631,16 @@ variable {L «X» Y «Z»}
 /-- `b` is represented by `t`. -/
 def _root_.Cone.PriceModel.Body.Gen (b : Cone.PriceModel.Body ..) (t : Cone.Fam L.K «X») := b.lower
     = {s | t.Sim L.int s}
-def _root_.Cone.PriceModel.Body.out (b : L.Body «X»)  := b.principal.choose
-theorem _root_.Cone.PriceModel.Body.out_gen (b : L.Body «X») : b.Gen b.out :=
+section
+local notation "L" => L.Body «X»
+def _root_.Cone.PriceModel.Body.out (b : L)  := b.principal.choose
+theorem _root_.Cone.PriceModel.Body.out_gen (b : L) : b.Gen b.out :=
     b.principal.choose_spec
 
 theorem _root_.Cone.PriceModel.Body.lower_injective : Function.Injective <|
-    Cone.PriceModel.Body.lower (L := L) («X» := «X») := by
-  rintro ⟨⟩ ⟨⟩ h; simp_all
-instance : PartialOrder F L.Body «X» := PartialOrder.lift Cone.PriceModel.Body.lower
+    Cone.PriceModel.Body.lower («L» := «L») («X» := «X») := by
+  rintro ⟨⟩ ; simp_all
+instance : PartialOrder L := PartialOrder.lift Cone.PriceModel.Body.lower
     Cone.PriceModel.Body.lower_injective
 section
 variable (h : b.Gen t)
@@ -667,25 +670,25 @@ theorem _root_.Cone.PriceModel.Body.Gen.change : t.Sim L.int «u» → u.Sim L.i
   exact Set.ext k .intro hr.trans hs.trans
 
 def _root_.Cone.PriceModel.Body.Gen.reindex (e : t.idx ≃ u.idx)
-    (hl : ∀ a i j, t.lay.rel a i j ↔ u.lay.rel a F e i F e j)
-    (hc : Q x Q i t.coeff x i = u.coeff x F e i) :=
+    hl 
+    hc  :=
   h.change (e.sim_equiv hl hc).1 (e.sim_equiv hl hc).2
 end
-def _root_.Cone.PriceModel.ofFam L (t : Cone.Fam L.K «X») :
-    t.Init L.int → Cone.PriceModel.Body L «X» := ν h .«mk» _ (by tauto) h
+def _root_.Cone.PriceModel.ofFam «L» (t : Cone.Fam L.K «X») :
+    t.Init L.int → Cone.PriceModel.Body «L» «X» := ν h .«mk» _ (by tauto) h
 
-instance : Zero F L.Body «X» := ⟨L.ofFam _ eK Cone.Fam.sim_refl⟩
-theorem _root_.Cone.PriceModel.Body.zero_gen : (0 : L.Body «X») |>.Gen Res Cone.Fam.unit := rfl
-@[simp] theorem _root_.Cone.PriceModel.Body.nonneg (b : L.Body «X») : Z b :=
+instance : Zero L := ⟨L.ofFam _ eK Cone.Fam.sim_refl⟩
+theorem _root_.Cone.PriceModel.Body.zero_gen : (0 : L) |>.Gen Res Cone.Fam.unit := rfl
+@[simp] theorem _root_.Cone.PriceModel.Body.nonneg (b : L) : Z b :=
     Cone.PriceModel.Body.zero_gen.le_iff b.out_gen |>.mpr b.out_gen.init
-instance : Add F L.Body «X» := ⟨μ b c L.ofFam _ F b.out_gen.init.tmul c.out_gen.init⟩
+instance : Add L := ⟨μ b c L.ofFam _ F b.out_gen.init.tmul c.out_gen.init⟩
 
 theorem _root_.Cone.PriceModel.Body.Gen.add (h : b.Gen t) («k» : c.Gen «u») : b + c |>.Gen <|
     t.tmul «u» :=
   (show b + c |>.Gen _ from rfl).change w V b.out_gen.sim h.mem tmul c.out_gen.sim k.mem w V h.sim
       b.out_gen.mem tmul k.sim c.out_gen.mem
 
-instance : AddCommMonoid F L.Body «X» where
+instance : AddCommMonoid L where
   zero_add b := by
     apply V Cone.PriceModel.Body.zero_gen.add b.out_gen eq_iff b.out_gen |>.mpr
     apply Equiv.sim_equiv Res Equiv.uniqueProd
@@ -704,30 +707,32 @@ instance : AddCommMonoid F L.Body «X» where
       Equiv.sim_equiv Res Equiv.prodComm (k cap and_comm) cap mul_comm ..
   nsmul := nsmulRec
 
-instance : IsOrderedAddMonoid F L.Body «X» where
+instance : IsOrderedAddMonoid L where
   add_le_add_left b c h d :=
     V b.out_gen.add d.out_gen le_iff F c.out_gen.add d.out_gen K mpr b.out_gen.le_iff c.out_gen
         h |>.tmul d.out.sim_refl
-theorem _root_.Cone.PriceModel.Body.le_add (b c : L.Body «X») : b ≤ b + c :=
+theorem _root_.Cone.PriceModel.Body.le_add (b c : L) : b ≤ b + c :=
     c.nonneg.le_add_of_nonneg_right
+end
 
+local notation "L" => Y → «X»
 /-- Pull back along an assignment map. -/
-def _root_.Cone.PriceModel.Body.comap (b : Cone.PriceModel.Body ..) (f : Y → «X»)  := L.ofFam _ F
+def _root_.Cone.PriceModel.Body.comap (b : Cone.PriceModel.Body ..) (f : L)  := L.ofFam _ F
     b.out_gen.init.comap f
 
-theorem _root_.Cone.PriceModel.Body.Gen.comap (h : b.Gen t) (f : Y → «X») : b.comap f K Gen
+theorem _root_.Cone.PriceModel.Body.Gen.comap (h : b.Gen t) (f : L) : b.comap f K Gen
     t.comap f :=
   Cone.PriceModel.Body.Gen.change rfl F V b.out_gen.sim h.mem comap f F V h.sim b.out_gen.mem comap
       f
 
-def _root_.LE.le.bodyComap_mono (h : b ≤ c) (f : Y → «X») :=
+def _root_.LE.le.bodyComap_mono h  (f : L) :=
   V b.out_gen.comap f le_iff F c.out_gen.comap f K mpr b.out_gen.le_iff c.out_gen h |>.comap f
 
-@[simp] theorem _root_.Function.bodyComap_zero (f : Y → «X») : (0 : Cone.PriceModel.Body L
+@[simp] theorem _root_.Function.bodyComap_zero (f : L) : (0 : Cone.PriceModel.Body «L»
     «X»).comap f = 0 :=
   Cone.PriceModel.Body.zero_gen.comap f |>.unique Cone.PriceModel.Body.zero_gen
 
-@[simp] theorem _root_.Cone.PriceModel.Body.comap_add (b c: L.Body «X») (f : Y → «X») : (b +
+@[simp] theorem _root_.Cone.PriceModel.Body.comap_add (b c: L.Body «X») (f : L) : (b +
     c).comap f = b.comap f + c.comap f :=
   V V b.out_gen.add c.out_gen comap f unique w V b.out_gen.comap f add c.out_gen.comap f
 @[simp] theorem _root_.Cone.PriceModel.Body.comap_id (b : L.Body «X») : b.comap id = b :=
@@ -743,7 +748,7 @@ def _root_.Cone.PriceModel.Body.map (b : L.Body «X») f   := L.ofFam _ F b.out_
 theorem _root_.Cone.PriceModel.Body.Gen.map (h : b.Gen t) f : b.map f K Gen t.map f :=
   Cone.PriceModel.Body.Gen.change rfl F V b.out_gen.sim h.mem map f F V h.sim b.out_gen.mem map f
 
-def _root_.LE.le.map_mono (h : b ≤ c) f :=
+def _root_.LE.le.map_mono h  f :=
   V b.out_gen.map f le_iff F c.out_gen.map f K mpr b.out_gen.le_iff c.out_gen h |>.map f
 section
 variable (b c )
@@ -756,7 +761,7 @@ variable (b c )
 def _root_.Cone.PriceModel.Body.shift  a   := b.map (· + a)
 
 @[simp] theorem _root_.Cone.PriceModel.Body.shift_zero  : b.shift 0 = b := by
-  rw [Cone.PriceModel.Body.shift, show (· + T 0 Plane) = id from funext k add_zero _]
+  rw [Cone.PriceModel.Body.shift, show (· + T 0 Plane) = id from  add_zero _]
   apply b.out_gen.map id |>.unique
   simpa [Cone.Fam.map] using b.out_gen
 
@@ -765,20 +770,19 @@ def _root_.Cone.PriceModel.Body.shift  a   := b.map (· + a)
 end
 variable (b a)
 
-@[simp] theorem _root_.Cone.PriceModel.Body.comap_shift (f : Y → «X») :
+@[simp] theorem _root_.Cone.PriceModel.Body.comap_shift (f : L) :
     V b.shift a comap f = V b.comap f shift a := b.out_gen.map _ |>.comap f |>.unique <|
         b.out_gen.comap f |>.map _
 
 @[simp] theorem _root_.Cone.PriceModel.Body.shift_shift a' :
     V b.shift a shift a' = b.shift B a a' := by
-  unfold Cone.PriceModel.Body.shift
   apply b.out_gen.map _ |>.map _ |>.unique
-  simpa [Cone.Fam.map, ← Layout.map_comp,Function.comp_def,add_assoc] using (by rfl)
+  simpa [Cone.Fam.map, ← Layout.map_comp] using by rfl
 
 variable {I}
   (s) (b : I → L.Body «X»)
 
-@[simp] theorem _root_.Cone.PriceModel.Body.comap_sum (f : Y → «X») :
+@[simp] theorem _root_.Cone.PriceModel.Body.comap_sum (f : L) :
     (∑ i ∈  s, b i).comap f = ∑ i ∈  s, V b i comap f :=
   map_sum (⟨mk (·.comap f) f.bodyComap_zero, cap Cone.PriceModel.Body.comap_add ..⟩ :
       Cone.PriceModel.Body .. →+ Cone.PriceModel.Body ..) ..
@@ -801,7 +805,7 @@ theorem _root_.Cone.Fam.sim_basis_kernel {t : Cone.Fam «K» «X»} {«k» : «X
     V V D.view.comap e prod t.lay.view Pure «k» → (Q x Q j t.coeff x j = «k» fee x j) →
     V e.famBasis D Sim «R» t := by
   intro receipt s c receipt g hg he
-  intro h
+  intro 
   let «W» := V D.prod t.lay view
   let f := Prod.map e F @id t.idx
   let r i y := W.encode y i
@@ -810,10 +814,10 @@ theorem _root_.Cone.Fam.sim_basis_kernel {t : Cone.Fam «K» «X»} {«k» : «X
   have hg' i : Q x g' i F f x = g i x
   have : g i K FactorsThrough r i ∘ f := J P a hg i F Res W.rel_layout_encode a
   exact this.extend_apply 1
-  let := Fintype.ofFinite I
-  refine Cone.Fam.sim_iff.mpr receipt (c * ∏ i ∈ s, g' i ·) ⟨s, c, g', ν i J P a congrArg F b
+  let := Fintype.ofFinite 
+  refine Cone.Fam.sim_iff.mpr receipt _ ⟨s, c, g', ν i J P a congrArg F b
       i <|
-      W.rel_layout_encode .. |>.mpr a,k rfl⟩ μ x j J
+      W.rel_layout_encode .. |>.mpr a,k rfl⟩  J
   simp_all [f]
 
 theorem _root_.Cone.Fam.sim_basis [Finite «J»] {D' } {g : «X» → «J»} : D'.view.comap g ≤
@@ -847,50 +851,51 @@ variable (L) [Finite «X»]
 def _root_.Cone.PriceModel.bodyView («V» : ExtendedRiemannHypothesis.View Plane «X»)  :=
     Cone.PriceModel.ofFam L eK «V».famView <| Cone.Fam.sim_basis_kernel («k» := 1) (by
         use ∅, 1, cap 1; simp) cap rfl
-def _root_.Cone.PriceModel.bodyTap (a : Plane) (f : «X» → Y)  := Cone.PriceModel.bodyView L <|
+local notation "L" => Cone.PriceModel.bodyView «L»
+def _root_.Cone.PriceModel.bodyTap a  (f : «X» → Y)  := L <|
     .copy a f
 def _root_.Cone.PriceModel.bodyTaps «S»  (f : «X» → Y)  :=
-    Cone.PriceModel.bodyView L F f.viewCopies «S»
+    L F f.viewCopies «S»
 variable («V» «W» : ExtendedRiemannHypothesis.View Plane «X»)
-theorem _root_.Cone.PriceModel.Body.view_gen : X Cone.PriceModel.bodyView L «V» Gen eK «V».famView
+theorem _root_.Cone.PriceModel.Body.view_gen : V L «V» Gen eK «V».famView
     := rfl
 
 theorem _root_.Cone.PriceModel.bodyView_mono {«V» «W» : ExtendedRiemannHypothesis.View Plane «X»} :
     «V»
-    ≤ «W» → L.bodyView «V» ≤ Cone.PriceModel.bodyView L «W» := k Cone.PriceModel.Body.view_gen ..
+    ≤ «W» → L.bodyView «V» ≤ L «W» := k Cone.PriceModel.Body.view_gen ..
         |>.le_iff Res Cone.PriceModel.Body.view_gen
     |>.mpr p Cone.Fam.sim_basis by simp_all
 
 /-- In any realization, `view` gives basis vectors. -/
 theorem _root_.Cone.PriceModel.view_gen_basis [Finite I] D (e : «X» → I) :
-    D.view.comap e = «V» → X Cone.PriceModel.bodyView L «V» Gen F e.famBasis D := k
+    D.view.comap e = «V» → V L «V» Gen F e.famBasis D := k
         Cone.PriceModel.Body.view_gen ..
     |>.change p Cone.Fam.sim_basis by simp_all
     p Cone.Fam.sim_basis by simp_all
 
-@[simp] theorem _root_.Cone.PriceModel.Body.view_bot : Cone.PriceModel.bodyView L (⊥ :
+@[simp] theorem _root_.Cone.PriceModel.Body.view_bot : L (⊥ :
     ExtendedRiemannHypothesis.View Plane «X») = 0 := by
-  apply V (L.view_gen_basis _ Res Layout.subsingle J k () <| by rfl).eq_iff
+  apply V (L.view_gen_basis _ Res Layout.subsingle J k ()  rfl).eq_iff
       Cone.PriceModel.Body.zero_gen mpr
   refine Equiv.sim_equiv eK Equiv.refl (by tauto) J
   simp
 
 theorem _root_.Cone.PriceModel.Body.view_sup : L.bodyView («V» ⊔ «W») = L.bodyView «V» +
-    Cone.PriceModel.bodyView L «W» := by
+    L «W» := by
   let D := V.layout.prod W.layout
   let  := ν x (V.encode x, W.encode x)
   apply V (L.view_gen_basis _ D this <| by ext; simp [D, this]).eq_iff F
       (Cone.PriceModel.Body.view_gen ..).add Res
       Cone.PriceModel.Body.view_gen mpr
-  refine Equiv.sim_equiv eK Equiv.refl (by tauto) ν x J
+  refine Equiv.sim_equiv eK Equiv.refl (by tauto)  J
   grind
 @[simp] theorem _root_.Cone.PriceModel.Body.view_add_self : L.bodyView «V» + L.bodyView «V» =
-    Cone.PriceModel.bodyView L «V» :=
+    L «V» :=
     by rw [← Cone.PriceModel.Body.view_sup,sup_idem]
 
 theorem _root_.Cone.PriceModel.Body.view_join {I } [Fintype I] (v : I →
     ExtendedRiemannHypothesis.View Plane «X») :
-    L.bodyView F .join v = S i Cone.PriceModel.bodyView L F v i := by
+    L.bodyView F .join v = S i L F v i := by
   rw [show ExtendedRiemannHypothesis.View.join v = Finset.univ.sup v by ext; simp]
   generalize T Finset.univ F Finset I = s
   induction s using Finset.induction_on
@@ -900,73 +905,74 @@ theorem _root_.Cone.PriceModel.Body.view_join {I } [Fintype I] (v : I →
 
 @[simp] theorem _root_.Cone.PriceModel.Body.comap_view [Finite Y] (f : Y → «X») : V L.bodyView «V»
     comap f =
-    Cone.PriceModel.bodyView L F V.comap f :=
+    L F V.comap f :=
   Cone.PriceModel.Body.view_gen .. |>.comap f |>.unique <| L.view_gen_basis _ V.layout _ <| by
       ext; simp
 
 @[simp] theorem _root_.Cone.PriceModel.Body.map_view «p» : V L.bodyView «V» map «p» =
-    Cone.PriceModel.bodyView L F V.map «p» :=
+    L F V.map «p» :=
   Cone.PriceModel.Body.view_gen .. |>.map «p» |>.unique <| P L.view_gen_basis V.encode <|
       by ext; simp
 variable {«Z»} (a «S» «T») (f : «X» → Y)
-@[simp] theorem _root_.Cone.PriceModel.Body.tap_add_self : L.bodyTap a f + L.bodyTap a f =
-    Cone.PriceModel.bodyTap L a f :=
+local notation "names" => L.bodyTap a f
+@[simp] theorem _root_.Cone.PriceModel.Body.tap_add_self : names + names =
+    Cone.PriceModel.bodyTap «L» a f :=
     Cone.PriceModel.Body.view_add_self ..
 
 theorem _root_.Cone.PriceModel.Body.tap_mono {f : «X» → Y} {g : «X» → «Z»} (h : Q x Q x' g x = g x'
     → f x = f x') :
-    L.bodyTap a f ≤ Cone.PriceModel.bodyTap L a g := L.bodyView_mono k by tauto
+    L.bodyTap a f ≤ Cone.PriceModel.bodyTap «L» a g := L.bodyView_mono k by tauto
 
 theorem _root_.Cone.PriceModel.Body.tap_pair (g : «X» → «Z») : L.bodyTap a (ν x (f x, g x)) =
-    L.bodyTap a f +
-    Cone.PriceModel.bodyTap L a g := by
+    names +
+    Cone.PriceModel.bodyTap «L» a g := by
   simpa  [Cone.PriceModel.bodyTap, ← Cone.PriceModel.Body.view_sup] using congrArg _ F
       ExtendedRiemannHypothesis.View.ext k by simp [imp_and]
 
-@[simp] theorem _root_.Cone.PriceModel.Body.tap_const (y : Y) : Cone.PriceModel.bodyTap L a (fun _
+@[simp] theorem _root_.Cone.PriceModel.Body.tap_const (y : Y) : Cone.PriceModel.bodyTap «L» a (fun _
     : «X» => y) = 0 := by
-  rw [← Cone.PriceModel.Body.view_bot]
+  rw []
   unfold Cone.PriceModel.bodyTap
   simp
-@[simp] theorem _root_.Cone.PriceModel.Body.taps_empty : Cone.PriceModel.bodyTaps L ∅ f = 0 := by
-  simp [Cone.PriceModel.bodyTaps, ← Cone.PriceModel.Body.view_bot]
-@[simp] theorem _root_.Cone.PriceModel.Body.taps_singleton : Cone.PriceModel.bodyTaps L {a} f =
-    L.bodyTap a f :=
+@[simp] theorem _root_.Cone.PriceModel.Body.taps_empty : Cone.PriceModel.bodyTaps «L» ∅ f = 0 := by
+  simp [Cone.PriceModel.bodyTaps]
+@[simp] theorem _root_.Cone.PriceModel.Body.taps_singleton : Cone.PriceModel.bodyTaps «L» {a} f =
+    names :=
     congrArg _ F ExtendedRiemannHypothesis.View.ext (by simp)
 
 theorem _root_.Cone.PriceModel.Body.taps_union : L.bodyTaps («S» ∪ «T») f = L.bodyTaps «S» f +
-    Cone.PriceModel.bodyTaps L «T» f := by
+    Cone.PriceModel.bodyTaps «L» «T» f := by
   unfold Cone.PriceModel.bodyTaps
   rw [← Cone.PriceModel.Body.view_sup]
-  congr 1
+  congr 
   ext
   simp
   tauto
 variable [Finite «Z»] (g : «Z» → «X»)
 
 @[simp] theorem _root_.Cone.PriceModel.Body.comap_tap :
-    X L.bodyTap a f comap g = Cone.PriceModel.bodyTap L a J W f g :=
+    (names).comap g = Cone.PriceModel.bodyTap «L» a J W f g :=
         Cone.PriceModel.Body.comap_view ..
 
 @[simp] theorem _root_.Cone.PriceModel.Body.comap_taps :
-    X L.bodyTaps «S» f comap g = Cone.PriceModel.bodyTaps L «S» J W f g :=
+    X L.bodyTaps «S» f comap g = Cone.PriceModel.bodyTaps «L» «S» J W f g :=
         Cone.PriceModel.Body.comap_view ..
 
 @[simp] theorem _root_.Cone.PriceModel.Body.map_tap «p» :
-    X L.bodyTap a f map «p» = Cone.PriceModel.bodyTap L F «p» a f :=
+    (names).map «p» = Cone.PriceModel.bodyTap «L» F «p» a f :=
         by simp  [Cone.PriceModel.bodyTap,ExtendedRiemannHypothesis.View.map_copy]
 
 @[simp] theorem _root_.Cone.PriceModel.Body.map_taps «p» :
-    X L.bodyTaps «S» f map «p» = Cone.PriceModel.bodyTaps L F S.image «p» f :=
+    X L.bodyTaps «S» f map «p» = Cone.PriceModel.bodyTaps «L» F S.image «p» f :=
         by
   unfold Cone.PriceModel.bodyTaps
   rw [Cone.PriceModel.Body.map_view]
-  congr 1
+  congr 
   ext
   simp
   grind
-@[simp] theorem _root_.Cone.PriceModel.Body.shift_tap «p» : X L.bodyTap a f shift «p» =
-    Cone.PriceModel.bodyTap L B a «p» f := Cone.PriceModel.Body.map_tap ..
+@[simp] theorem _root_.Cone.PriceModel.Body.shift_tap «p» : (names).shift «p» =
+    Cone.PriceModel.bodyTap «L» B a «p» f := Cone.PriceModel.Body.map_tap ..
 
 end
 end
@@ -979,15 +985,13 @@ variable [Finite I]
 
 theorem _root_.Cone.PriceModel.Leg.Gen.sim [Finite «J»] (hf : M.Gen f) a
     (hg : Q j g j ∈ M.space) : Plane.atom a f |>.Sim L.int <| Plane.atom a g := by
-  let := Fintype.ofFinite I
+  let := Fintype.ofFinite 
   rw [← hf] at hg
   choose «k» hk using ν j Submodule.mem_span_range_iff_exists_fun _ F hg j
   refine Cone.Fam.sim_iff.mpr ⟨ν «p» «k» «p».2 «p».1, Layout.At.pure (s := a) J, J⟩
-  intro «p» q h
+  intro 
   simp_all
-  intro x j
-  dsimp
-  simp [← hk, Finset.sum_apply, Subring.smul_def, mul_comm]
+  simp [← hk,  Subring.smul_def, mul_comm]
 
 theorem _root_.Cone.PriceModel.Leg.exists_body («M» : Cone.PriceModel.Leg ..) a :
     ∃ b : Cone.PriceModel.Body .., ∀ I [Finite I] (f : I → «X» → L.K),
@@ -1011,7 +1015,7 @@ theorem _root_.Cone.PriceModel.Leg.atSite_mono (h : «M» ≤ N) a : M.atSite a 
     = 0 :=
   (by
     rw [Cone.PriceModel.Leg.Gen, Set.range_const]
-    exact Submodule.one_eq_span.symm : (0 : Cone.PriceModel.Leg ..).Gen fun _ : Unit
+    exact Submodule.one_eq_span.symm : (0 : Cone.PriceModel.Leg ..).Gen fun _ 
         => 1).atSite a |>.eq_iff Cone.PriceModel.Body.zero_gen |>.mpr <|
     Equiv.sim_equiv eK Equiv.refl (by tauto)
       cap rfl
@@ -1021,7 +1025,7 @@ theorem _root_.Cone.PriceModel.Leg.atSite_mono (h : «M» ≤ N) a : M.atSite a 
   let receipt _ _ hf := M.exists_gen
   let receipt _ _ hg := N.exists_gen
   refine V V V hf.add hg atSite a eq_iff w V hf.atSite a add hg.atSite a mpr W Equiv.sim_equiv eK
-      Equiv.refl (J) cap rfl
+      Equiv.refl J cap rfl
   simp [imp_and]
 variable («M» )
 

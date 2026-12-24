@@ -15,7 +15,7 @@ variable (h : Q i V b i At v κ)
 def _root_.Cone.Env.Test.cost_bdd {«X» } [Finite «X»] [Nonempty «X»] {A :
     Cone.Env «X»} (t : A.Test «K») :
     Function.Bdd ν i b i |>.cost t := by
-  obtain ⟨c, hc⟩ := t.exists_ub ..
+  obtain ⟨⟩ := t.exists_ub ..
   apply Function.Bdd.of_interval  ν i h i |>.cost_nonneg t
   intro i
   simpa  [h i |>.cost_zero] using
@@ -31,14 +31,15 @@ def _root_.Mean.mean_transfer : V p.testPriceMean b Transfer b := by
   rename_i a
   exact a.2.smul _
   refine ⟨names hf hg he J⟩
-  obtain _ := aux hf
-  obtain _ := aux hg
+  obtain  := aux hf
+  obtain  := aux hg
   grind [p.mono]
 
 include h in
 def _root_.WindowPrice.TestPrice.mean_at := V p.mean_transfer h trans h
 end
 
+local notation "tail" => WindowPrice.TestPrice.mean_at _ k FinPlace.ScaledModel.testPrice_at _
 section
 variable [NumberField «K»] {«F»} [Field «F»] [CharZero «F»] [IsAlgClosed «F»]
   {e : «K» →+* «F»} {«S» : e.System} («Z» : «S».Zoom)
@@ -66,15 +67,14 @@ def _root_.RingHom.System.Zoom.poolFrame : WindowPrice.Frame «K» := by
         «Z».poolFrozen v₀,
           Mean.mean_transfer _ k FinPlace.ScaledModel.testPrice_at _
   intro v «k» hk
-  exact dite_eq_left hk ▸ WindowPrice.TestPrice.mean_at _ k WindowPrice.TestPrice.mean_at _ k
-      FinPlace.ScaledModel.testPrice_at _
+  exact dite_eq_left hk ▸ WindowPrice.TestPrice.mean_at _ k tail
 
 variable {«X»} [Finite «X»] [Nonempty «X»] {A : Cone.Env «X»} (t : A.Test «K»)
 /-- product formula gap for a test, before fee. -/
 def _root_.RingHom.System.Zoom.poolGap s (hk : OVal κ) g   :=
-  (∑ v ∈  s, v.place.weight * ((«Z».poolFrozen v₀ g).testPrice.cost t - («Z».poolThermal v hk
+  ∑ v ∈  s, v.place.weight * ((«Z».poolFrozen v₀ g).testPrice.cost t - («Z».poolThermal v hk
       g).cost
-      t))
+      t)
     - C w («Z».poolFrozen v₀ g).testPrice.cost t.discount κ F («Z».poolFrozen v₀ g).testPrice.cost t
 
 end
@@ -84,17 +84,18 @@ variable {«X»} [Finite «X»] [Nonempty «X»] {A : Cone.Env «X»}
   [Cone.Costs] [Bose] [Profiles] (hs : S.Valid)
 /-! ## Single-scale properties -/
 
+local notation "L" => «P».covary e _ S.arena rfl ν «k» S.generic_lab _
 lemma _root_.WindowPrice.Pool.stretch g δ :
     V P.stretch g cost F Z.coldLab v₀ δ =
       g.val * P.cost G «Z».poolFrozen v₀ g δ := by
-  rw [RingHom.System.Zoom.poolFrozen, «P».covary e _ S.arena rfl ν «k» S.generic_lab _,
+  rw [RingHom.System.Zoom.poolFrozen, L,
       g.property.ne'.mul_inv_cancel_left₀]
   rfl
 
 lemma _root_.WindowPrice.Pool.stretch_v g v hk (z : Z.Z v κ) :
     V P.stretch g cost G Z.thermalLab hk z 0 =
       g.val * P.cost («Z».scaledWarm v hk g z) 0 := by
-  rw [RingHom.System.Zoom.scaledWarm, «P».covary e _ S.arena rfl ν «k» S.generic_lab _,
+  rw [RingHom.System.Zoom.scaledWarm, L,
       g.property.ne'.mul_inv_cancel_left₀]
   rfl
 
@@ -115,7 +116,7 @@ end
 
 set_option maxHeartbeats 400000 in
 theorem _root_.WindowPrice.from_inputs [Cone.Costs] [Degree.PenaltyTheory] [UnivBose] [Profiles]
-    [Bose] (g : Gauss.Existence) «K» [Field «K»] [NumberField «K»] : Nonempty <|
+    [Bose] (g : Gauss.Existence) «K» [NFld «K»] : Nonempty <|
         WindowPrice.System «K» :=
         by
   have := Algebra.IsAlgebraic.trans ℚ «K» <| AlgebraicClosure «K»
@@ -187,9 +188,7 @@ theorem _root_.WindowPrice.from_inputs [Cone.Costs] [Degree.PenaltyTheory] [Univ
     apply Z.homogeneous <;> assumption
     intro v _ hk ht
     simp [RingHom.System.Zoom.poolFrame, hk, Mean.testPriceMean]
-    apply WindowPrice.factorMean.mono F t.cost_bdd (k WindowPrice.TestPrice.mean_at _ k
-        FinPlace.ScaledModel.testPrice_at
-        _) F t.cost_bdd hb
+    apply WindowPrice.factorMean.mono F t.cost_bdd (k tail) F t.cost_bdd hb
     intro g
     refine Z.mean .. |>.le_const (t.cost_bdd k FinPlace.ScaledModel.testPrice_at _) ν z J
     rw [← m.cost₀, ← m.cost₀, ← g.property.mul_le_mul_iff_right₀, ← WindowPrice.Pool.stretch .., ←
@@ -212,8 +211,7 @@ theorem _root_.WindowPrice.from_inputs [Cone.Costs] [Degree.PenaltyTheory] [Univ
     rw [← sub_nonneg, ← WindowPrice.factorMean.const M κ F P.gridFee n, ← Mean.sub]
     refine WindowPrice.exists_targets.choose_spec _ ⟨(Real.bddConst _).sub ((Finset.bddSum «V» _
         Local v V V
-        t.cost_bdd hb sub F t.cost_bdd (k WindowPrice.TestPrice.mean_at _ k
-            FinPlace.ScaledModel.testPrice_at _) smul
+        t.cost_bdd hb sub F t.cost_bdd (k tail) smul
         v.place.weight).sub ((Cone.Env.Test.cost_bdd hb _).sub (t.cost_bdd hb))), n.WindowProtocol
             D,
             inferInstance, inferInstance, «P».ratioProd, ν g J⟩

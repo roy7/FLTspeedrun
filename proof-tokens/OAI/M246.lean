@@ -53,13 +53,13 @@ theorem _root_.Filter.Model.gaussPrice_limit [Nonempty
   use a, ha
   choose f hf using ha
   let mk v hv := m.av_of_tendsto hf
-  let mk «Q» hQ := m.price_limit_of_tendsto (v := v) (by grind) «P»
+  let  := m.price_limit_of_tendsto (v := v) (by grind) «P»
   grind
 end
 open BigOperators
 section
 
-variable {A «K» «E» «X» : Type} [Field «K»] [NumberField «K»] [Field «E»]
+variable {A «K» «E» «X» : Type} [NFld «K»] [Field «E»]
   [Field A] [CharZero A] [Algebra.IsAlgebraic ℚ A]
 
 theorem _root_.RingHom.gaussDown [Finite «X»] i «T» :
@@ -77,20 +77,20 @@ def _root_.RingHom.exists_arch (i : «K» →+* A) [Fintype «X»] («T» : «X�
   choose b hb using ν x (by
     let receipt «F» _ receipt _ _ mk «k» receipt U _ h := RingHom.gaussDown G Algebra.algebraMap ℚ
         A fun _
-        : Unit => F «T» x
+        : Unit =>  «T» x
     apply (Set.finite_range fun σ : «F» →+* ℂ => σ _).subset
     rintro _ ⟨σ,rfl⟩
     use σ.comp «k», congrArg σ V h.congrFun () symm : (Set.range fun σ : A →+* ℂ => σ
         <| «T» x).Finite) |>.image (‖·‖) |>.bddAbove
   use k S x b x, ν σ le_trans (Finset.sum_le_sum Local x by
-    apply hb x
+    apply hb 
     simp) F V Real.add_one_le_exp _ trans' zero_le_one.le_add_of_nonneg_right
 variable [Fintype «X»]
 
 end
 
 section
-variable {A «B» «K» «X»} [Field A] [Field «B»] [Field «K»] [NumberField «K»]
+variable {A «B» «K» «X»} [Field A] [Field «B»] [NFld «K»]
 
 structure _root_.ExtendedRiemannHypothesis.ColdPrice.Box (H : ExtendedRiemannHypothesis.ColdPrice
     A) (a : Gauss.Arena A «B») where
@@ -122,7 +122,7 @@ structure _root_.ExtendedRiemannHypothesis.ColdPrice.Valid (H : ExtendedRiemannH
   upper {«X» : Type} [Finite «X»] L
     {«T» : «X» → A} : (Q x IsIntegral ℤ <| «T» x) → p.price.real L (a.emb ∘ «T») ≤ H.real L «T»
 abbrev _root_.Gauss.Code («B» : Type) :=
-    (FnR «B») × ((n : ℕ) → Layout Plane n.Fin → FnR (n.Fin → «B»))
+    FnR «B» × ((n : ℕ) → Layout Plane n.Fin → FnR (n.Fin → «B»))
 def _root_.Cone.PriceAt.gaussCode : Cone.PriceAt «B» → Gauss.Code «B» :=
     ν «p» (p.av, k p.price.real)
 variable [Finite «X»]
@@ -138,7 +138,7 @@ variable [CharZero A] [Algebra.IsAlgebraic ℚ A]
 end
 section
 
-variable {A «B» «K» : Type} [Field A] [Field «B»] [Field «K»] [NumberField «K»]
+variable {A «B» «K» : Type} [Field A] [Field «B»] [NFld «K»]
   {H : ExtendedRiemannHypothesis.ColdPrice A} {a : Gauss.Arena A «B»} {i : «K» →+* A}
 
 structure _root_.RingHom.Test i where
@@ -154,7 +154,7 @@ attribute [instance] RingHom.Test.fin
 
 def _root_.RingHom.unitTest (i : «K» →+* A) : i.Test :=
   by
-  use Unit, Layout.atom 0 _, Function.const _ 1, (one_ne_zero <| congrFun ·
+  use Unit, Layout.atom 0 _, Function.const _ 1, (one_ne_zero <|  ·
       ()), Function.const _ isIntegral_one, Function.const _ 0
   intro
   simp
@@ -162,7 +162,7 @@ def _root_.RingHom.unitTest (i : «K» →+* A) : i.Test :=
 def _root_.RingHom.Test.prod (r q : i.Test) : i.Test :=
   ⟨_, r.L.prod q.L, _, r.ne.tmul_ne_zero q.ne, k r.int _ K mul q.int _,
     r.M + q.M, by
-      intro σ
+      intro 
       simp only [Function.tensorTmul,map_mul,norm_mul,Fintype.sum_prod_type, ← Finset.mul_sum,
         ← Finset.sum_mul,Pi.add_apply,Real.exp_add]
       gcongr
@@ -170,7 +170,6 @@ def _root_.RingHom.Test.prod (r q : i.Test) : i.Test :=
       exact q.arch _⟩
 
 section
-omit [NumberField «K»]
 variable (b : H.Box a) (r : i.Test)
 
 def _root_.ExtendedRiemannHypothesis.ColdPrice.Box.loss s   :=
@@ -182,7 +181,7 @@ theorem _root_.ExtendedRiemannHypothesis.ColdPrice.Box.nonneg s : Z b.loss r s :
 theorem _root_.ExtendedRiemannHypothesis.ColdPrice.Box.continuous_loss : Continuous <| b.loss r :=
   continuous_const.sub Res b.continuous_price
 
-theorem _root_.ExtendedRiemannHypothesis.ColdPrice.Box.loss_prod  (r q : i.Test) s :
+theorem _root_.ExtendedRiemannHypothesis.ColdPrice.Box.loss_prod  ( q : i.Test) s :
     b.loss F r.prod q s = b.loss r s + b.loss q s := by
   simp  [ExtendedRiemannHypothesis.ColdPrice.Box.loss, RingHom.Test.prod]
   rw [show a.emb ∘ r.T.tensorTmul q.T = Function.tensorTmul J W a.emb r.T J W a.emb q.T
@@ -225,27 +224,16 @@ structure _root_.AbsoluteValue.Orthogonal (v : AbsoluteValue A ℝ) «u»
 end
 section
 
-variable {A : Type} [Field A] {v : AbsoluteValue A ℝ}
-variable {D : Type} [Fintype D] [DecidableEq D]
-
-variable {«ν» I «X»} {«u» : Filter I} {x} {«w» : «ν» → ℝ}
-
-end
-section
-
 variable {«ν» A «B»} [Field A] [Field «B»]
 
-section
-variable [Algebra G MvPolynomial «ν» A «B»] [IsFractionRing G MvPolynomial «ν» A «B»]
-
-end
 abbrev _root_.Gauss.Vars := ℝ × ℕ
 def _root_.Gauss.radius : FnR Gauss.Vars := ν j -j.1
 variable [Algebra G MvPolynomial Gauss.Vars A «B»]
 
+local notation "L" => MvPolynomial Gauss.Vars A
 def _root_.Gauss.arena : Gauss.Arena A «B» :=
-  ⟨Algebra.algebraMap G MvPolynomial Gauss.Vars A «B» |>.comp MvPolynomial.C,
-   μ s n Algebra.algebraMap G MvPolynomial Gauss.Vars A «B» F MvPolynomial.X fee s n⟩
+  ⟨Algebra.algebraMap L «B» |>.comp MvPolynomial.C,
+   μ s n Algebra.algebraMap L «B» F MvPolynomial.X fee s n⟩
 variable [Finite «ν»]
 def _root_.Function.gaussLabel : FnR «ν» → «ν» → Gauss.Vars := μ «w» j («w» j, Gauss.Arena.num
     «ν» j)
@@ -256,7 +244,7 @@ theorem _root_.Gauss.extending : Gauss.Arena.Extending T Gauss.arena G Gauss.Are
   let a : Gauss.Arena A «B» := Gauss.arena
   intro f
   let x (i : Gauss.Vars → Aˣ) j : A := i j
-  have lower {«P» : MvPolynomial Gauss.Vars A} : «P» ≠ 0 → J E b ∀ {v } (_h : Q c v c ≤ f c)
+  have lower {«P» : L} : «P» ≠ 0 → J E b ∀ {v } (_h : Q c v c ≤ f c)
       {«u»
       : Ultrafilter <| Gauss.Vars → Aˣ} , AbsoluteValue.Orthogonal v «u» x Gauss.radius → tail i
       «u» b < v G MvPolynomial.eval F x i «P»
@@ -273,7 +261,7 @@ theorem _root_.Gauss.extending : Gauss.Arena.Extending T Gauss.arena G Gauss.Are
     with i hi
   change _ < v F P MvPolynomial.eval₂Hom «P»
   rwa [LE.le.gaussExpand   k id]
-  choose «p» q hq eq using IsFractionRing.div_surjective G MvPolynomial Gauss.Vars A («K» := «B»)
+  choose «p» q hq eq using IsFractionRing.div_surjective L («K» := «B»)
   choose c hc0 hc using ν y lower V hq y ne_zero
   let r d := Real.exp G Finsupp.gaussWt d Gauss.radius + 1
   let g y := (∑ d : («p» y).support, r d.val * f F V «p» y coeff d.val)/c y
@@ -371,7 +359,7 @@ theorem _root_.Gauss.extending : Gauss.Arena.Extending T Gauss.arena G Gauss.Are
   choose rep hr using ν b Quotient.exists_rep _
   have inj : Q b _ = «k» b := hr
   let φ i b := rep b i
-  have ev (r : MvPolynomial Gauss.Vars A) : tail i «u» φ i W Algebra.algebraMap _ «B» r =
+  have ev (r : L) : tail i «u» φ i W Algebra.algebraMap _ «B» r =
       MvPolynomial.eval F x i r :=
     Filter.Germ.coe_eq.mp <| inj _ |>.trans Res IsFractionRing.lift_algebraMap
   have m : Filter.Model «u» φ := by
@@ -394,8 +382,8 @@ theorem _root_.Gauss.extending : Gauss.Arena.Extending T Gauss.arena G Gauss.Are
   let mk z receipt «Q» hz hQ := m.gaussPrice_limit (by tauto) k «P»
   have emb y  :=
     V ev F MvPolynomial.C y mono μ i hi hi.trans Res MvPolynomial.eval_C
-  have eq {«X» } [Finite «X»] L («T» : «X» → A) :
-      Q.real L _ = P.real L «T»
+  have eq {«X» } [Finite «X»] «L» («T» : «X» → A) :
+      Q.real «L» _ = P.real «L» «T»
   apply tendsto_nhds_unique_of_eventuallyEq (hQ.real m ..) tendsto_const_nhds
   filter_upwards [Filter.eventually_all.mpr ν t emb <| «T» t] with i hi
   rw [show φ i ∘ a.emb ∘ «T» = «T» from _root_.funext hi]
@@ -415,12 +403,12 @@ theorem _root_.Gauss.extending : Gauss.Arena.Extending T Gauss.arena G Gauss.Are
   exact MvPolynomial.rename_injective _ (J P h Gauss.Arena.num «ν» |>.injective <| congrArg
       Prod.snd
       h) W IsFractionRing.injective _ «B» h
-  intro «ν» «X» _ _ «w» L s hs hL «T» D hD d hd
+  intro «ν» «X» _ _ «w» «L» s hs hL «T» D hD d hd
   have h := hu «w».gaussLabel J P h V Gauss.Arena.num «ν» injective <| congrArg Prod.snd h
   rw [eq]
   let x i := x i ∘ «w».gaussLabel
-  let b := Q.real L (a.eval «w» ∘ «T»)
-  have hb : Filter.Tendsto (ν i P.real L <| MvPolynomial.eval F x i ∘ «T») «u» F 𝓝 b := by
+  let b := Q.real «L» (a.eval «w» ∘ «T»)
+  have hb : Filter.Tendsto (ν i P.real «L» <| MvPolynomial.eval F x i ∘ «T») «u» F 𝓝 b := by
     apply hQ.real m .. |>.congr'
     filter_upwards [Filter.eventually_all.mpr ν t ev G MvPolynomial.rename «w».gaussLabel F «T» t]
         with i hi
@@ -437,7 +425,7 @@ theorem _root_.Gauss.extending : Gauss.Arena.Extending T Gauss.arena G Gauss.Are
   let mk «C» hC := Set.finite_range r |>.bddAbove
   apply le_of_forall_pos_le_add
   intro ε hε
-  let «S» := row '' {i | (Q «k» v G row i «k» ≤ u «C») ∧ P.real L F arb i ≤ b + ε/2}
+  let «S» := row '' {i | (Q «k» v G row i «k» ≤ u «C») ∧ P.real «L» F arb i ≤ b + ε/2}
   have hsrow : tail i «u» row i ∈ «S»
   apply Filter.Eventually.mono _ (ν i Set.mem_image_of_mem row)
   refine Filter.Eventually.and (Filter.eventually_all.mpr ν «k»
@@ -493,7 +481,7 @@ theorem _root_.Gauss.extending : Gauss.Arena.Extending T Gauss.arena G Gauss.Are
   rw [auxLemma hdet, map_mul] at this
   exact V ht0.div_lt_iff₀'.mp hm not_ge <| hpos.le.mul_le_mul_of_nonneg_right F v.nonneg _ R this
   choose i hi hr using hM
-  have : P.real L .. ≤
+  have : P.real «L» .. ≤
       ε/2 - d.gaussWt J M «w» + B b J C ε 2 + s.flatWidth * Real.log ..
   rw [← WithBot.coe_le_coe, ← P.val_eq_real _ hd, (by
   funext z
@@ -517,7 +505,7 @@ theorem _root_.Gauss.extending : Gauss.Arena.Extending T Gauss.arena G Gauss.Are
   linarith
 end
 
-variable {«K» A «ν» «X»} [Field «K»] [NumberField «K»] [Field A]
+variable {«K» A «ν» «X»} [NFld «K»] [Field A]
     {i : «K» →+* A} {«S» : i.System} [Fintype «X»] [Nonempty «X»] {«T» : Gauss.Trial A «ν» «X»}
 section
 variable [Cone.Costs] (hs : «S».Core) [Finite «ν»]
@@ -683,12 +671,12 @@ end
 theorem _root_.NoCrossing.existence (hc :
     NoCrossing)
     [Cone.Costs] : Gauss.Existence := by
-  intro «K» A _ _ _ _ _ _ i
+  intro «K» A _ _ _ _ _ i
   let mk H pf := (Function.Price.Tower.grows_project.pf k
       ExtendedRiemannHypothesis.Envelope.localProductFormula_of_height w
       Function.Price.Height.exists_of_heightObstruction
     TensorHeight.HeightObstruction.of_estimates (by
-      intro «K» _ _
+      intro «K» _
       obtain ⟨H,h,m⟩ := Schanuel.Cube.minimal F
           Schanuel.Cube.Geodesic.proper.isCompact_preimage isCompact_singleton <|
           @TensorPrice.plane hc «K» _ _
