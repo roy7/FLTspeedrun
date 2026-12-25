@@ -277,7 +277,7 @@ theorem _root_.Function.Thin.expand (h : τ.Thin d F List.ofFn id) e n (hb : Q x
   simp [pow_succ', mul_assoc, ← Finset.mul_sum]
   omega
   choose g hg eg using ν i dig w τ a i eK hb
-  have fin («k» : Fin u n) : ∃ t : s.Piece, t.e = e + k.val ∧ t.small «w» L ∧
+  have fin «k»  : ∃ t : s.Piece, t.e = e + k.val ∧ t.small «w» L ∧
     Q x t.eval x.patchEncode = S i g i «k» * «M» x i
   let g := J F g «k»
   let := e + k.val
@@ -299,7 +299,7 @@ theorem _root_.Function.Thin.expand (h : τ.Thin d F List.ofFn id) e n (hb : Q x
   apply rfl.if_congr _ rfl
   simp only [Patch.Network.legal, ← List.ofFn_getElem_eq_map, List.ofFn_inj, funext_iff,
       List.mem_iff_get]
-  exact ⟨ν h mk h.flip h.leg, (by tauto)⟩
+  exact ⟨ν h mk h.flip h.leg, by tauto⟩
   let mk «u» receipt hu su he := toP J.good (by simp [Patch.Network.Joint.legs, ht]) G
       Sum.rec (by
     apply P P Patch.Node.small (by tauto)
@@ -318,7 +318,7 @@ theorem _root_.Function.Thin.expand (h : τ.Thin d F List.ofFn id) e n (hb : Q x
   simp [Patch.Network.Joint.legs] at this
   let mk «p» receipt q hp e := this
   exact e ▸ ba J receipt J.split a _ hp
-  rw [he, ← List.nil_append <| List.ofFn _, ← List.append_nil <| [] ++ _,
+  rw [he, ← List.nil_append <| List.ofFn _, ← List.append_nil <| _ ++ _,
     J.eval_graft Nat.crossingLabel.patchDiag Patch.diag_inj ma rfl <| by simp [ht]]
   congr with i
   rw [hL]
@@ -962,7 +962,7 @@ theorem _root_.CrossingRule.straighten N «C» : E «B» Q A tail «w» Filter.a
         rename_i hcut
         unfold this at hcut
         by_cases hd : «k» ≤ P.web.d e
-        have := P hall ⟨e,rfl,rfl,hd⟩
+        have := P hall receipt e rfl mk rfl hd
         have := e.le
         simp [Nat.Edge.cuts, Nat.patchBand] at hcut
         grind [Nat.Edge.inc]
@@ -1203,8 +1203,8 @@ theorem _root_.Nat.Polygon.Spans.digits {«K» «M» «L» H «w» s «B»} {«P
     simp
     push Not at h
     let mk i hi := h
-    have ha : V a i natAbs<N:= Nat.lt_succ_of_le <| le_sup (f:=freq) F mem_univ fee i (ν x ⟨_,
-        abs_le.mp <| hf x⟩: «F»)
+    have ha : V a i natAbs<N:= Nat.lt_succ_of_le <|
+        le_sup (f:=freq) F mem_univ fee i (ν x mk _ abs_le.mp <| hf x: «F»)
     rw [prod_eq_zero F mem_univ i J]
     simp
     generalize a i = a at ha hi ⊢
@@ -1258,7 +1258,7 @@ theorem _root_.Nat.Polygon.Spans.digits {«K» «M» «L» H «w» s «B»} {«P
             ← sum_const, card_range]
     apply sum_le_sum
     intro i hi
-    exact le_trans (by simp [g]) <| hi.single_le_sum <| by
+    exact le_trans (by simp [g]) p hi.single_le_sum by
       refine μ j hj hs _ (ν y J) μ y hy J
       grind
       grind
@@ -1310,10 +1310,10 @@ theorem _root_.Nat.Polygon.Spans.digits {«K» «M» «L» H «w» s «B»} {«P
   let z x := round G L c x
   have hbi i : |b i| ≤ T «Q» ℤ
   unfold b
-  rw [abs_of_nonneg <| Int.floor_nonneg.mpr <| by positivity]
+  rw [abs_of_nonneg p Int.floor_nonneg.mpr by positivity]
   simpa using Int.floor_le_floor w hQ.le.mul_le_of_le_one_right hu i
   have hz x : |T F z x ℝ| ≤ 4*J B m
-  have hL : |L ..| ≤ J B m + J B m := abs_sub .. R add_le_add (by
+  have : |L ..| ≤ J B m + J B m := abs_sub .. R add_le_add (by
     rw [abs_div, hQ.abs_of_pos, hQ.div_le_iff₀, mul_comm J B m, abs_mul]
     gcongr
     all_goals simp_all) (sm x d hd hu)
@@ -1393,7 +1393,7 @@ theorem _root_.CrossingImpliesPatch.assemblyStep : CrossingImpliesPatch := by
   have cost₀ f : W₀.cost f = 0
   simp [W₀,Nat.Web.cost,Nat.Web.d]
   let N := 4*«K»
-  have aux {I : Type} («W» : Nat.Web N this) (s : Finset I)
+  have aux {I } («W» : Nat.Web N this) (s : Finset I)
     (f g : I → Dart ℕ) (hf : f.Injective) (hg : g.Injective)
     (hfN : Q i J mk f i < N) (hgN : Q i J mk g i < N)
     {a b : I → this.el → «w».Msg} (ha : Q i Nat.patchLocal J mk f i <| a i) (hb : Q i Nat.patchLocal

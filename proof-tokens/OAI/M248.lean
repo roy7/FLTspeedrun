@@ -435,7 +435,7 @@ theorem _root_.Real.Large.D_strip {z} : 1 - L.primeEstimateWidth ≤ z.re → z.
   grind [Complex.sub_re, Complex.sub_im]
   have hn «w» (hw : «w» ∈ Metric.ball c M 8 L.primeEstimateWidth) : «w».primeEstimateF ≠ 0
   have := hw.disk_re
-  have hρ' : |«w».im| ≤ 2 * L.primeEstimateHeight
+  have : |«w».im| ≤ 2 * L.primeEstimateHeight
   have := Complex.abs_im_le_norm <| «w»-c
   grind [Complex.sub_im,Complex.dist_eq,Metric.mem_ball]
   have auxLemma σ t (ht : 1/4 ≤ |t|) : ‖ T G .«mk» σ t ℂ - 1‖⁻¹ ≤ 4
@@ -681,7 +681,7 @@ theorem _root_.Real.Large.smooth_bound : L.Large → 10^11 * L^2 ≤ x →
   rw [Real.primeEstimateU, Real.fourier_mul_convolution_eq hb.weight_int_error hb.weight_int_one,
     auxLemma,auxLemma,Complex.primeEstimateKernel,hb.D_lap, hl <| by positivity]
   grind
-  have hu {x : ℝ} : Z x → b.primeEstimateU x = x.smooth * Complex.exp (-b*x)
+  have hu {x } : Z x → b.primeEstimateU x = x.smooth * Complex.exp (-b*x)
   intro hx
   rw [Real.primeEstimateU,MeasureTheory.convolution_def,Real.smooth,hx.integral_of_le,
     MeasureTheory.integral_Ioc_eq_integral_Ioo, ← integral_complex_ofReal, ←

@@ -448,7 +448,7 @@ theorem _root_.SpectralBooks.Fermion.wickSum_reverse (hcc : R x y «C» x * «C�
       «C» x) - «C» x * Function.fermionNormal «k» «C» A r)]
   simp only [mul_neg, mul_one, neg_smul, add_mul, smul_mul_assoc, smul_add, hs,
     mul_assoc, eq_sub_of_add_eq Res hac, mul_sub, Algebra.algebraMap_eq_smul_one, mul_smul_comm,
-    mul_add, sub_mul, smul_sub, mul_neg]
+    mul_add, sub_mul, smul_sub]
   rw [← mul_assoc _ <| «C» f, eq_neg_of_add_eq_zero_left Res hcc, neg_mul, mul_assoc]
   abel
   induction l generalizing r
@@ -527,7 +527,7 @@ theorem _root_.SpectralBooks.Fermion.creation_mul_creation (i j : N.Fin) :
   rw [hi.wedgeSign_erase , hj.wedgeSign_erase]
   rcases hij.lt_or_gt_of_ne with h | h <;> simp [h, h.not_lt_of_gt, mul_comm]
   simp
-theorem _root_.Fin.annihilation_mul_creation (s) :
+theorem _root_.Fin.annihilation_mul_creation s :
     r.annihilation «K» * s.creation «K» + s.creation «K» * r.annihilation «K» =
       if r = s then 1 else 0 := by
   have auxLemma i s : s.wedgeSign i * Finset.wedgeSign i s = 1
@@ -537,16 +537,16 @@ theorem _root_.Fin.annihilation_mul_creation (s) :
   swap
   ext α β
   rw [Matrix.add_apply, SpectralBooks.Fermion.creation_mul_apply]
-  simp [Matrix.mul_apply, ha, ite_mul]
+  simp [Matrix.mul_apply, ha]
   by_cases hrs : r = s
   subst s
   rw [ite_eq_left rfl, Matrix.one_apply]
   have : Finset.wedgeSign .. * T F α.val.wedgeSign r «K» = 1
   rw [← Int.cast_mul, auxLemma, Int.cast_one]
   by_cases h : r.val ∈ α.val
-  simp [h, ha, show α.erase r.val = α.val.erase r.val from rfl,
+  simp [h,  show α.erase r.val = α.val.erase r.val from rfl,
     (Subtype.ext h.insert_erase : V α.erase r insert r = α), Membership.mem.wedgeSign_erase ..,
-        mul_ite, this]
+  this]
   simp [h, SpectralBooks.Fermion.creation_apply, show V α.insert r val = Insert.insert .. from rfl,
     (Subtype.ext h.erase_insert : V α.insert r erase r = α), Nat.wedgeSign_insert ..,  this]
   have hn : r.val ≠ s.val
@@ -564,8 +564,7 @@ theorem _root_.Fin.annihilation_mul_creation (s) :
   change Fin.creation .. = _
   simp [SpectralBooks.Fermion.creation_apply,
       Subtype.ext_iff,Nat.FockState.insert,Nat.FockState.erase]
-  split_ifs
-  all_goals grind [Membership.mem.wedgeSign_erase]
+  grind [Membership.mem.wedgeSign_erase]
 variable (N : ℕ)
 noncomputable def _root_.Nat.contractionPolynomial f g :=
   ∑ r : N.Fin, r.val.annihilationCoeff f * r.val.creationCoeff g
@@ -658,7 +657,7 @@ theorem _root_.SpectralBooks.Fermion.truncatedIdentity_of_laurent :
   change (AddMonoidAlgebra.single .. * M Res AddMonoidAlgebra.single _ : L).coeff s = _
   simp only [AddMonoidAlgebra.coeff_single_mul_apply, one_mul, neg_zero, zero_add, ← sub_eq_neg_add]
   congr 1
-  simp [auxLemma, Matrix.mul_apply, AddMonoidAlgebra.coeff_sum]
+  simp [auxLemma, Matrix.mul_apply]
   have := Finset.Nonempty.two_mul_order_add hi hij
   let localVal := -s-1-«L»+a
   let := s-a

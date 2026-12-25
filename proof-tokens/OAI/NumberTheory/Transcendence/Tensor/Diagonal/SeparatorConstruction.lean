@@ -310,7 +310,7 @@ theorem _root_.Map.certificate (hn : Function.Injective n) «Q» b {a «K»} : 2
   have pick i (q : Separator.Trial → «M».Fin) «P» : ∃! x, Fin.Pick i q «P» x
   by_cases h : E «k» «P» «k»
   let receipt «k» hk min := wellFounded_lt.has_min _ h
-  use q «k», .inr ⟨«k», hk, rfl, μ l hl not_lt.mp <| min l hl⟩
+  use q «k», .inr receipt «k» hk mk rfl μ l hl not_lt.mp <| min l hl
   rintro y (⟨no, _⟩ | ⟨l, hl, rfl, min'⟩)
   tauto
   rw [le_antisymm G min' «k» hk <| not_lt.mp <| min l hl]
@@ -333,7 +333,7 @@ theorem _root_.Map.certificate (hn : Function.Injective n) «Q» b {a «K»} : 2
       dsimp [«P», Map.separatorOk]
       grind
     grind
-  refine ⟨f, ν i J, μ g hg uniq g ν i J⟩
+  refine receipt f (ν i J) μ g hg uniq g ν i J
   have := ph i F this i G «P» f i
   grind
   tauto
@@ -361,7 +361,7 @@ theorem _root_.Map.certificate (hn : Function.Injective n) «Q» b {a «K»} : 2
   choose b hb uniq using each
   let a v := b _ mk v rfl
   simp_rw [Separator.Block.checks_iff]
-  refine ⟨a, ν i J, μ a' h funext (W uniq _ _ F h _ ⟨·, rfl⟩)⟩
+  refine receipt a (ν i J) μ a' h funext (W uniq _ _ F h _ mk · rfl)
   have : (a ·.val) = b i
   funext
   grind
@@ -369,7 +369,7 @@ theorem _root_.Map.certificate (hn : Function.Injective n) «Q» b {a «K»} : 2
   let mk h hh := ok.exists
   choose payCert pass uniq using ν s auxLemma («R».blockPay «G» «p» _ s) k R.bound ..
   let c v := (h <| «p» v, J F payCert v)
-  refine ⟨c, ν v ⟨μ _ e congrArg h e.symm, ν s pass .., J⟩, J⟩
+  refine receipt c (ν v ⟨μ _ e congrArg h e.symm, ν s pass .., J⟩) J
   exact (funext ν s «S».blockTotal hn hp _ F pass s v) ▸ hh _
   intro d hd
   let receipt h' hh' eq := hd.solution hn hp ok.exists
@@ -406,7 +406,7 @@ theorem _root_.Map.certificate (hn : Function.Injective n) «Q» b {a «K»} : 2
   have pos := Nat.pos_of_mul_pos_left <| Nat.zero_le _ R h.heavy _ hx
   simp [Map.separatorWt, Finset.Nonempty,-Prod.exists] at pos
   let mk d receipt hd _ hd' := pos
-  have := V G.induce _ reach_flip ((⟨d.1, congrArg f hd R x.property⟩ : {v // f _ = i}), d.2)
+  have := V G.induce _ reach_flip ((mk d.1 congrArg f hd R x.property : {v // f _ = i}), d.2)
   rw [P G.induce_flip_of_pos F (congrArg f hd' R h.idem _).trans x.property] at this
   exact receipt _ F (auxLemma F hp.part _ (μ _ e congrArg f e R x.property) rfl hd).trans this
       hd'.trans x.property

@@ -194,7 +194,7 @@ theorem _root_.Calibration.sweepUpper [IsGalois ℚ «K»]
       let «Z» := Function.Box («K» →+* ℂ) (rad · + d + d)
       let y (x : Y × «Z») := x.2.val b
       have hy : G.prod _ |>.Typed c.J y :=
-        Cone.Env.local_atom.mp Cone.Env.local_snd |>.post <| Function.Box.val b
+        Cone.Env.local_atom.mp Cone.Env.local_snd K post Function.Box.val b
       let q := 5*d
       let := Fintype.ofFinite (Y × «Z»)
       let rr d a σ : Ultrafilter.Series.Read L (G.prod <| Cone.Sector.atom c.J «Z») :=
@@ -311,7 +311,7 @@ theorem _root_.Calibration.sweepUpper [IsGalois ℚ «K»]
   have hh := Nat.floor_lt this p₁
   rw [← hv] at hh
   have hu : v.abv F discr «K» = 1
-  exact of_not_not ((Nat.cast_lt.mp <| hg.trans_lt hh).not_ge <| hN ⟨v, ·, rfl⟩)
+  exact of_not_not ((Nat.cast_lt.mp <| hg.trans_lt hh).not_ge <| hN receipt v · rfl)
   have hp : OAI.NumberTheory.Beal.Rate.PrimeOK g v
   refine mk hh.le J
   intro σ z
@@ -326,7 +326,7 @@ theorem _root_.Calibration.sweepUpper [IsGalois ℚ «K»]
       have hC : Z «C» := Nat.ModO.repConstant_nonneg _
       rw [hv, Nat.cast_pow]
       gcongr
-      exact le_trans (by exact_mod_cast p₂) <| this.floor_le.mul_le_mul_of_nonneg_left <| by
+      exact le_trans (by exact_mod_cast p₂) p this.floor_le.mul_le_mul_of_nonneg_left by
           norm_num
     _ ≤ Real.exp M 2 F g.r _ ^ 3 := by linear_combination Real.exp _ ^ 2 * hc
     _ ≤ Real.exp _ := by
@@ -393,7 +393,7 @@ theorem _root_.Calibration.sweepUpper [IsGalois ℚ «K»]
   rw [Nat.SweepData.Tags.padded, Nat.SweepData.Tags.initial, Ultrafilter.Series.World.sees_sup,
       Ultrafilter.Series.World.sees_sup, Ultrafilter.Series.World.sees_prod,
       Ultrafilter.Series.World.sees_right] at hy
-  exact V Ultrafilter.Series.World.sees_sup.mpr ⟨hy.1.2.2, hy.2.2⟩ mono <| by
+  exact Ultrafilter.Series.World.sees_sup.mpr ⟨hy.1.2.2, hy.2.2⟩ K mono by
     intro «W» z hz
     have := hz.assigns
     rw [Ultrafilter.Series.World.sees_sup, Nat.SweepData.noiseTap,
@@ -408,7 +408,7 @@ theorem _root_.Calibration.sweepUpper [IsGalois ℚ «K»]
         hz.1.2.map μ _ z z _, Ultrafilter.Series.World.sees_finset_sup.mpr mk this μ j hj J⟩
     refine (Filter.Eventually.worldSees_read <| by simp).mpr mk this J
     have := Ultrafilter.Series.World.hasResidue_mulVec (ht.stable j mk hs.base.2 le_rfl) _
-      _ a μ b hb hz2 i b j <| Finset.mem_filter.mpr <| And.intro Res Finset.mem_univ
+      _ a μ b hb hz2 i b j p Finset.mem_filter.mpr And.intro Res Finset.mem_univ
           <| hs.rebate j |>.active_D a (Finset.mem_filter.mp hj).2 b hb
     simp [hs.rebate j |>.inv] at this
     assumption
@@ -420,7 +420,7 @@ theorem _root_.Calibration.sweepUpper [IsGalois ℚ «K»]
   let mk b hb := (by
     by_contra! hf
     simpa [Matrix.mul_apply, hf] using Matrix.ext_iff.mpr this a a : E b V s.reb j «F» a b ≠ 0)
-  exact (max_le_max_left _ <| hs.rebate j |>.tri a (Finset.mem_filter.mp ha).2 b hb) R hs.depth_le b
+  exact p F max_le_max_left _ hs.rebate j |>.tri a (Finset.mem_filter.mp ha).2 b hb R hs.depth_le b
   let := t.encoded n s.level
   have hub : t.encoded n .. |>.UB this w L.U.asymptoticConst s.padding H
   rw [(by
@@ -451,7 +451,7 @@ theorem _root_.Calibration.sweepUpper [IsGalois ℚ «K»]
     by_cases h : (s.reb j).F a b = 0
     simp [h]
     exact Ultrafilter.Series.World.hasTapMod_zero
-    exact (hb.taps hy.1 .. |>.mono <| max_le_max_left _ <| hs.rebate j |>.tri a
+    exact (hb.taps hy.1 .. K mono max_le_max_left _ <| hs.rebate j |>.tri a
         (Finset.mem_filter.mp ha).2 b h) |>.mul_left _ : W.HasTapMod s.P.angle.cut G s.level a j 0 μ
         «k» «w» (V s.reb j «C» *ᵥ s.mix n i G y «k» «w») a).hasResidue_exact G ht.ceil j hd
   simp [Nat.SweepData.mix, Matrix.mulVec_add] at this

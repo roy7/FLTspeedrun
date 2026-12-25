@@ -732,8 +732,9 @@ theorem _root_.Map.Match.transfer [Finite «V»] [Finite «W»] {«G» : Map «V
   simp
   refine hg.unique (by
       intro
-      simpa [Map.rename, Function.onDart] using hf _ : V G.rename e.symm Match
-          <| sock.onPorts f ∘ Function.onDart e) this ▸ mk this ⟨J,
+      simpa [Map.rename,
+          Function.onDart] using hf _ : G.rename e.symm K Match sock.onPorts f ∘ Function.onDart e)
+          this ▸ mk this ⟨J,
               ν i receipt w e.symm hp.root i J J, J, J⟩
   unfold Map.Preconn
   simp [e.symm.surjective.forall]
@@ -1727,9 +1728,8 @@ theorem _root_.Grammar.Init.value x :
   have : G.Match <| Function.onPorts _ id := ν d Socket.pair_swap.mp F hm d |>.1
   obtain rfl := this.unique «S».socket_match cap congrArg Prod.fst
   use ν d Socket.pair_swap.mp F hm d |>.2, Nat.Knit.exposes_tab.mp hv.exposes
-  classical
-  let := Fintype.ofFinite S.V
-  let := Fintype.ofFinite «S».Assignment
+  let :=  S.V
+  let := Fintype.ofFinite 
   rw [Nat.Slab.value, finsum_eq_sum_of_fintype]
   trans S a if «S».initGood x a then ∏ᶠ v, V S.rule v wt F a v else 0
   congr!
@@ -2196,12 +2196,12 @@ theorem _root_.LT.lt.stepBounds («u» : Grammar.Step.Fiber A c) (ha : p.gate «
     erw [Multiset.map_tab]
     rfl : Nat.grammarVolume .. = S s (Grammar.Step.Parts.stepAlt A «P» s F z s).mass p.q),
       Grammar.Step.Choices.bill_next «P» h, p.exponent_sum, Grammar.Step.sum_cost]
-  let mk lower hi := hclip.high_bound (ν s h s.1 |>.alt .. |>.lower) F V Grammar.Step.parts_le «P»
+  let  hi := hclip.high_bound (ν s h s.1 |>.alt .. |>.lower) F V Grammar.Step.parts_le «P»
       trans hv p.lpos G Nat.mul_pos (by decide) hw
   constructor
   have := hclip.2.1
   rw [Grammar.Params.B] at this hi
-  have := Grammar.Step.arity «P» R hv
+  have := Grammar.Step.arity «P» 
   have := Finset.sum_le_sum (s := Finset.univ) Local s X V h s.1 alt _ F z s shrink
   simp [Grammar.Params.B, ← neg_mul, Grammar.Params.allowance, Grammar.Params.low,
       Grammar.Params.high, Finset.sum_add_distrib, ← Finset.mul_sum, (by

@@ -300,7 +300,7 @@ theorem _root_.RingHom.System.Core.pf_sign [Finite «ν»] [Nonempty «J»] {«S
     apply le_antisymm <| s.reflect_le hg L «w» hP hi
     simpa [Function.reflect_twice] using s.reflect_le hg L «w» F hP.reflect_ne s F hh s
   simp [he, RingHom.System.polyProf]
-  have hne : «Q» ≠ 0 := by
+  have : «Q» ≠ 0 := by
     choose x hx using ν j Function.ne_iff.mp w hP.reflect_ne sign j
     exact Function.ne_iff.mpr mk x Finset.prod_ne_zero_iff.mpr <| by tauto
   refine hs.polynomialFormulaTransfer (b := S.polyProf H «Q» S.cold d.w) (by
@@ -310,7 +310,7 @@ theorem _root_.RingHom.System.Core.pf_sign [Finite «ν»] [Nonempty «J»] {«S
   rw [hmul «p» hg, hmul _ hs.cold_good, mul_sub]
   apply Gauss.pf_eps (k ν σ Fintype.card «J» * «M» σ) k tendsto_const_nhds
   intro ε hε
-  let mk n receipt m e h := P P Gauss.extract_eval F hs.cold_good.generic.av_x d.w H w hne.eval_ne
+  let mk n receipt m e h := P P Gauss.extract_eval F hs.cold_good.generic.av_x d.w H w this.eval_ne
       hs.cold_good.inj d.w hε.half_pos
   let r := S.monProf F H.pow n w m.gaussCoeff n.tpow «Q» m
   refine hs.polynomialFormulaTransfer (g := r) (b := r S.cold d.w) F Nat.cast_pos.mpr e.pos J
@@ -333,7 +333,7 @@ theorem _root_.RingHom.System.Core.pf_sign [Finite «ν»] [Nonempty «J»] {«S
         let receipt e he hed := hs
         let mk j hj := (by grind : E j e j ≠ d j)
         have : (e j : ℂ) - d j ≠ 0 := by simp [sub_ne_zero,hj]
-        let z := Complex.exp <| Real.pi * Complex.I / (e j - (d j : ℂ))
+        let z := Complex.exp <| Real.pi * Complex.I / (e j - (d j ))
         let g x := if x = j then z else 1
         have hg j : ‖g j‖ = 1
         simp [g, apply_ite Norm.norm, z, Complex.div_re, Complex.norm_exp]

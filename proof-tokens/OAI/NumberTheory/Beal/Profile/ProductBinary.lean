@@ -183,17 +183,16 @@ lemma _root_.LE.le.raster_pull : a ≤ b → «L».Score c «k» → (L).pull b.
   exact sup_le_sup G hh.gQ_mono le_rfl hc.nonneg.le_add_of_nonneg_right G le_rfl.gQ_mono hs.le
       hc.nonneg.le_add_of_nonneg_right
   constructor
-  rw [sup_comm <| L.gQ I «S» z .., sup_assoc, sup_eq_right.mpr G le_rfl.q_le_tap hb le_rfl, ← xa,
+  rw [sup_comm <| L.gQ  .., sup_assoc, sup_eq_right.mpr G le_rfl.q_le_tap hb le_rfl, ← xa,
     hh.pull_sc_sup_tap, P Cone.Sector.Probe.pull_raise hb.up_le]
   rw [Cone.Sector.Probe.pull_sup, hc.pull_sc_mul hc₀, mul_comm .., ← hc₀.pull_sc_mul hc]
   apply V V hc₀.lower_pull hk sup G xp.pull le_rfl hc congr
   intro r hr
   have := hc.nonneg.div_nonneg hr.le
-  simp [Real.bend, add_div]
+  simp [Real.bend]
   grind
   all_goals
-    have := this.radial
-    have := cg.radial
+    have :=  cg.radial
     apply MeasureTheory.Measure.integral_le
     apply Real.Radial.cost_int <;> exact Real.Radial.radial_bend (by tauto) hh hc.nonneg
     exact Real.Radial.cost_int _ (by tauto) <| by tauto
@@ -376,7 +375,7 @@ lemma _root_.Cone.Sector.Law.le : X L a f pull a.coneUp φ ≤ K a F d.hRe f := 
   refine LE.le.probePull_mono φ G hf.raster_mono this J |>.trans J
   intro r hr
   simpa [Real.hRe, law.pos.ne'.mul_inv_cancel_left₀] using hle _ F hd.mul_pos hr
-  have auxLemma {s b h} (hs : OVal s) : (L a <| Real.gLine a b s ⊓ Real.gLine a h _).pull .. ≤
+  have auxLemma {s b h} (hs : OVal s) : (L a <| Real.gLine a b s ⊓  _).pull .. ≤
     K a F d.hRe (a.gLine b s ⊓ a.gLine h _)
   change _ ≤ K a (d.hRe G a.gLine b s ⊓ d.hRe G a.gLine h _)
   rw [Nat.Primes.LocalModel.H.re_line, Nat.Primes.LocalModel.H.re_line]
@@ -421,7 +420,7 @@ lemma _root_.Cone.Sector.Law.le : X L a f pull a.coneUp φ ≤ K a F d.hRe f := 
   rw [Nat.Primes.LocalModel.raster_const, Ultrafilter.Series.World.has_tap]
   use hx.typed.map _
   exact (Ultrafilter.Series.World.has_tap.mp this).2.map _
-  intro _ _ hg hj pg pj
+  intro _ _ hg hj 
   unfold «p»
   rw [← hg.raster_sup hj, Ultrafilter.Series.World.has_sup]
   tauto
@@ -612,10 +611,10 @@ lemma _root_.Profile.Shape.Bilin.product_lsc {I «J» «S»} [Bose] {«T» «V»
   intro hf hg hh hu hv hI hJ he hf' hg' hx hy
   have := by
     let mk h₁ h₂ :=
-      Ultrafilter.Series.World.has_tap.mp <| hx.mono <| Cone.Sector.Probe.tap_mono hu.up_le R
+      Ultrafilter.Series.World.has_tap.mp p hx.mono Cone.Sector.Probe.tap_mono hu.up_le R
           hf.tap_le_raster
     let mk k₁ k₂ :=
-      Ultrafilter.Series.World.has_tap.mp <| hy.mono <| Cone.Sector.Probe.tap_mono hv.up_le R
+      Ultrafilter.Series.World.has_tap.mp p hy.mono Cone.Sector.Probe.tap_mono hv.up_le R
           hg.tap_le_raster
     exact Ultrafilter.Series.World.has_tap.mpr ⟨h₁.mono hI |>.map₂ F k₁.mono hJ μ _ x β.f x,
       h₂.map₂ k₂ μ _ x β.f x⟩
@@ -681,7 +680,7 @@ lemma _root_.Profile.Shape.Bilin.product_lsc {I «J» «S»} [Bose] {«T» «V»
         '' Set.Icc I.lo I.hi + _ '' Set.Icc J.lo J.hi) ∩
       (r * ·) '' Set.Icc D.J.lo D.J.hi |>.Nonempty)
   linarith [ht.mul_lt_mul_of_pos_left hr, he x hx y hy z hz _ _ _ hu hv hr (by
-    linarith [test <| hup 1, test <| hup <| -1]) e.symm,
+    linarith [test <| hup 1, test p hup -1]) e.symm,
     hfail <| hup 0]
   let receipt «p» hp mk h₁ h₂ := H
   refine Set.mem_iUnion₂.mpr receipt «p» hp mem_interior_iff_mem_nhds.mpr J
@@ -727,16 +726,16 @@ lemma _root_.Profile.Shape.Bilin.product_lsc {I «J» «S»} [Bose] {«T» «V»
   let mk n hn := _root_.Finite.exists_le ν j - V d j score
   let mk «k» hk := NoMaxOrder.exists_gt (Max.max 0 n)
   have hk' j : OVal V d j score + «k» := by grind
-  have hk : OVal «k» := by grind
-  let mk c hc := L.exists_score hk
+  have : OVal «k» := by grind
+  let mk c hc := L.exists_score this
   let mk h hh := _root_.Finite.exists_le J V d height
   let receipt s hs hs' := (eventually_mem_nhdsWithin (a := T 0 ℝ) (s := Set.Ioi
       0)).and (Filter.eventually_all.mpr ν j Filter.eventually_imp_distrib_left.mpr fun (h : OVal V
           d j score) =>
       V ge_mem_nhds h filter_mono nhdsWithin_le_nhds) |>.exists
   filter_upwards [hc.eventual_transfer (h := h) («S» := «S») hs hf.measurable k hf.radial_bend_pos
-      hk] with b hb «p» add test x hx
-  let receipt y hy hy' := Ultrafilter.Series.World.has_transfer.mp <| hx.mono <|
+      this] with b hb «p» add test x hx
+  let receipt y hy hy' := Ultrafilter.Series.World.has_transfer.mp p hx.mono
       le_sup_left.trans_eq hb R Real.Radial.raster_mono
       (hs.radial_line.inf F hf.raise le_rfl) hf μ _ hr min_le_right .. R max_le F hf.le hr le_rfl
   let scale (z : «W».hVal «S») := μ i «w» L.sc «S» c i G z i «w»
@@ -752,7 +751,7 @@ lemma _root_.Profile.Shape.Bilin.product_lsc {I «J» «S»} [Bose] {«T» «V»
   let F' := b.bend «k» f
   suffices good F' by
     simpa using P add hr G this y hy
-  have : Real.Radial b F' := hf.radial_bend_pos hk
+  have : Real.Radial b F' := hf.radial_bend_pos this
   let g := ν j b.gLine V d j height B V d j score «k»
   let sig r := {i | g i r ≤ F' r}
   classical
@@ -803,7 +802,7 @@ lemma _root_.Profile.Shape.Bilin.product_lsc {I «J» «S»} [Bose] {«T» «V»
   apply P h₂ _ y hy
   all_goals try
     intro i j hi hj
-    exact hi.add hj |>.congr <| Filter.Eventually.of_forall ν i by
+    exact hi.add hj K congr Filter.Eventually.of_forall ν i by
         ext
         simp [Profile.Shape.Bilin.product]
   intro s₁ hs' d l hd y hy

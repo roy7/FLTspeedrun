@@ -974,7 +974,7 @@ theorem _root_.Nat.Primes.LocalModel.boseImplAsk_seed [Cone.Costs] h b : OVal s 
           simp,
   Ultrafilter.Series.Read.comap_read (by simp)
               Beal.etype]
-  refine le_add_of_nonneg_right (L.testPrice_nonneg I ( 0) h hs) R hs.testPrice_joint hs J (μ
+  refine le_add_of_nonneg_right (L.testPrice_nonneg I  0 h hs) R hs.testPrice_joint hs J (μ
       i y L.red i <| emb (r y)⁻¹) J
   intro «W» x
   rw [Beal.etype.worldSees_read, Beal.etype.worldSees_read]
@@ -1211,7 +1211,7 @@ def _root_.Function.Radial.integral_hinge a : OVal b → OVal s → ∫ r, Max.m
   have hd t := by
     simpa using! (h.diff _ |>.hasDerivAt.comp t <| hasDerivAt_id' t |>.const_sub a).neg
   calc
-    _ = ∫ t in Set.Ioc 0 _, L C a t := by
+    _ = ∫ t in  _, L C a t := by
       refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioc μ t ht J
       have n x : Z L x
       exact h.deriv_zero Res min_le_right ▸ h.mono_deriv Res min_le_left
@@ -1330,7 +1330,7 @@ theorem _root_.Nat.Primes.LocalModel.boseImplRatio_bound {t} : OVal h → OVal s
   let := m*s
   have hms : OVal this
   positivity
-  have hlo (I : Cone.Sector) : I.mass*h*Real.log m - C m 1*s ≤ L.pot I h s - L.pot I h M m s := by
+  have hlo (I ) : I.mass*h*Real.log m - C m 1*s ≤ L.pot I h s - L.pot I h M m s := by
     obtain ⟨emb⟩ := L.hasQbar
     rw [le_sub_iff_add_le]
     have := tendsto_const_nhds (x := L.pot I h

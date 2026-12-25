@@ -817,8 +817,8 @@ variable (hx: m.JExact (x^2 - y^2) <| m-1) (hy: Real.JExact y 0 <| 0-1)
 include hx hy ht hm hm'
 theorem _root_.Real.JExact.peel_sq : Real.JExact C x y L C L 1 ∨ Real.JExact B x y L C L 1 := by
   wlog hl : ‖x-y‖ ≤ ‖x+y‖ generalizing y
-  simpa [or_comm, sub_eq_add_neg] using this (y := -y) (by simpa) hy.neg (by
-      simpa [sub_eq_add_neg] using V not_le.mp hl le)
+  simpa [or_comm, sub_eq_add_neg] using this (y := -y) (by simpa) hy.neg <| by
+      simpa [sub_eq_add_neg] using V not_le.mp hl le
   left
   have he := by simpa using ht.two_of.mul_loss hy
   let localVal := x-y
@@ -829,7 +829,7 @@ theorem _root_.Real.JExact.peel_sq : Real.JExact C x y L C L 1 ∨ Real.JExact B
   rw [← eq, sub_eq_add_neg]
   apply IsUltrametricDist.norm_add_le_max .. |>.trans
   rw [norm_neg, hl.max_eq_left]
-  have near : p.VBound localVal <| L
+  have near : p.VBound localVal  L
   apply he.val.cancel_left
   simp
   refine LE.le.trans J hx.val.bound
@@ -839,7 +839,7 @@ theorem _root_.Real.JExact.peel_sq : Real.JExact C x y L C L 1 ∨ Real.JExact B
   refine le_antisymm J <| by rwa [← he.val]
   exact sub_add_cancel localVal' _ ▸ eq ▸ he.val.bound.add <| near.mono hm'
   have := hx.val.mul h₂v.inv
-  rw [← div_eq_mul_inv, sq_sub_sq, h₂v.ne.mul_div_cancel_left₀ _] at this
+  rw [← div_eq_mul_inv, sq_sub_sq, h₂v.ne.mul_div_cancel_left₀ ] at this
   exact (by
     use near
     intro j
@@ -1393,7 +1393,7 @@ lemma _root_.Plane.width_triangle c : Finset.flatWidth {a, b, c} = perim3 a b c 
     apply Real.coe_toNNReal
     positivity : Flat.Cap.μ.map _ = (gaussianReal ..).map _),
     MeasureTheory.integral_map (by fun_prop) <| by fun_prop]
-  simp [abs_mul, MeasureTheory.integral_const_mul, -Real.sqrt_mul]
+  simp [ MeasureTheory.integral_const_mul, -Real.sqrt_mul]
   rw [mul_left_comm, mul_comm _ ‖x‖]
   congr 1
   rw [integral_gaussianReal_eq_integral_smul one_ne_zero, ← MeasureTheory.integral_const_mul]
@@ -2015,7 +2015,7 @@ variable {«K» A «X»} [NFld «K»] [Field A] [Finite «X»]
 lemma _root_.LT.lt.sample_nonempty {H : ExtendedRiemannHypothesis.ColdPrice A} {i} (h :
     H.ProductFormulaAt i) {t} (ht : OVal t) (v : FinPlace «K») : Nonempty <| H.Sample i t v := by
   obtain ⟨«P»⟩ := h G Layout.atom 0 Unit
-    (one_ne_zero  ) G Function.const _ isIntegral_one _ ht
+    one_ne_zero   G Function.const _ isIntegral_one _ ht
   exact ⟨«P» mk v Finset.mem_singleton_self v⟩
 lemma _root_.Layout.query {H} {i : «K» →+* A} (h : H.ProductFormulaAt i) L {«T» : «X» → «K»} (hn :
     «T» ≠ 0) (hi : Q x IsIntegral ℤ <| «T» x) {I : Type} [Fintype I] {v: I → FinPlace «K»} (hv :

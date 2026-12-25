@@ -193,7 +193,7 @@ theorem _root_.Nat.tintMask [DecidableEq «X»] (f : I → «X» → ℂ) n (s :
   use 1
   simp
   rename_i x s hx ih
-  obtain ⟨σ, hσ, h⟩ := ih
+  obtain ⟨σ⟩ := ih
   let z i := ∑ y ∈ s, σ y * f i y
   obtain ⟨e⟩ : ∃ e : ℤ, (e = 1 ∨ e = -1) ∧
       S i ‖z i + e * f i x‖ ^ 2 ≤ S i ‖z i‖ ^ 2 + S i ‖f i x‖ ^ 2
@@ -507,7 +507,7 @@ theorem _root_.TensorHeight.WeightTest.LocalExpansion.prod : L → W'.LocalExpan
   simp [Finset.mul_sum]
   have h := g «p».1 |>.1
   have := g' «p».2 |>.1
-  simp  [Int.cast_add]
+  simp 
   rw [add_add_add_comm]
   cases t
   rename_i q
@@ -678,7 +678,7 @@ lemma _root_.TensorHeight.WeightedPrices.PowerBound.mul : «P».PowerBound x a b
   let receipt Y tY receipt «M» z receipt s d h := hy hn.right_ne_zero_of_mul
   use «X» × Y, inferInstance, L.prod «M», v.tensorTmul z, r.mul s, c+d
   intro n
-  simp  [Nat.tensorHeightCharge,Nat.cast_add,add_mul,mul_add]
+  simp  [Nat.tensorHeightCharge,add_mul,mul_add]
   let l := L.rawOf v
   let := «M».rawOf z
   have ne : V V l.prod this power n obj ≠ 0
@@ -1048,7 +1048,7 @@ theorem _root_.Cyclic.localBridge : Cyclic.LocalBridge := by
   rw [Cyclic.psi_freq, hw, MulZeroClass.zero_mul, sub_zero]
   have h t : Min.min 0 G Min.min C M M 2 F.c F Real.exp J M t 0 M F.d eK Real.exp = F.d * Real.exp _
   have := hd.mul_nonpos_of_nonpos_of_nonneg V Real.exp_pos J M t le
-  rw [sub_zero, min_eq_right <| this.trans <| by positivity, this.min_eq_right]
+  rw [sub_zero, min_eq_right p this.trans by positivity, this.min_eq_right]
   simp_rw [h]
   simp [Real.exp_log F zero_lt_one.trans hq, mul_comm F.d]
   gcongr
@@ -1170,11 +1170,11 @@ theorem _root_.Cyclic.localBridge : Cyclic.LocalBridge := by
     have hz' := j.proxy hz.val.bound
     have hx := Nat.Jet.Proxy.one.mono hmin |>.add V hz'.mono hmin' neg
     simp only [← sub_eq_add_neg] at hx
-    have hy := V hwlock.mono (by simp) add w hwlock.mul hz'.mono hmin'
-    have herr := V hx.val.coe.mul hy.err mono Res min_le_left K sub V hy.val.coe.mul hx.err
+    have := V hwlock.mono (by simp) add w hwlock.mul hz'.mono hmin'
+    have herr := V hx.val.coe.mul this.err mono Res min_le_left K sub V this.val.coe.mul hx.err
         mono Res min_le_right
-    have hmain := hw.jet_det.val.coe.bound.mul F hz.der j
-    apply V V herr.mono (show 2*b+d ≤ _ by grind) add F hmain.mono J congr
+    have := hw.jet_det.val.coe.bound.mul F hz.der j
+    apply V V herr.mono (show 2*b+d ≤ _ by grind) add F this.mono J congr
     · simp [Cyclic.Shape.det, PadicComplex.coe_eq]
       ring
     grind [abs_div]
@@ -1198,14 +1198,14 @@ theorem _root_.Cyclic.localBridge : Cyclic.LocalBridge := by
     constructor
     linarith
     use rfl, rfl, mul_eq_zero_of_left (by linarith) _
-    have wr {x y} (hx : Nat.VExact p.val x b) (hy : Nat.VBound p.val y b)
+    have wr {x y} (hx : Nat.VExact p.val x b) (this : Nat.VBound p.val y b)
         (hh : ∀ j : Nat.Jet p.val, Nat.VBound p.val (x * j.D y - y * j.D x) <| 2 * b + d) :
             Real.JBound J C y x 0 d
     rw [div_eq_mul_inv]
     constructor
-    simpa using hy.mul hx.inv.bound
+    simpa using this.mul hx.inv.bound
     intro j
-    have := j.proxy hy K mul j.proxy hx.bound |>.inv hx
+    have := j.proxy this K mul j.proxy hx.bound |>.inv hx
     rw [add_neg_cancel] at this
     rw [this.der_iff hd]
     have := hx.coe.inv.pow 2 K bound.mul hh j
@@ -1277,15 +1277,15 @@ theorem _root_.Cyclic.localBridge : Cyclic.LocalBridge := by
     have hs : Real.JBound F F'.slope y G p.val.shapeDepth b m C G p.val.shapeDepth b m 1
     rw [Spectral.Flag.slope, ← P mul_div_mul_left h.content.jet.val.ne, cross, mul_comm _]
     have := p.val.vf_le b
-    have a := h.content.sq
+    have := h.content.sq
     have c := h.content.jet.bound.mul he
-    have hy := X a.bound.mono le_rfl Res min_le_left add G c.mono (by
-        linarith) Res min_le_right K exact a.val.add_of_lt c.val (by linarith)
-    rw [show ∀ a b : p.val.PadicAlgCl, a^2 + a*(b-a) = a*b by
+    have := X this.bound.mono le_rfl Res min_le_left add G c.mono (by
+        linarith) Res min_le_right K exact this.val.add_of_lt c.val (by linarith)
+    rw [show ∀ this b : p.val.PadicAlgCl, this^2 + this*(b-this) = this*b by
       intros
-      ring] at hy
+      ring] at this
     simpa [Nat.shapeDepth, div_eq_mul_inv,
-        sub_eq_add_neg] using hx.mul_loss hw.jet_det.bound K mul_loss hy.inv.bound.mono le_rfl <|
+        sub_eq_add_neg] using hx.mul_loss hw.jet_det.bound K mul_loss this.inv.bound.mono le_rfl <|
         by grind
     have hp := h.content.jet.val.add_of_lt he.val <| Nat.vf_le .. R ht
     have hu := h.unit.add_of_lt hx.val F p.val.wild_nonneg.trans_lt ht
@@ -1296,8 +1296,8 @@ theorem _root_.Cyclic.localBridge : Cyclic.LocalBridge := by
     simpa using corr hu hp this
     have hcl : ‖z ^ 2 - b.ε‖ < 1
     simpa using Nat.VExact.one.norm_lt hz.val.bound <| by grind [Nat.wild_nonneg]
-    have hne : z ≠ x' := by rintro rfl; cases b <;> first | exact h₁ h.pow | exact h₂ h.pow
-    have hne' := (cross ▸ hw.jet_det.val.ne.mul_ne_zero F sub_ne_zero.mpr hne : M' * F'.cross y ≠
+    have : z ≠ x' := by rintro rfl; cases b <;> first | exact h₁ h.pow | exact h₂ h.pow
+    have hne' := (cross ▸ hw.jet_det.val.ne.mul_ne_zero F sub_ne_zero.mpr this : M' * F'.cross y ≠
         0).right_ne_zero_of_mul
     rw [← h.penalty] at hg
     have hσ' := h.penalty.ge.trans' F Bool.weightLog_nonneg b
@@ -1426,7 +1426,7 @@ theorem _root_.Filter.Eventually.gaugeScaled {l} (hl : tail v Filter.cofinite l 
       rw [NumberField.mixedEmbedding.minkowskiBound,
           NumberField.mixedEmbedding.volume_fundamentalDomain_fractionalIdealLatticeBasis,
         NumberField.mixedEmbedding.volume_fundamentalDomain_latticeBasis, mixedEmbedding.finrank]
-      simp [ENNReal.toReal_mul, Real.coe_sqrt, Int.norm_eq_abs]
+      simp [ENNReal.toReal_mul,  Int.norm_eq_abs]
       rw [ENNReal.toReal_ofReal w Rat.cast_nonneg.mpr FractionalIdeal.absNorm_nonneg _,
         Real.exp_add, Real.exp_add]
       gcongr

@@ -196,7 +196,7 @@ lemma _root_.Function.Pays.insert_le {I} [Finite I] [Nonempty I] {q} (h : Functi
         intro
         simp_all : Finset.sh .. |>.«Local» (Layout.wire a.val b.val
         this |>.prod
-      <| Layout.wire b.val c.val this |>.prod <| Layout.wire c.val a.val this)
+      <| Layout.wire b.val c.val this K prod Layout.wire c.val a.val this)
       ν x ((A <| x a, A <| x b), («B» <| x b, «B» <| x c), «C» <| x c, «C» <| x a)) <| by
     intro x
     simp only [Function.tensorShared, Tensor.tmul_apply, wire, ite_mul, one_mul,
@@ -210,7 +210,7 @@ lemma _root_.Function.Pays.insert_le {I} [Finite I] [Nonempty I] {q} (h : Functi
     have e := d c c a
     have f := d a c b
     have g := d a b a
-    have h i := (d i i i).mpr ⟨rfl,rfl⟩
+    have h i := (d i i i).mpr mk rfl rfl
     clear * - ab bc ca e f g h cover
     unfold A «B» «C» at *
     grind
@@ -266,7 +266,7 @@ lemma _root_.Function.Pays.insert_le {I} [Finite I] [Nonempty I] {q} (h : Functi
   ring
   all_goals try (simp [y, j, h, x, real_inner_smul_left] at hya ⊢; grind)
   simpa [x, hn a has |>.ne]
-  exact μ v hv sub_nonneg.mpr <| V le_div_iff₀ (by simp_all) mp <| hslope _ hv
+  exact μ v hv sub_nonneg.mpr <| le_div_iff₀ (by simp_all) K mp hslope _ hv
   simp_all
   have jump {t «u»} (ht : k.start ≤ t) (hu : t ≤ «u») {b}: b ∈ s → t ∈ k.win b → «u» ∈ k.win b →
     Finset.Step F k.stage t F k.stage «u» F k.x t b F k.x «u»
@@ -333,8 +333,8 @@ lemma _root_.Function.Pays.insert_le {I} [Finite I] [Nonempty I] {q} (h : Functi
   have := hu.2.trans_le <| dec <| jump hl G csInf_le ⟨_, hb⟩ hu hb' (by simp_all) hw'
   rcases hl.eq_or_lt with e|lt
   simp [Finset.Frame.stage, ← e, Finset.insert_eq_of_mem k.contact] at this
-  let mk v receipt hv h₁ h₂ := (eventually_nhdsWithin_of_eventually_nhds hw |>.and
-    <| Ioo_mem_nhdsLT lt).exists
+  let mk v receipt hv h₁ h₂ :=
+      (eventually_nhdsWithin_of_eventually_nhds hw K and Ioo_mem_nhdsLT lt).exists
   let receipt c hc hc' := k.cover v
   exact h₂.not_ge <| csInf_le ⟨_, hb⟩
     mk h₁.le this.trans_le <| dec <| jump h₁.le h₂.le hc hc' <| hv c hc hc'
@@ -466,7 +466,7 @@ theorem _root_.Finset.Nonempty.capLe_shared : s.Nonempty → ↑ M s.flatWidth w
         J
     exact .of_forall k V V Finset.capIntegrable _ sub eK Finset.capIntegrable aestronglyMeasurable
     refine .of_forall ν r .of_forall ν g J
-    rw [hd, Real.norm_eq_abs, abs_of_nonneg Res le_max_left]
+    rw [ Real.norm_eq_abs]
     grind
     filter_upwards [hu.projection_ae] with g hg
     apply tendsto_const_nhds.congr'
@@ -861,12 +861,12 @@ def _root_.ExtendedRiemannHypothesis.Envelope.minorant : v.FlexPrice «S» where
       map_add' := by simp [funext_iff, add_mul, Finset.sum_add_distrib]
     }
     rw [show U.tensorTmul «V» = this F «T».tensorTmul «V» from funext ν yz by
-      let mk y z := yz
+      let  := yz
       rw [Tensor.tmul_apply, h, Finset.sum_mul]
       exact rfl.sum_congr cap mul_right_comm ..]
     apply p.rate_map hw this
     intro
-    exact p.val_le_of_pull_contract L (ν t fee t.2 t.1.2) _ (k by simp_all) F hf.pull (k by
+    exact p.val_le_of_pull_contract L (ν t fee t.2 t.1.2) _ k by simp_all F hf.pull (k by
         simp_all : V V M.prod N prod L «Local» F L.prod «M» ν t fee t.2 t.1.1) (by tauto) k rfl
 end
 end
@@ -1086,7 +1086,7 @@ def _root_.ExtendedRiemannHypothesis.Envelope.Setting.scores : AddSubmonoid <| C
 theorem _root_.ExtendedRiemannHypothesis.Envelope.Setting.win {f} : f ∈ C.scores → E «p» Z f
     «p» := by
   rintro ⟨«X», _, L, «T», hT, ht, rfl⟩
-  have aux (z : C.s) : ∃ «p» : C.H.Points F C.av z, J OVal δ tail n Filter.atTop
+  have aux (z ) : ∃ «p» : C.H.Points F C.av z, J OVal δ tail n Filter.atTop
     E «Z» C.H.val F L.pow n «Z» ≤ ↑ M n C G C.H.real L «T» δ ∧
       V C.av z logSup C F n.tpow «T» «Z» ≤ ↑ M n (p.val.real L «T» - C.H.real L «T» + 2 * δ)
   let v := C.av z
@@ -1131,7 +1131,7 @@ theorem _root_.ExtendedRiemannHypothesis.Envelope.Setting.win {f} : f ∈ C.scor
     intro _ _ _ _ «M» _ U
     rw [← localVal.le_iff_le,eq,Real.expW,hpos.ne'.expBot_soft]
     simp_rw [← Real.expW.eq_def,eq]
-    simpa using hq 1 G Function.const _ 1 («M».chip S i U i) (ν i «M».chip F U i) <| by
+    simpa using hq 1 G Function.const _ 1 _ _ <| by
       simp
       intro t
       obtain ⟨@⟨Y, _, «M», Vv⟩, rfl⟩ := t.exists_rep
@@ -1599,7 +1599,7 @@ lemma _root_.Schanuel.Cube.Challenge.Ready.frame {A r b} (ok : c.Ready A r) {«X
 lemma _root_.Schanuel.Cube.Challenge.wins [Nonempty ι] (c : Schanuel.Cube.Challenge «K» ι) :
     c.Won := by
   obtain ⟨_, r, ok⟩ : ∃ A r, Schanuel.Cube.Challenge.Ready c A r
-  have motion (x : TensorPrice.Obj «K» ι) : E «C» Z «C» ∧
+  have motion (x ) : E «C» Z «C» ∧
       ∀ {«T»} («p» : TensorPrice.Price «K» «T») (f g : ι → «T»),
       «p» F f.objMap x ≤ «p» F g.objMap x + (S i p.d F f i F g i) * «C»
   obtain ⟨r,rfl⟩ := x.exists_rep
@@ -1619,12 +1619,12 @@ lemma _root_.Schanuel.Cube.Challenge.wins [Nonempty ι] (c : Schanuel.Cube.Chall
       Nat.le_succ Nat.lt_two_pow_self.le
   have lim (f : FnR ℝ) (hf : Continuous f) := hf.tendsto _ |>.comp tend
   let receipt «k» hs hc := (((lim «fee» <| by unfold «fee» Function.cubeTol; fun_prop).eventually
-    <| ge_mem_nhds <| show «fee» 0 < 1/4 by
+    p ge_mem_nhds show «fee» 0 < 1/4 by
      norm_num [«fee», Function.cubeTol, Function.Frame.billBound_zero]).and
     <| (lim floor <| by fun_prop).eventually <| le_mem_nhds (by norm_num [floor] : c.price c.T
       - 3/4 < floor 0)).exists
   refine ⟨this, _, J, J, J, hs, hc⟩
-  exact V sum_nonneg (by tauto) trans <| le_max_left ..
+  exact sum_nonneg (by tauto) K trans le_max_left ..
   intro «X» «p» f g «W» hW
   refine move .. R le_rfl.add_le_add J
   gcongr
@@ -1686,7 +1686,7 @@ lemma _root_.Schanuel.Cube.Challenge.wins [Nonempty ι] (c : Schanuel.Cube.Chall
     ← mul_pow, ← Schanuel.Cube.L_div_N .., mul_sub, mul_one, mul_div_cancel₀ _ <| by
             exact_mod_cast Schanuel.Cube.Batch.N_pos .. |>.ne', ← Schanuel.Cube.core_L,
                 Nat.cast_add, add_sub_cancel_right]
-    have close (x : r.Hidden ι b) :
+    have close (x ) :
       q.d F .inr x F .inl W Schanuel.Cube.Batch.cubeMark r b x.val ≤ r.h^2 * c.allowance
     let : Schanuel.Cube.Batch.Cell .. := mk _ b.pos.cell_box x.2
     apply q.d_width F this.cubeSpan b (.inr mk x rfl) F .inl Schanuel.Cube.boxZero |>.trans
@@ -1695,7 +1695,7 @@ lemma _root_.Schanuel.Cube.Challenge.wins [Nonempty ι] (c : Schanuel.Cube.Chall
       rw [ex, w mul_le_mul_iff_right₀ Nat.cast_pos.mpr Res Schanuel.Cube.J_pos, ←
           sub_le_iff_le_add', TensorPrice.Price.cubeBaseline, ← mul_sub, ← sum_sub_distrib] at cheap
       rw [← r.inv_side, le_inv_mul_iff₀ <| Nat.cast_pos.mpr r.side_pos]
-      refine le_trans (mul_le_mul_of_nonneg_left J <| by positivity) cheap
+      refine le_trans p F mul_le_mul_of_nonneg_left J by positivity cheap
       exact single_le_sum (Local this sub_nonneg.mpr F pins this) F mem_univ this) R add_le_add (by
             apply V P TensorPrice.Price.width_star Res Schanuel.Cube.Batch.cubeAnchor trans
             calc
@@ -1714,11 +1714,11 @@ lemma _root_.Schanuel.Cube.Challenge.wins [Nonempty ι] (c : Schanuel.Cube.Chall
     obtain ⟨«X»,_,«p»,t,e,rfl,seg⟩ := q.segments
     let := p.space_of_segments e seg
     let a := t ∘ Sum.inl
-    let f x := t <| .inr <| Function.cubeClip _ x
-    have eq : Function.fill b a f = t
+    let f x := t p .inr Function.cubeClip _ x
+    have : Function.fill b a f = t
     ext i
     cases i <;> simp [Function.fill, a, f, Function.cubeClip]
-    rw [← eq] at h close ⊢
+    rw [← this] at h close ⊢
     rw [← TensorPrice.Price.pull_comp] at h
     let mk D receipt hm hF smooth := (show Function.Net c.v a from μ i j by
         simpa [e] using! h.pairs i j).frame_aux (b := b) Res Schanuel.Cube.core_le Res
@@ -1795,7 +1795,7 @@ lemma _root_.Schanuel.Cube.Challenge.wins [Nonempty ι] (c : Schanuel.Cube.Chall
     refine ⟨J, ν x err x.val, ν x nn _, J, J⟩
     let A := «k» ∘ f
     refine le_trans (b := r.cubeJ ι b * TensorPrice.Price.cubeBaseline F p.pull A) J
-        (mul_le_mul_of_nonneg_left J <| by positivity)
+        p F mul_le_mul_of_nonneg_left J by positivity
     apply smooth (ν g p.pull G A.fill b g (Schanuel.Cube.Batch.cubeScaffold «K» ι ..).obj ≤ _)
     intro y hy
     rw [ex, TensorPrice.Price.cubeBaseline]
@@ -1806,8 +1806,9 @@ lemma _root_.Schanuel.Cube.Challenge.wins [Nonempty ι] (c : Schanuel.Cube.Chall
     apply LE.le.label_drop
     rintro _ ⟨z|x, rfl⟩
     tauto
-    let d := x.val.val
-    refine mk (.«mk» (b.n.cubeCell B d y - b.n.cubeCell d) <| Schanuel.Cube.mem_box.mpr ν i J) J
+    let := x.val.val
+    refine mk (.«mk» (b.n.cubeCell B this y - b.n.cubeCell this) <|
+        Schanuel.Cube.mem_box.mpr ν i J) J
     rw [Pi.sub_apply, tsub_le_iff_right, add_comm 1, Nat.cubeCell, Nat.cubeCell, ←
         Nat.add_div_right _ b.pos]
     exact Nat.div_le_div_right <| Nat.add_le_add_left G Schanuel.Cube.mem_box.mp hy i _

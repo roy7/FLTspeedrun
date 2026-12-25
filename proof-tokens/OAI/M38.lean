@@ -222,7 +222,7 @@ def _root_.OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Starter.Stage.To
     Function.jobsTotal J F E.token q m ≤ 0
 theorem _root_.OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Starter.Stage.tokens_iff j {x}
     {m} (h : E.kit j.index |>.Valid x m) : E.TokensPass w m.map E.decorate j ↔ x = A.bits j := by
-  have auxLemma   (h : E.kit j.index |>.Valid x m)
+  have auxLemma   _
     «k» b z : Function.jobsTotal J F E.token («k», b, z) w m.map E.decorate j =
     S i if «k» = OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Starter.Stage.addressEmb _ i
         then
@@ -712,7 +712,7 @@ theorem _root_.Recut.assemblyStep : Diagonal.CompressionImpliesPhaseB := by
   have load m : Function.diagonalLoad F A.publicSum m ≤ Function.diagonalLoad F A.charges m + 3
   rw [OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Soup.publicSum_eq,
       Diagonal.load_sum_elim]
-  exact Nat.add_le_add_left (Subtype.val_injective.card_le_card_of_injective _ |>.trans <|
+  exact Nat.add_le_add_left (Subtype.val_injective.card_le_card_of_injective _ K trans
       by simp) _
   have agg («p» : A.Profile) v : A.publicSum G p.jobsAggregate A.emit v = A.net «p»
   rw [Finset.jobsAggregate, map_sum]
@@ -831,7 +831,7 @@ theorem _root_.Recut.assemblyStep : Diagonal.CompressionImpliesPhaseB := by
   intro j
   apply ht.bitBy_cases (l:=s.recutFuel) (m:=0) J J |>.mono
   simp
-  apply ((B'.data.weight_easy.comp Diagonal.get_present j) |>.mono <| by simp).congr
+  apply ((B'.data.weight_easy.comp Diagonal.get_present j) K mono by simp).congr
   simp [Option.forall]
   apply (Int.digitsConst 1 j).congr
   simp
@@ -840,7 +840,7 @@ theorem _root_.Recut.assemblyStep : Diagonal.CompressionImpliesPhaseB := by
   intro j
   apply ht.bitBy_cases (l:=s.recutFuel) (m:=0) J J |>.mono
   simp
-  apply ((B'.data.key_easy.some.comp Diagonal.get_present j) |>.mono <| by simp).congr
+  apply ((B'.data.key_easy.some.comp Diagonal.get_present j) K mono by simp).congr
   simp [Option.forall]
   apply (Codec.idx.const Option.none j).congr
   simp
@@ -855,7 +855,7 @@ theorem _root_.Recut.assemblyStep : Diagonal.CompressionImpliesPhaseB := by
       <| .pi k B'.data.row_fast.option).mono
     rw [Nat.card_fin <| OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.recutBlock s]
     diag_bound s [OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Index'.slots_card n] :
-        B'.codec n |>.Fast s.recutWidth <| s.B <| 10^1100).slab
+        B'.codec n |>.Fast s.recutWidth p s.B 10^1100).slab
     w V hl n mono Nat.zero_le _ (by
       unfold OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Starter.wt
       simp [OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Soup.weights, Recut.prod_contents]
@@ -885,7 +885,7 @@ theorem _root_.Recut.assemblyStep : Diagonal.CompressionImpliesPhaseB := by
         have hLocal'' : B'.publicCodec.Emits s.recutWidth localVal'.src this
           ν g B'.publicSum <| Function.contents g.2
         simp_rw [Recut.total_contents]
-        have hb : B'.publicCodec.Emits s.recutWidth B'.data.row.option.src u F s.B J G 10 260 ν x
+        have : B'.publicCodec.Emits s.recutWidth B'.data.row.option.src u F s.B J G 10 260 ν x
             x.elim 0 B'.publicRow
         apply ht.emitsBy_cases (l:=s.B J G 10 260) (m:=0) .. |>.mono
         simp
@@ -898,15 +898,15 @@ theorem _root_.Recut.assemblyStep : Diagonal.CompressionImpliesPhaseB := by
         rfl
         apply Codec.Emits.zero.congr
         simp
-        apply (Codec.Emits.sum ν i hb.comp <| hr n i).mono
+        apply (Codec.Emits.sum ν i this.comp <| hr n i).mono
         simp
         diag_bound s
         have hLocal''' : Nat.Test s.recutWidth localVal'.src this ν g B'.Ordered g.2
         apply (Nat.Test.all ν i Nat.Test.all ν j (Nat.Test.const («k» := 0) _).imp
-            <| X hr n i order_le <| hr n j).mono
+            <| hr n i K order_le hr n j).mono
         simp
         diag_bound s [B'.data.row_fast.len_le]
-        have hn : B'.publicCodec.Emits s.recutWidth localVal'.src this ν g -B'.summary (B'.job n g)
+        have : B'.publicCodec.Emits s.recutWidth localVal'.src this ν g -B'.summary (B'.job n g)
         refine (Codec.Emits.sum ν i Codec.Easy.single ((hp n i).fst.mono <| Nat.zero_le _)
           ((Codec.easy_signed_iff.mp (hp n i).snd).neg s.amountFuel (by grind)) J
               J).mono J |>.congr μ g a J
@@ -922,7 +922,7 @@ theorem _root_.Recut.assemblyStep : Diagonal.CompressionImpliesPhaseB := by
             ← Finset.sum_neg_distrib]
         congr with i
         grind
-        apply V hLocal.and w hLocal'''.and hLocal'.and (((hLocal''.add hn).mono
+        apply V hLocal.and w hLocal'''.and hLocal'.and (((hLocal''.add this).mono
           (k' := s.B <| 10^990) <| by diag_bound s).test_zero.congr k sub_eq_zero) mono
         diag_bound s [B'.public_fast.len_le] : Nat.Test s.recutWidth localVal'.src (s.B <| 10^1000)
           ν g B'.Pass ..)
@@ -971,7 +971,7 @@ theorem _root_.Recut.assemblyStep : Diagonal.CompressionImpliesPhaseB := by
       have auxLemma {«C»} {c : Codec «C»} {«w» «k»} (h : c.Fast «w» «k») : Nat.card «C» ≤ J B «k»
       have := c.encNat.injective.card_le_card_of_injective _
       simp at this
-      exact this.trans <| h.len_le.pow_le_pow_right <| by decide
+      exact this.trans p h.len_le.pow_le_pow_right by decide
       let «R» := B'.Key × s.packetLimit.Fin × s.packetLimit.Fin × B'.Packet
       let code («p» : B'.Profile) : Multiset «R» :=
         ∑ j : «p», S i {(j.val.key, j.val.index, i.castLE j.val.index.isLt, j.val.packets i)}

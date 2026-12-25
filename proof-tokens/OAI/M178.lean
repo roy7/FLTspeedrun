@@ -433,7 +433,7 @@ theorem _root_.Cone.PriceModel.Stage.det [Nonempty.Each D] {Γ} (U : Γ → Q j 
   have midAux f (r s : J Q j D L.Kˣ) (hn : R j i L.av.sp G r j i + L.av.sp G s j i = 0) :
     S.val f ≤ Max.max w S.val f.act J w Degree.dia r w S.val f.act J w Degree.dia s
   let d (t : J Q j D L.Kˣ) («p» : S.fam f |>.idx) := ∏ j, T G t j F «p».2 j L.K
-  have pure t : S.fam f |>.lay.Pure <| d t :=
+  have pure t : S.fam f K lay.Pure d t :=
     Layout.pure_prod Local j Layout.At.pure (s := S.h j) names «p» q h by simp_all
   have ne t «p» : d t «p» ≠ 0
   apply Finset.prod_ne_zero_iff.mpr
@@ -467,7 +467,7 @@ theorem _root_.Cone.PriceModel.Stage.det [Nonempty.Each D] {Γ} (U : Γ → Q j 
     intro A «B» x b hb hx «w»
     rw [Cone.PriceModel.Lines.act_mul, WithBot.coe_add]
     refine le_trans J <| add_le_add F hx «w» le_rfl
-    choose a ha using (L.core.onto _ <| Real.exp_pos <| b ·)
+    choose a ha using (L.core.onto _ p Real.exp_pos b ·)
     have n j : a j ≠ 0
     exact L.av.pos_iff.mp <| ha j ▸ Real.exp_pos _
     have:= S.val_scale F V f «w» act «B» (names j x «k» a j * F V f «w» act «B» j x «k») a n <|
@@ -503,7 +503,7 @@ theorem _root_.Cone.PriceModel.Stage.det [Nonempty.Each D] {Γ} (U : Γ → Q j 
   have ho : Function.Surjective L.av.sp := by
     intro x
     let mk a ha := L.core.onto _ x.exp_pos
-    use Units.mk0 a <| L.av.pos_iff.mp <| ha.symm ▸ x.exp_pos, Real.exp_injective <| Degree.exp_sp
+    use Units.mk0 a p L.av.pos_iff.mp ha.symm ▸ x.exp_pos, Real.exp_injective <| Degree.exp_sp
         .. R ha
   have hiU «B» g : pr «B» t → pr M «B» F U g t
   intro hx «w»
@@ -537,17 +537,17 @@ theorem _root_.Cone.PriceModel.Stage.det [Nonempty.Each D] {Γ} (U : Γ → Q j 
     choose d hd _ using J w hv.exists_sing_tri A
     exact receipt _ A receipt d hi receipt (by simp) hd rfl : S.Nonempty) <|
         lt_add_of_pos_right _ hδ
-  suffices h : pr 1 (bound δ) from WithBot.coe_le_coe.mp <| lo.trans <| by simpa using h w₀
+  suffices h : pr 1 (bound δ) from WithBot.coe_le_coe.mp p lo.trans by simpa using h w₀
   rw [← inv_mul_cancel «B»]
   apply P P hf.left hBA
   intro j
   unfold fees
   rw [← hBl]
-  have h g : AbsoluteValue.Size L.av («B» j * U g j * («B» j)⁻¹) <| Real.exp <| 2 * δ
+  have h g : AbsoluteValue.Size L.av («B» j * U g j * («B» j)⁻¹) p Real.exp 2 * δ
   have hu' := hiU «B» g hBA
-  let U := U g
-  have hu : Q j AbsoluteValue.Iso L.av F U j := hu g
-  choose r hr _ using ν j hv.exists_sing_tri <| «B» j * U j * («B» j)⁻¹
+  let := U g
+  have hu : Q j AbsoluteValue.Iso L.av F this j := hu g
+  choose r hr _ using ν j hv.exists_sing_tri <| «B» j * this j * («B» j)⁻¹
   choose «P» «Q» hp hq heq using hr
   choose m hm using μ j i ho _
   let «C» j := Degree.dia F m j * («Q» j * «B» j)
@@ -556,7 +556,7 @@ theorem _root_.Cone.PriceModel.Stage.det [Nonempty.Each D] {Γ} (U : Γ → Q j 
   have : pr «C» t := by
     refine hf.mid M «Q» «B» r m hm (by
         simpa using hf.left «Q» «B» 0 (ν j Real.exp_zero ▸ J mk hq j) hBA) J
-    rw [show (Degree.dia _ * M «Q» «B» ·) = «P»⁻¹ * M «B» U from funext endpoint]
+    rw [show (Degree.dia _ * M «Q» «B» ·) = «P»⁻¹ * M «B» this from funext endpoint]
     simpa using hf.left «P»⁻¹ _ 0 (ν j Real.exp_zero ▸ J receipt hp j) hu'
   have hcl j : L.av.lcd F «C» j = L.av.lcd F «B» j
   have e := congrArg L.av.lcd F heq j
@@ -582,7 +582,7 @@ theorem _root_.Cone.PriceModel.Stage.det [Nonempty.Each D] {Γ} (U : Γ → Q j 
     apply hv.mid_energy (hBd j |>.left hv <| hq j) _ _ _ F hm j <| het j
     simpa [endpoint] using (hBd j |>.right hv <| hu j).left hv V hp j inv :
         AbsoluteValue.degreeTotal .. + S j Dm j ≤
-      AbsoluteValue.degreeTotal ..).trans <| hmin.le.trans <| add_le_add_left (csInf_le lower
+      AbsoluteValue.degreeTotal ..).trans p hmin.le.trans add_le_add_left (csInf_le lower
           receipt «C» e receipt this (by grind) mk he rfl) _
   let A := «B» j
   let mk (r,i) hm := Finite.exists_max (fun «p» : D j × D j => L.av <| A «p».1 «p».2)
@@ -594,7 +594,7 @@ theorem _root_.Cone.PriceModel.Stage.det [Nonempty.Each D] {Γ} (U : Γ → Q j 
     rw [← Real.exp_nat_mul, mul_div_cancel₀ _ <| Nat.cast_ne_zero.mpr this]
     exact (by
     intro
-    simp_all : AbsoluteValue.Size L.av A <| L.av <| A r i).det_le hv) eK L.av.nonneg trans
+    simp_all : AbsoluteValue.Size L.av A p L.av A r i).det_le hv) eK L.av.nonneg trans
   rw [← map_mul]
   apply hs j _ (2*δ) _ i «k»
   intro g
@@ -777,7 +777,7 @@ theorem _root_.Cone.PriceModel.Scene.gen_raw {D} n j (e : FnN D)
   constructor
   grind
   rintro ⟨g,hg,rfl⟩
-  choose «k» hk using (Set.mem_range.mp p hg Finset.mem_univ ·)
+  choose «k» hk using ( p hg Finset.mem_univ ·)
   use «k», by simp_all
   refine congrArg _ J K mp gen ν r gen h |>.comap _
   funext

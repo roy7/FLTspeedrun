@@ -277,7 +277,7 @@ lemma _root_.TensorHeight.WeightedPrices.tensorHeightBatch b a δ : Function.Bat
   mul := by
     rintro _ ⟨_,x⟩ ⟨_,y⟩ _ _ hx hy
     simp [TensorHeight.WeightedPrices.Cashable, add_mul]
-    rw [add_add_add_comm <| _*δ, add_add_add_comm _]
+    rw [add_add_add_comm <| _*δ]
     by_cases e : x*y = 0
     exact e ▸ TensorPrice.Obj.HasSpanBound.zero
     obtain ⟨r, rfl⟩ := x.exists_rep
@@ -478,7 +478,7 @@ theorem _root_.Set.Finite.tensorHeightStock {b : FnR I} {a δ} [Finite «S»] {A
     rw [Nat.cast_mul]
     dsimp [ε] at hr cn
     linarith [he.half_pos.div_le_iff₀.mp hr]
-  have aux {x s e} (hx : «P».Cashable b a δ x s e) (n : ℕ) : «P».Cashable b a δ J G x n s <| n*e
+  have aux {x s e} (hx ) (n : ℕ) : «P».Cashable b a δ J G x n s <| n*e
   induction n
   simpa using B.mono B.one s.empty_subset le_rfl
   rename_i ih
@@ -628,7 +628,7 @@ lemma _root_.TensorPrice.Menu.Finance.tx (h : ∀ {«T»} [Finite «T»] [Nonemp
   let mk s hs := this.fg_cut fg
   let «B» : TensorPrice.Alpha .. := (ν t (Multiplicative.toAdd t.1.1, t.1.2)) '' T s F Set G
       TensorHeight.GradedTensor «K» «T»
-  have good t ht : t ∈ P.bank (·.pay Y) ∧ Z Multiplicative.toAdd t.2
+  have good t ht : t ∈ P.bank _ ∧ Z Multiplicative.toAdd t.2
   have : t ∈ MonoidHom.tensorHeightCut ..
   exact hs ▸ Submonoid.subset_closure ht
   use ok this.1, this.2
@@ -709,7 +709,7 @@ theorem _root_.TensorPrice.Price.tensorHeightPenalty «p» base (pos : OVal p.pa
   use 1, 1
   simp
   grind
-  intro s t ⟨x, y, h, g, «k»⟩ receipt x' y' receipt h' g' k'
+  intro s t ⟨x, y, h⟩ receipt x' y' receipt h' g' k'
   refine ⟨x*x', y*y', by simp_all, ν q J, μ q hq J⟩
   simp_all [add_le_add]
   grind [q.pay_mul]
@@ -741,14 +741,13 @@ theorem _root_.TensorPrice.Price.tensorHeightPenalty «p» base (pos : OVal p.pa
   let mk y receipt z h g := auxLemma same.symm F pos.trans_eq same x gt
   use z, y
   obtain ⟨n, hn⟩ := exists_nat_gt <| f q / _
-  rw [div_lt_iff₀ <| sub_pos.mpr g, mul_sub] at hn
+  rw [div_lt_iff₀ <| sub_pos.mpr g] at hn
   let := x^n ⊔ y^n
   refine receipt _ (mem_nhdsWithin_of_mem_nhds F X isOpen_lt cont w this.pay_continuous.sub
       TensorPrice.Menu.pay_continuous _ mem_nhds (by
-    simpa [this, q.pay_sup] using (by grind) :
-      f q < q.pay this - q.pay _)) receipt _ this receipt J (ν q q.pay_mono le_sup_left) μ _ e
+    simpa [this] using by grind )) receipt _ this receipt J (ν q q.pay_mono le_sup_left) μ _ e
           e.le_of_lt
-  simp [this, p.pay_sup]
+  simp [this]
   gcongr
 variable [Finite «S»]
 def _root_.TensorHeight.ruler : TensorPrice.Menu «K» «S» := Not.menuSingle X id.rawLabel «K» F Fin 2
@@ -908,7 +907,7 @@ theorem _root_.TensorHeight.HeightObstruction.of_estimates : Schanuel.Cube.Ampli
     tauto
     rw [Schanuel.Cube.Device.tensorHeightGrid, map_mul, map_prod]
     classical
-    have aux (t : Finset d.Tile) : this.PowerBound (∏ i ∈ t, «F».objMap G d.place i sale.tile) (∑
+    have aux (t ) : this.PowerBound (∏ i ∈ t, «F».objMap G d.place i sale.tile) (∑
         i ∈ t, J M 1) ν «p» ∑ i ∈ t, B M F scale «p» C F H₀ sale.tile 20 M 2 G err «p» i
     induction t using Finset.induction_on
     simpa using TensorHeight.WeightedPrices.PowerBound.one

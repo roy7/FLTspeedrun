@@ -79,7 +79,7 @@ theorem _root_.Finset.linearCombination s (a : ι → «K») {x : ι → W.Val _
   choose! n hn using hb'
   change J Local i s n i = b * a i at hn
   let d := κ * -Real.log F v.abv b
-  have : Z d := L.val_glob b_ne |>.nonneg
+  have  := L.val_glob b_ne |>.nonneg
   let f' r := if OVal g r then g r + d / r else 0
   have hf' : Real.Radial 0 f' := by
     refine ⟨J, J, J, J⟩

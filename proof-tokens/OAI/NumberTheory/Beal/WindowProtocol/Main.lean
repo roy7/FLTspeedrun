@@ -160,7 +160,7 @@ lemma _root_.Cone.Env.Mux.eventually_payable: FinPlace «K» → S.Valid → tai
   intro v hs
   filter_upwards [Filter.eventually_gt_atTop 0, P.eventually_floorScore_lt one_pos ..] with «T» hT
       he
-  let «R» (n ) := P.rig e 1 «T» Bool.true n
+  let «R» n  := P.rig e 1 «T» Bool.true n
   have ht : OVal Real.muxHeight 1 «T» := one_pos.mul_pos F hT.pow_pos 2
   let «Q» := P.score 1 «T» 0 0
   have hme s : Real.muxHeight 1 «T» * V P.sector s mass / P.floorScore 1 «T» s = P.weight s := P
@@ -343,7 +343,7 @@ theorem _root_.RingHom.System.Zoom.sheet v₀ {«V»} (hc : P.Covered «V») hk 
         norm_num :
       Filter.Tendsto (Real.exp <| -2*·) ..).div_const 2 |>.const_mul _ |>.const_add _ :
           Filter.Tendsto
-      (ν α (localVal - «C») + κ*P.fee + κ * (S i P.weight i) * J C F Real.exp (-2*α) 2)
+      (ν α _ + κ*P.fee + κ * (S i P.weight i) * J C F Real.exp (-2*α) 2)
       ..)
   intro α
   have := Finset.expect_le_expect (s := Finset.univ) Local σ (by

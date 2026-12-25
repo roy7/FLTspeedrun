@@ -1087,7 +1087,7 @@ lemma _root_.Nat.Packet.fee_marker_le h {ε} : V P.leaf a Shaped ε → let D :=
   rw [(by
     have cm b i : (P.markerWin a s b i).cut.I.mass = P.angle.ω := P.angle.mass_side b
     have hm b i : (P.markerWin a s b i).rms = Real.log F «W» i / 2 := by
-      simp [«W», Nat.Packet.markerWin, Cone.Env.Win.marker, Cone.Env.Win.rms]
+      simp [ Nat.Packet.markerWin, Cone.Env.Win.marker, Cone.Env.Win.rms]
       congr 2
       apply Eq.trans _ <| RingHom.expect_comp s.σ⁻¹.toRingHom _
       congr 1
@@ -1095,7 +1095,7 @@ lemma _root_.Nat.Packet.fee_marker_le h {ε} : V P.leaf a Shaped ε → let D :=
       let := Fintype.ofFinite P.Assign
       let f' y := (‖σ <| s.σ⁻¹ • ·‖ ^ 2) <| P.leaf a |>.sig y i
       exact Beal.expect_pi_eval («X» := ν a Bool → V P.leaf a α) .. K trans Beal.expect_pi_eval b f'
-    simp [Nat.Packet.marker, hm, cm, «W», D, two_mul] : (P.marker ..).«fee» =
+    simp [Nat.Packet.marker, hm, cm,  D, two_mul] : (P.marker ..).«fee» =
       2 * S i P.angle.ω * D.width * B F Real.windowPricePsi J C D.lo D.hi J C w Real.log «W» i 2)]
   obtain rfl | hq := eq_or_ne q 0
   simp
@@ -1469,7 +1469,7 @@ lemma _root_.Real.Span.cap : P.cap a.coneUp = L W Function.gCost K F a.gClip f a
   let mk b hb := NoMinOrder.exists_lt a
   rw [(by
     apply Nat.Primes.LocalModel.G.cost_congr
-    grind [Real.gClip] : Function.gCost .. = Function.gCost (K) G Real.gClip b f a), ←
+    grind [Real.gClip] : Function.gCost .. = Function.gCost _ G Real.gClip b f a), ←
         LE.le.defect_tap_right <| by
       induction hf
       rename_i hs
@@ -1493,7 +1493,7 @@ lemma _root_.Real.Span.cap : P.cap a.coneUp = L W Function.gCost K F a.gClip f a
   apply le_trans _ F Ultrafilter.Asymptotic.const_le.mpr hy
   clear ht hy
   suffices ∀ h, a ≤ h → P.defect w Plane.probeTap Real.coneUp h ≤ L
-      (Function.gCost (K) G Real.gClip b f k h - δ) from this a le_rfl
+      (Function.gCost _ G Real.gClip b f k h - δ) from this a le_rfl
   have major {h «u»} (hh : a ≤ h) : f «u» ≤ h → tail s Filter.atTop «P» ≤ ΣK h B h M s «u» s
   intro hu
   induction hf with
@@ -1974,7 +1974,7 @@ lemma _root_.LT.lt.cert_tent : OVal s → ∃ «P» : L.Screen I «S», a.Cert (
   unfold f
   refine mk _ receipt _ G .lo G .hi (.atom (b := a) hk) (.atom (b := b) F hs.add_pos hk) G .hi
       (.atom (b := a) hk) (.atom (b := h) (s := -s + «k») <| by linarith) μ r hr J
-  simp [Real.gClip, Real.gLine, Real.bend, div_eq_mul_inv]
+  simp [Real.gClip, Real.gLine, Real.bend]
   grind
   let h := b
   let mk c hc := «L».exists_score hk

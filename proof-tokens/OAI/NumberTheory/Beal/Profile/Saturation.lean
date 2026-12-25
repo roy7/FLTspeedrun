@@ -199,8 +199,7 @@ theorem _root_.Nat.Labels.saturationBound: Nat.Labels «L» q l → (E m q = p.v
       induction n
       exact receipt _ J receipt Ultrafilter.Series.World.has_pull.mp (by
         erw [eq]
-        simpa : W.Has (L.raster .. |>.pull F Real.coneUp a
-          k Nat.wittW.final) x) rfl
+        simpa ) rfl
       rename_i n ih
       obtain ⟨z, hz, rfl⟩ := ih
       have eq : (L.raster I G Nat.wShape «p» u (u n) a

@@ -556,7 +556,7 @@ theorem _root_.OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Host.Cargo.c
   rw [Function.cargoTotals, ← OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.hostFlatten ..
       |>.injective.eq_iff, Equiv.apply_symm_apply]
   let a := x.cargoSorted
-  have ha : Monotone a := by
+  have : Monotone a := by
       simp [Function.cargoSorted,
           OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Host.sorter_output,
           LE.le.sort_monotone, a]
@@ -570,8 +570,8 @@ theorem _root_.OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Host.Cargo.c
       OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Host.flatten_slot]
   rfl
   clear hz
-  have mid {i j l} (e : V a i addr = V a l addr) (h : i ≤ j) (g : j ≤ l) :=
-    s.addrCodec.encNat.injective <| le_antisymm V ha h monotone_fst <| e ▸ V ha g monotone_fst
+  have mid {i j l} (e : V a i addr = V a l addr) (h : i ≤ j) (g ) :=
+    s.addrCodec.encNat.injective <| le_antisymm V this h monotone_fst <| e ▸ V this g monotone_fst
   have cut {i} : Nat.Pos.cargoCut i F a i F a i.prev → F a.running
     i.prev = S j OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Addr.hostCharge F a j V a
         i.prev addr
@@ -1127,7 +1127,7 @@ theorem _root_.OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.verifier_fas
             Int.digitsConst («k» := 0) 0).mono
   simp
   diag_bound s
-  have he : Signals.Digits «w» s.invocCodec.src _
+  have : Signals.Digits «w» s.invocCodec.src _
       OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Host.normal
   intro i
   refine V Nat.Test.bit (this.test_image_exists auxLemma hb V hsign i test |>.congr J)
@@ -1141,7 +1141,7 @@ theorem _root_.OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.verifier_fas
   exact Nat.zero_testBit _
   apply Nat.Test.digitsIte F h.fst.snd.snd.snd.eq_const Bool.true W Nat.Test.digitsIte w V
       h.fst.snd.snd.fst.eq_const 0 and h.snd.eq_const _ (Int.digitsConst («k» := 0) 1)
-      (Int.digitsConst («k» := 0) 0) he |>.mono
+      (Int.digitsConst («k» := 0) 0) this |>.mono
   simp only [Nat.mul_zero,Codec.len_bool]
   have := s.pin_len
   rw [Codec.len_prod, Codec.len_bool, Nat.succ_le_succ_iff] at this
@@ -1358,8 +1358,7 @@ theorem _root_.OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Soup.Sim.Ses
         OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Soup.Sim.box,
         OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Soup.publicThreshold,
         OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Soup.Public.fromHeader,
-        OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Input.hostHeader, Option.forall,
-            Bool.forall_bool]
+        OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Input.hostHeader, Option.forall]
     simp [OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.once,ite_apply,Int.recutExtra]
     grind [OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Soup.Sim.Session.Pinned,
         OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Soup.Valid] : (Q c cost c ≤
@@ -1501,7 +1500,7 @@ theorem _root_.OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Host.assembl
   have : x.Permitted i v ↔ Q q x.hostBalance i v F .inr q ≤ 0
   have eq q : x.hostBalance i v F .inr q ≤ 0 ↔ Q r q = x.req i v r → x q = Bool.true
   have : x.hostBalance i v F .inr q =
-      (if x q then - T (2 ^ s.hostSpan :) ℤ else 0) + (x.hostHits i v q).card
+      (if x q then - T (2 ^ s.hostSpan ) ℤ else 0) + (x.hostHits i v q).card
   simp [OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Input.hostBalance,
       OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Input.cargo, hs]
   rw [Finset.sum_add_distrib]

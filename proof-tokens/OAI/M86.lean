@@ -712,7 +712,7 @@ theorem _root_.Function.Price.translation «L» («T» : «X» → «K») z :
   let f (t : ℝ) i := C 1 t • i + z
   have : Filter.Tendsto (ν t p.real w L.map f t «T») F nhds 0 F nhds G p.real F L.map (· + z) «T»
   apply tendsto_iff_dist_tendsto_zero.mpr
-  apply squeeze_zero (by simp) ν t p.move_on L «T» F f t (· + z) _ names _ hi hn V hn F
+  apply squeeze_zero (by simp) ν t p.move_on L «T» F f t _ _ names _ hi hn V hn F
       L.finite_supp.mem_toFinset.mpr hi elim
   simp only [Plane.width_pair]
   simpa [f] using (by fun_prop: Continuous ν t ∑ i ∈ L.finite_supp.toFinset, dist (f t
@@ -1055,7 +1055,7 @@ theorem _root_.Cone.Proof.top_both (I : Cone.Sector) s : s.topTemp I.rear = Max.
   simp [Cone.Sector.rear, Finset.image_union, aux <| this .. |>.mono Finset.subset_union_left,
     aux <| this .. |>.image _ |>.mono Finset.subset_union_left,
     Finset.Nonempty.top_union Res this Res this, Finset.Nonempty.top_union (this .. |>.image _) <|
-        this .. |>.image _, e ..]
+        this .. |>.image _, e ]
 theorem _root_.LE.le.nested {«u» v} (h : «u» ≤ v) s : s.proofHigh v ≤ Max.max J M 1 F s.proofHigh
     «u» ∧ s.proofLow v ≤ Max.max 1 G Real.proofLow s «u» := by
   have e «u» : s.proofHigh «u» = B u s G Max.max 0 J M «u» * «u».proofX -1
@@ -1152,7 +1152,7 @@ theorem _root_.Cone.Proof.slide_ord [Finite «X»] : b₀.Slide t b₁ bm → t 
     refine ⟨_,inferInstance,b.out.lay.map diag,b.out.coeff, 1,1,J,J,J, Layout.pure_const
         ..,Layout.pure_const ..,by simp,by simp,by simp⟩
     all_goals simpa [← Layout.map_comp, Function.comp_def, diag, Real.proofMix, ← add_smul,show
-        (fun x : Plane => x) = id from rfl] using b.out_gen
+        (fun x  => x) = id from rfl] using b.out_gen
   | add _ _ ih₁ ih₂ =>
     let receipt I _ receipt D um receipt d₀ d₁ receipt g₀ g₁ receipt gm h₀ mk h₁ receipt n₀ n₁ h :=
         ih₁
@@ -2002,7 +2002,7 @@ theorem _root_.Cone.Costs.cost_taps_le [Nonempty «X»] {A} (hb : b.Sep) (hf : A
           Finset.Subset.rfl
   have : V X (b + L.bodyTaps «T»
       f).backed «R» r batch s ord ≤ V X b.backed «R» r batch s ord + I.proofDiff «S» «T» r *
-          Real.log w Nat.card Set.range (f.proofWord n ∘ Subtype.val : s → _)
+          Real.log  _
   have aux c : n.proofPower B b c = n.proofPower b + n.proofPower c
   simp only [Nat.proofPower,Cone.PriceModel.Body.comap_add,Finset.sum_add_distrib]
   have : Cone.PriceModel.Body.Holds F n.proofPower b Res Nat.proofPower

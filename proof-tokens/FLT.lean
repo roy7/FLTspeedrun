@@ -105,7 +105,7 @@ theorem _root_.fermatLastTheorem : FermatLastTheorem := by
     have : Real.JExact T l.val l.val.PadicAlgCl 1 <| 1-1
     simp
     exact Real.JBound.natCast l.val |>.exact Nat.VExact.self
-    have := this.pow_loss m |>.bound.mul_loss <| (Real.JBound.natCast «k»).mono le_rfl <| by
+    have := this.pow_loss m K bound.mul_loss (Real.JBound.natCast «k»).mono le_rfl <| by
       norm_num
     simpa using this.der
     have pay U (hu : OVal J G U «p») :=
@@ -222,7 +222,7 @@ theorem _root_.fermatLastTheorem : FermatLastTheorem := by
     exact ZMod.pow_card_sub_one_eq_one F hz.div_ne_zero hy
   by_cases «p» = 5
   · subst «p»
-    have : z < 32768 := lt_of_pow_lt_pow_left' 5 <| small.trans_le <| by decide
+    have : z < 32768 := lt_of_pow_lt_pow_left' 5 p small.trans_le by decide
     have : ¬(101 ∣ x ∧ 101 ∣ y) := by
       rintro ⟨a,b⟩
       have := Nat.dvd_gcd a b
@@ -277,7 +277,7 @@ theorem _root_.fermatLastTheorem : FermatLastTheorem := by
     · apply @ff x J M T y ℤ z <;> first | omega | grind
   by_cases «p» = 7
   · subst «p»
-    have : z < 1681 := lt_of_pow_lt_pow_left' 7 <| small.trans_le <| by decide
+    have : z < 1681 := lt_of_pow_lt_pow_left' 7 p small.trans_le by decide
     have := aux 4 <| by decide
     have := aux 10 <| by decide
     have := aux 16 <| by decide

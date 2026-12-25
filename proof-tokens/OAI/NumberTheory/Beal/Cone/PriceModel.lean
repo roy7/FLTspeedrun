@@ -511,7 +511,7 @@ lemma _root_.Segre.labels {«B»} [Field «B»] [CharZero «B»] {«p»} («L» 
   let mk g receipt hg hd hm := Polynomial.lifts_and_natDegree_eq_and_monic
     (Polynomial.lifts_iff_coeff_lifts _ |>.mpr k this _) <| minpoly.monic pb.isIntegral_gen
   have hrep y : E f Polynomial.aeval pb.gen G Polynomial.map G Algebra.algebraMap ℤ localVal f = y
-  obtain ⟨r,hr⟩ := pb.exists_eq_aeval y
+  obtain ⟨r⟩ := pb.exists_eq_aeval y
   obtain ⟨f,rfl⟩ := r.map_surjective _ this
   simp_all
   choose s hs using hrep

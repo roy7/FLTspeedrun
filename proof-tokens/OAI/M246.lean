@@ -113,8 +113,8 @@ structure _root_.RingHom.Test i where
   arch : RingHom.gaussArch i «T» «M»
 attribute [instance] RingHom.Test.fin
 def _root_.RingHom.unitTest (i : «K» →+* A) : i.Test := by
-  use Unit, Layout.atom 0 _, Function.const _ 1, (one_ne_zero 
- ), Function.const _ isIntegral_one, Function.const _ 0
+  use Unit, Layout.atom 0 _, Function.const _ 1, one_ne_zero 
+ , Function.const _ isIntegral_one, Function.const _ 0
   intro
   simp
 def _root_.RingHom.Test.prod (r q : i.Test) : i.Test := ⟨_, r.L.prod q.L, _, r.ne.tmul_ne_zero q.ne,
@@ -392,7 +392,7 @@ theorem _root_.Gauss.extending : Gauss.Arena.Extending T Gauss.arena G Gauss.Are
   have bdR : «R».BddAbove := ⟨_, by rintro _ ⟨«M»,hM,rfl⟩
                                     exact Matrix.det_le (by tauto)⟩
   let receipt N hn hN := seed Finset.univ
-  have ha : v N.det ∈ «R» := ⟨N, ν j hN j F Finset.mem_univ _,rfl⟩
+  have ha : v N.det ∈ «R» := receipt N (ν j hN j F Finset.mem_univ _) rfl
   have := V v.pos hn.ne_zero trans_le <| le_csSup bdR ha
   let receipt _ ⟨«M», hM, rfl⟩ hm := exists_lt_of_lt_csSup ⟨_,ha⟩ <| div_lt_self this ht
   have ht0 := zero_lt_one.trans ht
@@ -406,7 +406,7 @@ theorem _root_.Gauss.extending : Gauss.Arena.Extending T Gauss.arena G Gauss.Are
   intro «k»
   by_cases e : «k» = j <;> simp_all [Matrix.updateRow_apply]
   rw [auxLemma hdet, map_mul] at this
-  exact V ht0.div_lt_iff₀'.mp hm not_ge <| hpos.le.mul_le_mul_of_nonneg_right F v.nonneg _ R this
+  exact ht0.div_lt_iff₀'.mp hm K not_ge hpos.le.mul_le_mul_of_nonneg_right F v.nonneg _ R this
   choose i hi hr using hM
   have : P.real «L» .. ≤ ε/2 - d.gaussWt J M «w» + B b J C ε 2 + s.flatWidth * Real.log ..
   rw [← WithBot.coe_le_coe, ← P.val_eq_real _ hd, (by
@@ -426,7 +426,7 @@ theorem _root_.Gauss.extending : Gauss.Arena.Extending T Gauss.arena G Gauss.Are
   rw [P.val_smul, WithBot.coe_add]
   apply add_le_add _ <| P.val_le_real .. R WithBot.coe_le_coe.mpr J receipt hi j
   rw [← ExtendedRiemannHypothesis.logBot_exp, Real.exp_sub]
-  exact LE.le.logBot_mono F v.nonneg _ <| V le_div_iff₀' F Real.exp_pos _ mpr <| hinv j
+  exact LE.le.logBot_mono F v.nonneg _ <| le_div_iff₀' F Real.exp_pos _ K mpr hinv j
   simp [b] at this
   linarith
 end
@@ -604,8 +604,9 @@ theorem _root_.NoCrossing.existence (hc : NoCrossing) [Cone.Costs] : Gauss.Exist
   apply Exists.imp k RingHom.System.Core.gaussValid
   have box (v : FinPlace «K») d : ∃ b : ExtendedRiemannHypothesis.ColdPrice.Box H a, J OVal t t ≤
       d → b.Covers i v t
-  choose z hz hi using fun x : A => (IsFractionRing.isAlgebraic_iff ℤ .. |>.mpr
-    <| Algebra.IsAlgebraic.isAlgebraic («R» := ℚ) x).exists_integral_multiple
+  choose z hz hi using fun x : A =>
+      (IsFractionRing.isAlgebraic_iff ℤ .. K mpr Algebra.IsAlgebraic.isAlgebraic («R» :=
+      ℚ) x).exists_integral_multiple
   let mk g hg := (Gauss.extending : a.Extending) ν x 1 / v.abv (z x) ^ d
   let «S» := Cone.PriceAt.gaussCode '' {«p» | ExtendedRiemannHypothesis.ColdPrice.Valid H a g «p»}
   choose lab h he using fun c : «S» => c.property
@@ -655,21 +656,21 @@ theorem _root_.NoCrossing.existence (hc : NoCrossing) [Cone.Costs] : Gauss.Exist
     exact this) <| by
     let mk y hy := v.place.isNontrivial.exists_abv_gt_one
     let a := i y
-    have ha : 1 < p.av a
+    have : 1 < p.av a
     rw [p.av_map]
     exact Real.one_lt_rpow hy ht
-    let m := Homeomorph.mulRight₀ _ ha.log_pos.ne'
+    let m := Homeomorph.mulRight₀ _ this.log_pos.ne'
     apply X m.surjective.denseRange.comp Rat.denseRange_cast m.continuous mono
     rintro _ ⟨q,rfl⟩
     let mk z hz := IsAlgClosed.exists_pow_nat_eq a q.den_pos
     use Units.mk0 J G z q.num <| zpow_ne_zero _ <| by
       rintro rfl
-      rw [← hz, q.den_ne_zero.zero_pow, map_zero] at ha
+      rw [← hz, q.den_ne_zero.zero_pow, map_zero] at this
       linarith
     change Real.log (p.av <| z ^ q.num) = q * Real.log _
     rw [← hz,map_pow,Real.log_pow,map_zpow₀,Real.log_zpow,Rat.cast_def]
     field_simp
-  have hv : ExtendedRiemannHypothesis.ColdPrice.Valid H a g q := by
+  have : ExtendedRiemannHypothesis.ColdPrice.Valid H a g q := by
     use hgood
     intro «X» _ L «T» hT
     rw [hpr]
@@ -677,7 +678,7 @@ theorem _root_.NoCrossing.existence (hc : NoCrossing) [Cone.Costs] : Gauss.Exist
     simp
     rw [← WithBot.coe_le_coe, ← p.price.val_eq_real _ hn, ← H.val_eq_real _ hn]
     exact p.upper L J w p.price.ultra.abv_le_one_of_isIntegral hT
-  let s : «S» := receipt _ q mk hv rfl
+  let s : «S» := receipt _ q mk this rfl
   use s, ν x congrArg (·.1 <| a.emb x) F he s R hav x
   intro «X» _ L «T»
   rw [← Gauss.rd_code,he,Gauss.rd_code,hpr]
@@ -700,7 +701,7 @@ theorem _root_.NoCrossing.existence (hc : NoCrossing) [Cone.Costs] : Gauss.Exist
   let q (v : «V») : H.Sample F k.comp j .. := ⟨_, _, ν x by
     apply «P» _ |>.av_map _ |>.trans
     rw [← FinPlace.abv_comap, «w» v |>.property], «P» ⟨v,_⟩ |>.upper⟩
-  let «p» v := if hv : v ∈ «V» then q mk v hv else (LT.lt.sample_nonempty eK pf ht v).some
+  let «p» v := if this : v ∈ «V» then q mk v this else (LT.lt.sample_nonempty eK pf ht v).some
   choose s _ hs using ν v hb v («p» v)
   use s
   simp only [Real.gaussCharge, ExtendedRiemannHypothesis.ColdPrice.Box.loss,hs]
@@ -719,9 +720,9 @@ theorem _root_.NoCrossing.existence (hc : NoCrossing) [Cone.Costs] : Gauss.Exist
     let := k.toAlgebra
     let := τ.toAlgebra
     have : Algebra.IsAlgebraic «E» A := Algebra.IsAlgebraic.tower_top («K» := ℚ) «E»
-    let σ : A →ₐ[«E»] ℂ := IsAlgClosed.lift
-    rw [← show σ.toRingHom.comp «k» = τ from σ.comp_algebraMap]
-    apply le_trans _ <| h σ.toRingHom
+    let : A →ₐ[«E»] ℂ := IsAlgClosed.lift
+    rw [← show this.toRingHom.comp «k» = τ from this.comp_algebraMap]
+    apply le_trans _ <| h this.toRingHom
     rw [NumberField.InfinitePlace.archEu,finsum_eq_sum_of_fintype]
     exact Real.sqrt_le_iff.mpr ⟨by positivity, Finset.sum_sq_le_sq_sum_of_nonneg
        <| by simp⟩) ht.le
@@ -745,8 +746,8 @@ theorem _root_.NoCrossing.existence (hc : NoCrossing) [Cone.Costs] : Gauss.Exist
     k b.continuous_av _ |>.comp continuous_subtype_val,
     cap b.continuous_price .. |>.comp continuous_subtype_val⟩ J ν s s.property
   intro «p»
-  obtain ⟨s,ha,hq⟩ := hb₀ _ F hu t le_rfl «p»
-  use mk s ν x ha _ R p.av_map x
+  obtain ⟨s,this,hq⟩ := hb₀ _ F hu t le_rfl «p»
+  use mk s ν x this _ R p.av_map x
   choose b hb base using sl
   choose n hn using ν t Set.meanSolve {f | ∃ (r : RingHom.Test i) («V» : Finset _), f =
       Real.gaussCharge F «u» t F b t r
@@ -781,10 +782,10 @@ theorem _root_.NoCrossing.existence (hc : NoCrossing) [Cone.Costs] : Gauss.Exist
   use s, nonpos_of_mul_nonpos_right J v.place.weight_pos
   apply ge_of_tendsto <| by
     simpa using (tendsto_nhdsWithin_of_tendsto_nhds Filter.tendsto_id : Filter.Tendsto id (𝓝[>] T 0
-        ℝ) _).mul_const <| 𝔼 σ, r.M σ
+        ℝ) _).mul_const <| 𝔼 this, r.M this
   filter_upwards [Ioc_mem_nhdsGT zero_lt_one] with t ht
   let mk x hx := wit ht.1 c (ν y hc y _ ht.1 ht.2) r {v}
-  exact mul_le_mul_of_nonneg_left w hs Set.mem_univ F x v v.place.weight_pos.le |>.trans <| by
+  exact mul_le_mul_of_nonneg_left w hs Set.mem_univ F x v v.place.weight_pos.le K trans by
       simpa [Real.gaussCharge] using hx
   have cl r : IsClosed <| «S» r := isClosed_le eK C₀.continuous_loss continuous_const
   let : Nonempty _ := ⟨RingHom.unitTest i⟩
@@ -794,14 +795,14 @@ theorem _root_.NoCrossing.existence (hc : NoCrossing) [Cone.Costs] : Gauss.Exist
     constructor <;> intro s hs <;> simp [«S», ExtendedRiemannHypothesis.ColdPrice.Box.loss_prod]
         at hs ⊢ <;> linarith [C₀.nonneg r
         s,C₀.nonneg q s]) ne J V cl isCompact cl
-  have eq : ExtendedRiemannHypothesis.ColdPrice.gaussExact H a (C₀.lab s)
+  have : ExtendedRiemannHypothesis.ColdPrice.gaussExact H a (C₀.lab s)
   intro «X» _ L «T» hi
   rcases eq_or_ne «T» 0 with rfl | hn
   simp
   let := Fintype.ofFinite «X»
   let mk «M» this := RingHom.exists_arch i «T»
-  exact le_antisymm (C₀.upper _ _ hi) <| sub_nonpos.mp
-      <| Set.mem_iInter.mp hs ⟨«X»,L,«T»,hn,hi,«M»,this⟩
+  exact le_antisymm (C₀.upper _ _ hi) p sub_nonpos.mp Set.mem_iInter.mp hs
+      ⟨«X»,L,«T»,hn,hi,«M»,this⟩
   use .«mk» «B» a (C₀.lab s) _ _ (μ v t «M» ..) (fun {v t} ht => by
       simpa [«u», ht] using! base t v) ν s b .. |>.good
     s |>.generic
@@ -809,9 +810,9 @@ theorem _root_.NoCrossing.existence (hc : NoCrossing) [Cone.Costs] : Gauss.Exist
   exact C₀.good s
   exact fun {v t} => b .. |>.good
   intro v t s «X» _ L «T» hT
-  exact b .. |>.upper s L hT |>.trans X eq L hT ge
+  exact b .. |>.upper s L hT |>.trans X this L hT ge
   intro «X» _ L «T» hT g hg
-  rw [Cone.PriceAt.scale_real, eq _ hT, eq _ hT]
+  rw [Cone.PriceAt.scale_real, this _ hT, this _ hT]
   rcases eq_or_ne «T» 0 with rfl | hn
   simp
   have := H.hom L «T» hg
@@ -819,7 +820,7 @@ theorem _root_.NoCrossing.existence (hc : NoCrossing) [Cone.Costs] : Gauss.Exist
   rw [this, inv_mul_cancel_left₀ hg.ne']
   exact μ v t ⟨_, b .. |>.compact, hr t v, b ..|>.continuous_price⟩
   intro «X» _ L «T» hN hi m h «V» t ht
-  rw [eq _ hi]
+  rw [this _ hi]
   let r : RingHom.Test i := ⟨«X»,L,«T»,hN,hi,m,h⟩
   have := hn t _ receipt r «V» rfl
   let N := n t

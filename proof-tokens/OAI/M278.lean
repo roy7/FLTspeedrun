@@ -728,7 +728,7 @@ lemma _root_.Spectral.Input.eventually_mix ε : Z t - V s.flag v «w» / 2 → t
   have := s.head_len σ O head
   have := O.total
   rw [Eq.vol_zero Res Spectral.Input.basisA_det, Fintype.sum_sum_type, Fin.sum_univ_two] at this
-  rw [Fintype.sum_sum_type, Fin.sum_univ_two]
+  rw [Fintype.sum_sum_type]
   simp [Spectral.Input.flagH, ← Finset.mul_sum, -Fintype.sum_sum_type]
   dsimp [Calibration.GS.seg] at hlen
   unfold Spectral.Input.gS_α at hlen
@@ -850,7 +850,7 @@ theorem _root_.Calibration.taper s : Spectral.Input.Taper s O.C.cost := by
         let charge := ∑ j : A × q.Fin, S.P.angle.ω * S.P.angle.taperCharge S.band e H S.top j.2
         let rebate := ∑ j : A × q.Fin, S.P.angle.ω *
           S.P.angle.taperRebate S.band e H B F S.d j.1 t j.2
-        have auxLemma : charge - rebate ≤ S.denom * - «S».taperGain H t
+        have : charge - rebate ≤ S.denom * - «S».taperGain H t
         unfold charge rebate
         rw [(by
           rw [Spectral.Input.State.taperGain, Finset.expect_sub_distrib, ← Finset.mul_expect,
@@ -866,7 +866,7 @@ theorem _root_.Calibration.taper s : Spectral.Input.Taper s O.C.cost := by
         apply mul_le_mul_of_nonneg_left _ S.P.angle.omega_pos.le
         rename_i x _
         let d := S.d x + t
-        have he : Z e := Nat.cast_nonneg _
+        have : Z e := Nat.cast_nonneg _
         have := S.P.angle.pos
         have := S.band.len_pos
         calc
@@ -875,10 +875,10 @@ theorem _root_.Calibration.taper s : Spectral.Input.Taper s O.C.cost := by
               S.top d:= by
             gcongr with i
             unfold Angle.taperCharge Angle.taperRebate Angle.top₁ Angle.top₂
-            have hm' := max_zero_sub_max_neg_zero_eq_self C F H.ramp i S.top
-            rw [neg_sub] at hm'
+            have := max_zero_sub_max_neg_zero_eq_self C F H.ramp i S.top
+            rw [neg_sub] at this
             linear_combination 2 * e * Max.max C Res Real.ramp S.top 0 * S.P.angle.leaf_len_le
-              S.band + 2 * e * S.band.len * hm' + 6 * e * S.P.angle.η * max_le w V hm.sub_le_self _
+              S.band + 2 * e * S.band.len * this + 6 * e * S.P.angle.η * max_le w V hm.sub_le_self _
               trans h.ramp_le i h.le + e * S.band.len * S.P.angle.η * h.ramp_le i + e * S.band.len *
               S.P.angle.η * h.le / 2
           _ ≤ _ := by
@@ -894,8 +894,8 @@ theorem _root_.Calibration.taper s : Spectral.Input.Taper s O.C.cost := by
                 _ ≤ ∑ i : q.Fin, B J C «u» 2 J C (f u i.val - f i.val) «u» := by
                   apply Finset.sum_le_sum
                   intro i _
-                  have hu : OVal «u» := by positivity
-                  rw [← sub_le_iff_le_add', hu.le_div_iff₀]
+                  have : OVal «u» := by positivity
+                  rw [← sub_le_iff_le_add', this.le_div_iff₀]
                   simp [Real.ramp, f, Real.quad, «u», max_def, mul_add, sub_sub]
                   split_ifs <;> nlinarith
                 _ = q * J C «u» 2 + _ / «u» := by
@@ -941,7 +941,7 @@ theorem _root_.Calibration.taper s : Spectral.Input.Taper s O.C.cost := by
           rw [Spectral.Input.State.ask, Cone.Env.Test.read_tap, map_sub]
           refine Ultrafilter.Series.Read.UB.mono (dvd_rfl.tapMod_upgrade_probe F ft this F dh this F
               NeZero.ne N le_sup_right w (ν hd sup_le (Finset.sup'_le_iff .. |>.mpr Local τ
-              «J».piece_le h _ τ) <| Cone.Sector.Probe.tap_mono <|
+              «J».piece_le h _ τ) p Cone.Sector.Probe.tap_mono
               by simp_all) dh this) le_rfl G sup_le F V free this trans hR (by
             intro «W» z hz
             rw [Filter.Eventually.worldSees_read <| by exact .of_forall k V ft this post _]
@@ -953,8 +953,8 @@ theorem _root_.Calibration.taper s : Spectral.Input.Taper s O.C.cost := by
           rw [cm, mul_assoc]
           change _ ≤ X Finset.univ.sup' Finset.univ_nonempty F «J».taperPiece j.2 defect _
           unfold FinPlace.ScaledModel.TaperPack.taperPiece
-          have hd : Z B F S.d j.1 t := (hd j.1 this).1
-          erw [P J.joint _ (cap S.P.angle.tops h j.2) hd, Ultrafilter.Asymptotic.const_le,
+          have : Z B F S.d j.1 t := (hd j.1 this).1
+          erw [P J.joint _ (cap S.P.angle.tops h j.2) this, Ultrafilter.Asymptotic.const_le,
               Finset.sum_const, Finset.card_univ, ← Nat.card_eq_fintype_card,
               IsGalois.card_aut_eq_finrank, nsmul_eq_mul, Angle.taperRebate, mul_comm _ S.band.len,
               mul_assoc S.band.len, mul_assoc S.P.angle.ω]
@@ -1527,7 +1527,7 @@ theorem _root_.Spectral.Input.treeSelection [IsGalois ℚ «K»] s : Function.AP
   by_contra!
   have go l (hl : l ≤ n) : ∃ x ∈ s l, b + l * τ ≤ x
   induction l <;> grind
-  let  hx' := go n le_rfl
+  let := go n le_rfl
   grind
   let receipt l hl receipt _ ⟨A, «J», f, d, ne, fj, x, hx, rfl⟩ h :=
       P P auxLemma (receipt _ (receipt _ _ receipt inferInstance inferInstance receipt

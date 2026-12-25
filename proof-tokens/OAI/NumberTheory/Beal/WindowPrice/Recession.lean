@@ -378,7 +378,7 @@ variable {ι} {«u» : Ultrafilter ι} {L : «u».Series} {«X»} [Finite «X»]
 include hf
 lemma _root_.LE.le.windowPriceFresh (h: «T» ≤ I) {«P» «Q»: Cone.Sector.Probe L I _}: «P» ≤ «Q» →
     P.res «T» = Plane.probeTap 0 → Q.defect «P» = V Q.res «T» defect F Plane.probeTap 0 → (R.left (k
-    Cone.Sector.atom «T» «G») ⊔ Q.read μ _ z f z.1 + z.2).cost = («R» ⊔ P.read k f).cost + Q.defect
+    Cone.Sector.atom «T» «G») ⊔ Q.read μ _ z f z.1 + z.2).cost = («R» ⊔ P.read  f).cost + Q.defect
     «P» := by
   intro hle hfresh hdef
   let «B» := Cone.Sector.atom «T» «G»
@@ -389,7 +389,7 @@ lemma _root_.LE.le.windowPriceFresh (h: «T» ≤ I) {«P» «Q»: Cone.Sector.P
   have : (P.read ..).left _ = P.read k g
   apply Ultrafilter.Series.Read.ext
   intro «W» z hz
-  rw [Filter.Eventually.sees_comap hfst, Filter.Eventually.worldSees_read (.of_forall k hf),
+  rw [Filter.Eventually.sees_comap hfst, Filter.Eventually.worldSees_read <| .of_forall k hf,
       Filter.Eventually.worldSees_read hg]
   have hy := (LE.le.has_res h K mp by
       rw [hfresh, Ultrafilter.Series.World.has_tap]
@@ -406,7 +406,7 @@ lemma _root_.LE.le.windowPriceFresh (h: «T» ≤ I) {«P» «Q»: Cone.Sector.P
   rw [Filter.Eventually.comap_sup hfst, this]
   exact Filter.Eventually.probeRead_ub hg .. |>.sup_left _ |>.cost
   rw [hdef, ← Cone.Sector.Probe.cost_read_id]
-  refine LE.le.cost_decouple' J (Q.read k f) J
+  refine LE.le.cost_decouple' J (Q.read  f) J
   rw [Ultrafilter.Series.Read.left, Filter.Eventually.comap_sup hfst, this]
   exact sup_le_sup_left G Filter.Eventually.read_mono hg hle _
   intro «W» z hz

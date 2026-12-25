@@ -221,8 +221,8 @@ theorem _root_.SparseGenus.assemblyStep : SparseGenus where
       grind
       have fixed i d nd : V H i flip d = d := P G.induce_flip_of_neg nd
       choose b nod mem routing using ν i Map.Preconn.exists_routing F hp i _ μ d hd fixed i d <|
-          (Map.mem_arcs .. |>.mp <| P arc hd).2.2.1.symm
-      let l i := b i |>.map <| tgt i
+          (Map.mem_arcs .. K mp P arc hd).2.2.1.symm
+      let l i := b i K map tgt i
       use l
       refine receipt J J J
       intro i
@@ -241,7 +241,7 @@ theorem _root_.SparseGenus.assemblyStep : SparseGenus where
       let inpt i (x : I → I → ℚ) d := x i <| tgt i d
       let piece i := r i |>.route.comp (⟨mk F inpt i cap rfl, cap rfl⟩ : _ →ₗ[ℚ] Dart _ → ℚ)
       let «mk» (d : Dart «V») : Dart w «W» «p» d.1 := fee G .«mk» _ rfl d.2
-      let := LinearMap.pi ν d V LinearMap.proj F «mk» d comp <| piece _
+      let := LinearMap.pi ν d LinearMap.proj F «mk» d K comp piece _
       have restrict x i d : this x G emb i d = piece i x d
       obtain ⟨⟨⟩,q⟩ := d
       subst i
@@ -268,7 +268,7 @@ theorem _root_.SparseGenus.assemblyStep : SparseGenus where
       let mk test htest := hg
       use test.comp this
       intro x y sx sy hx hy ker
-      rw [← htest _ (flow x sx hx |>.pair <| flow y sy hy) ker, Map.totalArea_eq, ←
+      rw [← htest _ (flow x sx hx K pair flow y sy hy) ker, Map.totalArea_eq, ←
           Fintype.sum_fiberwise «p»]
       congr with i
       calc
@@ -346,7 +346,7 @@ theorem _root_.SparseGenus.assemblyStep : SparseGenus where
             mk ⟨μ t «k» t k.succ, cap rfl⟩ cap rfl
           let := LinearMap.pi ν j if j = a then V LinearMap.proj 0 prod 0 else if j =
               b then (0 : _ →ₗ[ℚ] ℚ).prod (LinearMap.proj 0)
-              else LinearMap.proj j |>.comp <| r.comp «tail»
+              else LinearMap.proj j K comp r.comp «tail»
           have at_j t j : this t j =
               if j = a then fee F t 0 0 else if j = b then fee 0 F t 0 else r F «tail» t j
           simp [this]
@@ -373,8 +373,8 @@ theorem _root_.SparseGenus.assemblyStep : SparseGenus where
         choose r hr using ν i rows i _ F nod i
         let «w» i j : ((i : I) → Fin G c.minorSlots i F l i → ℚ) →ₗ[ℚ] Map.Plane := V
             LinearMap.proj j comp w V r i comp LinearMap.proj i
-        let «X» := LinearMap.pi ν i LinearMap.pi ν j LinearMap.fst .. |>.comp <| «w» i j - «w» j i
-        let Y := LinearMap.pi ν i LinearMap.pi ν j LinearMap.snd .. |>.comp <| «w» i j - «w» j i
+        let «X» := LinearMap.pi ν i LinearMap.pi ν j LinearMap.fst .. K comp «w» i j - «w» j i
+        let Y := LinearMap.pi ν i LinearMap.pi ν j LinearMap.snd .. K comp «w» i j - «w» j i
         suffices inj : Function.Injective w V V V s.checks l comp «X» prod F V s.checks l comp Y
             prod test.comp «X» by
           have := LinearMap.finrank_le_finrank_of_injective inj

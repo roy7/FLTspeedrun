@@ -512,7 +512,7 @@ lemma _root_.Function.Net.frame_aux {m l} (hm : m ≤ r.cubeN b) (hm2 : r.cubeN 
     unfold Function.extent
     positivity
   let := Nat.cubeBox ι B m l
-  have er x (hx : x ∈ this) : r.refPos v F L x = v.cubePos r.side F b.n.cubeCell x
+  have er x (hx ) : r.refPos v F L x = v.cubePos r.side F b.n.cubeCell x
   apply Schanuel.Cube.ref_anchor
   apply b.pos.cell_box
   simpa [Nat.add_mul, Schanuel.Cube.Batch.cubeN] using Schanuel.Cube.mem_box.mpr ν i
@@ -671,7 +671,7 @@ theorem _root_.SpectralBooks.ShiftedCrossingCost.innerProductSpace [NormedSpace 
   refine (this.prod this).induction J <| isClosed_le (by fun_prop) <| by fun_prop
   rintro ⟨x,y⟩ ⟨hx,hy⟩
   dsimp at *
-  have smooth {a : «E»} (h : DifferentiableAt ℝ (‖·‖) a) := by
+  have smooth {a : «E»} (h ) := by
     have ha : a ≠ 0 := (not_differentiableAt_norm_zero «E» <| · ▸ h)
     have := norm_pos_iff.mpr ha
     exact And.intro this <| And.intro ha <| h.hasFDerivAt.hasFDerivAt_norm_smul_pos F inv_pos.mpr
@@ -704,7 +704,7 @@ theorem _root_.SpectralBooks.ShiftedCrossingCost.innerProductSpace [NormedSpace 
   have : δ < «S»
   unfold δ
   linarith [«cap» hg «p»]
-  have dir {y r v z} (hy : ‖y‖ = 1) (hg : HasFDerivAt (‖·‖) v y) (hr : Z r) (hd : r < gain v z) :
+  have dir {y r v z} (hy : ‖y‖ = 1) (hg : HasFDerivAt _ v y) (hr : Z r) (hd : r < gain v z) :
       ∀ᶠ ε : ℝ in 𝓝[>] 0, t * ‖t⁻¹ • x - ε • z‖ + «u» * ‖y - ε • z‖ + ‖ε • z‖ * r.sqrt < t + «u»
   let := ‖z‖ * r.sqrt
   have along {a} {«p» : L} (h : HasFDerivAt _ «p» a) : HasDerivAt (fun ε : ℝ => ‖a - ε • z‖) ..

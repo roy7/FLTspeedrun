@@ -56,7 +56,7 @@ theorem _root_.Function.log_range_le {Y: Type} [Fintype «J»] (f: «X»→Y) (c
   have hp j : OVal T w Nat.card s j ℝ := Nat.cast_pos.mpr Nat.card_pos
   rw [Nat.card_pi, Nat.cast_prod, Real.log_prod <| by grind]
   refine Finset.sum_le_sum Local j Real.log_le_log F hp j J
-  rw [ProbeCalculus.SectorTap.card_Icc (by simp_all)]
+  rw [ProbeCalculus.SectorTap.card_Icc <| by simp_all]
   linarith [Int.le_ceil <| lo j, Int.floor_le <| hi j]
 theorem _root_.ProbeCalculus.SectorTap.log_le_log_add {x y δ} : OVal x → OVal y → x ≤ y + y * δ →
     x.log ≤ Real.log y + δ := by
@@ -300,7 +300,7 @@ theorem _root_.Ultrafilter.Series.exists_cast b : c.I.hi - c.I.lo ≤ D → Z H 
   rw [two_mul]
   refine receipt _ inferInstance receipt inferInstance _ receipt _ _ mk (show Function.Extension _
       J w Prod.fst Prod.fst
-      ( J  ⊔ e₂) _  by
+      ( J ) _  by
       refine receipt (k₁.loc.comp k₂.loc) J J
       all_goals
         intros

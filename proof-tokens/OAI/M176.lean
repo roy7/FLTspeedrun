@@ -697,7 +697,7 @@ theorem _root_.Cone.Env.Mux.Schedule.Run.bracket_of_cost [Cone.Costs] : R.Bracke
   simp_all [Cone.Env.Mux.Schedule.Run.sig, W.has_const]
   rfl
   have auxLemma {f g} (h: R i j (L.view _ .id 0 <| f i j).defect
-      (L.view V P.win i cut .id 0 <| g i j) ≤ L.U.asymptoticConst (S.slotErr «T» lower i j)) :
+      _ ≤ L.U.asymptoticConst _) :
     S s X R.pageRead f s cost ≤ S s X R.pageRead g s cost + L.U.asymptoticConst G S.error «T» lower
   rw [Cone.Env.Mux.Schedule.error, map_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum Local s Ultrafilter.Series.Read.UB.cost J
@@ -726,8 +726,8 @@ theorem _root_.Cone.Env.Mux.Schedule.Run.bracket_of_cost [Cone.Costs] : R.Bracke
   constructor
   all_goals rw [← Ultrafilter.Asymptotic.outer_le]
   rw [map_neg]
-  all_goals rw [map_sub, map_sub, Ultrafilter.Asymptotic.outer_const,
-      Ultrafilter.Asymptotic.outer_const, ← R.cost_full, (by
+  all_goals rw [map_sub, map_sub, 
+  ← R.cost_full, (by
     unfold Cone.Env.Mux.Schedule.Run.backing Cone.Env.Mux.baseCost
     rw [Ultrafilter.Asymptotic.outer_mk, Ultrafilter.Asymptotic.mk_add,
         Ultrafilter.Asymptotic.mk_add, Cone.Env.Mux.Schedule.Run.noiseBase,
@@ -753,7 +753,7 @@ theorem _root_.Cone.Env.Mux.Schedule.Run.bracket_of_cost [Cone.Costs] : R.Bracke
     exact congrArg _ F funext k X MeasureTheory.integral_sub F L this.radial_full F L
         this.radial_cap symm : V R.transcript R.full cost ≤ V R.pages false cost + R.noiseBase.cost
         + R.excess) le_rfl le_rfl
-  simpa [add_sub_add_right_eq_sub] using (abs_le.mp <| auxLemma Bool.false).2
+  simpa  using (abs_le.mp <| auxLemma Bool.false).2
 open Topology Classical in
 theorem _root_.Cone.Env.Mux.near_bid {«F»} [Field «F»] [CharZero «F»] [IsAlgClosed «F»]
     [Cone.Costs] («P» : Cone.Env.Mux «K» A «J» ..) e v κ
@@ -900,7 +900,7 @@ theorem _root_.Cone.Env.Mux.near_bid {«F»} [Field «F»] [CharZero «F»] [IsA
     refine tendsto_finsetSum _ Local i tendsto_finsetSum _ Local a J
     have h₀ := R.ok.nominal i a
     have := R.ok.curve i a
-    simp only [Cone.Env.Mux.Schedule.curve, pc] at this h₀
+    simp only [ pc] at this h₀
     let mk j hj := Finite.exists_max (|S.γ i ·|)
     apply Bose.tends_μ L.lab a.val L.tendsto_b (h₀.radial_resid.logIntegrable_sub this.radial_resid
         _ k X S.path i a reduction_le _ hj «T») |>.congr

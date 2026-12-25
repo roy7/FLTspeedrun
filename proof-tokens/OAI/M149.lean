@@ -326,17 +326,17 @@ theorem _root_.PrimeEstimate.Result.neutralSubstitutionRule [IsGalois ℚ «K»]
       (by tauto)), mem_nhdsWithin_of_mem_nhds s.band.width_pos.lt_mem_nhds] with d h hd'
   let mk z receipt «C» hC h := h
   let «C» := c * «C»
-  have hC := hc.mul_pos hC
+  have := hc.mul_pos hC
   let n (v : FinPlace «K») := v.place.weight
   have weight : Q v Z n v := ν v v.place.weight_pos.le
-  have hpos : OVal Function.neutralSubstitutionCharge n «S» H «C»
+  have : OVal Function.neutralSubstitutionCharge n «S» H «C»
   unfold Function.neutralSubstitutionCharge
   linarith [«S».sum_nonneg (by tauto), H.sum_nonneg (by tauto)]
   apply le_of_forall_pos_le_add
   intro e he
   let ε := e / n.neutralSubstitutionCharge «S» H «C»
-  have hε := he.div_pos hpos
-  rw [← hpos.ne'.div_mul_cancel₀ e]
+  have hε := he.div_pos this
+  rw [← this.ne'.div_mul_cancel₀ e]
   let mk «R» hR := Cone.Env.Signals.neutralSubstitutionGap Y s «S» hd'.le hk «P» «T» ht hε
   let receipt «p» hp receipt m hm ha := h G Max.max «R» 1
   let f («p» : «J» × «X» × L × («K» →+* ℂ)) := S i ‖«p».2.2.2 <| «p».2.2.1 • Y.y «p».1 «p».2.1 i‖

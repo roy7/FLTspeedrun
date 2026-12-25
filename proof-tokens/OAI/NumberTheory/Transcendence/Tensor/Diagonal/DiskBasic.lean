@@ -627,7 +627,7 @@ lemma _root_.TensorPrice.Price.stretch_finite {«K» «S» S' I : Type} [Field �
         exact mul_le_mul_of_nonneg_left F hj.trans (by simp_all) (by
             positivity) R le_add_of_nonneg_right eK p.pay_nonneg from
       p.pay_tx H R p.pay_le.mpr μ _ hx hx.2
-    have g (m : ℕ) y (hy : y ∈ J G (Y ) «k»^m) : E j Function.objMap F f j y ∈ this^m := by
+    have g (m ) y (hy : y ∈ J G (Y ) «k»^m) : E j Function.objMap F f j y ∈ this^m := by
       rw [← pow_mul] at hy
       obtain ⟨«w»,hw,rfl⟩ := Set.mem_pow_iff_prod.mp hy
       obtain ⟨j,hj⟩ := auxLemma ν j S l «p» G Function.objMap _ F «w» l
@@ -1267,7 +1267,8 @@ lemma _root_.TensorPrice.plane [NoCrossing] «K» [Field «K»] [CharZero «K»]
       have pair a b c d : «p» _ = p.d a b + p.d c d := p.mul auxLemma auxLemma
       simp [TensorPrice.Square.stock]
       apply le_max_iff.mp
-      simpa only [TensorPrice.Raw.prod_obj, pair] using le_of_not_gt (h «p» ⟨0,2,1,3,·⟩)
+      simpa only [TensorPrice.Raw.prod_obj,
+          pair] using le_of_not_gt (h «p» receipt 0 2 receipt 1 3 ·)
     let «V» := TensorPrice.Square.stock «K»
     have h : TensorPrice.Obj.Rate «V».MaskedPackets 1 F TensorPrice.Square.cross «K» 0 := by
       classical
@@ -1283,8 +1284,9 @@ lemma _root_.TensorPrice.plane [NoCrossing] «K» [Field «K»] [CharZero «K»]
       refine receipt _ G add_nonneg eK Tensor.bits_nonneg le_rfl L.of_sum s.val (μ i j if j = i
           then
           r.val x else 0) (ν i s.val i / r.val x) (by simp_all) ν i hm.atom J
-      refine ⟨r, _, hx, rfl, _, Layout.Local.layoutPure_eq V r.lay.prod L local_id G V r.lay.prod L
-          local_const _ fee x i, J, J⟩
+      refine receipt r _ receipt hx rfl receipt _ (Layout.Local.layoutPure_eq V r.lay.prod L
+          local_id G V r.lay.prod L
+          local_const _ fee x i) mk J J
       omega
       simp [finsum_eq_sum_of_fintype, ite_and]
       apply TensorPrice.buy_iff.mp h |>.substitute hc Nat.one_pos
@@ -1296,7 +1298,7 @@ lemma _root_.TensorPrice.plane [NoCrossing] «K» [Field «K»] [CharZero «K»]
       obtain ⟨«k»,hk,e⟩ := Res Layout.res_iff F TensorPrice.Obj.res_obj.mp «k»
       apply hm.rate_of_exact hc
       intro ε he
-      obtain ⟨n,hn,np⟩ := (Filter.eventually_gt_atTop 0 |>.and <| Nat.eventually_poly_le _
+      obtain ⟨n,hn,np⟩ := (Filter.eventually_gt_atTop 0 K and Nat.eventually_poly_le _
         <| show OVal ε*m by positivity).exists
       obtain ⟨«B»,_,hB,c,k',sync,pure,zeroone⟩ := hk.mask_pow n
       let mask b (z : (n.Fin → r.X) × (n.Fin → s.X)) := k' b ν i (z.1 i,z.2 i)
@@ -1336,8 +1338,9 @@ lemma _root_.TensorPrice.plane [NoCrossing] «K» [Field «K»] [CharZero «K»]
         simpa [pow_add] using ha.mul_mem_mul hc
         let := Fintype.ofFinite a.X
         let := Fintype.ofFinite c.X
-        refine ⟨_, Layout.Pure.pull F hi.tmul hj (f := ν x fee fee x.1.1 x.2.1 fee x.1.2 x.2.2) ν
-            hb by simp_all,J,J⟩
+        refine receipt _ (Layout.Pure.pull F hi.tmul hj (f :=
+            ν x fee fee x.1.1 x.2.1 fee x.1.2 x.2.2) ν
+            hb by simp_all) mk J J
         intro receipt ⟨«u», v⟩ x y
         grind [Function.tensorTmul]
         intro mk x y
@@ -1394,7 +1397,7 @@ lemma _root_.TensorPrice.plane [NoCrossing] «K» [Field «K»] [CharZero «K»]
         simp [d,s]
     choose t eq using rep
     let := Fintype.equivFin ↥«W» |>.symm
-    refine ⟨_, J w t this, J, J⟩
+    refine receipt _ J w t this mk J J
     simp only [Fintype.card_coe]
     rw [← Nat.cast_le (α := ℝ), Nat.cast_pow, Nat.cast_ofNat, ← Real.rpow_natCast]
     apply card.trans eK one_le_two.rpow_le_rpow_of_exponent_le
@@ -1456,7 +1459,7 @@ lemma _root_.TensorPrice.plane [NoCrossing] «K» [Field «K»] [CharZero «K»]
   rw [heq, hLe.comm _] at this
   grind
   let site (s : Finset Plane) : Option s → Plane := ν x x.elim 0 Subtype.val
-  let f (s : Finset Plane) x : Option s := if hx : x ∈ s then Option.some ⟨x, hx⟩ else Option.none
+  let f (s : Finset Plane) x : Option s := if hx : x ∈ s then Option.some mk x hx else Option.none
   let d s x y := Dist.dist G site s G f s x <| site s <| f s y
   apply Schanuel.Cube.Geodesic.proper.isClosed_range.mem_of_tendsto (by
     refine tendsto_pi_nhds.mpr ν x tendsto_pi_nhds.mpr ν y tendsto_const_nhds.congr' J
@@ -1946,7 +1949,7 @@ theorem _root_.Function.Involutive.windowFlow_iff (r : b.Fin → Σ i, V «W» i
   rename_i t
   exact h ⟨t, by rw [(each t |>.unique F hr t he : r t = .«mk» ..)]⟩ |>.elim
   intro h mk t he
-  have := hr t
+  have := hr 
   grind [Sigma.windowTerminals]
   constructor
   intro mk hu rfl
@@ -1962,7 +1965,7 @@ theorem _root_.Function.Involutive.windowFlow_iff (r : b.Fin → Σ i, V «W» i
   grind
   intro mk i s
   unfold Sigma.windowEmbedStub
-  rw [← Map.join_flip_stub ..]
+  rw [← Map.join_flip_stub ]
   refine hu.neg _ <| not_mem .. |>.mpr ν hp J
   by_contra h
   exact V «W» i sep _ h <| by grind
@@ -2330,10 +2333,10 @@ theorem _root_.Nat.NameScheme.fill_sound c (hc : Q v Nat.NameScheme.Fill N «S»
   refine receipt J hi hm
   let name := ν v N.name J mk c v
   let r := Map.runs «G» t name hi
-  let q := Map.panelCheckerView «G» t name
-  have check c (hc : Q v PanelChecker.Generate <| q c v) :
-    G.Panel t ↔ (Q v PanelChecker.Verify <| q c v) ∧ S v PanelChecker.left G q c v = S v
-        PanelChecker.right G q c v + 1
+  let := Map.panelCheckerView «G» t name
+  have check c (hc : Q v PanelChecker.Generate <| this c v) :
+    G.Panel t ↔ (Q v PanelChecker.Verify <| this c v) ∧ S v PanelChecker.left G this c v = S v
+        PanelChecker.right G this c v + 1
   have auxLemma («P» : Dart «V» → Prop) :
     S v Function.panelCheckerCount (ν «p» «P» (v,«p»)) = Nat.card F Subtype «P»
   simp only [Function.panelCheckerCount, Nat.card_eq_fintype_card, Fintype.card_subtype,
@@ -2409,7 +2412,7 @@ theorem _root_.Nat.NameScheme.fill_sound c (hc : Q v Nat.NameScheme.Fill N «S»
     have bs {y : _ → ℚ} : n.g.Flow n.boundary y → S i y F n.t i = 0
     intro hy
     simpa [Nat.eulerNet.boundary, List.sum_ofFn] using hy.boundary_sum n.nodup n.fixed_of_mem
-    have disk : n.g.Disk n.boundary ↔ Function.Surjective n.D ∧ ∀ c : n.C, n.Follows c.val
+    have : n.g.Disk n.boundary ↔ Function.Surjective n.D ∧ ∀ c : n.C, n.Follows c.val
     constructor
     intro h
     have g «p» : E c n.D c = «p» ∧ n.Follows c.val
@@ -2418,16 +2421,16 @@ theorem _root_.Nat.NameScheme.fill_sound c (hc : Q v Nat.NameScheme.Fill N «S»
     obtain ⟨c, hc⟩ : E c Function.netDeriv c = x
     let mk «p» hp := Map.Euler.linear_potential (LinearMap.proj : Port → _)
     use ν d «p» d.2 (x ∘ Prod.mk d.1), funext ν d hp _ eK hx.sum _
-    let mk q hq := Map.Euler.linear_potential (LinearMap.proj : b.Fin → _)
-    let z i := q i J W x n.t
+    let mk this hq := Map.Euler.linear_potential (LinearMap.proj : b.Fin → _)
+    let z i := this i J W x n.t
     have hz i : z u i - z i = x F n.t i := by tauto
     let a d := 2*c d + x d
     let «w» i := 2*z i + x F n.t i
     let s v := n.discrepancy a «w» F «u» v
     have «k» y z (e : n.B y = n.B z) : n.discrepancy a «w» y = n.discrepancy a «w» z
     rw [← sub_eq_zero, ← map_sub]
-    have := V n.flow_iff (y-z) mpr <| by simp [e]
-    exact sub_eq_zero.mpr <| P Nat.eulerNet.totalFormula _ hc this |>.symm.trans <| h _ F hx.pair
+    have := n.flow_iff (y-z) K mpr by simp [e]
+    exact sub_eq_zero.mpr <| P Nat.eulerNet.totalFormula _ hc this K symm.trans h _ F hx.pair
         this R (by
       simpa only [Nat.eulerNet.boundary, List.map_ofFn, Function.comp_def, Function.mapPair] using
           P Map.Euler.area_formula _ hz <| bs this)
@@ -2483,20 +2486,20 @@ theorem _root_.Nat.NameScheme.fill_sound c (hc : Q v Nat.NameScheme.Fill N «S»
     erw [P Map.Euler.area_formula _ hz <| bs hy]
     let f d := (2*c.val d + c.val.netDeriv d)*y d
     have hn d hd : f F n.g.flip d = - f d
-    have h : c.val w Map.Euler.rot n.g.flip d = c.val d := c.property d hd
-    simp only [f, hy.neg d hd, Function.netDeriv, h, n.cross c hd]
+    have : c.val w Map.Euler.rot n.g.flip d = c.val d := c.property d hd
+    simp only [f, hy.neg d hd, Function.netDeriv, this, n.cross c hd]
     ring
     have hs := n.nodup.sum_boundary_eq n.fixed_of_mem hn
     simp [← Fintype.sum_prod_type, Nat.eulerNet.boundary, List.sum_ofFn] at hs
     tauto
-    rw [disk]
-    have eq : Module.finrank ℚ n.C + Nat.card «V» = Module.finrank ℚ n.A + 1 ↔ Function.Surjective
+    rw [this]
+    have : Module.finrank ℚ n.C + Nat.card «V» = Module.finrank ℚ n.A + 1 ↔ Function.Surjective
         n.D
     symm
     letI : AddCommGroup n.B.ker := inferInstance
     have : Function.Surjective n.D ↔ Module.finrank ℚ n.C = Module.finrank ℚ (n.B.ker × ℚ)
-    use (LinearEquiv.ofBijective n.D ⟨n.D_injective,·⟩ |>.finrank_eq), ν h
-        LinearMap.injective_iff_surjective_of_finrank_eq_finrank h n.D_injective
+    use (LinearEquiv.ofBijective n.D ⟨n.D_injective,·⟩ |>.finrank_eq), ν this
+        LinearMap.injective_iff_surjective_of_finrank_eq_finrank this n.D_injective
     rw [this, Module.finrank_prod, Module.finrank_self, ← n.B.finrank_range_add_finrank_ker,
       LinearMap.range_eq_top.mpr <| by
         intro f
@@ -2505,7 +2508,7 @@ theorem _root_.Nat.NameScheme.fill_sound c (hc : Q v Nat.NameScheme.Fill N «S»
         simp [hu,Nat.eulerNet.single], finrank_top, Module.finrank_pi,
       Nat.card_eq_fintype_card]
     omega
-    rw [← eq, (by
+    rw [← this, (by
       apply restrict
       constructor
       intro c c' e
@@ -2518,20 +2521,20 @@ theorem _root_.Nat.NameScheme.fill_sound c (hc : Q v Nat.NameScheme.Fill N «S»
         ν d congrArg f <| Subtype.ext d.property : Module.finrank .. = Nat.card {d // r.root d
             = d}), (by
       constructor
-      intro h d i hi
+      intro this d i hi
       obtain rfl := Res mark hi
       erw [mark]
       let c d : ℚ := if r.root d = n.t u i then 1 else 0
       simpa [c, r.root_stop _ <| inB (n.t u i) (by simp [Nat.eulerNet.boundary])] using!
-          h mk c by
+          this mk c by
         simp [mem,c,r.root_root] i
-      intro h c i
-      erw [← Res mark <| h _ i <| mark .. |>.mpr rfl, mem _ c.property]
+      intro this c i
+      erw [← Res mark <| this _ i <| mark .. |>.mpr rfl, mem _ c.property]
       rfl : (∀ c : n.C, n.Follows c.val) ↔ r.Ordered),
       auxLemma _]
     simp [inB]
     constructor
-    exact ν h mk h.stub aux h.each h.stub _ h.terminal_root h.disk
+    exact ν this mk this.stub aux this.each this.stub _ this.terminal_root this.disk
     rintro ⟨stub,num,ord⟩
     have allMarks i : ∃! d, r.mark d = Option.some i
     let «w» i d := if r.mark d = Option.some i then 1 else 0
@@ -2554,7 +2557,7 @@ theorem _root_.Nat.NameScheme.fill_sound c (hc : Q v Nat.NameScheme.Fill N «S»
       (Q v t v ≠ none → G.flip .. = (v,0)) ∧
       this), (by
     constructor
-    exact ν h ⟨μ v hv r.inj <| h v |>.1 hv, ν d h d.1 |>.2 d.2⟩
+    exact ν this ⟨μ v hv r.inj <| this v |>.1 hv, ν d this d.1 |>.2 d.2⟩
     exact fun ⟨hs,ho⟩ v => mk (congrArg r.key <| hs v ·) (by tauto) :
       (Q v PanelChecker.Verify _) ↔
         (Q v t v ≠ none → G.flip _ = (v,0)) ∧ r.Ordered), (by
@@ -2877,7 +2880,7 @@ theorem _root_.Map.Valid.le {q} : «G».Valid root q → «p» ≤ q := by
   exact (h v|>.2.1 e).2.trans_le bot_le
 end
 theorem _root_.LE.le.exists_valid [Finite «V»] (hm : Nat.card «V» ≤ «M») (hg : G.Preconn)
-    (hr : ∃! x, root x = Bool.true) : ∃ «p» : L, Map.Valid «G» root «p» := by
+    (hr : ∃! x, root x ) : ∃ «p» : L, Map.Valid «G» root «p» := by
   classical
   obtain ⟨r⟩ := hr
   have hex v := by
@@ -2994,7 +2997,7 @@ theorem _root_.Separator.Parent.window («w» : FnN «M».Fin) x : x < S i «w»
   simp [Fin.sum_univ_succ]
   omega
 theorem _root_.Map.Prefix.numbering [Fintype «V»] (hn : «G».Prefix root «p» s n)
-    (hp : «G».Valid root «p») (ht : «G».Totals «p» J k 1 s) (hr : ∃! x, root x = Bool.true) :
+    (hp : «G».Valid root «p») (ht : «G».Totals «p» J k 1 s) (hr : ∃! x, root x ) :
     n.Injective ∧ Q v n v < Nat.card «V» := by
   have aux x v : n v ≤ x → x < n v + s v → E y n y = x
   intro lo hi
@@ -3020,7 +3023,7 @@ theorem _root_.Map.Prefix.numbering [Fintype «V»] (hn : «G».Prefix root «p�
     simpa [this,  ht.root_val hp hr r er] using i.isLt
   have := V Fintype.bijective_iff_injective_and_card f mpr ⟨names i j e by grind, by simp⟩
   constructor
-  intro a b h
+  intro a b 
   let  hi := this.surjective a
   let  := this.surjective b
   grind
@@ -3136,5 +3139,5 @@ def _root_.Nat.nameScheme «M» : Nat.NameScheme «M» where
     use hp.preconn hr, this
     simpa using this.card_le_card_of_injective _
   rooted «G» root c hc v := by
-    let  _ := (Separator.Parent.checked c J T hc).1.reached v
+    let := (Separator.Parent.checked c J T hc).1.reached v
     tauto

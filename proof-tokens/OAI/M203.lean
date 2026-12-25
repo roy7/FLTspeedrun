@@ -429,7 +429,7 @@ lemma _root_.FinPlace.ScaledModel.has_late (hs : s ≤ b.shifts) g {x} : Ω.Has 
       I.cutFull) F this.pos.radial_strip g G Nat.ghost_op v.resPrime.val B M 2 b.n s one_pos <| by
       have := v.resPrime.prop.pos
       positivity
-  rw [] at this
+  [] 
   refine Ultrafilter.Series.World.has_pull.mp G Ultrafilter.Series.World.Has.mono J this |>.2
   have := NumberTheory.prime_pos v.resPrime
   have e r : v.resPrime.val^ names * r / (κ * Local) = r / (κ / L)

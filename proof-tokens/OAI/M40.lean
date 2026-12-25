@@ -1338,7 +1338,7 @@ theorem _root_.OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Bus.Small.fa
         diag_bound s,
       Nat.Test.digitsIte anchor shift F c 0 |>.add F tile B.gate.τ L he |>.mono
           <| by simp; diag_bound s,
-      (by grind),
+      by grind,
       ν d J,
       μ t d hc .. R this⟩
   apply (V tile d add (Nat.Test.digitsIte anchor F offset d F c 0 K congr by
@@ -1403,8 +1403,9 @@ theorem _root_.CompressionImpliesPhaseA.assemblyStep [SparseGenus] [HasMeso] :
           rw [Codec.easy_fin_iff]
           have := Codec.easy_fin_iff.mp F Codec.easy_encNat_iff.mpr h
           assumption
-          let h' := h.row_fast.prod P.sep.fast
-          apply ((h'.prod <| .pi k h'.prod Codec.fast_port).equiv Env.equiv).subtype w (h.test.comp
+          let := h.row_fast.prod P.sep.fast
+          apply ((this.prod <|
+              .pi k this.prod Codec.fast_port).equiv Env.equiv).subtype w (h.test.comp
               F Codec.easy_env_iff.mpr mk self.self.fst ν i self.nbr i |>.fst.fst.prod V self.nbr i
               snd).and P.sep.test_easy.comp (Codec.easy_env_iff.mpr ⟨emb
                   self.self.fst |>.prod self.self.snd,ν i emb V self.nbr i fst.fst |>.prod
@@ -1472,7 +1473,7 @@ theorem _root_.CompressionImpliesPhaseA.assemblyStep [SparseGenus] [HasMeso] :
   simp [Multiset.sum_map_add, B.sum_bonus,
       OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Bus.exponent, CostGate.exponent, ←
       B.sum_cost, Pi.multiset_sum_apply, Multiset.map_map]
-  have ev : B.loom.val x = S c B.gate.bundleValue B.kit G s.query x c F s.shift c.1
+  have : B.loom.val x = S c B.gate.bundleValue B.kit G s.query x c F s.shift c.1
   have auxLemma (t : B.Deal x) : B.loom.Valid x F B.records t ↔ B.Accepted t
   have auxLemma : B.Accepted t ↔ Q d V V B.records t map B.loom.charge sum d ≤ 0
   simp [OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.Bus.Accepted, CostGate.Accept,
@@ -1538,7 +1539,7 @@ theorem _root_.CompressionImpliesPhaseA.assemblyStep [SparseGenus] [HasMeso] :
         finsum_eq_sum_of_fintype, Int.cast_sum, Finset.mul_sum,
       OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale.query, hv, s.ask_inj.eq_iff,
           Finset.sum_ite_eq', Finset.mem_univ, if_true]
-    rfl : F.val x = S b 2 ^ s.shift b.1 * T (∏ «p», a.value W s.query x b «p» :) ℝ), v, ev,
+    rfl : F.val x = S b 2 ^ s.shift b.1 * T (∏ «p», a.value W s.query x b «p» :) ℝ), v, this,
     show 1/4 = Nat.diagonalErr 2 by norm_num [Nat.diagonalErr]]
   apply Real.Near.sum_budget («k» :=
       s.N * s.B PhaseA.z) Local a c.near _ tot _ _ F s.shift_nonpos a.1
@@ -1644,9 +1645,8 @@ theorem _root_.Jobs.Faithful.tally [Finite Job] [Finite.Each State] {«R»} [Add
     obtain ⟨i,rfl⟩ := hk
     exact h.read this .. R hc i
     simp [h.grouped, not_exists.mp hk]
-    symm
     by_contra hm'
-    obtain ⟨j,rfl,hj'⟩ := G localize m hm «k» hm'
+    obtain ⟨j,rfl,hj'⟩ :=  localize m hm «k» hm'
     apply hk
     use mk j by simp [«p»,hj']
     let mk o i := test «p» this c hm

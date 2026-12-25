@@ -1266,7 +1266,7 @@ theorem _root_.Jets.Curved.pull (h : Jets.Curved «P») (e : Q i Y i →+ «X» 
       Ultrafilter.Series.BProbe.read Res Ultrafilter.Series.BProbe.read
   simp [Ultrafilter.Series.BProbe.read_pull]
   tauto
-theorem _root_.Jets.Curved.cost_sat {«Z» : ι → Type} [Finite.Each «Z»] [Nonempty.Each «Z»] (h:
+theorem _root_.Jets.Curved.cost_sat {«Z» } [Finite.Each «Z»] [Nonempty.Each «Z»] (h:
     Jets.Curved «P») c (y: Q i «Z» i → «X» i): OVal «E» → (Q g V V «P» g read y cost ≤
     «u».bProbeScale I M c g.area) → (∀ g {D t}, p.Period D → g.Flat D t → g.Low «E» →
     «u».bProbeScale I M c g.area ≤ V V «P» g read y cost) → g.Simple → V V «P» g read y cost =
@@ -1353,7 +1353,7 @@ theorem _root_.Ultrafilter.Series.Frame.saturation {A} (curved : Jets.Curved A)
     (upper : Q g V A g «cap» ≤ c * g.area) (lower : ∀ g {D t}, p.Period D → g.Flat D t → g.Low «E» →
     c * g.area ≤ V A g «cap») g : V A g «cap» = c * g.area := by
   have base f hs : V A f «cap» = c * f.area
-  apply Ultrafilter.scale_inj ..
+  apply Ultrafilter.scale_inj 
   rw [← Ultrafilter.Series.BProbe.cost_read_id]
   apply curved.cost_sat c _ hE _ _ hs <;> simp only [Ultrafilter.Series.BProbe.cost_read_id,
       Ultrafilter.Series.BProbe.scale_le] <;> assumption
@@ -1370,7 +1370,7 @@ theorem _root_.Ultrafilter.Series.Frame.saturation {A} (curved : Jets.Curved A)
   let : Band := .«mk» «B».hi D.hi «B».hi_pos h
   rw [(by
     ext r
-    have := g.nonneg r
+    have := g.nonneg 
     have := @hg r
     simp [Nat.Primes.Budget.Strip.cut, Nat.Primes.Budget.Strip.lower, Set.indicator,
         Band.mem_iff] at this ⊢
@@ -1381,7 +1381,7 @@ theorem _root_.Ultrafilter.Series.Frame.saturation {A} (curved : Jets.Curved A)
     Set.disjoint_left.mpr names _ ha hb ha.2.not_ge hb.1
   rw [sup, T.cap_split I this F sub _ <| sub _,
       base _ receipt «B» rfl Nat.Primes.Budget.Strip.cut_on
-      .., P ih Res Nat.Primes.Budget.Strip.cut_on .., this.area_sup, mul_add]
+      .., P ih Res Nat.Primes.Budget.Strip.cut_on , this.area_sup, mul_add]
   rwa [pow_succ, mul_assoc] at hn
 theorem _root_.Ultrafilter.Series.Frame.cap_ghost {s} (hs : s.1 ≤ b.shifts) g :
     (T.ghost s I g).«cap» = g.area := one_mul g.area ▸ T.saturation I G T.interp_ghost hs I G
@@ -1713,9 +1713,9 @@ lemma _root_.FinPlace.ScaledModel.win_pull_scale (hf : a.Radial f) {c d} : Z.Val
   by_cases h : r ∈ Set.Ici m
   rw [h.indicator_of_mem]
   apply max_le F (max_sub_max_le_max ..).trans _ <| by positivity
-  rw [sub_self, sub_sub_sub_cancel_left, ← sub_div, ← div_eq_mul_inv]
+  rw [sub_self, sub_sub_sub_cancel_left, ← sub_div]
   exact max_le (by positivity) G div_le_div_of_nonneg_right F le_abs_self _ hr.le
-  simp [h.indicator_of_notMem, MulZeroClass.mul_zero, hfm r hr <| not_le.mp h,
+  simp [h.indicator_of_notMem,  hfm r hr <| not_le.mp h,
     max_eq_left G sub_le_self _ F hk.div_nonneg hr.le]
   intro hc
   have hd := hc.nonneg
@@ -1769,7 +1769,7 @@ lemma _root_.FinPlace.ScaledModel.interp_view {c m t}: Real.Radial a f → Real.
   let := ν j x (i, j)
   let «p» («P» : L.Screen c.I «S») :=
     Ultrafilter.Series.Read.Interp t (L.layer c «S» a f' |>.read this : Ultrafilter.Series.Read
-    L.series ν j A (i, j)) (L.layer c «S» b g' |>.read this) <| P.read this
+    L.series ν j A _) (L.layer c «S» b g' |>.read this) <| P.read this
   have psup {«P» «R»} (hp : «p» «P») (hr : «p» «R») : «p» <| «P» ⊔ «R»
   unfold «p»
   rw [hx.read_sup]
@@ -1854,7 +1854,7 @@ lemma _root_.FinPlace.ScaledModel.has_bilin (ha : Z a) {x y} : W.Has (Z.win I «
       R FinPlace.ScaledModel.tap_le_win hg
   have := Ultrafilter.Series.Read.le_iff.mp (by
     rw [FinPlace.ScaledModel.Zooming.view, ← Ultrafilter.Series.Read.pack_read _ <|
-        Beal.eventually_tensor.mp h₃, FinPlace.ScaledModel.Zooming.win («S» := «S»), ←
+        Beal.eventually_tensor.mp h₃, FinPlace.ScaledModel.Zooming.win _, ←
         Ultrafilter.Series.Read.pack_read _
         <| Beal.eventually_tensor.mp h₁,
         FinPlace.ScaledModel.Zooming.win, ← Ultrafilter.Series.Read.pack_read _ <|
@@ -1890,7 +1890,7 @@ lemma _root_.FinPlace.ScaledModel.has_bilin (ha : Z a) {x y} : W.Has (Z.win I «
     · rw [h₁.raster_defect hf, h₂.raster_defect hg, Pi.zero_apply, zero_add, ← map_add,
         Ultrafilter.Asymptotic.const_le]
       linarith : (Z.view ..).read _ ≤
-      (Z.win I «S» ..).read (k Prod.fst) ⊔ (Z.win ..).read k Prod.snd) «W» μ j ω (x j ω, y j ω)
+      (Z.win I «S» ..).read _ ⊔ (Z.win ..).read k Prod.snd) «W» μ j ω (x j ω, y j ω)
   rw [Ultrafilter.Series.World.sees_sup, Filter.Eventually.worldSees_read h₁,
       Filter.Eventually.worldSees_read h₂, Filter.Eventually.worldSees_read h₃] at this
   tauto
@@ -1942,7 +1942,7 @@ theorem _root_.FinPlace.ScaledModel.at_of_win (hl : tail i Z.u (Q x l i x ∈ V 
       Ultrafilter.Series.Read V Z.lab i series k Cone.Sector.atom I «F»)) = Plane.readTap F
           Real.coneUp t
           _ := Ultrafilter.Series.Read.pack_eq_mk («p» := ν i Ultrafilter.Series.ProbeRequest.tap G
-              Function.const _ _ (k id)) _ <| .of_forall k rfl
+              Function.const _ _ k id) _ <| .of_forall k rfl
     rw [FinPlace.ScaledModel.Zooming.win, ← Ultrafilter.Series.Read.pack_read (f := names i j x
         Z.red (i, j) G l i x) _ <| .of_forall k .of_forall
         k Cone.Env.typed_atom, ← this, Ultrafilter.Series.Read.le_iff_ub_zero, ← (by
@@ -1964,7 +1964,7 @@ theorem _root_.FinPlace.ScaledModel.at_of_win (hl : tail i Z.u (Q x l i x ∈ V 
     nlinarith
     obtain ⟨n, rfl⟩ : ∃ j : ℕ, n = -j := ⟨(-n).toNat, by omega⟩
     rw [zpow_neg,  ← div_eq_inv_mul] at hn
-    use n, Set.mem_preimage.mpr <| by rwa [← mul_div_assoc] : (Plane.readTap ..) ≤
+    use n, Set.mem_preimage.mpr <| by rwa [← mul_div_assoc] : Plane.readTap .. ≤
       (Z.win I .id 0 <| Real.rise 0 t s).read μ j x Z.red j <| l j.1 x) «W» x
   rw [Ultrafilter.Series.World.sees_tap, Filter.Eventually.worldSees_read <|
       Filter.Eventually.of_forall k Cone.Env.typed_atom,

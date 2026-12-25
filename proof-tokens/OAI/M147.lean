@@ -1557,8 +1557,7 @@ theorem _root_.Spectral.Input.Scene.Settled.bound {g ε m «C» «W»} (h : z.Se
     refine Finset.sum_le_sum μ v hv mul_le_mul_of_nonneg_left G auxLemma' v J v.place.weight_pos.le
     exact (Finset.disjoint_left.mp hd · hv)) R h.record.neutral _ hd
   have := h.good.pure
-  unfold Spectral.Input.State.b at this
-  unfold Spectral.Input.targetR Spectral.Input.State.backlog at *
+  unfold Spectral.Input.State.b  Spectral.Input.targetR Spectral.Input.State.backlog at *
   linear_combination h₁ + this + h.balanced.fee
 def _root_.SpectralBound.rangeOf := Real.echoPrimes F g.r 48000 <| g.r 71000
 theorem _root_.PrimeEstimate.Result.spectralBoundBound [IsGalois ℚ «K»] (hp : PrimeEstimate.Result)
@@ -1676,7 +1675,7 @@ theorem _root_.PrimeEstimate.Result.spectralBoundBound [IsGalois ℚ «K»] (hp 
     apply hc.sum_amount _ S.κ_pos
     apply le_trans _ eK ha.sub_le_sub_right
     rates
-    rw [hh, sub_eq_add_neg]
+    rw [hh]
     apply X add_le_add F hb.add_le_add hlog hlen trans
     rates
   unfold m
@@ -1858,7 +1857,6 @@ theorem _root_.FinPlace.ScaledModel.win_save (o : Slot «K») (hlen : o.band.len
     FinPlace.ScaledModel.view, ← Cone.up_zero,  w.cut.le.cap_focus,  w.cut.le.cap_focus,
     FinPlace.ScaledModel.win_cap_up, FinPlace.ScaledModel.win_cap hg, hl.max_eq_right, sub_zero,
   mul_assoc, mul_sub]
-  simp_rw []
   simp [«w», Nat.Packet.markerWin, Cone.Env.Win.marker, Cone.Sector.cutFull]
   gcongr
   exact S.P.angle.omega_pos.le

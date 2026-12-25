@@ -425,7 +425,7 @@ theorem _root_.WindowPrice.System.spectralBoundRecord [Nonempty A] «P» (hz :
     apply P.W_transfer v S.κ_pos |>.le G .div_const eK .cost _ eK .const
     intro L
     have hl := s.band.echoDepth_pos v.resPrime
-    have hLocal : FinPlace.ScaledModel.Plan L F s.band.echoDepth v.resPrime 0 ν o Band.echoAmount ..
+    have : FinPlace.ScaledModel.Plan L F s.band.echoDepth v.resPrime 0 ν o Band.echoAmount ..
     constructor
     intro j b
     rw [sub_zero, mul_left_comm, ← IsGalois.card_aut_eq_finrank, Nat.card_eq_fintype_card, ←
@@ -433,8 +433,8 @@ theorem _root_.WindowPrice.System.spectralBoundRecord [Nonempty A] «P» (hz :
     exact Ultrafilter.Series.Read.Afford.sum k L.win_full _ j b hl _ _ G s.band.len_scale _ S.κ_pos
     intro j b o hlen
     let τ := o.σ * v.bealFrob
-    have hw := S.κ_pos.echoWindow s.band o.band v.resPrime
-    use .inl w .inl s.slot τ, L.win_save _ j b hl _ o hlen hw J J
+    have := S.κ_pos.echoWindow s.band o.band v.resPrime
+    use .inl w .inl s.slot τ, L.win_save _ j b hl _ o hlen this J J
     intro r _
     by_cases h : r ∈ S.P.angle.leaf o.band
     simpa [P Band.up_of_mem _ h] using le_max_of_le_right <| s.band.le_depth S.κ_pos ..
@@ -444,13 +444,13 @@ theorem _root_.WindowPrice.System.spectralBoundRecord [Nonempty A] «P» (hz :
     have h := Ultrafilter.Series.World.sees_finset_sup.mp hx |>.2 τ <| Finset.mem_univ _
     rw [FinPlace.ScaledModel.cellWin, Cone.Env.Win.sees_read, Band.lid_zero] at h
     rw [show o.σ⁻¹ = v.bealFrob * τ⁻¹ by simp [τ], SemigroupAction.mul_smul]
-    apply JetAPI.realizesProfile_frob S.κ_pos G z.covers.disc v hv hw
+    apply JetAPI.realizesProfile_frob S.κ_pos G z.covers.disc v hv this
     intro r hr
     rw [Band.echoProfile, mul_ite, hr.ne'.mul_div_cancel₀ _, MulZeroClass.mul_zero]
     split
     rfl
     positivity
-    refine h.2.mono (Band.window_up ..).toRadial V hw.dilate eK NumberTheory.prime_pos toRadial
+    refine h.2.mono (Band.window_up ..).toRadial V this.dilate eK NumberTheory.prime_pos toRadial
         Local r J
     by_cases h : r ∈ S.P.angle.leaf S.band
     simpa [P Band.up_of_mem _ h] using le_max_of_le_right <| s.band.le_depth S.κ_pos ..
@@ -460,7 +460,7 @@ theorem _root_.WindowPrice.System.spectralBoundRecord [Nonempty A] «P» (hz :
     apply h ∘ S.P.angle.mem_leaf_of_double
     rw [Spectral.Input.State.band, Band.mem_scale]
     grind
-    simpa [Spectral.Input.State.rebate] using! hLocal.bound hl.le hr, by
+    simpa [Spectral.Input.State.rebate] using! this.bound hl.le hr, by
     intro v hv
     apply P.W_transfer v S.κ_pos |>.le G .add G .sub G .add G .div_const eK .cost _ G .div_const
         eK .cost _ eK .const eK .const <| .add G .div_const eK .cost _ <| .div_const eK .cost _
@@ -509,20 +509,20 @@ theorem _root_.WindowPrice.System.spectralBoundRecord [Nonempty A] «P» (hz :
       change «W».Has _ (μ n a m.spectralBoundResidue G this n a)
       rw [← add_sub_cancel_left («W».evalX j (μ n a J mk S.swapZ (x n a))) this]
       simp only [Pi.sub_apply, map_sub]
-      have hb := IsUnit.hasTapMod_mulVec_iff G Spectral.Input.cipherFlag_unit s v ν i
+      have := IsUnit.hasTapMod_mulVec_iff G Spectral.Input.cipherFlag_unit s v ν i
           Ultrafilter.Series.World.HasTapMod.mono F h i <|
           le_add_of_nonneg_right (s.mix_h_mem v F sub_nonneg.mpr V z.flag_lt v le V z.flag_add_lt v
               le F .inl i).1
       refine Ultrafilter.Series.World.Has.sub J <| V «P» j by_marker _ J J
       · simp only [Sum.elim_inl, Calibration.cipherFlag_mulVec] at h
         let mk hc hf := Sum.forall.mp h
-        apply V «P» j by_taps _ hb
+        apply V «P» j by_taps _ this
         assumption
         all_goals
           first | apply hf 0 |>.congr | apply hf 1 |>.congr
           exact .of_forall (by tauto)
       · intro i
-        simpa [Pi.sub_def] using! V hb i sub (hz j i)
+        simpa [Pi.sub_def] using! V this i sub (hz j i)
       exact j.feeds_scaled (r := 1) (by simpa) <| by simp; exact hr.top _
       rw [Spectral.Input.State.flagTest, Spectral.Input.State.neutralTest, add_assoc,
           Spectral.Input.State.lockTest, add_right_comm ..,

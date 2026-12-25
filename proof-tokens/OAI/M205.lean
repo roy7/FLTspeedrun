@@ -133,12 +133,12 @@ lemma _root_.Nat.Primes.untilt_flat x : ‖x‖ ≤ 1 → X Jets.WittBuild.flat 
 def _root_.Nat.Primes.wittBuildModel : p.Fontaine := ⟨_, _,
     (WittVector.fontaineTheta _ «p» · |>.property),
     fun {x} hx => by
-        exact WittVector.mkUnit (a := ((isUnit_iff_dvd_one.mpr p LE.le.dvd_of_untilt by
+        exact WittVector.mkUnit (a := (isUnit_iff_dvd_one.mpr p LE.le.dvd_of_untilt by
          rw [(by
         have := LT.lt.norm_sub_of_lt p x.wittBuildDiff.trans_lt Nat.norm_p_lt_one .. R hx.symm
         simp_all : ‖ V WittVector.constantCoeff x untilt‖ = 1)]; simp
             : IsUnit <|
-          WittVector.constantCoeff x)).unit) rfl |>.isUnit,
+          WittVector.constantCoeff x).unit) rfl |>.isUnit,
     MonoidHom.mrange _,
     mk 0 by simp, by
         rintro _ _ ⟨x,rfl⟩ ⟨y,rfl⟩ h

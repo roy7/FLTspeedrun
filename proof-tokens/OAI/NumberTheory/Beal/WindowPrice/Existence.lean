@@ -195,9 +195,8 @@ theorem _root_.WindowPrice.from_inputs [Cone.Costs] [Degree.PenaltyTheory] [Univ
       rfl
       have h0 {v κ} (L : FinPlace.ScaledModel v κ) := hgrid L 0
       simp only [Pi.zero_apply, ← Pi.zero_def] at h0
-      have := Z.sheet Res P.grid hs v₀ (m.win _ hc ·.1) hk |>.trans
-        <| add_le_add G sub_le_sub (by
-        refine hgrid _ F P.discount κ |>.trans_le <| Finset.sum_le_sum Local s J
+      have := Z.sheet Res P.grid hs v₀ (m.win _ hc ·.1) hk K trans add_le_add G sub_le_sub (by
+        refine hgrid _ F P.discount κ K trans_le Finset.sum_le_sum Local s J
         rw [WindowPrice.Pool.stretch ..]
         let L := «Z».poolFrozen v₀ G P.factor g s
         refine mul_le_mul_of_nonneg_left J (P.factor g s).property.le
@@ -341,6 +340,6 @@ theorem _root_.WindowPrice.from_inputs [Cone.Costs] [Degree.PenaltyTheory] [Univ
       rw [← this]
       apply LE.le.windowPriceFresh _ F a.typed.post _ hr hle <| P Cone.Sector.Probe.res_focus_apart
           hl hr s.apart
-      rw [this, hon s.right_le, LE.le.probeDefect_of_ge <| Cone.Sector.Probe.tap_mono <| by
+      rw [this, hon s.right_le, LE.le.probeDefect_of_ge p Cone.Sector.Probe.tap_mono by
           simp [hh]]
       simp [Cone.Sector.Probe.len_tap, Ultrafilter.Asymptotic.mk_const]
